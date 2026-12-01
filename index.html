@@ -17888,7 +17888,7 @@ body.k225-open #k225SetPanel{display:block}
    版を上げるときは、下の HARMOSCOPE_VERSION の1行だけを書き換える。
    (1) 使い方（？）の見出しの右に版の札（PC・iPadの横・縦すべて）。
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
-var HARMOSCOPE_VERSION='v149 改9';
+var HARMOSCOPE_VERSION='v149 改12';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -18845,7 +18845,7 @@ body.k9-n #droneStage .stage-head,body.k9-n #chordStage .stage-head{padding-righ
 body.k9-n #droneStage .stage-actions,body.k9-n #chordStage .stage-actions{position:static!important;width:100%!important;display:flex!important;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 4px}
 body.k9-n #droneStage .stage-actions .stage-play,body.k9-n #chordStage .stage-actions .stage-play{flex:1 1 100%}
 body.k9-n #shell.shell[data-tab=finger]{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;column-gap:14px;padding:0 20px;align-items:start}
-body.k9-n #shell[data-tab=finger]>.work,body.k9-n #fingerPanel,body.k9-n #shell[data-tab=finger]>.stage,body.k9-n #fingerStage{display:contents!important}
+body.k9-n #shell[data-tab=finger]>.work,body.k9-n #shell[data-tab=finger] #fingerPanel:not([hidden]),body.k9-n #shell[data-tab=finger]>.stage,body.k9-n #shell[data-tab=finger] #fingerStage:not([hidden]){display:contents!important}
 body.k9-n #shell[data-tab=finger]>.stage-resizer,body.k9-n #shell[data-tab=finger] .k9-open{display:none!important}
 body.k9-n #fingerPanel>*,body.k9-n #fingerStage>*{grid-column:1/-1;margin:0 0 14px!important;min-width:0}
 body.k9-n #fingerPanel>.fg-strip{grid-row:1;margin-top:10px!important}
@@ -18940,6 +18940,218 @@ body.k9-n #fingerPanel .fg-c1 .fg-body2col>*{width:auto!important;max-width:none
     },0);
   })();
 
+// ===================== v149 改10: 区画カードの影をそろえる（見本1 案A・見本3・見本4） =====================
+// 1 指板「見る音を選ぶ」(.fg-c1)：改123で薄い影に置き換わっていたのを、ほかの区画（.card）と同じ4層の影に戻す。縁のモード色は残す。
+// 2 スコアタブ右の欄のカード(.sa-card)：ほかのタブの右の欄と同じ影に。指板に移した「この和音の譜面」(.fg-own)は影なしのまま。
+// 3 スコア「スコアから和音を選ぶ」の見出しの帯に、ほかの見出しと同じつやを足す。
+(function(){
+  var L='0 1px 1px 0 rgba(40,70,68,.1),0 5px 12px -3px rgba(40,70,68,.16),0 14px 26px -12px rgba(40,70,68,.2)';
+  var css=[['A','#4fa79755'],['B','#a27cc455'],['C','#8c867a55']].map(function(m){
+    return 'html body #fingerPanel#fingerPanel#fingerPanel:has(.fg-strip [data-mode="'+m[0]+'"].is-current) .fg-c1{box-shadow:0 0 0 1px '+m[1]+','+L+'!important}';
+  }).join('\n')
+  +'\nhtml body .sa-card:not(.fg-own){box-shadow:0 0 0 1px rgba(40,70,68,.08),'+L+'!important}'
+  +'\nhtml body #scoreView>h2{background-image:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,0))!important}';
+  var st=document.createElement('style');st.id='k10css';st.textContent=css;document.head.appendChild(st);
+})();
+  /* v149 改11：iPad 縦向きの崩れの直し（2回目の実機の指摘）。
+     (1) 指板タブの区画（曲の和音から｜調から・見る音を選ぶ・指板で押さえる所・音ごとの位置）が、ドローン・和音のタブの下にも出ていた。
+         改9の「#fingerPanel を display:contents にする」指定が、ほかのタブで隠す [hidden] より強かったため。指定を指板タブのときだけにした（組み立てで改9のCSSを書き換え）。
+     (2) 右の欄の高さを、iPadの画面で実際に見えている高さ（100dvh）に合わせ、いちばん下のカードの下に余白を足す（縦・幅800〜999pxのときだけ）。
+     (3) 選ぶ欄の二重（縦）：アプリの一覧を開く処理が選ぶ欄に focus() していて、指で触った流れの中だと iPad が自分の選ぶ画面も開くことがある。
+         指で触って開くときは、選ぶ欄に focus() しない（音律・ドローン音の高さ など、改2・改224の一覧ぜんぶ）。
+     (4) 縦の表は縮めない（改6の 80% まで縮める処理を、幅800〜999pxでは外す）。はみ出す表は横にスクロールし、続きがある間は右の端に影を出す。
+     (5) ドローン「和声的と旋律的の音の位置」の図：幅800〜999pxでは、行の名前を上に置いて図を欄の幅いっぱいに使い、点と数字を小さくする（スマホの形と同じ）。
+         数字（¢）どうしが重ならないようにする。 */
+  (()=>{
+    const B=document.body,DE=document.documentElement;
+    const narrow=()=>{const w=DE.clientWidth;return w>=800&&w<1000};
+    const css=document.createElement('style');css.id='k149k11-style';
+    css.textContent=`
+@supports (height:100dvh){body.k9-n #shell:not([data-tab=finger])>.stage{height:calc(100dvh - 60px)}}
+body.k9-n #shell:not([data-tab=finger]):not(.k9-c)>.stage{padding-bottom:28px}
+body.k9-n #shell:not([data-tab=finger]):not(.k9-c)>.stage::after{content:'';display:block;height:1px}
+body.k9-n table[data-k6z]{zoom:1!important}
+.k11-sx{position:relative}
+.k11-edge{position:absolute;top:0;width:16px;pointer-events:none;z-index:3;background:linear-gradient(to left,rgba(30,50,48,.26),rgba(30,50,48,0));border-radius:0 6px 6px 0;opacity:0;transition:opacity .15s}
+.k11-sx.k11-more>.k11-edge{opacity:1}
+body.k9-n .ml-body{padding:10px 10px 12px 14px}
+body.k9-n .ml-r{grid-template-columns:1fr;height:auto;margin-bottom:4px}
+body.k9-n .ml-r .lab{margin-top:4px}
+body.k9-n .ml-r .lab small{display:inline;margin-left:6px}
+body.k9-n .ml-ax{margin:0 9px;height:60px}
+body.k9-n .ml-dot{width:20px;height:20px;font-size:9.5px;border-width:1.2px}
+body.k9-n .ml-st,body.k9-n .ml-dv{font-size:9px;letter-spacing:-.04em}
+body.k9-n .ml-st{top:47px}
+body.k9-n .ml-dv{padding:1px 2px}
+body.k9-n .diff-help.ml-cmp[open] .ml-body{margin:0 6px 6px}
+body.k9-n .ml-rows{padding:0 6px}
+body.k9-n .ml-rows::before{left:15px;right:15px}
+body.k9-n .ml-scale{margin:0 15px;font-size:9px}
+body.k9-n .ml-fig>.ml-bar{margin:8px 6px 0}
+body.k9-n .ml-fig>.ml-leg{margin:6px 6px 0}
+body.k9-n .ml-fighead .cap small{display:block;margin:2px 0 0}
+`;
+    document.head.append(css);
+
+    /* (3) 指で触って開くときは、選ぶ欄に focus() しない */
+    {let tap=0;
+      const isTouch=()=>B.classList.contains('k6-touch')||matchMedia('(pointer:coarse)').matches;
+      // 改6の touchend（document の取り込み）より先に動くよう window の取り込みで印を付ける
+      window.addEventListener('touchend',e=>{const s=e.target&&e.target.closest&&e.target.closest('select');if(s&&isTouch()){tap=performance.now();setTimeout(()=>{tap=0},400)}},{capture:true,passive:true});
+      window.addEventListener('mousedown',e=>{const s=e.target&&e.target.closest&&e.target.closest('select');if(s&&!e.isTrusted&&isTouch())tap=tap||performance.now()},{capture:true,passive:true});
+      const f0=HTMLSelectElement.prototype.focus;
+      HTMLSelectElement.prototype.focus=function(o){if(tap&&performance.now()-tap<400)return;return f0.call(this,o)};
+      window.__k11SelTap=()=>tap;
+    }
+
+    /* (4) はみ出す表：右の端に影（続きがあるとき） */
+    const boxes=new Set();
+    const scroller=t=>{for(let a=t.parentElement,i=0;a&&a!==B&&i<4;a=a.parentElement,i++){const ox=getComputedStyle(a).overflowX;if(ox==='auto'||ox==='scroll')return a}return null};
+    const paint=c=>{const e=c.querySelector(':scope>.k11-edge');if(!e)return;
+      const more=c.scrollWidth-c.clientWidth-c.scrollLeft>2;
+      c.classList.toggle('k11-more',more);
+      e.style.left=(c.scrollLeft+c.clientWidth-16)+'px';e.style.height=c.clientHeight+'px'};
+    const scan=()=>{
+      for(const t of document.querySelectorAll('table')){
+        if(!t.getClientRects().length||t.closest('#help,[hidden],.fgz-ov'))continue;
+        const c=scroller(t);if(!c||boxes.has(c))continue;
+        boxes.add(c);c.classList.add('k11-sx');
+        const e=document.createElement('div');e.className='k11-edge';e.setAttribute('aria-hidden','true');c.append(e);
+        c.addEventListener('scroll',()=>paint(c),{passive:true});
+      }
+      for(const c of boxes){if(!c.isConnected){boxes.delete(c);continue}
+        const e=c.querySelector(':scope>.k11-edge');if(!e){const n=document.createElement('div');n.className='k11-edge';n.setAttribute('aria-hidden','true');c.append(n)}
+        else if(e!==c.lastElementChild)c.append(e);
+        paint(c)}
+    };
+    let q=0;const soon=ms=>{if(q)return;q=setTimeout(()=>{q=0;scan()},ms||200)};
+    addEventListener('resize',()=>soon(250));
+    document.addEventListener('click',()=>soon(450),true);
+    document.addEventListener('change',()=>soon(350),true);
+    new MutationObserver(rs=>{if(rs.some(r=>r.type!=='childList'||[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&n.nodeName!=='STYLE'&&!(n.classList&&n.classList.contains('k11-edge')))))soon(300)})
+      .observe(B,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','data-tab','open']});
+    setTimeout(()=>soon(0),900);
+    window.__k11Edges=()=>{scan();return [...boxes].filter(c=>c.getClientRects().length).map(c=>c.className+':'+(c.classList.contains('k11-more')?'more':'end')+':'+c.scrollWidth+'/'+c.clientWidth)};
+  })();
+  /* v149 改12：iPad の見た目（2回目の実機の指摘の見本1〜11で決めた形）。PC・iPhone は変えない。
+     (1) 余白（iPad＝指で操作する端末のときだけ）。横（幅1000px以上）：アプリの左端→区画16／区画→境目12／境目→右の欄の中身12／右端12／区画の上下の間14。
+         縦（幅800〜999px）：12／8／10／10／12。上は両方とも、上の帯→区画8（右の欄の上は今の14のまま。案C）。
+     (2) 横の指板タブの右の欄：はじめの幅（いちばん狭い幅）を480px→420px（ドローン・和音と同じ。改8の残り）。iPadのときだけ。
+     (3) 「？ 使い方」の窓の見出しに「はじめの状態に戻す」。押すと確かめるカード。
+         いつも戻す：開いているタブ・選んでいる調や和音・欄の幅や開け閉め・表示の切り替え・ミキサーと残響（アプリが端末に覚えている表示の状態）。
+         チェックしたものも消す（はじめはどれも外す）：①共通の設定（楽器・音律・音色・A4・テーマ）と「既定に保存」 ②自分で保存したもの（保存した和音・弦の長さ・ずらし方の調整）
+         ③スコア（取り込んだ楽譜・書いた和声・演奏スタンプ）。戻したあと読み直す。ネットなしで開くための保存（sw.js）と読み込んだ音源は消さない。
+         PCではカーソルを当てると枠と地の色が変わる。 */
+  (()=>{
+    const B=document.body,DE=document.documentElement;
+    const touch=()=>B.classList.contains('k6-touch')||B.classList.contains('k8-touch')||matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''));
+    window.__k12FgMin=()=>touch()&&DE.clientWidth>=1000?420:480;
+    const css=document.createElement('style');css.id='k149k12-style';
+    css.textContent=`
+@media (min-width:1000px){
+  body.k12-t #shell>.work{padding:8px 12px 32px 16px}
+  body.k12-t #shell>.stage{padding-left:12px;padding-right:12px;padding-bottom:12px}
+  body.k12-t #shell>.work>*,body.k12-t #chordWork{row-gap:14px!important}
+  body.k12-t .shell[data-tab=finger]{grid-template-columns:minmax(0,1fr) 6px var(--fg-w,420px)!important}
+}
+body.k12-t.k9-n #shell>.work{padding:8px 8px 28px 12px}
+body.k12-t.k9-n #shell>.stage{padding-left:10px;padding-right:10px}
+body.k12-t.k9-n #shell>.work>*,body.k12-t.k9-n #chordWork{row-gap:12px!important}
+body.k12-t.k9-n #shell.shell[data-tab=finger]{padding:0 10px 0 12px;column-gap:12px}
+body.k12-t.k9-n #fingerPanel>*,body.k12-t.k9-n #fingerStage>*{margin:0 0 12px!important}
+body.k12-t.k9-n #fingerPanel>.fg-strip{margin-top:8px!important}
+.k12-rs{margin-left:auto;margin-right:10px;flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px 0 11px;border-radius:9px;border:1px solid #a3b4b1;background:#fff;box-shadow:0 1px 3px rgba(30,60,58,.12);font:600 13.5px/1 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:#8a3f2b;cursor:pointer;white-space:nowrap;transition:border-color .15s,box-shadow .15s,background-color .15s}
+.k12-rs svg{width:16px;height:16px;flex:none}
+.k12-rs:focus-visible{outline:2px solid #a2553e;outline-offset:2px}
+@media (hover:hover){.k12-rs:hover{border-color:#a2553e;background:#fffaf8;box-shadow:0 0 0 3px #f3e2dc,0 1px 3px rgba(30,60,58,.12)}
+  .k12-card .k12-row button:hover{border-color:#0a6f66;box-shadow:0 0 0 3px #cee4df}
+  .k12-card .k12-row .k12-go:hover{background:#8c4532;border-color:#8c4532;box-shadow:0 0 0 3px #f3e2dc}
+  .k12-card label:hover{background:#faf6f4}}
+.k12-rs:active{background:#f8eeea}
+@media (max-width:600px){.k12-rs{height:30px;padding:0 9px;font-size:12.5px;margin-right:6px}.k12-rs .k12-l2{display:none}}
+dialog.k12-dlg{border:0;padding:0;background:transparent;max-width:none;max-height:none;overflow:visible}
+dialog.k12-dlg::backdrop{background:rgba(20,30,30,.38)}
+.k12-card{box-sizing:border-box;width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;background:#fff;border-radius:14px;box-shadow:0 18px 48px rgba(0,0,0,.25);padding:20px 22px 18px;font:14px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:#22302e}
+.k12-card h3{margin:0 0 6px;font-size:17px}
+.k12-card .k12-lead{margin:0 0 12px;color:#4b5a57}
+.k12-card .k12-grp{border:1px solid #dfe7e5;border-radius:10px;padding:10px 12px;margin:8px 0}
+.k12-card .k12-grp>b{display:block;margin-bottom:2px}
+.k12-card small{color:#5b6b68;font-size:12.5px}
+.k12-card label{display:flex;gap:10px;align-items:flex-start;padding:7px 6px;margin:0 -6px;border-top:1px solid #eef2f1;border-radius:6px;cursor:pointer}
+.k12-card label:first-of-type{border-top:0}
+.k12-card input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:#a2553e;cursor:pointer}
+.k12-card .k12-keep{margin:10px 0 0;font-size:12.5px;color:#5b6b68}
+.k12-card .k12-row{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+.k12-card .k12-row button{height:40px;padding:0 18px;border-radius:9px;border:1px solid #a3b4b1;background:#fff;font:600 14px/1 inherit;color:#22302e;cursor:pointer;box-shadow:0 1px 3px rgba(30,60,58,.12);transition:border-color .15s,box-shadow .15s,background-color .15s}
+.k12-card .k12-row .k12-go{background:#a2553e;border-color:#a2553e;color:#fff}
+.k12-card .k12-row button:focus-visible{outline:2px solid #a2553e;outline-offset:2px}
+.k12-card .k12-row button:disabled{opacity:.6;cursor:default}
+`;
+    document.head.append(css);
+    const mark=()=>B.classList.toggle('k12-t',!!touch());mark();addEventListener('resize',mark);setTimeout(mark,600);
+
+    /* (2) 指板の右の欄：iPadの横で、いまの幅が前のはじめの幅（480）のままなら420に */
+    {const fix=()=>{try{const sh=document.getElementById('shell');if(!sh||sh.dataset.tab!=='finger'||__k12FgMin()!==420)return;
+        if(typeof FG!=='undefined'&&FG.w===480){FG.w=420;const v=sh.style.getPropertyValue('--fg-w');if(!v||v==='480px')sh.style.setProperty('--fg-w','420px')}}catch(e){}};
+      document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#tabFinger'))setTimeout(fix,0)},true);setTimeout(fix,900)}
+
+    /* (3) はじめの状態に戻す */
+    const ICON='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 6.2A5 5 0 1 1 3 9.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M2.4 2.6v3.9h3.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    // 消さないもの：読み込んだ音源の設定・一度だけの移しかえの印
+    const KEEP=new Set(['harmoscope-sf-bank','harmoscope-sf-name','harmoscope-sf-strings','harmoscope-sound','harmoscope-hjust-default-v1']);
+    const SOUND=new Set(['violin-intonation-lab:shared-settings:v1','harmoscope-drone-instrument','harmoscope-voice-set','harmoscope-vib-set','violinLabTheme']);
+    const MINE=k=>k==='violinLabSavedChords'||k==='harmoscope-melodic-adj'||k.startsWith('harmoscope-finger-string-lengths');
+    const SCORE=new Set(['harmoscope-noauto','harmoscope-own-part']);
+    const ours=k=>/^(harmoscope|violinLab|violin-intonation-lab|hsK)/.test(k);
+    const clearDb=name=>new Promise(res=>{let done=false;const end=()=>{if(!done){done=true;res()}};setTimeout(end,2500);
+      try{const r=indexedDB.open(name);
+        r.onupgradeneeded=()=>{try{r.transaction.abort()}catch(e){}}; // ない入れ物は作らない
+        r.onerror=e=>{try{e.preventDefault()}catch(_){}end()};r.onblocked=end;
+        r.onsuccess=()=>{const db=r.result;const st=[...db.objectStoreNames];if(!st.length){db.close();end();return}
+          try{const tx=db.transaction(st,'readwrite');for(const s of st)tx.objectStore(s).clear();tx.oncomplete=()=>{db.close();end()};tx.onerror=tx.onabort=()=>{db.close();end()}}catch(e){db.close();end()}};
+      }catch(e){end()}});
+    async function doReset(opt){
+      const ls=[];try{for(let i=0;i<localStorage.length;i++)ls.push(localStorage.key(i))}catch(e){}
+      for(const k of ls){if(!k||!ours(k)||KEEP.has(k))continue;
+        if(SOUND.has(k)&&!opt.sound)continue;if(MINE(k)&&!opt.mine)continue;if(SCORE.has(k)&&!opt.score)continue;
+        try{localStorage.removeItem(k)}catch(e){}}
+      try{sessionStorage.clear()}catch(e){}
+      const dbs=['harmoscope-session'];if(opt.score)dbs.push('harmoscope-scores','harmoscope-marks');
+      await Promise.all(dbs.map(clearDb));
+      // 読み直すまでに、開いているページが状態を書き戻さないようにする
+      try{const s0=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(ours(String(k))&&!KEEP.has(String(k)))return;return s0.call(this,k,v)}}catch(e){}
+      try{for(const m of ['put','add'])IDBObjectStore.prototype[m]=function(){throw new DOMException('reset','AbortError')}}catch(e){}
+      window.__k12Reset=opt;
+      location.reload();
+    }
+    window.__k12DoReset=doReset;
+    let dlg=null;
+    function openCard(){
+      if(!dlg){dlg=document.createElement('dialog');dlg.className='k12-dlg';dlg.setAttribute('aria-labelledby','k12Title');
+        dlg.innerHTML=`<form method="dialog" class="k12-card"><h3 id="k12Title">はじめの状態に戻す</h3><p class="k12-lead">アプリを初めて開いたときと同じ画面にして、読み込み直します。</p>
+<div class="k12-grp"><b>いつも戻すもの</b><small>開いているタブ・選んでいる調や和音・欄の幅や開け閉め・表示の切り替え・ミキサーと残響</small></div>
+<div class="k12-grp"><b>チェックしたものも消す</b>
+<label><input type="checkbox" name="sound"><span>共通の設定（楽器・音律・音色・A4・テーマ）と「既定に保存」した設定<br><small>消すと、音律は和声に従う純正律、A4は440Hzに戻ります</small></span></label>
+<label><input type="checkbox" name="mine"><span>自分で保存したもの<br><small>保存した和音・弦の長さ・ずらし方の調整</small></span></label>
+<label><input type="checkbox" name="score"><span>スコア<br><small>取り込んだ楽譜と、書いた和声・付けた演奏スタンプ</small></span></label>
+</div><p class="k12-keep">ネットなしで開くための保存と、読み込んだ音源は消しません。</p>
+<div class="k12-row"><button type="button" class="k12-no">やめる</button><button type="button" class="k12-go">戻す</button></div></form>`;
+        document.body.append(dlg);
+        dlg.querySelector('.k12-no').addEventListener('click',()=>dlg.close());
+        dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+        dlg.querySelector('.k12-go').addEventListener('click',e=>{const f=dlg.querySelector('form');e.currentTarget.disabled=true;e.currentTarget.textContent='戻しています…';
+          doReset({sound:f.sound.checked,mine:f.mine.checked,score:f.score.checked})});
+      }
+      for(const c of dlg.querySelectorAll('input'))c.checked=false;
+      const go=dlg.querySelector('.k12-go');go.disabled=false;go.textContent='戻す';
+      dlg.showModal();dlg.querySelector('.k12-no').focus();
+    }
+    window.__k12OpenCard=openCard;
+    const put=()=>{const x=document.getElementById('helpClose');if(!x||x.parentElement.querySelector('.k12-rs'))return;
+      const b=document.createElement('button');b.type='button';b.className='k12-rs';b.innerHTML=ICON+'<span>はじめ<span class="k12-l2">の状態</span>に戻す</span>';
+      b.setAttribute('aria-label','はじめの状態に戻す');b.addEventListener('click',openCard);x.before(b)};
+    put();setTimeout(put,800);
+  })();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
@@ -33599,8 +33811,8 @@ const fgTopName=()=>{const o=fgOpen()[0],m=Math.round(o[2]+12*Math.log2(1/(1-0.8
   // ======== the right pane's width: 360 px at first; drag like the score tab (to 360 px, then fold) ========
   // 改37: own width with the drone and chord tabs' rules: 480 px at every start, 480 px – 60 % of the window,
   // double click = clamp(480px, 33.4vw, 620px); no fold; not remembered over a restart (the other tabs start narrow too)
-  FG.fold=false;FG.w=480;
-  const fgClampW=w=>Math.round(Math.max(480,Math.min(innerWidth*.6,w)));
+  FG.fold=false;FG.w=window.__k12FgMin?__k12FgMin():480;
+  const fgClampW=w=>Math.round(Math.max(window.__k12FgMin?__k12FgMin():480,Math.min(innerWidth*.6,w)));
   function fgApplyWidth(){stageShell.style.setProperty('--fg-w',fgClampW(FG.w)+'px');stageShell.classList.remove('fg-fold')}
   addEventListener('resize',()=>{if(stageShell.dataset.tab==='finger')fgApplyWidth()});
   stageResizer.addEventListener('pointerdown',e=>{
@@ -33611,7 +33823,7 @@ const fgTopName=()=>{const o=fgOpen()[0],m=Math.round(o[2]+12*Math.log2(1/(1-0.8
     const end=()=>{stageResizer.removeEventListener('pointermove',move);stageResizer.removeEventListener('pointerup',end);stageResizer.removeEventListener('pointercancel',end);stageResizer.classList.remove('is-drag')};
     stageResizer.addEventListener('pointermove',move);stageResizer.addEventListener('pointerup',end);stageResizer.addEventListener('pointercancel',end);
   },true);
-  stageResizer.addEventListener('dblclick',e=>{if(stageShell.dataset.tab!=='finger')return;e.stopImmediatePropagation();FG.w=Math.min(620,Math.max(480,innerWidth*.334));fgApplyWidth()},true);
+  stageResizer.addEventListener('dblclick',e=>{if(stageShell.dataset.tab!=='finger')return;e.stopImmediatePropagation();FG.w=Math.min(620,Math.max(window.__k12FgMin?__k12FgMin():480,innerWidth*.334));fgApplyWidth()},true);
   stageResizer.addEventListener('keydown',e=>{if(stageShell.dataset.tab!=='finger'||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;e.preventDefault();e.stopImmediatePropagation();
     FG.w=fgClampW((stageEl?stageEl.offsetWidth:FG.w)+(e.key==='ArrowLeft'?20:-20));fgApplyWidth()},true);
   function fgSaveW(){try{localStorage.setItem(FG_W_KEY,String(Math.round(FG.w)));localStorage.setItem(FG_FOLD_KEY,FG.fold?'1':'0')}catch(e){}}
