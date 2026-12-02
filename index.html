@@ -8601,7 +8601,7 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     scoreEl('svFocus').addEventListener('click',()=>setScoreFocus(!document.body.classList.contains('score-focus')));
     scoreEl('svLyrics').addEventListener('click',()=>{scoreEl('sv').classList.toggle('sv-show-lyrics');renderLyricsButton()});
     scoreEl('scoreHowtoBtn').addEventListener('click',()=>setScoreHowto(scoreEl('scoreHowto').hidden,true));
-    {let v=null;try{v=localStorage.getItem(HOWTO_KEY)}catch(e){}setScoreHowto(v!=='closed',false);if(v===null)try{localStorage.setItem(HOWTO_KEY,'closed')}catch(e){}}
+    {let v=null;try{v=localStorage.getItem(HOWTO_KEY)}catch(e){}setScoreHowto(document.body.classList.contains('k6-touch')?v==='open':v!=='closed',false);if(v===null)try{localStorage.setItem(HOWTO_KEY,'closed')}catch(e){}}
     scoreEl('scoreFocusPrev').addEventListener('click',()=>scoreEl('scorePrev').click());scoreEl('scoreFocusNext').addEventListener('click',()=>scoreEl('scoreNext').click());
     wireScoreFloat();wireScoreOpen();
     let fitT=0;addEventListener('resize',()=>{if(!SV.fit||Math.abs(scoreEl('svScroll').clientWidth-SV.fitW)>12)return;clearTimeout(fitT);fitT=setTimeout(()=>{if(SV.fit&&(Math.abs(svAvailH()-SV.fitH)>12||Math.abs(scoreEl('svScroll').clientWidth-SV.fitW)>12))svFitPage()},500)});
@@ -17709,7 +17709,8 @@ var K217={};
          一覧は指向け：楽器は4つ並び、A4は −／＋、音律と音色は端末の選ぶ画面、テーマは色の丸、押せる所は高さ44px。後ろを少し暗くし、外か×で閉じる。
          このときロゴを約88%にして、タブとの間を空ける。
      (4) ↶↷ と ？ の記号を大きくする（↶↷ 22px、？ 20px）。
-     どちらの形にするかは、1行の形を実際に並べてみて、はみ出すかで決める（文字の幅が端末で違っても崩れないように）。 */
+     どちらの形にするかは、1行の形を実際に並べてみて、はみ出すかで決める（文字の幅が端末で違っても崩れないように）。
+     v149 改22：(2) の1行の形はやめ、指の端末では幅によらず (3) の「共通の設定」ボタンの形にする（下の k225-row の決まりは使われない）。 */
   (()=>{
     const touch=(()=>{try{return matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''))}catch(e){return false}})();
     if(!touch)return;
@@ -17879,11 +17880,10 @@ body.k225-open #k225SetPanel{display:block}
       if(gone())return;pend=false;
       if(B.classList.contains('bar-compact')){B.classList.remove('k225-row','k225-menu','k225-nologo');close();if(help)help.textContent=helpText;await frame();if(gone())return;tabHeight();return}
       if(help){help.textContent='？';help.setAttribute('aria-label','使い方')}
-      B.classList.remove('k225-menu','k225-nologo');B.classList.add('k225-row');refit();await frame();if(gone())return;
-      if(overflow()){
-        B.classList.remove('k225-row');B.classList.add('k225-menu');await frame();if(gone())return;
-        if(overflow()){B.classList.add('k225-nologo');await frame();if(gone())return}
-      }else close();
+      // v149 改22：幅によらず「共通の設定」ボタンの形にする（改16で「既定」が「初期値」になり、iPadの横でも1行に5px収まらずこの形になっていた。私の了承でこの形に固定）。
+      // 1行の形（k225-row）はもう試さない。収まらないときにロゴの字を消す判定だけ残す
+      B.classList.remove('k225-row','k225-nologo');B.classList.add('k225-menu');refit();await frame();if(gone())return;
+      if(overflow()){B.classList.add('k225-nologo');await frame();if(gone())return}
       tabHeight();paintBtn();if(B.classList.contains('k225-open'))place();
     }
     let q=0;addEventListener('resize',()=>{if(busy)return;clearTimeout(q);q=setTimeout(decide,120)});
@@ -17898,7 +17898,7 @@ body.k225-open #k225SetPanel{display:block}
    版を上げるときは、下の HARMOSCOPE_VERSION の1行だけを書き換える。
    (1) 使い方（？）の見出しの右に版の札（PC・iPadの横・縦すべて）。
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
-var HARMOSCOPE_VERSION='v149 改20';
+var HARMOSCOPE_VERSION='v149 改23';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -19651,6 +19651,94 @@ body.k6-touch .u15-fold{display:none!important}
       rz.addEventListener('pointermove',move);rz.addEventListener('pointerup',fin);rz.addEventListener('pointercancel',fin);
     },true);
     addEventListener('blur',()=>{if(d){const x=d;d=null;if(x.raf)cancelAnimationFrame(x.raf);unfloat()}});
+  })();
+  // ===================== v149 改21: 開いたときの設定の窓の中の選択欄は、一覧を窓の中に出す =====================
+  // The app's own list (.mini-list) is appended to <body>, which sits under a modal <dialog> (top layer).
+  // When it opens while a modal dialog is open and its select is inside that dialog, move it into the dialog.
+  (()=>{
+    new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){
+      if(!(n.nodeType===1&&n.classList.contains('mini-list')&&n.parentNode===document.body))continue;
+      const a=document.activeElement,d=[...document.querySelectorAll('dialog[open]')].find(x=>x.matches(':modal'));if(!d)continue;
+      const f=a===n;d.append(n);if(f)n.focus({preventScroll:true});
+    }}).observe(document.body,{childList:true});
+  })();
+  /* v149 改23：iPad実機4回目の④ スコアの全画面と譜面まわりの形（指の端末だけ。PCは変えない）
+     (1) スコアの帯（曲を再生など）を低く：ボタン32→28px、2行で92→74px、全画面の横は52→41px。字は13pxのまま。
+     (2) 全画面の下の欄を低く：和声の行40→32px、機能和声の流れ34→26px、楽器の行28→24px・字11.5px（ミュート／ソロは20pxのまま）、下の帯52→40px。
+     (3) 全画面の縦（幅999px以下）：和声の行を1行に（字11px・すき間をつめる。文言は変えない）。入らない幅では折り返す。
+     (4) ふだんの画面：見出し「スコアから和音を選ぶ」の帯の右に「別のスコアを開く」「保存したスコア」「このスコアを保存」「MusicXMLの準備のしかた」を重ねる
+         （ボタン26px・字12px、「保存したスコア」は22px・字11px）。曲名は16pxで1行にし、上の空きをつめる。「楽譜／和声の流れ」の行の上下もつめる。
+     (5) ふだんの楽器の行 28→24px・字12px。
+     (6) 譜面の下の「選び方」の中身を指の文（6行）に。はじめは閉じる（開け閉めの初期値は元の場所 HOWTO_KEY の所で分けた）。 */
+  (()=>{
+    const B=document.body;
+    if(!B.classList.contains('k6-touch'))return;
+    B.classList.add('k23-t');
+    const css=document.createElement('style');css.id='k149k23-style';
+    css.textContent=`
+/* (1) スコアの帯 */
+body.k23-t #sv .sv-bar{padding:5px 7px!important;gap:5px 2px!important}
+body.k23-t #sv .sv-bar .pb-play,body.k23-t #sv .sv-bar .sv-seg button,body.k23-t #sv .sv-bar .sv-seg>span,body.k23-t #sv .sv-bar .sv-tg,body.k23-t #sv .sv-bar .u16-tempo,body.k23-t #sv .sv-bar .k228-seg button{height:28px!important;min-height:0!important}
+body.k23-t #sv .sv-bar .sv-seg{height:30px!important}
+body.k23-t #sv .sv-bar .sv-transport,body.k23-t #sv .sv-bar .k228-row,body.k23-t #sv .sv-bar .k228-seg{height:28px!important}
+body.k23-t #sv .sv-bar .k228-seg button{font-size:12.5px!important;min-width:54px!important;padding:0 10px!important}
+/* (2) 全画面の下の欄 */
+body.k23-t.score-focus .hr-bar{margin-top:4px!important;padding:3px 8px!important;gap:4px!important;flex-wrap:nowrap!important;align-items:center}
+body.k23-t.score-focus .hr-bar .hr-b,body.k23-t.score-focus .hr-bar select,body.k23-t.score-focus .hr-bar #hrLow,body.k23-t.score-focus .hr-bar .hr-bar-h{height:24px!important;min-height:0!important;font-size:11.5px!important}
+body.k23-t.score-focus .hr-bar .hr-b{padding:0 8px!important}
+body.k23-t.score-focus .hr-bar .hr-bar-go{gap:4px!important;flex:none}
+body.k23-t.score-focus .hr-bar .hr-bar-v{flex-wrap:nowrap!important;gap:5px!important;min-width:0;flex:0 1 auto;height:24px}
+body.k23-t.score-focus .hr-bar .hr-fn{height:24px!important;font-size:11.5px!important;white-space:nowrap}
+body.k23-t.score-focus .hr-bar .hr-fn *{font-size:11.5px!important}
+body.k23-t.score-focus .hr-bar #hrLow{margin-left:auto!important;flex:none;position:static!important}
+body.k23-t.score-focus .hr-bar .hr-bar-h,body.k23-t.score-focus .hr-bar .hr-bar-k{white-space:nowrap;flex:none}
+body.k23-t.score-focus #hrFlow{margin-top:3px!important;padding:2px 8px!important}
+body.k23-t.score-focus #hrFlow .u8f-h{font-size:11.5px!important;min-height:20px;height:20px}
+body.k23-t.score-focus #scoreParts{margin-top:4px!important;gap:8px!important}
+body.k23-t.score-focus #scoreParts .v139-ch{font-size:11.5px!important;padding:1px 6px 2px!important;height:auto!important}
+body.k23-t.score-focus #scoreParts .score-row{min-height:0!important;height:24px!important;font-size:11.5px!important}
+body.k23-t.score-focus #scoreParts .score-row .score-part,body.k23-t.score-focus #scoreParts .score-row .score-part *{font-size:11.5px!important}
+body.k23-t.score-focus #scoreParts .score-row .score-notes{font-size:11px!important}
+body.k23-t.score-focus #scoreFocusBar{margin-top:4px!important;padding:4px 8px!important}
+body.k23-t.score-focus #scoreFocusBar .button{height:30px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;font-size:12.5px!important}
+body.k23-t.score-focus #scoreFocusBar .sv-seg button{height:28px!important}
+body.k23-t.score-focus #scoreFocusBar b{font-size:12.5px!important}
+/* (3) 全画面の縦：和声の行を1行に */
+@media (max-width:999px){
+body.k23-t.score-focus .hr-bar{flex-wrap:wrap!important;gap:3px!important;row-gap:3px!important}
+body.k23-t.score-focus .hr-bar .hr-bar-h{order:1;padding-left:5px!important;padding-right:5px!important}
+body.k23-t.score-focus .hr-bar .hr-bar-go{order:2;gap:3px!important}
+body.k23-t.score-focus .hr-bar .hr-bar-v{order:3;gap:3px!important;padding-left:0!important}
+body.k23-t.score-focus .hr-bar #hrLow{order:5;padding:0 6px!important}
+body.k23-t.score-focus .hr-bar .hr-b{padding:0 5px!important}
+body.k23-t.score-focus .hr-bar #hrStyleSel{min-width:0!important;width:auto!important;padding-left:5px!important;padding-right:20px!important}
+html body.k23-t.score-focus .hr-bar .hr-b,html body.k23-t.score-focus .hr-bar select,html body.k23-t.score-focus .hr-bar #hrLow,html body.k23-t.score-focus .hr-bar .hr-bar-h,html body.k23-t.score-focus .hr-bar .hr-fn,html body.k23-t.score-focus .hr-bar .hr-fn *,html body.k23-t.score-focus .hr-bar .hr-bar-k{font-size:11px!important}
+}
+/* (4) 見出しの帯の右にボタン、曲名を1行に */
+body.k23-t:not(.score-focus) #scoreView{position:relative}
+body.k23-t:not(.score-focus) #scoreView>h2{white-space:nowrap;overflow:hidden}
+body.k23-t:not(.score-focus) #scoreView>.score-toolbar{position:absolute;top:3px;right:14px;height:38px;margin:0!important;padding:0!important;display:flex;flex-wrap:nowrap!important;align-items:center;gap:6px;max-width:calc(100% - 190px);z-index:1}
+body.k23-t:not(.score-focus) #scoreView>.score-toolbar[hidden]{display:none}
+body.k23-t #scoreView>.score-toolbar .grow{display:none!important}
+body.k23-t #scoreView>.score-toolbar .button{height:26px!important;min-height:0!important;padding:0 9px!important;font-size:12px!important;white-space:nowrap}
+body.k23-t #scoreView>.score-toolbar #scoreStoredBtn{height:22px!important;padding:0 7px!important;font-size:11px!important}
+body.k23-t #scoreView>.score-toolbar .info-pill{height:26px!important;min-height:0!important;font-size:12px!important;white-space:nowrap;margin-left:4px}
+body.k23-t #k167Strip{padding:6px 0 4px!important;height:auto!important}
+body.k23-t:not(.score-focus) .score-block-b{padding-top:6px!important}
+body.k23-t:not(.score-focus) .score-block-b>.score-file{display:flex!important;align-items:baseline!important;gap:10px;flex-wrap:nowrap!important;margin:1px 0 6px!important;padding:0 0 3px!important;min-height:0!important}
+body.k23-t:not(.score-focus) .score-block-b>.score-file b{flex:0 1 auto!important;font-size:16px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:30%}
+body.k23-t:not(.score-focus) .score-block-b>.score-file small{flex:0 1 auto;margin-left:auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* (5) ふだんの楽器の行 */
+body.k23-t:not(.score-focus) #scoreParts .v139-ch{font-size:12px!important;padding:2px 6px 2px!important}
+body.k23-t:not(.score-focus) #scoreParts .score-row{min-height:0!important;height:24px!important}
+body.k23-t:not(.score-focus) #scoreParts .score-row .score-part,body.k23-t:not(.score-focus) #scoreParts .score-row .score-part *{font-size:12px!important}
+body.k23-t:not(.score-focus) #scoreParts .score-row .score-notes{font-size:11px!important}
+/* (6) 選び方 */
+body.k23-t .score-howto li{padding:3px 0!important}
+`;
+    document.head.append(css);
+    const u=document.getElementById('scoreHowto');
+    if(u)u.innerHTML='<li><b>軽く押す</b>譜面のその位置で、同時に鳴っている音をすべて選ぶ</li><li><b>「指で」を「範囲」にしてなぞる</b>囲んだ音符だけを選ぶ（同時に鳴らない音もまとめられる）</li><li><b>「＋足す」「−外す」でなぞる</b>選んだ音に足す・選んだ音から外す</li><li><b>長押し</b>一覧を出す（この和音を聴く・和声を直す・区切り・演奏スタンプなど）</li><li><b>範囲の札の「✕ 範囲を外す」</b>囲んで選んだ音を解除する</li><li><b>1本指・2本指</b>1本指で譜面を動かし、2本指で拡大・縮小する</li>';
   })();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
