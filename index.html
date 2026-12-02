@@ -2715,6 +2715,7 @@ header.appbar .button.button:not(:disabled):not(.pb-play):not(.is-on):active,hea
 <style id="k40-splash-style">
 #hsSplash{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0;padding:0;background:var(--hs-sp-bg,#f1f4f3);font-family:system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;opacity:1;transition:opacity .25s ease;touch-action:none;-webkit-user-select:none;user-select:none}
 #hsSplash.hs-sp-out{opacity:0;pointer-events:none}
+/* v149 改52：横のiPadで開いたとき、ロゴ・文字・読み込みの帯をはじめ0.6秒隠す（隠すときはすぐ、出すときは0.15秒） */
 #hsSplash:not(.hs-sp-wait) .hs-sp-mark,#hsSplash:not(.hs-sp-wait) .hs-sp-text,#hsSplash:not(.hs-sp-wait) .hs-sp-bar{transition:opacity .15s ease}
 #hsSplash.hs-sp-wait .hs-sp-mark,#hsSplash.hs-sp-wait .hs-sp-text,#hsSplash.hs-sp-wait .hs-sp-bar{opacity:0}
 #hsSplash .hs-sp-mark{display:block;width:92px;height:92px;max-width:none;margin:0 0 14px}
@@ -2741,11 +2742,10 @@ header.appbar .button.button:not(:disabled):not(.pb-play):not(.is-on):active,hea
 <script>
 /* v149 改40：起動画面の色を、開くときのテーマに合わせる（起動時の設定でテーマを決めていればそれ、なければ最後に使ったテーマ）。
    準備ができたら（load のあと少し待って）薄く消す。出してから最低0.8秒は出す。
-   v149 改43（試作2）：iPadを横にして開くと、起動の途中の一瞬だけページ全体が左上を起点に約1.43倍で映り、ロゴが大きく右下にずれていた。
-   描き始めにページの倍率（visualViewport.scale）が1でなければ、1になって窓の幅と高さが落ち着くまでロゴを出さず（地の色だけ）、そろったら0.15秒で出す。
-   （本体のプログラムを読んでいる間は画面の更新の合図が来ないので、はじめから1なら待たずにすぐ出す）
-   そろわないまま0.7秒たったら出す。ロゴを出してから最低0.5秒は出す。
-   確かめるため、版の番号の横に、ロゴを出すまでに見た倍率と幅を一時的に出す（次の版で消す）。 */
+   v149 改52：iPadを横にして開くと、起動の途中の約0.4秒、ページの最初の1コマが左上を起点に約1.43倍で止まって映り、ロゴが大きく右下にずれていた
+   （iPadの録画で確認：その間は画面が更新されず、ページの中の倍率と幅はずっと1・1194×802のまま。ページの外での映し方で、ページからは見分けられない）。
+   そこで、指で触れる画面を横にして開いたときは、最初の1コマにロゴを入れず（地の色だけ）、画面の更新が戻ったら（次の画面の合図、遅くとも0.6秒）ロゴを0.15秒で出す。
+   縦・PCは今まで通りすぐ出す。ロゴを出してから最低0.5秒は出す。 */
 (function(){
   var sp=document.getElementById('hsSplash');if(!sp)return;
   var T=['standard','green','navy','crimson','walnut','ebony','white','italy','berlin'],t=null;
@@ -2756,18 +2756,13 @@ header.appbar .button.button:not(:disabled):not(.pb-play):not(.is-on):active,hea
   var t0=P(),done=false,shownAt=null,loaded=false;
   var hide=function(){if(done)return;done=true;sp.classList.add('hs-sp-out');setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp)},320)};
   window.__k40HideSplash=hide;
-  var tryHide=function(){if(done||!loaded)return;var w=Math.max(800-(P()-t0),shownAt===null?0:500-(P()-shownAt),80);setTimeout(function(){if(shownAt!==null||P()-t0>1500)hide();else tryHide()},w)};
-  // ---- 試作2：横で開いたときは、はじめの0.6秒は地の色だけにして、ロゴは後から出す ----
-  var land=innerWidth>innerHeight;
-  var log=[];var mark=function(n){log.push(n+' '+Math.round(P()-t0))};
-  var show=function(why){if(shownAt!==null)return;shownAt=P();sp.classList.remove('hs-sp-wait');sp.setAttribute('data-k43',why+' '+Math.round(shownAt-t0)+'ms');mark('ロゴ');tryHide()};
-  if(land){sp.classList.add('hs-sp-wait');setTimeout(function(){show('横0.6秒')},600)}else show('縦すぐ');
-  // 確かめ用：左上に、起動からの時間（ミリ秒）とできごとを出す。ページが左上を起点に大きく映っても見える位置。
-  var tm=document.createElement('div');tm.style.cssText='position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top,0px));font:13px/1.35 monospace;color:#b0413e;text-align:left;white-space:pre;z-index:2';sp.appendChild(tm);
-  var fr=0;var tick=function(){if(done)return;fr++;tm.textContent=Math.round(P()-t0)+'ms 画面'+fr+'回 '+(land?'横':'縦')+' '+innerWidth+'×'+innerHeight+(window.visualViewport?' ×'+Math.round(visualViewport.scale*100)/100:'')+'\n'+log.join('  ');requestAnimationFrame(tick)};requestAnimationFrame(tick);
-  ['resize','orientationchange','pageshow','focus','visibilitychange','DOMContentLoaded'].forEach(function(n){(n==='visibilitychange'||n==='DOMContentLoaded'?document:window).addEventListener(n,function(){mark(n==='visibilitychange'?'見え方:'+document.visibilityState:n)})});
-  if(window.visualViewport)visualViewport.addEventListener('resize',function(){mark('vv'+Math.round(visualViewport.scale*100)/100)});
-  addEventListener('load',function(){mark('load')});
+  var tryHide=function(){if(done||!loaded)return;var n=P();
+    if(shownAt===null){if(n-t0>1500)hide();else setTimeout(tryHide,50);return}
+    var w=Math.max(800-(n-t0),500-(n-shownAt));if(w<=0)hide();else setTimeout(tryHide,w)};
+  var show=function(){if(shownAt!==null)return;shownAt=P();sp.classList.remove('hs-sp-wait');tryHide()};
+  var touch=(navigator.maxTouchPoints||0)>0;
+  // 最初の1コマを描いたあと、次に画面を描く合図（iPadでは画面の更新が戻る約0.55秒後に来る）でロゴを出す。合図が来なくても0.6秒で出す。
+  if(touch&&innerWidth>innerHeight){sp.classList.add('hs-sp-wait');setTimeout(show,600);requestAnimationFrame(function(){requestAnimationFrame(show)})}else show();
   addEventListener('load',function(){loaded=true;tryHide()});
   setTimeout(hide,20000); // 何かで load が来なくても残らない
 })();
@@ -15582,7 +15577,7 @@ document.head.appendChild(st);
 .k167-more{display:block;width:100%;text-align:left;border:0;background:rgba(255,255,255,.5);border-radius:10px;padding:8px 12px;margin:0 0 10px;font:600 12.5px "Noto Sans JP",sans-serif;color:#6b7280;cursor:pointer;transition:background .12s,color .12s,box-shadow .12s}
 .k167-more:hover{background:rgba(255,255,255,.9);color:#1f3b3a;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .k167-more:focus-visible{outline:2px solid #0f766e;outline-offset:2px}
-#scoreStageBody.k167-flow:not(.k167-all) > :not(.score-sticky):not(.k167-keep):not(.k167-more){display:none!important}
+#scoreStageBody.k167-flow:not(.k167-all) > :not(.score-sticky):not(.k167-keep):not(.k167-more):not(.k38-sp){display:none!important}
 #scoreStageBody.k167-flow > .score-usecard{display:none!important}
 `;
     document.head.appendChild(st);
@@ -17963,7 +17958,7 @@ body.k225-open #k225SetPanel{display:block}
    版を上げるときは、下の HARMOSCOPE_VERSION の1行だけを書き換える。
    (1) 使い方（？）の見出しの右に版の札（PC・iPadの横・縦すべて）。
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
-var HARMOSCOPE_VERSION='v149 改42（起動画面の試作2）';
+var HARMOSCOPE_VERSION='v149 改52';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -20155,7 +20150,7 @@ body.k6-touch .drone-table tbody tr>td:last-child{text-align:center!important}
       const h=el.getBoundingClientRect().height;setVar(sp,'height',r1(h))}
     function elFit(sp){const el=sp.__k38el;if(!el||!el.isConnected)return;
       if(!vis(sp))return;
-      const r=sp.getBoundingClientRect();setVar(el,'--k38-l',r1(r.left));setVar(el,'--k38-w',r1(r.width));
+      const r=sp.getBoundingClientRect();setVar(el,'--k38-l',r1(r.left+(window.scrollX||0)));setVar(el,'--k38-w',r1(r.width));
       if(el.classList.contains('score-sticky')){const st=el.closest('#shell>.stage');if(st){const q=st.getBoundingClientRect();setVar(el,'--k38-t',r1(q.top+st.clientTop))}}}
     function margins(el){el.classList.remove('k38-pin');const cs=getComputedStyle(el);
       const m=[cs.marginTop,cs.marginRight,cs.marginBottom,cs.marginLeft,cs.gridRow,cs.gridColumn];el.classList.add('k38-pin');return m}
@@ -20187,7 +20182,7 @@ body.k6-touch .drone-table tbody tr>td:last-child{text-align:center!important}
       const cs=getComputedStyle(sh),cols=cs.gridTemplateColumns.split(' ').map(parseFloat);
       const ok=cols.length===3&&cols.every(x=>x>=0)&&st&&getComputedStyle(st).display!=='none';
       sh.classList.toggle('k38-3',!!ok);
-      if(ok){const r=sh.getBoundingClientRect(),g=parseFloat(cs.columnGap)||0,x0=r.left+(parseFloat(cs.borderLeftWidth)||0)+(parseFloat(cs.paddingLeft)||0);
+      if(ok){const r=sh.getBoundingClientRect(),g=parseFloat(cs.columnGap)||0,x0=r.left+(window.scrollX||0)+(parseFloat(cs.borderLeftWidth)||0)+(parseFloat(cs.paddingLeft)||0);
         if(rz){setVar(rz,'--k38-sx',r1(x0+cols[0]+g));setVar(rz,'--k38-sw',r1(cols[1]))}
         setVar(st,'--k38-sx',r1(x0+cols[0]+g+cols[1]+g));setVar(st,'--k38-sw',r1(cols[2]))}
       // モード切替の帯（左の領域）と、スコアの右の欄の上の固定の部分
@@ -20354,6 +20349,8 @@ body.k6-touch .drone-table tbody tr>td:last-child{text-align:center!important}
     }catch(e){}
     window.addEventListener('resize',onResize);
     window.addEventListener('orientationchange',onResize);
+    // 改47：ページの拡大を戻したとき（倍率が1に戻ったとき）に一度だけ合わせ直す。拡大している間は書き直さない
+    if(window.visualViewport){let k47z=visualViewport.scale<=1.01;visualViewport.addEventListener('resize',()=>{const z=visualViewport.scale<=1.01;if(z&&!k47z){fullQ=true;requestAnimationFrame(()=>run())}k47z=z})}
     sync(true);
   })();
   /* v149 改39：指やマウスで操作したあとは、キーボード用の見た目（:focus-visible の指定すべて）と、キーボードのときだけ出す説明カードを出さない。
@@ -20398,6 +20395,166 @@ try{const v=document.querySelector('#hsSplash .hs-sp-ver');if(v&&typeof HARMOSCO
   sync();
 }catch(e){}})();
 
+  /* v149 改44：右の欄を引いている間（改19の浮かせる引き方）、スコアの右の欄の上の固定部分（改38で画面に固定にした .score-sticky）が欄に付いてくるようにする。
+     改38は、空き（.k38-sp）の大きさが変わったときだけ位置を合わせ直していたので、幅が同じまま欄の位置だけが動く間（270pxのまま右へ引いてたたむとき）は、
+     固定部分が元の場所に残り、暗くなる所からはみ出して明るいまま見えていた。欄の style・class が書き換わったら（引いている間・離したとき）、すぐ合わせ直す。指の端末だけ。 */
+  (()=>{
+    if(!document.documentElement.classList.contains('k38-on'))return;
+    const st=document.querySelector('#shell>.stage');if(!st)return;
+    const px=v=>Math.round(v*100)/100+'px';
+    const put=(el,k,v)=>{if(el.style.getPropertyValue(k)!==v)el.style.setProperty(k,v)};
+    function fit(){
+      for(const el of st.querySelectorAll('.score-sticky.k38-pin')){
+        const sp=el.nextElementSibling;if(!sp||!sp.classList.contains('k38-sp')||!sp.getClientRects().length)continue;
+        const r=sp.getBoundingClientRect(),q=st.getBoundingClientRect();
+        put(el,'--k38-l',px(r.left+(window.scrollX||0)));put(el,'--k38-w',px(r.width));put(el,'--k38-t',px(q.top+st.clientTop));
+      }
+    }
+    try{new MutationObserver(fit).observe(st,{attributes:true,attributeFilter:['style','class']})}catch(e){}
+  })();
+  /* v149 改46：縦で見切れる表を左右に送れるようにする
+     (1) ドローン「ずらし方と根拠」の表（.ml-tbox）と、指板「音ごとの位置」の表（#fgTable）を、
+         「音階音とドローン音の関係」の表と同じく、左右に送れる箱にする（縦には動かさない）。
+         右端・左端の影（改11・改14・改38）と、表の左右の線（改14）は、その仕組みがそのまま付ける。
+     (2) ドローンの表は箱に枠があるので、改14の表の左右の線は付けない（線が2本になるため）。 */
+  (()=>{
+    const css=document.createElement('style');css.id='k149k46-style';
+    css.textContent=`
+.ml-tbox{overflow-x:auto!important;overflow-y:hidden!important}
+#fgTable{overflow-x:auto!important;overflow-y:hidden!important}
+.ml-tbox.k11-sx>table{border-left:0!important;border-right:0!important}
+`;
+    document.head.append(css);
+  })();
+/* v149 改48：押す所の当たり（改227）の基準をボタン自身にそろえる。
+   改227は当たりを置くボタンに .k227-rel（position:relative）を付けるが、
+   ドローン・和音の再生ボタンは「#droneStage .stage-play{position:static}」などIDの付いた指定に負けて static のままだった。
+   そのため透明な当たりの基準が右の欄全体になり、iPad縦ではピアノまで覆って、ピアノを横に送れず、触ると再生ボタンを押したことになっていた。
+   :not(#k48-none) でIDの強さを足して必ず勝たせる。inset:auto は、static のときは効いていなかった top などの指定（.stage-play の top:2px）でずれないようにするため。 */
+(()=>{const st=document.createElement('style');st.id='k48-style';
+  st.textContent='body.k227-touch .k227-rel:not(#k48-none){position:relative;inset:auto}';
+  document.head.appendChild(st)})();
+// ===================== v149 改49：スコアの全画面（指の端末）を整理する =====================
+// 楽器の欄を「機能和声の流れ」と同じ開け閉めの見出しにして横に並べる（はじめは閉じる、開け閉めはこのブラウザが覚える）。
+// 「下を隠す」で楽器の見出しも隠す。下の帯の「曲を再生」は出さない（上の帯にある）。PCは変えない。
+(function(){
+  const KEY='harmoscope-focus-inst';
+  let open=false;try{open=localStorage.getItem(KEY)==='1'}catch(e){}
+  const css=document.createElement('style');css.id='k49Css';
+  css.textContent=`
+body.k23-t.score-focus #scoreBody{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-auto-rows:auto;column-gap:8px}
+body.k23-t.score-focus #scoreBody>*:not(.score-block):not(.score-sec),body.k23-t.score-focus #scoreBody>.score-sec>*,body.k23-t.score-focus #scoreBody>.score-block>.score-block-b>*,body.k23-t.score-focus #scoreBody>.score-block>*:not(.score-block-b){grid-column:1/-1;min-width:0}
+body.k23-t.score-focus #scoreBody>.score-sec>#hrFlow.is-shut{grid-column:1}
+body.k23-t.score-focus #scoreBody:has(#hrFlow.is-shut)>.score-sec>#k49Inst{grid-column:2}
+#k49Inst{display:none}
+body.k23-t.score-focus #k49Inst{display:block;margin-top:3px!important;padding:2px 8px!important}
+body.k23-t.score-focus #k49Inst .u8f-h{font-size:11.5px!important;min-height:20px;height:20px}
+#k49Inst .k49-sub{font-weight:400;font-size:11px;color:var(--c-mute,#6b7a77);margin-left:10px}
+body.k23-t.score-focus:not(.k49-open) .score-sec-inst>.score-inst-head,body.k23-t.score-focus:not(.k49-open) #scoreParts{display:none!important}
+body.k23-t.score-focus.score-low #k49Inst,body.k23-t.score-focus.score-low .score-sec-inst>.score-inst-head,body.k23-t.score-focus.score-low #scoreParts{display:none!important}
+body.k23-t.score-focus #pbPlayFocus{display:none!important}
+`;
+  document.head.appendChild(css);
+  const chev='<svg viewBox="0 0 14 14" width="14" height="14"><path d="M5 2.5 9.5 7 5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+  let el=null,cnt=-1;
+  const relayout=()=>{setTimeout(()=>{try{svFrame()}catch(e){}},60)};
+  const count=()=>{if(!el)return;const n=document.querySelectorAll('#scoreParts .score-row').length;if(n===cnt)return;cnt=n;el.querySelector('.k49-n').textContent=n?'（'+n+'）':''};
+  const sync=()=>{
+    document.body.classList.toggle('k49-open',open);
+    if(el){const b=el.querySelector('.u8f-t');b.setAttribute('aria-expanded',String(open));el.classList.toggle('is-shut',!open);
+      b.title=open?'楽器の欄をたたみます':'楽器ごとの鳴っている音・ミュート・ソロの欄を開きます'}
+    // 「下を隠す」の説明：指の端末の全画面では楽器も隠す
+    const t=document.body.classList.contains('k23-t');
+    const s=document.querySelector('#u10LowBar>span');if(s)s.textContent=t?'和声・機能和声の流れ・楽器・再生の欄を隠しています':'和声・機能和声の流れ・再生の欄を隠しています';
+    const lb=document.getElementById('hrLow');if(lb){const m=t?'下の欄（和声・機能和声の流れ・楽器・再生）を隠して、楽譜を下の端まで広げます':'下の欄（和声・機能和声の流れ・再生）を隠して、楽譜を下の端まで広げます';if(lb.dataset.tip!==undefined&&lb.dataset.tip!==m)lb.dataset.tip=m;if(lb.title&&lb.title!==m)lb.title=m}
+    const lbb=document.querySelector('#u10LowBar button');if(lbb&&t){const m='隠した下の欄（和声・機能和声の流れ・楽器・再生）を、もう一度出します';if(lbb.title&&lbb.title!==m)lbb.title=m;if(lbb.dataset.tip!==undefined&&lbb.dataset.tip!==m)lbb.dataset.tip=m}
+    count();
+  };
+  const make=()=>{
+    if(el&&el.isConnected)return true;
+    const sec=document.querySelector('#scoreBody .score-sec-inst');if(!sec)return false;
+    el=document.createElement('div');el.id='k49Inst';el.className='hr-flow is-shut';el.setAttribute('role','group');el.setAttribute('aria-label','楽器');
+    el.innerHTML='<div class="u8f-h"><button type="button" class="u8f-t" aria-expanded="false"><i class="u9-chev" aria-hidden="true">'+chev+'</i>楽器<span class="k49-n"></span><span class="k49-sub">鳴っている音・ミュート・ソロ</span></button></div>';
+    sec.prepend(el);cnt=-1;
+    el.querySelector('.u8f-t').addEventListener('click',()=>{open=!open;try{localStorage.setItem(KEY,open?'1':'0')}catch(e){}sync();relayout()});
+    const p=document.getElementById('scoreParts');if(p){let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;count()})}).observe(p,{childList:true,subtree:true})}
+    sync();return true;
+  };
+  const start=()=>{try{make();sync()}catch(e){console.error('改49',e)}};
+  setTimeout(start,0);
+  // 全画面に入る・出る、下を隠す、指の端末になるたびに合わせる
+  let last='';new MutationObserver(()=>{const b=document.body.classList;const k=[b.contains('score-focus'),b.contains('score-low'),b.contains('k23-t')].join();if(k===last)return;last=k;try{make();sync()}catch(e){console.error('改49',e)}}).observe(document.body,{attributes:true,attributeFilter:['class']});
+})();
+/* v149 改50：いろいろなiPadの大きさ（2026-12-02 内藤さん「おすすめでよい」）。
+     (1) 窓の幅が744〜833（iPad mini の縦など）のときは、ページを幅834（iPad Pro 11 の縦）で組み立てて、画面に合わせて縮めて見せる。
+         幅800未満の1列の形（PCの狭い窓用）にならないようにするため。指で操作する端末だけ（PCのブラウザは表示の幅の指定を使わない）。
+         窓の本当の幅は visualViewport の幅×倍率で測る（ページを縮めている間も、2本指で拡大している間も同じ値になる）。
+     (2) スコアの楽器の欄：1列の幅が、楽器名と音量（🔈65%など）を全部出すのに足りないときは、列の数を減らす（足りれば今のまま）。
+     (3) 幅800未満で、改38で画面に固定したモード切替の帯（指板の「曲の和音から／調から／自分でつくる」など）が、
+         上の帯の下（top:0）に隠れていたのを、上の帯のすぐ下に置く。 */
+  (()=>{
+    const B=document.body,DE=document.documentElement;
+    const touch=B.classList.contains('k6-touch');
+    // ---- (1) 幅744〜833は幅834で組み立てて縮める ----
+    const MIN=744,BASE=834;
+    const meta=document.querySelector('meta[name="viewport"]');
+    const DEF=meta?meta.getAttribute('content'):'width=device-width,initial-scale=1';
+    const FIT='width='+BASE;
+    const realW=()=>{const v=window.visualViewport;return v?v.width*v.scale:innerWidth};
+    let cur=DEF;
+    function fit(){if(!touch||!meta)return;
+      const w=Math.round(realW());if(!(w>0))return;
+      const want=(w>=MIN&&w<BASE)?FIT:DEF;
+      if(want===cur)return;cur=want;meta.setAttribute('content',want);DE.classList.toggle('k50-fit',want===FIT)}
+    window.__k50Fit=fit;
+    fit();
+    addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,60));
+    if(window.visualViewport)visualViewport.addEventListener('resize',fit);
+
+    // ---- (2)(3) の見た目 ----
+    const css=document.createElement('style');css.id='k149k50-style';
+    css.textContent=
+      '#scoreParts.k50-c{grid-template-columns:repeat(var(--k50-n),minmax(0,1fr))!important}'+
+      '@media(max-width:799px){html.k38-on #shell .mode-strip.k38-pin{top:var(--k50-bh,52px)!important}}'+
+      // 縮めて見せている間、画面に固定した帯が端数で1px はみ出して横に動くのを防ぐ（810×1080で見つけた）
+      'html.k50-fit .appbar,html.k50-fit #shell .k38-pin{max-width:'+BASE+'px!important}';
+    document.head.append(css);
+
+    // ---- (3) 上の帯の高さ ----
+    const bar=document.querySelector('.appbar');
+    const setBh=()=>{if(!bar)return;const h=Math.round(bar.getBoundingClientRect().height*100)/100+'px';if(DE.style.getPropertyValue('--k50-bh')!==h)DE.style.setProperty('--k50-bh',h)};
+    try{if(bar)new ResizeObserver(setBh).observe(bar)}catch(e){}
+    setBh();
+
+    // ---- (2) 楽器の欄の列の数 ----
+    let lastW=-1,q=0;
+    function cols(){q=0;const e=document.getElementById('scoreParts');if(!e||!e.getClientRects().length)return;
+      // 列のもとの数：いったん改50の指定を外して、もとの並びの列の数を読む（同じコマの中なので画面には出ない）
+      let had=e.classList.contains('k50-c');if(had){e.classList.remove('k50-c');had=false}
+      const cs=getComputedStyle(e);const g=parseFloat(cs.columnGap)||0;
+      const nat=cs.gridTemplateColumns.split(' ').filter(Boolean).length;
+      if(!nat)return;
+      // いる幅＝楽器名と音量の字の幅（Range で測る。欄の幅に左右されない）＋名前以外の部分（チェック・音名・ミュート・ソロ）
+      let need=0;
+      for(const row of e.querySelectorAll('.score-row')){if(!row.getClientRects().length)continue;
+        const nm=row.querySelector('.score-part');if(!nm)continue;
+        const col=row.parentElement;const extra=(col?col.getBoundingClientRect().width:row.getBoundingClientRect().width)-nm.clientWidth;
+        const rg=document.createRange();rg.selectNodeContents(nm);const tw=rg.getBoundingClientRect().width+(parseFloat(getComputedStyle(nm).paddingLeft)||0)+(parseFloat(getComputedStyle(nm).paddingRight)||0);
+        need=Math.max(need,tw+extra)}
+      if(!need)return;
+      const W=e.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);
+      const n=Math.max(1,Math.min(nat,Math.floor((W+g)/(Math.ceil(need)+1+g))));
+      if(n<nat){if(e.style.getPropertyValue('--k50-n')!==String(n))e.style.setProperty('--k50-n',String(n));if(!had)e.classList.add('k50-c')}
+      else if(had){e.classList.remove('k50-c');e.style.removeProperty('--k50-n')}}
+    const later=()=>{if(!q)q=requestAnimationFrame(cols)};
+    let roP=null,moP=null,watched=null;
+    function hook(){const e=document.getElementById('scoreParts');if(!e||e===watched)return;watched=e;
+      try{if(!roP)roP=new ResizeObserver(es=>{for(const x of es){const w=Math.round(x.contentRect.width);if(w!==lastW){lastW=w;later()}}});roP.observe(e)}catch(_){}
+      try{if(!moP)moP=new MutationObserver(later);moP.observe(e,{childList:true,subtree:true,characterData:true})}catch(_){}
+      later()}
+    hook();
+    new MutationObserver(()=>{if(!watched||!watched.isConnected){watched=null;hook()}}).observe(document.getElementById('shell')||B,{childList:true,subtree:true});
+  })();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
@@ -34949,7 +35106,7 @@ const fgTopName=()=>{const o=fgOpen()[0],m=Math.round(o[2]+12*Math.log2(1/(1-0.8
     const apply=(z,mx,my)=>{const sc=Z.ov.querySelector('.fgz-sc'),old=Z.z,rel=mx==null?0:(sc.scrollLeft+mx)/old,relY=my==null?0:(sc.scrollTop+my)/old;Z.z=z;fgEl('fgBoard').style.zoom=Z.fit*z;zLab();
       if(mx!=null)sc.scrollLeft=rel*z-mx;if(my!=null)sc.scrollTop=relY*z-my; /* 改202: up and down too, round the pointer */const b=zEl();if(b)b.textContent=Math.round(Z.fit*z*100)+'%';if(FG.k20After)FG.k20After()};FG.k20Apply=apply;
     function fgZoomClose(){if(!Z.ov)return;const bd=fgEl('fgBoard');bd.style.zoom='';bd.style.width='';bd.style.marginTop='';Z.home.insertBefore(bd,Z.next);Z.ov.remove();Z.ov=null;fgEl('fgTip').hidden=true;fgBigView(false);FG.boardW=-1;fgRender(); /* 改187 */try{fgEl('fgZoomOpen').focus(Z.k41s>1?{preventScroll:true}:undefined)}catch(e){} /* 改41：ページを拡大したまま閉じたとき、見ていた所から動かさない */}
-    function fgZoomOpen(){if(Z.ov)return;const bd=fgEl('fgBoard'),W0=bd.clientWidth;if(!W0)return;const r41=bd.getBoundingClientRect();Z.home=bd.parentElement;Z.next=bd.nextSibling;
+    function fgZoomOpen(){if(Z.ov)return;const bd=fgEl('fgBoard'),W0=bd.clientWidth;if(!W0)return;const r41=bd.getBoundingClientRect();if(FG.k41Pre)FG.k41Pre(bd);Z.home=bd.parentElement;Z.next=bd.nextSibling;
       const ov=document.createElement('div');ov.className='fgz-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','指板で押さえる所（大きく見る）');
       const w=Math.min(innerWidth-48,1700);
       ov.innerHTML=`<div class="fgz-box" style="width:${w}px"><div class="fgz-h">指板で押さえる所<span>${esc(document.querySelector('#fingerPanel .fg-tune').textContent)}</span></div><div class="fgz-r">ホイールで拡大・縮小　ドラッグで移動<b></b><button type="button" class="fg-chip fgz-x">✕ 閉じる（Esc）</button></div><div class="fgz-sc"></div></div>`;
@@ -34964,7 +35121,7 @@ const fgTopName=()=>{const o=fgOpen()[0],m=Math.round(o[2]+12*Math.log2(1/(1-0.8
       ov.querySelector('.fgz-x').focus();}
     window.addEventListener('keydown',e=>{if(Z.ov&&e.key==='Escape'){e.preventDefault();e.stopPropagation();fgZoomClose()}},true);
     window.addEventListener('resize',()=>{if(!Z.ov)return;const sc=Z.ov.querySelector('.fgz-sc'),box=Z.ov.querySelector('.fgz-box');box.style.width=Math.min(innerWidth-48,1700)+'px';Z.fit=sc.clientWidth/fgEl('fgBoard').clientWidth;apply(Z.z,null)});
-    /* v149 改41（⑦ページの拡大の続き）：指板「大きく見る」とページ全体の拡大
+    /* v149 改41・改51（⑦ページの拡大の続き。改51：たたいた所に合わせる・枠はふだんの大きさ・2本指はどこでも止める）：指板「大きく見る」とページ全体の拡大
        (1) 開いている間は、ページ全体の拡大・移動を受け付けない（2本指はどこでも指板の絵の拡大・縮小）。改34で見出しの帯の上だけページに渡していたのはやめた。
        (2) ページを拡大している間に開いたら、窓（見出し・「✕ 閉じる」・暗い背景）はふつうの大きさで、いま見えている範囲いっぱいに出す。
            窓を見えている範囲の位置に置き、大きさを倍率ぶん大きくしてから transform で倍率ぶん縮める（ページの拡大と打ち消し合う）。
@@ -34987,13 +35144,35 @@ const fgTopName=()=>{const o=fgOpen()[0],m=Math.round(o[2]+12*Math.log2(1/(1-0.8
       FG.k41Geo=ov=>{const s=VV?VV.scale:1,st=ov.style;
         if(s>1.01){ov.classList.add('k41-s');Z.k41s=s;st.left=VV.offsetLeft+'px';st.top=VV.offsetTop+'px';st.width=VV.width*s+'px';st.height=VV.height*s+'px';st.transform=`scale(${1/s})`}
         else{ov.classList.remove('k41-s');Z.k41s=1;for(const k of ['left','top','width','height','transform'])st[k]=''}};
-      // 開く前と同じ大きさ・同じ場所から始める
+      // たたいた所（指・マウスで押した所）を覚える。2回たたいて開いたときは、そこを基準にする
+      let tap=null;
+      const note=(x,y)=>{tap={x,y,t:performance.now()}};
+      for(const ty of ['pointerdown','mousedown'])window.addEventListener(ty,e=>{if(!Z.ov&&e.target&&e.target.closest&&e.target.closest('#fgBoard'))note(e.clientX,e.clientY)},{capture:true,passive:true});
+      window.addEventListener('touchstart',e=>{if(!Z.ov&&e.touches.length===1&&e.target&&e.target.closest&&e.target.closest('#fgBoard'))note(e.touches[0].clientX,e.touches[0].clientY)},{capture:true,passive:true});
+      // 印（音名と弦が同じもの）の中心を、絵の元の大きさの座標で集める。CSS zoom の付いていない状態で測る
+      const marks=bd=>{const R=bd.getBoundingClientRect(),k=R.width/bd.clientWidth||1,m={};
+        for(const e of bd.querySelectorAll('.fg-mk[data-key][data-s]')){const r=e.getBoundingClientRect();if(!r.width)continue;m[e.dataset.key+'|'+e.dataset.s]=[((r.left+r.right)/2-R.left)/k,((r.top+r.bottom)/2-R.top)/k]}
+        return m};
+      const line=(ps)=>{const n=ps.length;if(n<2)return null;let sx=0,sy=0,sxx=0,sxy=0;for(const [x,y] of ps){sx+=x;sy+=y;sxx+=x*x;sxy+=x*y}const d=n*sxx-sx*sx;if(Math.abs(d)<1e-6*n*n)return null;const a=(n*sxy-sx*sy)/d;return [a,(sy-a*sx)/n]};
+      let pre=null;
+      FG.k41Pre=bd=>{pre=null;const s=VV?VV.scale:1;if(s>1.01)try{pre=marks(bd)}catch(e){}};
+      // 開く前と同じ大きさ・同じ場所から始める。枠はふだん（ページを拡大していないとき）と同じ大きさで開く。
+      // 大きく見るの絵は、ふだんの絵と描き方（胴の入り方・音名の位置）が違うので、同じ印どうしを対応させて、たたいた所が絵のどこかを求める
       FG.k41After=(sc,r0,W0)=>{if(!on())return;const s=Z.k41s,bd=fgEl('fgBoard');
-        const z=Math.max(1,Math.min(FG.k41Max(),s/Z.fit));apply(z,null);
-        const k0=r0.width/W0||1,ox=VV.offsetLeft,oy=VV.offsetTop,vw=VV.width,vh=VV.height;
-        const u=(ox+vw/2-r0.left)/k0,v=(oy+vh/2-r0.top)/k0; // 画面の真ん中にあった絵の所（絵の元の大きさで）
-        const bn=FG.k41Rect(bd),k1=bn.width/W0;
-        sc.scrollLeft+=bn.left+u*k1-vw*s/2;sc.scrollTop+=bn.top+v*k1-vh*s/2};
+        const h1=sc.offsetHeight; // 窓に合わせた大きさ（ふだんと同じ）のときの枠の高さ
+        let mx=null,my=null;
+        try{bd.style.zoom='1';const big=marks(bd),px=[],py=[];for(const k in pre||{})if(big[k]){px.push([pre[k][0],big[k][0]]);py.push([pre[k][1],big[k][1]])}mx=line(px);my=line(py)}catch(e){}
+        const ax=mx&&mx[0]>0?mx[0]:1;
+        const z=Math.max(1,Math.min(FG.k41Max(),s/(Z.fit*ax)));sc.style.height=h1+'px';apply(z,null);
+        const k0=r0.width/W0||1,[ox,oy]=org();
+        const useTap=tap&&performance.now()-tap.t<1500&&tap.x>=r0.left&&tap.x<=r0.right&&tap.y>=r0.top&&tap.y<=r0.bottom;
+        const px=useTap?tap.x:VV.offsetLeft+VV.width/2,py=useTap?tap.y:VV.offsetTop+VV.height/2; // レイアウトの座標
+        const u0=(px-r0.left)/k0,v0=(py-r0.top)/k0; // その所（ふだんの絵の、元の大きさの座標）
+        const u=mx?mx[0]*u0+mx[1]:u0,v=my&&my[0]>0?my[0]*v0+my[1]:v0; // 大きく見るの絵での同じ所
+        const P=[(px-ox)*s,(py-oy)*s]; // その所の、窓の中の座標
+        const q=FG.k41Rect(sc),f=Z.fit*z;
+        sc.scrollLeft=q.left+sc.clientLeft+u*f-P[0];sc.scrollTop=q.top+sc.clientTop+v*f-P[1];
+        window.__k41dbg&&window.__k41dbg('open',{s,z,ax,mx,my,useTap,P,u0,v0,u,v,n:Object.keys(pre||{}).length})};
       // 説明カード（#fgTip は fixed）：窓を縮めている間は、窓の中の座標に直して、窓からはみ出さないように置く
       const tip=fgEl('fgTip');let mine=null;
       const tipFix=()=>{if(!on()||tip.hidden)return;const L=parseFloat(tip.style.left),T=parseFloat(tip.style.top);if(!isFinite(L)||!isFinite(T))return;
@@ -35002,11 +35181,17 @@ const fgTopName=()=>{const o=fgOpen()[0],m=Math.round(o[2]+12*Math.log2(1/(1-0.8
         let x=(L-ox)*s,y=(T-oy)*s;x=Math.max(M,Math.min(W-w-M,x));y=Math.max(M,Math.min(H-h-M,y));
         tip.style.left=Math.round(x)+'px';tip.style.top=Math.round(y)+'px';mine=[tip.style.left,tip.style.top]};
       new MutationObserver(()=>{if(on())tipFix();else mine=null}).observe(tip,{attributes:true,attributeFilter:['style','hidden']});
-      // 開いている間は、ページを動かす・拡大する指の動きを止める（ボタンを押すことはできる）
-      window.addEventListener('touchmove',e=>{if(Z.ov&&e.cancelable&&e.target&&e.target.closest&&e.target.closest('.fgz-ov'))e.preventDefault()},{capture:true,passive:false});
-      window.addEventListener('touchstart',e=>{if(Z.ov&&e.touches.length>=2&&e.cancelable&&e.target&&e.target.closest&&e.target.closest('.fgz-ov'))e.preventDefault()},{capture:true,passive:false});
-      const re=()=>{if(Z.ov){FG.k41Geo(Z.ov);mine=null}};
-      if(VV)VV.addEventListener('resize',re);window.addEventListener('resize',re);
+      // 開いている間は、ページを動かす・拡大する指の動きを止める（ボタンを押すことはできる）。どこから始まった指でも止める
+      for(const ty of ['gesturestart','gesturechange'])window.addEventListener(ty,e=>{if(Z.ov&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
+      window.addEventListener('touchmove',e=>{if(Z.ov&&e.cancelable&&(e.touches.length>=2||(e.target&&e.target.closest&&e.target.closest('.fgz-ov'))))e.preventDefault()},{capture:true,passive:false});
+      window.addEventListener('touchstart',e=>{if(Z.ov&&e.touches.length>=2&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
+      // それでもページの倍率が変わったとき（Safari がページの拡大として受け取ったとき）：変わった分を絵の倍率に移し、窓を見えている範囲に合わせ直す
+      let rq=0;
+      const re=()=>{if(!Z.ov)return;const s0=Z.k41s||1;FG.k41Geo(Z.ov);mine=null;const s1=Z.k41s||1;
+        if(Math.abs(s1/s0-1)>.002&&!window.__k20G){const sc=Z.ov.querySelector('.fgz-sc');const z=Math.max(1,Math.min(FG.k41Max(),Z.z*s1/s0));
+          const cx=sc.clientWidth/2,cy=sc.clientHeight/2;if(Math.abs(z-Z.z)>1e-4)apply(z,cx,cy);window.__k41dbg&&window.__k41dbg('page',{s0,s1,z})}};
+      const reSoon=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;re()})};
+      if(VV){VV.addEventListener('resize',reSoon);VV.addEventListener('scroll',reSoon)}window.addEventListener('resize',reSoon);
     }
     fgEl('fgZoomOpen').addEventListener('click',fgZoomOpen);
     // the labels at the left follow every redraw while the large view is open
@@ -36567,5 +36752,28 @@ body .pick-panel .is-current .tn-tag{background:var(--sel)!important;color:#fff!
 body .pick-panel .is-current::after{content:'';position:absolute;right:10px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--sel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.3l2.6 2.5L12 5.4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;pointer-events:none}
 </style>
 
+<style id="tcmpUI">
+#tcmp{position:fixed;left:10px;bottom:10px;z-index:2147483000;font:14px/1.3 system-ui,-apple-system,"Hiragino Sans",sans-serif;background:rgba(255,255,255,.97);border:1px solid #a3b4b1;border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.18);padding:8px;max-width:calc(100vw - 20px);-webkit-user-select:none;user-select:none}
+#tcmp .hd{display:flex;align-items:center;gap:8px}
+#tcmp .ttl{font-weight:800;color:#2a3a38;padding:0 4px}
+#tcmp .cur{font-weight:800;color:#8a3b1f}
+#tcmp button{font:inherit;min-height:44px;min-width:44px;border:1px solid #a3b4b1;background:#fff;border-radius:10px;padding:0 10px;color:#2a3a38}
+#tcmp button.on{background:#2e6b4f;border-color:#2e6b4f;color:#fff;font-weight:800}
+#tcmp .grid{display:grid;grid-template-columns:repeat(6,auto);gap:6px;margin-top:8px}
+#tcmp.shut .grid{display:none}
+#tcmp .nav{display:flex;gap:6px;margin-left:auto}
+</style>
+<div id="tcmp"><div class="hd"><span class="ttl">タブの形</span><span class="cur" id="tcmpCur"></span><span class="nav"><button id="tcmpPrev" aria-label="前の案">◀</button><button id="tcmpNext" aria-label="次の案">▶</button><button id="tcmpFold">たたむ</button></span></div><div class="grid" id="tcmpGrid"></div></div>
+<style id="tcmpCss"></style>
+<script>(function(){var L={"now": "いま", "A": "A 区切りボタン", "B": "B 下線", "C": "C いまの形を整える", "D": "D 丸い札（うすい色）", "E": "E 塗りの札", "F": "F 細い枠＋点", "G": "G 丸い札＋点", "H": "H 塗りの丸い札", "I": "I 細い枠＋点＋うすい色", "J": "J 白い札＋色の枠＋点", "K": "K 塗りの札＋白い点"},C={"A": "html body.k225-menu:not(.bar-compact) .appbar .mode-tabs{align-self:center!important;background:hsl(var(--th) calc(14% * var(--tk)) 92%)!important;border-radius:12px!important;padding:3px!important;gap:0!important;height:44px;box-sizing:border-box;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab{height:38px!important;border-radius:9px!important;padding:0 10px!important;line-height:38px!important;font-size:14px!important;box-shadow:none!important;background:transparent!important}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current{background:#fff!important;color:var(--tab)!important;box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.05)!important;font-weight:800!important}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current::after{display:none!important}\n", "B": "html body.k225-menu:not(.bar-compact) .appbar .mode-tabs{gap:4px!important}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab{background:transparent!important;font-size:14px!important;padding:0 10px!important;position:relative}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current{background:transparent!important;box-shadow:none!important;color:var(--tab)!important;font-weight:800!important}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current::after{display:block!important;content:\"\"!important;left:8px!important;right:8px!important;bottom:0!important;height:3px!important;border-radius:3px 3px 0 0!important;background:var(--tab)!important}\n", "C": "html body.k225-menu:not(.bar-compact) .appbar .mode-tabs{gap:2px!important;align-self:flex-end!important;height:44px}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab{height:44px!important;line-height:44px!important;font-size:14px!important;padding:0 11px!important;border-radius:10px 10px 0 0!important}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current{box-shadow:inset 0 3px 0 var(--tab),inset 1px 0 0 rgba(0,0,0,.08),inset -1px 0 0 rgba(0,0,0,.08)!important;font-weight:800!important}\n", "D": "html body.k225-menu:not(.bar-compact) .appbar .mode-tabs{align-self:center!important;gap:1px!important;height:40px}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab{height:40px!important;line-height:40px!important;border-radius:20px!important;padding:0 10px!important;font-size:14px!important;box-shadow:none!important;background:transparent!important}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current{background:color-mix(in srgb,var(--tab) 12%,#fff)!important;color:var(--tab)!important;font-weight:800!important}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current::after{display:none!important}\n", "E": "html body.k225-menu:not(.bar-compact) .appbar .mode-tabs{align-self:center!important;gap:1px!important;height:40px}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab{height:40px!important;line-height:40px!important;border-radius:10px!important;padding:0 10px!important;font-size:14px!important;box-shadow:none!important;background:transparent!important}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current{background:var(--tab)!important;color:#fff!important;font-weight:800!important;box-shadow:0 1px 3px rgba(0,0,0,.18)!important}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current::after{display:none!important}\n", "F": "html body.k225-menu:not(.bar-compact) .appbar .mode-tabs{gap:2px!important;align-self:flex-end!important;height:42px}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab{height:42px!important;line-height:42px!important;font-size:14px!important;padding:0 8px!important;border-radius:10px 10px 0 0!important}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current{box-shadow:inset 0 1px 0 #c9d3d1,inset 1px 0 0 #c9d3d1,inset -1px 0 0 #c9d3d1!important;color:var(--tab)!important;font-weight:800!important}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current::before{content:\"\";display:inline-block;width:6px;height:6px;margin:0 5px 2px 0;vertical-align:middle;border-radius:50%;background:var(--tab)}\n", "G": "html body.k225-menu:not(.bar-compact) .appbar .mode-tabs{align-self:center!important;gap:1px!important;height:40px}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab{height:40px!important;line-height:40px!important;border-radius:20px!important;padding:0 8px!important;font-size:14px!important;box-shadow:none!important;background:transparent!important}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current{background:color-mix(in srgb,var(--tab) 12%,#fff)!important;color:var(--tab)!important;font-weight:800!important}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current::before{content:\"\";display:inline-block;width:6px;height:6px;margin:0 5px 2px 0;vertical-align:middle;border-radius:50%;background:var(--tab)}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current::after{display:none!important}\n", "H": "html body.k225-menu:not(.bar-compact) .appbar .mode-tabs{align-self:center!important;gap:1px!important;height:40px}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab{height:40px!important;line-height:40px!important;border-radius:20px!important;padding:0 9px!important;font-size:14px!important;box-shadow:none!important;background:transparent!important}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current{background:var(--tab)!important;color:#fff!important;font-weight:800!important;box-shadow:0 1px 3px rgba(0,0,0,.18)!important}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current::after{display:none!important}\n", "I": "html body.k225-menu:not(.bar-compact) .appbar .mode-tabs{gap:2px!important;align-self:flex-end!important;height:42px}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab{height:42px!important;line-height:42px!important;font-size:14px!important;padding:0 8px!important;border-radius:10px 10px 0 0!important}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current{background:linear-gradient(color-mix(in srgb,var(--tab) 13%,#fff),var(--conn,#f1f4f3))!important;box-shadow:inset 0 1px 0 #c9d3d1,inset 1px 0 0 #c9d3d1,inset -1px 0 0 #c9d3d1!important;color:var(--tab)!important;font-weight:800!important}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current::before{content:\"\";display:inline-block;width:6px;height:6px;margin:0 5px 2px 0;vertical-align:middle;border-radius:50%;background:var(--tab)}\n", "J": "html body.k225-menu:not(.bar-compact) .appbar .mode-tabs{align-self:center!important;gap:1px!important;height:40px}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab{height:40px!important;line-height:40px!important;border-radius:10px!important;padding:0 8px!important;font-size:14px!important;box-shadow:none!important;background:transparent!important}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current{background:#fff!important;color:var(--tab)!important;font-weight:800!important;box-shadow:inset 0 0 0 1.5px var(--tab),0 1px 3px rgba(0,0,0,.12)!important}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current::before{content:\"\";display:inline-block;width:6px;height:6px;margin:0 5px 2px 0;vertical-align:middle;border-radius:50%;background:var(--tab)}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current::after{display:none!important}\n", "K": "html body.k225-menu:not(.bar-compact) .appbar .mode-tabs{align-self:center!important;gap:1px!important;height:40px}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab{height:40px!important;line-height:40px!important;border-radius:10px!important;padding:0 8px!important;font-size:14px!important;box-shadow:none!important;background:transparent!important}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current{background:var(--tab)!important;color:#fff!important;font-weight:800!important;box-shadow:0 1px 3px rgba(0,0,0,.18)!important}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current::before{content:\"\";display:inline-block;width:6px;height:6px;margin:0 5px 2px 0;vertical-align:middle;border-radius:50%;background:#fff}\nhtml body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current::after{display:none!important}\n", "now": ""},K=Object.keys(L),i=0;
+try{var s=localStorage.getItem('tcmp-pick');if(s&&K.indexOf(s)>=0)i=K.indexOf(s)}catch(e){}
+var g=document.getElementById('tcmpGrid'),box=document.getElementById('tcmp');
+K.forEach(function(k,j){var b=document.createElement('button');b.textContent=k==='now'?'いま':k;b.title=L[k];b.onclick=function(){set(j)};g.appendChild(b)});
+function set(j){i=(j+K.length)%K.length;var k=K[i];document.getElementById('tcmpCss').textContent=C[k];document.getElementById('tcmpCur').textContent=L[k];
+[].forEach.call(g.children,function(b,n){b.classList.toggle('on',n===i)});try{localStorage.setItem('tcmp-pick',k)}catch(e){}}
+document.getElementById('tcmpPrev').onclick=function(){set(i-1)};document.getElementById('tcmpNext').onclick=function(){set(i+1)};
+document.getElementById('tcmpFold').onclick=function(){box.classList.toggle('shut');this.textContent=box.classList.contains('shut')?'ひらく':'たたむ';try{localStorage.setItem('tcmp-shut',box.classList.contains('shut')?'1':'')}catch(e){}};
+try{if(localStorage.getItem('tcmp-shut')){box.classList.add('shut');document.getElementById('tcmpFold').textContent='ひらく'}}catch(e){}
+set(i)})();</script>
 </body>
 </html>
