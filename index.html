@@ -35774,10 +35774,13 @@ body .pick-panel .is-current::after{content:'';position:absolute;right:10px;top:
 </style>
 
 <script>
-/* 試作8：スクロールの端の遊びを、全部 iPad 任せにする。v149 改20 の複製に足した試し用の処理。本体の版には入っていない。
-   試作7との違い：右の欄と、はみ出す表の横も、iPad のはね返りに切り替えた（overscroll-behavior を contain に。はね返りは残し、外へは伝えない）。
-   送る物がない右の欄（ドローンなど）は iPad では遊びが出ないので、札で「遊びなし（はじめ）／自前のばねで付ける」を選べる。
-   どちらでも、そこを縦に送って左の領域が動かないように touch-action:pan-x は残す。 */
+/* 試作9：スクロールの端の遊び。v149 改20 の複製に足した試し用の処理。本体の版には入っていない。
+   ・流れて端にぶつかったときのはね返り：iPad 任せ（左の領域・右の欄・表の横）。
+   ・端で止まっている所に指を置いて、さらに引いたとき：自前の「かため」。
+     指を置いた時点で端にいたら、その枠だけ iPad のはね返りを止め（overscroll-behavior:none）、自前で動かす。指を離したら iPad 任せに戻す。
+   ・送る物がない右の欄：自前の「かため」（引くだけなので、ぶつかりは起きない）。
+   ・帯・境目・右の欄・モード切替の帯は、試作7・8と同じく画面に固定の置き方にする。
+   ・指板の縦（左右が1列に並ぶ置き方）は試作6のまま（ぶつかりも自前）。 */
 (()=>{
   const PAT={
     B:{n:'かため',d:'端で止まっている所からさらに引いたときの強さ（決まった形）',c:.28,w:20,z:1},
@@ -35791,10 +35794,10 @@ body .pick-panel .is-current::after{content:'';position:absolute;right:10px;top:
   };
   const WARM={T:{n:'さわったとき',d:'指を置いた時点で用意し、止まったら片づける（はじめの設定）'},A:{n:'ずっと',d:'開いている間ずっと用意したままにする'},H:{n:'ぶつかったとき',d:'試作3と同じ。比べるために残した'}};
   const LOOK={a2:{n:'2コマ先に渡す',d:'試作5のはじめの設定。比べるために残した',f:2,del:0},d0:{n:'着いたらすぐ',d:'遅らせない',f:0,del:0},d1:{n:'1コマ遅らせる',d:'着いたのを見てから約17ms後に動きを始める',f:0,del:1},d2:{n:'2コマ遅らせる',d:'約33ms後に始める（はじめの設定）',f:0,del:2},d3:{n:'3コマ遅らせる',d:'約50ms後に始める',f:0,del:3}};
-  let S={p:'B',hit:'M',warm:'T',look:'d2',lm:'nat',all:true,fitJs:false,left:true,right:true,table:true,fit:true,open:false};
-  try{Object.assign(S,JSON.parse(localStorage.getItem('hsTrialRB8')||'{}'))}catch(e){}
+  let S={p:'B',hit:'M',warm:'T',look:'d2',lm:'nat',all:true,fitJs:true,left:true,right:true,table:true,fit:true,open:false};
+  try{Object.assign(S,JSON.parse(localStorage.getItem('hsTrialRB9')||'{}'))}catch(e){}
   if(!PAT[S.p])S.p='B';if(!HIT[S.hit])S.hit='M';if(!WARM[S.warm])S.warm='T';if(!LOOK[S.look])S.look='d2';
-  const save=()=>{try{localStorage.setItem('hsTrialRB8',JSON.stringify(S))}catch(e){}};
+  const save=()=>{try{localStorage.setItem('hsTrialRB9',JSON.stringify(S))}catch(e){}};
   const SE=()=>document.scrollingElement||document.documentElement;
   const shell=()=>document.getElementById('shell');
   const isC=e=>!e||getComputedStyle(e).display==='contents';
@@ -35806,6 +35809,10 @@ body .pick-panel .is-current::after{content:'';position:absolute;right:10px;top:
   const zones=new Map();
   function zoneOf(sc,axis,kind){let z=zones.get(sc);if(!z||z.axis!==axis){z={sc,axis,kind,x:0,v:0,raf:0,w:0,t:[],pins:[],armed:false};zones.set(sc,z)}return z}
   function collect(z){
+    if(z.kind==='left'&&NAT.on){const m=shell().querySelector(':scope>main'),ex=NAT.strip,out=[];
+      const exs=[ex,...m.querySelectorAll('.k167-strip')].filter(Boolean);
+      const walk=p=>{for(const c of p.children){if(!vis(c)||exs.includes(c))continue;if(exs.some(x=>c.contains(x)))walk(c);else out.push(c)}};walk(m);
+      z.t=out;z.pins=[];return}
     if(z.kind==='left'){const sh=shell(),m=sh&&sh.querySelector(':scope>main'),root=isC(m)?sh:m;
       z.t=[root];
       // 動かさない物：モード切替の帯。スコアの再生の帯は、上に貼り付いているときだけ
@@ -35853,10 +35860,10 @@ body .pick-panel .is-current::after{content:'';position:absolute;right:10px;top:
   const SKIPX='.visual-piano-scroll,.fg-scroll'; // 横にだけ送れる物：縦の遊びは付ける
   function pick(host,axis){
     const sh=shell();if(!sh||!host||!sh.contains(host)||host.matches(SKIP))return null;
-    if(axis==='x'){if(T&&T.noX)return null;if(allNat())return null;const c=host.closest('.k11-sx');return c&&on('table')?zoneOf(c,'x','table'):null}
+    if(axis==='x'){if(T&&T.noX)return null;const c=host.closest('.k11-sx');if(!c||!on('table'))return null;if(allNat()&&!(T&&T.hold===c))return null;return zoneOf(c,'x','table')}
     const st=stageEl();
-    if(st&&st.contains(host)){if(allNat())return S.fitJs&&st.scrollHeight<=st.clientHeight+1?zoneOf(st,'y','right'):null;return on('right')?zoneOf(st,'y','right'):null}
-    return on('left')&&!natOk()?zoneOf(SE(),'y','left'):null;
+    if(st&&st.contains(host)){if(!on('right'))return null;if(allNat()){if(st.scrollHeight<=st.clientHeight+1)return S.fitJs?zoneOf(st,'y','right'):null;return T&&T.hold===st?zoneOf(st,'y','right'):null}return zoneOf(st,'y','right')}
+    if(!on('left'))return null;if(natOk())return T&&T.hold===SE()?zoneOf(SE(),'y','left'):null;return zoneOf(SE(),'y','left');
   }
 
   // ---- 引いている間：指が端を越えた分を、手ごたえを付けて動かす ----
@@ -35881,7 +35888,24 @@ body .pick-panel .is-current::after{content:'';position:absolute;right:10px;top:
     if(T.lt&&now>T.lt){const v=(nx-z.x)/(now-T.lt);T.vx=T.vx==null?v:T.vx*.4+v*.6}T.lt=now;
     z.x=nx;put(z);
   };
-  const onEnd=e=>{if(e.__rb)return;e.__rb=1;if(!T)return;if(e.touches&&e.touches.length)return;
+  // 端で止まっている枠に指を置いたら、その枠の iPad のはね返りを止める（自前の「かため」で引くため）。離したら戻す
+  let held=null;
+  function holdOff(){if(!held)return;const [el,k,v,bv]=held;el.style[k]=v;if(el===document.documentElement)document.body.style.overscrollBehaviorY=bv||'';held=null}
+  function holdOn(T){holdOff();T.hold=null;if(!allNat()||S.p==='N'||!T.host)return;
+    const sh=shell();if(!sh||!sh.contains(T.host)||T.host.matches(SKIP))return;
+    const tb=T.host.closest('.k11-sx'),st=stageEl(),se=SE();
+    const at=(p,max)=>max>1&&(p<=1.5||p>=max-1.5);
+    let el=null,k=null,tgt=null;
+    if(tb&&on('table')&&!T.noX&&at(tb.scrollLeft,tb.scrollWidth-tb.clientWidth)){el=tb;k='overscrollBehaviorX';tgt=tb}
+    else if(st&&st.contains(T.host)){if(on('right')&&at(st.scrollTop,st.scrollHeight-st.clientHeight)){el=st;k='overscrollBehaviorY';tgt=st}}
+    // 左の領域：端にいるとき。ページが画面に収まって送れないとき（スコアの横など）も、iPad はページごとはね返すので、いつも自前にする
+    else if(natOk()&&on('left')&&(se.scrollHeight-se.clientHeight<=1||at(se.scrollTop,se.scrollHeight-se.clientHeight))){el=document.documentElement;k='overscrollBehaviorY';tgt=se}
+    // 表は横、左右の欄は縦。どちらの向きに引くかはまだ分からないので、置いた枠だけ止めておく（反対向きにはふつうに送れる）
+    if(el){held=[el,k,el.style[k]];el.style.setProperty(k==='overscrollBehaviorX'?'overscroll-behavior-x':'overscroll-behavior-y','none','important');
+      if(el===document.documentElement){held.push(document.body.style.overscrollBehaviorY);document.body.style.setProperty('overscroll-behavior-y','none','important')}
+      T.hold=tgt}
+  }
+  const onEnd=e=>{if(e.__rb)return;e.__rb=1;if(!T)return;if(e.touches&&e.touches.length)return;holdOff();
     const z=T.z||T.fz,el=T.el,now=e.timeStamp||performance.now();
     // 指を離す直前まで動かしていたら、その速さを引き継ぐ（上限 1500px/秒）
     const fv=T.vx!=null&&T.lt&&now-T.lt<70?Math.max(-1500,Math.min(1500,T.vx*1000)):0;
@@ -35898,6 +35922,7 @@ body .pick-panel .is-current::after{content:'';position:absolute;right:10px;top:
     // 触れた物が途中で描き直されて消えても場所が分かるよう、いまのうちに親をたどっておく
     let host=el;while(host&&host.nodeType===1&&!(host.matches('.k11-sx,#shell>.stage,#shell>main,#shell')||host.matches(SKIP)))host=host.parentElement;
     T={x:t.clientX,y:t.clientY,px:t.clientX,py:t.clientY,axis:null,z:null,fz,raw:0,el,host:host&&host.nodeType===1?host:null,noX:!!(el.closest&&el.closest(SKIPX))};
+    holdOn(T);
     el.addEventListener('touchmove',onMove,O);el.addEventListener('touchend',onEnd,O);el.addEventListener('touchcancel',onEnd,O);
     if(S.warm==='T'&&T.host&&!T.host.matches(SKIP))warm();
   },O);
@@ -35929,7 +35954,7 @@ body .pick-panel .is-current::after{content:'';position:absolute;right:10px;top:
   // ---- 指を離して流れている間：毎コマ位置を見て、端に着いたコマでそのままの速さではね返す ----
   function unwatch(z){if(z.w){cancelAnimationFrame(z.w);z.w=0}}
   function watch(z){
-    unwatch(z);if(!on(z.kind)||(allNat()&&z.kind!=='left')){cool();return}
+    unwatch(z);if(!on(z.kind)||(allNat()&&(z.kind!=='left'||natOk()))){cool();return}
     let q=pos(z);if(q.max<=1){cool();return}
     let lp=q.p,lt=performance.now(),v=0,pv=0,still=0;const t0=lt;
     const f=now=>{z.w=0;if(T||z.x||z.an)return;
@@ -36024,14 +36049,14 @@ html.rb-alln .k11-sx{overscroll-behavior-x:contain!important}`;
 <div style="display:flex;gap:6px;margin:0 0 4px 28px"><button class="pt${S.lm==='nat'?' on':''}" data-m="nat" style="margin:0"><b>iPad任せ</b><span>帯と右の欄は画面に固定</span></button><button class="pt${S.lm==='js'?' on':''}" data-m="js" style="margin:0"><b>自前</b><span>試作6と同じ</span></button></div>
 <label><input type="checkbox" data-k="right"${S.right?' checked':''}>右の欄</label>
 <label><input type="checkbox" data-k="table"${S.table?' checked':''}>はみ出す表の横</label>
-<label><input type="checkbox" data-k="all"${S.all?' checked':''}>右の欄と表の横も iPad 任せ（はじめ）</label>
-<label><input type="checkbox" data-k="fitJs"${S.fitJs?' checked':''}>送る物がない右の欄に、自前のばねで付ける</label>
+<label><input type="checkbox" data-k="all"${S.all?' checked':''}>ぶつかったときは iPad 任せ（引くときは自前のかため）</label>
+<label><input type="checkbox" data-k="fitJs"${S.fitJs?' checked':''}>送る物がない右の欄にも付ける（かため）</label>
 <label><input type="checkbox" data-k="fit"${S.fit?' checked':''}>送る物がない所にも付ける（自前のとき、縦だけ）</label>
 <h4 style="margin-top:8px">流れて端にぶつかったときの大きさ（速いほど大きい）</h4>${Object.keys(HIT).map(k=>`<button class="pt${S.hit===k?' on':''}" data-h="${k}"><b>${HIT[k].n}</b><span>${HIT[k].d}</span></button>`).join('')}
 <h4 style="margin-top:8px">端からさらに引いたとき（左も右も同じ）</h4>${Object.keys(PAT).map(k=>`<button class="pt${S.p===k?' on':''}" data-p="${k}"><b>${PAT[k].n}</b><span>${PAT[k].d}</span></button>`).join('')}
 <h4 style="margin-top:8px">ぶつかったとき、動きを始める時</h4>${Object.keys(LOOK).map(k=>`<button class="pt${S.look===k?' on':''}" data-l="${k}"><b>${LOOK[k].n}</b><span>${LOOK[k].d}</span></button>`).join('')}
 <h4 style="margin-top:8px">動かす面を用意する時（がたつきの比べ用）</h4>${Object.keys(WARM).map(k=>`<button class="pt${S.warm===k?' on':''}" data-w="${k}"><b>${WARM[k].n}</b><span>${WARM[k].d}</span></button>`).join('')}
-<p class="nt">試し用の札です。本体の版には出ません。</p></div>`:'')+`<button class="hd">遊びの試作8：${S.p==='N'?'遊びなし':(allNat()&&S.lm==='nat'?'全部iPad任せ':(S.lm==='nat'?'左はiPad任せ':'左は自前'))} ${S.open?'▾':'▴'}</button>`}
+<p class="nt">試し用の札です。本体の版には出ません。</p></div>`:'')+`<button class="hd">遊びの試作9：${S.p==='N'?'遊びなし':(allNat()&&S.lm==='nat'?'ぶつかりはiPad・引きはかため':(S.lm==='nat'?'左はiPad任せ':'左は自前'))} ${S.open?'▾':'▴'}</button>`}
   box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.classList.contains('hd'))S.open=!S.open;else if(b.dataset.p)S.p=b.dataset.p;else if(b.dataset.h)S.hit=b.dataset.h;else if(b.dataset.w)S.warm=b.dataset.w;else if(b.dataset.l)S.look=b.dataset.l;else if(b.dataset.m)S.lm=b.dataset.m;save();draw();fixTA();keep();natSync()});
   box.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){S[k]=e.target.checked;save();fixTA();keep();natSync()}});
@@ -36039,7 +36064,7 @@ html.rb-alln .k11-sx{overscroll-behavior-x:contain!important}`;
   function keep(){if(S.warm==='A'&&S.p!=='N')warm();else if(!busy())cool(true)}
   setInterval(()=>{if(S.warm==='A')keep()},500);
   draw();keep();natSync();
-  try{document.title='【遊びの試作8】'+document.title}catch(e){}
+  try{document.title='【遊びの試作9】'+document.title}catch(e){}
 })();
 
 </script>
