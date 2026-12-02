@@ -35608,5 +35608,185 @@ body .pick-panel .is-current .tn-tag{background:var(--sel)!important;color:#fff!
 body .pick-panel .is-current::after{content:'';position:absolute;right:10px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--sel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.3l2.6 2.5L12 5.4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;pointer-events:none}
 </style>
 
+<script>
+/* 試作3：スクロールの端の遊び（ばね）。v149 改19 の複製に足した試し用の処理。本体の版には入っていない。
+   試作2との違い：流れて端にぶつかったときのはね返りを、引くときの強さとは別のばねにして、速さで大きさがはっきり変わるようにした。 */
+(()=>{
+  const PAT={
+    B:{n:'かため',d:'端で止まっている所からさらに引いたときの強さ（決まった形）',c:.28,w:20,z:1},
+    N:{n:'遊びなし',d:'端でぴたっと止まる（いまの版と同じ）'}
+  };
+  // 流れて端にぶつかったときのばね。やわらかいほど、同じ速さでも大きく行き過ぎる（最大の行き過ぎ ＝ 速さ ÷（w×2.72））
+  const HIT={
+    S:{n:'小',d:'速く流すと約45px、ふつうで約15px',w:20},
+    M:{n:'中',d:'速く流すと約70px、ふつうで約25px',w:13},
+    L:{n:'大',d:'速く流すと約110px、ふつうで約35px',w:9}
+  };
+  let S={p:'B',hit:'M',left:true,right:true,table:true,fit:true,open:false};
+  try{Object.assign(S,JSON.parse(localStorage.getItem('hsTrialRB3')||'{}'))}catch(e){}
+  if(!PAT[S.p])S.p='B';if(!HIT[S.hit])S.hit='M';
+  const save=()=>{try{localStorage.setItem('hsTrialRB3',JSON.stringify(S))}catch(e){}};
+  const SE=()=>document.scrollingElement||document.documentElement;
+  const shell=()=>document.getElementById('shell');
+  const isC=e=>!e||getComputedStyle(e).display==='contents';
+  const vis=e=>e.getClientRects().length>0;
+  const stageEl=()=>{const sh=shell(),st=sh&&sh.querySelector(':scope>.stage');
+    return st&&!isC(st)&&/(auto|scroll)/.test(getComputedStyle(st).overflowY)?st:null};
+
+  // ---- 場所（どの枠の、どの向きの、何を動かし、何を止めておくか） ----
+  const zones=new Map();
+  function zoneOf(sc,axis,kind){let z=zones.get(sc);if(!z||z.axis!==axis){z={sc,axis,kind,x:0,v:0,raf:0,w:0,t:[],pins:[],armed:false};zones.set(sc,z)}return z}
+  function collect(z){
+    if(z.kind==='left'){const sh=shell(),m=sh&&sh.querySelector(':scope>main'),root=isC(m)?sh:m;
+      z.t=[root];
+      // 動かさない物：モード切替の帯。スコアの再生の帯は、上に貼り付いているときだけ
+      const bar=document.querySelector('.appbar'),bb=bar?bar.getBoundingClientRect().bottom:0;
+      z.pins=[...root.querySelectorAll('.mode-strip,.k167-strip')].filter(vis);
+      for(const e of root.querySelectorAll('.sv-bar')){if(vis(e)&&getComputedStyle(e).position==='sticky'&&e.getBoundingClientRect().top<=bb+2)z.pins.push(e)}
+      if(root===sh){const st=sh.querySelector(':scope>.stage-resizer');if(st&&vis(st))z.pins.push(st)}
+    }else if(z.kind==='right'){
+      z.t=[...z.sc.children].filter(vis);
+      // 動かさない物：スコアの右の欄の、上に固定した部分
+      z.pins=[...z.sc.querySelectorAll('.score-sticky')].filter(e=>vis(e)&&getComputedStyle(e).position==='sticky');
+    }else{
+      z.t=[...z.sc.children].filter(e=>!e.classList.contains('k11-edge')&&!e.classList.contains('k14-edge')&&vis(e));z.pins=[];
+    }
+  }
+  const orig=new WeakMap();
+  function setT(e,x,axis){
+    if(!orig.has(e))orig.set(e,[e.style.transform,e.style.willChange]);
+    if(x===null){const o=orig.get(e);e.style.transform=o[0];e.style.willChange=o[1];orig.delete(e);return}
+    e.style.willChange='transform';
+    e.style.transform=axis==='y'?'translate3d(0,'+x+'px,0)':'translate3d('+x+'px,0,0)';
+  }
+  function arm(z){if(z.armed)return;collect(z);z.armed=true;for(const e of z.t)setT(e,0,z.axis);for(const e of z.pins)setT(e,0,z.axis)}
+  function disarm(z){if(!z.armed)return;z.armed=false;for(const e of z.t)setT(e,null);for(const e of z.pins)setT(e,null)}
+  function put(z){if(!z.armed)arm(z);const x=Math.round(z.x*10)/10;
+    for(const e of z.t)setT(e,x,z.axis);for(const e of z.pins)setT(e,-x,z.axis)}
+  function pos(z){const s=z.sc;return z.axis==='y'
+    ?{p:s.scrollTop,max:s.scrollHeight-s.clientHeight,dim:s===SE()?innerHeight:s.clientHeight}
+    :{p:s.scrollLeft,max:s.scrollWidth-s.clientWidth,dim:s.clientWidth}}
+  const on=k=>S.p!=='N'&&S[k];
+  const SKIP='#svScroll,.fgz-ov,.fgz-sc,.stage-resizer,input[type=range],.hs-trial';
+  const SKIPX='.visual-piano-scroll,.fg-scroll'; // 横にだけ送れる物：縦の遊びは付ける
+  function pick(host,axis){
+    const sh=shell();if(!sh||!host||!sh.contains(host)||host.matches(SKIP))return null;
+    if(axis==='x'){if(T&&T.noX)return null;const c=host.closest('.k11-sx');return c&&on('table')?zoneOf(c,'x','table'):null}
+    const st=stageEl();
+    if(st&&st.contains(host))return on('right')?zoneOf(st,'y','right'):null;
+    return on('left')?zoneOf(SE(),'y','left'):null;
+  }
+
+  // ---- 引いている間：指が端を越えた分を、手ごたえを付けて動かす ----
+  const rubber=(raw,dim)=>{const P=PAT[S.p],d=P.dim||dim;return (1-1/(raw*P.c/d+1))*d};
+  let T=null;
+  const O={capture:true,passive:true};
+  const onMove=e=>{
+    if(e.__rb)return;e.__rb=1;
+    if(!T||e.touches.length!==1)return;const t=e.touches[0];
+    if(!T.axis){const dx=t.clientX-T.x,dy=t.clientY-T.y;if(Math.hypot(dx,dy)<6)return;
+      T.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';T.z=pick(T.host,T.axis);
+      if(T.z){stop(T.z);unwatch(T.z);T.raw=0;if(T.z.x){T.z.x=0;put(T.z)}}}
+    const d=T.axis==='x'?t.clientX-T.px:t.clientY-T.py;T.px=t.clientX;T.py=t.clientY;
+    const z=T.z;if(!z||!d)return;
+    const q=pos(z),can=q.max>1;if(!can&&(!S.fit||z.axis==='x'))return;
+    if(T.raw===0){if(!can)T.raw=d;else if(d>0&&q.p<=1.5)T.raw=d;else if(d<0&&q.p>=q.max-1.5)T.raw=d}
+    else{const b=T.raw;T.raw+=d;if(b>0!==T.raw>0)T.raw=0}
+    if(!T.raw&&!z.x)return;
+    z.x=Math.sign(T.raw)*rubber(Math.abs(T.raw),q.dim);put(z);
+  };
+  const onEnd=e=>{if(e.__rb)return;e.__rb=1;if(!T)return;if(e.touches&&e.touches.length)return;
+    const z=T.z,el=T.el;T=null;unhook(el);if(!z)return;
+    if(z.x)release(z);else{disarm(z);watch(z)}};
+  const unhook=el=>{if(!el)return;el.removeEventListener('touchmove',onMove,O);el.removeEventListener('touchend',onEnd,O);el.removeEventListener('touchcancel',onEnd,O)};
+  document.addEventListener('touchstart',e=>{
+    if(T)unhook(T.el);
+    for(const z of zones.values())unwatch(z);
+    if(e.touches.length!==1){if(T&&T.z)release(T.z);T=null;return}
+    const t=e.touches[0],el=e.target;
+    // 触れた物が途中で描き直されて消えても場所が分かるよう、いまのうちに親をたどっておく
+    let host=el;while(host&&host.nodeType===1&&!(host.matches('.k11-sx,#shell>.stage,#shell>main,#shell')||host.matches(SKIP)))host=host.parentElement;
+    T={x:t.clientX,y:t.clientY,px:t.clientX,py:t.clientY,axis:null,z:null,raw:0,el,host:host&&host.nodeType===1?host:null,noX:!!(el.closest&&el.closest(SKIPX))};
+    el.addEventListener('touchmove',onMove,O);el.addEventListener('touchend',onEnd,O);el.addEventListener('touchcancel',onEnd,O);
+  },O);
+  document.addEventListener('touchmove',onMove,O);
+  document.addEventListener('touchend',onEnd,O);
+  document.addEventListener('touchcancel',onEnd,O);
+
+  // ---- 離したあと：ばねで元の位置へ ----
+  function stop(z){if(z.raf){cancelAnimationFrame(z.raf);z.raf=0}}
+  function release(z,v0,w){stop(z);z.v=v0||0;
+    const P0=PAT[S.p];if(!P0.w||(!z.x&&!z.v)){z.x=0;z.v=0;disarm(z);return}
+    const P={w:w||P0.w,z:P0.z};
+    let last=performance.now();
+    const step=now=>{let dt=Math.min(.05,(now-last)/1000);last=now;
+      while(dt>0){const h=Math.min(dt,.004);z.v+=(-P.w*P.w*z.x-2*P.z*P.w*z.v)*h;z.x+=z.v*h;dt-=h}
+      if(Math.abs(z.x)<.3&&Math.abs(z.v)<10){z.x=0;z.v=0;z.raf=0;disarm(z);return}
+      put(z);z.raf=requestAnimationFrame(step)};
+    // 着いたその場のコマから動かす（1コマ待たない）
+    {let dt=1/60;while(dt>0){const h=Math.min(dt,.004);z.v+=(-P.w*P.w*z.x-2*P.z*P.w*z.v)*h;z.x+=z.v*h;dt-=h}}put(z);
+    z.raf=requestAnimationFrame(step)}
+
+  // ---- 指を離して流れている間：毎コマ位置を見て、端に着いたコマでそのままの速さではね返す ----
+  function unwatch(z){if(z.w){cancelAnimationFrame(z.w);z.w=0}}
+  function watch(z){
+    unwatch(z);if(!on(z.kind))return;
+    let q=pos(z);if(q.max<=1)return;
+    let lp=q.p,lt=performance.now(),v=0,pv=0,still=0;const t0=lt;
+    const f=now=>{z.w=0;if(T||z.x||z.raf)return;
+      q=pos(z);const dt=now-lt;if(dt<=0){z.w=requestAnimationFrame(f);return}
+      pv=v;v=(q.p-lp)/dt; // px/ms（＋は下・右へ送っている）
+      const hitEnd=q.p>=q.max-1&&lp<q.max-1&&v>0,hitStart=q.p<=1&&lp>1&&v<0;
+      if(hitEnd||hitStart){
+        // 着いたコマは端で切られて遅く出るので、1つ前のコマの速さも使う
+        let u=Math.abs(pv)>Math.abs(v)&&pv*v>0?pv*.94:v;
+        if(Math.abs(u)>.1){u=Math.max(-3.2,Math.min(3.2,u));release(z,-u*1000,HIT[S.hit].w);return}
+      }
+      still=q.p===lp?still+1:0;lp=q.p;lt=now;
+      if(still>24||now-t0>6000)return;
+      z.w=requestAnimationFrame(f)};
+    z.w=requestAnimationFrame(f)}
+
+  // ---- 送る物がない右の欄：そこを縦に送っても、左の領域が動かないようにする ----
+  function fixTA(){const st=stageEl();if(!st)return;
+    const want=S.p!=='N'&&st.scrollHeight<=st.clientHeight+1?'pan-x':'';
+    if(st.dataset.rbTa!==want){st.dataset.rbTa=want;st.style.touchAction=want}}
+  setInterval(fixTA,500);
+  document.addEventListener('click',()=>setTimeout(fixTA,60),true);
+  window.addEventListener('resize',()=>setTimeout(fixTA,60));
+  try{const ro=new ResizeObserver(fixTA);const st=shell()&&shell().querySelector(':scope>.stage');if(st){ro.observe(st);for(const c of st.children)ro.observe(c)}}catch(e){}
+  fixTA();
+
+  // ---- 試し用の札 ----
+  const css=document.createElement('style');css.textContent=`
+.hs-trial{position:fixed;left:10px;bottom:10px;z-index:5000;font:13px/1.5 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:#1d2b29;-webkit-user-select:none;user-select:none}
+.hs-trial .hd{display:flex;align-items:center;gap:8px;background:#5b3a8c;color:#fff;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;box-shadow:0 3px 12px rgba(0,0,0,.28)}
+.hs-trial .bd{background:#fff;border:1px solid #b9a8d6;border-radius:12px;padding:12px;margin-bottom:8px;width:292px;max-height:calc(100vh - 90px);overflow:auto;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.hs-trial h4{margin:0 0 6px;font-size:12px;color:#5b3a8c}
+.hs-trial .pt{display:block;width:100%;text-align:left;background:#fff;border:1px solid #c9c2d6;border-radius:8px;padding:7px 10px;margin:0 0 5px;font:inherit;min-height:44px}
+.hs-trial .pt b{display:block;font-size:14px}.hs-trial .pt span{font-size:11.5px;color:#556}
+.hs-trial .pt.on{background:#5b3a8c;border-color:#5b3a8c;color:#fff}.hs-trial .pt.on span{color:#e6dcf5}
+.hs-trial label{display:flex;align-items:center;gap:8px;min-height:36px;font-size:13px}
+.hs-trial input{width:20px;height:20px}
+.hs-trial .nt{font-size:11px;color:#667;margin:6px 0 0}`;
+  document.head.append(css);
+  const box=document.createElement('div');box.className='hs-trial';document.body.append(box);
+  function draw(){
+    box.innerHTML=(S.open?`<div class="bd"><h4>遊びを付ける場所</h4>
+<label><input type="checkbox" data-k="left"${S.left?' checked':''}>左の領域（帯は動かさない）</label>
+<label><input type="checkbox" data-k="right"${S.right?' checked':''}>右の欄</label>
+<label><input type="checkbox" data-k="table"${S.table?' checked':''}>はみ出す表の横</label>
+<label><input type="checkbox" data-k="fit"${S.fit?' checked':''}>送る物がない所にも付ける（縦だけ）</label>
+<h4 style="margin-top:8px">流れて端にぶつかったときの大きさ（速いほど大きい）</h4>${Object.keys(HIT).map(k=>`<button class="pt${S.hit===k?' on':''}" data-h="${k}"><b>${HIT[k].n}</b><span>${HIT[k].d}</span></button>`).join('')}
+<h4 style="margin-top:8px">端からさらに引いたとき（左も右も同じ）</h4>${Object.keys(PAT).map(k=>`<button class="pt${S.p===k?' on':''}" data-p="${k}"><b>${PAT[k].n}</b><span>${PAT[k].d}</span></button>`).join('')}
+<p class="nt">試し用の札です。本体の版には出ません。</p></div>`:'')+`<button class="hd">遊びの試作3：${S.p==='N'?'遊びなし':'ぶつかり '+HIT[S.hit].n} ${S.open?'▾':'▴'}</button>`}
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.classList.contains('hd'))S.open=!S.open;else if(b.dataset.p)S.p=b.dataset.p;else if(b.dataset.h)S.hit=b.dataset.h;save();draw();fixTA()});
+  box.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){S[k]=e.target.checked;save();fixTA()}});
+  draw();
+  try{document.title='【遊びの試作3】'+document.title}catch(e){}
+})();
+
+</script>
 </body>
 </html>
