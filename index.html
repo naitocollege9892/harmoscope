@@ -35774,10 +35774,11 @@ body .pick-panel .is-current::after{content:'';position:absolute;right:10px;top:
 </style>
 
 <script>
-/* 試作5：スクロールの端の遊び（ばね）。v149 改20 の複製に足した試し用の処理。本体の版には入っていない。
-   試作4との違い：
-   (1) 行き過ぎて戻るまでの動きを先に全部計算し、1つのアニメーションとして描画側に渡す（アプリが1コマずつ動かすのをやめた）。アプリ側が一瞬止まっても、動きの最初が飛ばない。
-   (2) 先読み：流れている速さから「あと何コマで端に着くか」を見て、着く少し前に動きを渡す。着いてから知らせが届くまでの遅れ（録画で1〜2コマ）を埋めるため。コマ数は札で選べる。 */
+/* 試作6：スクロールの端の遊び（ばね）。v149 改20 の複製に足した試し用の処理。本体の版には入っていない。
+   試作5との違い：
+   (1) 試作5の録画では、動きを先に渡しても、画面に出るのは端に着いて1〜3コマあとで、そのときには山の近くまで進んでいた（進む部分が見えない）。
+       iPadが自分で流している間は、アプリの描いた物が画面に出るのが遅れるとみて、動きの「始まり」を遅らせて、出るときに頭から始まるようにした（遅らせるコマ数は札で選ぶ）。
+   (2) 端を越えて引いている指を離したとき、指の速さを引き継いでから戻る（すぐ逆向きに戻らない）。 */
 (()=>{
   const PAT={
     B:{n:'かため',d:'端で止まっている所からさらに引いたときの強さ（決まった形）',c:.28,w:20,z:1},
@@ -35790,11 +35791,11 @@ body .pick-panel .is-current::after{content:'';position:absolute;right:10px;top:
     L:{n:'大',d:'速く流すと約110px、ふつうで約35px',w:9}
   };
   const WARM={T:{n:'さわったとき',d:'指を置いた時点で用意し、止まったら片づける（はじめの設定）'},A:{n:'ずっと',d:'開いている間ずっと用意したままにする'},H:{n:'ぶつかったとき',d:'試作3と同じ。比べるために残した'}};
-  const LOOK={0:{n:'先読みなし',d:'端に着いたのを見てから動かす',f:0},1:{n:'1コマ先',d:'着く約17ms前に渡す',f:1},2:{n:'2コマ先',d:'着く約33ms前に渡す（はじめの設定）',f:2},3:{n:'3コマ先',d:'着く約50ms前に渡す',f:3}};
-  let S={p:'B',hit:'M',warm:'T',look:'2',left:true,right:true,table:true,fit:true,open:false};
-  try{Object.assign(S,JSON.parse(localStorage.getItem('hsTrialRB5')||'{}'))}catch(e){}
-  if(!PAT[S.p])S.p='B';if(!HIT[S.hit])S.hit='M';if(!WARM[S.warm])S.warm='T';if(!LOOK[S.look])S.look='2';
-  const save=()=>{try{localStorage.setItem('hsTrialRB5',JSON.stringify(S))}catch(e){}};
+  const LOOK={a2:{n:'2コマ先に渡す',d:'試作5のはじめの設定。比べるために残した',f:2,del:0},d0:{n:'着いたらすぐ',d:'遅らせない',f:0,del:0},d1:{n:'1コマ遅らせる',d:'着いたのを見てから約17ms後に動きを始める',f:0,del:1},d2:{n:'2コマ遅らせる',d:'約33ms後に始める（はじめの設定）',f:0,del:2},d3:{n:'3コマ遅らせる',d:'約50ms後に始める',f:0,del:3}};
+  let S={p:'B',hit:'M',warm:'T',look:'d2',left:true,right:true,table:true,fit:true,open:false};
+  try{Object.assign(S,JSON.parse(localStorage.getItem('hsTrialRB6')||'{}'))}catch(e){}
+  if(!PAT[S.p])S.p='B';if(!HIT[S.hit])S.hit='M';if(!WARM[S.warm])S.warm='T';if(!LOOK[S.look])S.look='d2';
+  const save=()=>{try{localStorage.setItem('hsTrialRB6',JSON.stringify(S))}catch(e){}};
   const SE=()=>document.scrollingElement||document.documentElement;
   const shell=()=>document.getElementById('shell');
   const isC=e=>!e||getComputedStyle(e).display==='contents';
@@ -35877,11 +35878,16 @@ body .pick-panel .is-current::after{content:'';position:absolute;right:10px;top:
     if(T.raw===0){if(!can)T.raw=d;else if(d>0&&q.p<=1.5)T.raw=d;else if(d<0&&q.p>=q.max-1.5)T.raw=d}
     else{const b=T.raw;T.raw+=d;if(b>0!==T.raw>0)T.raw=0}
     if(!T.raw&&!z.x)return;
-    z.x=Math.sign(T.raw)*rubber(Math.abs(T.raw),q.dim);put(z);
+    const nx=Math.sign(T.raw)*rubber(Math.abs(T.raw),q.dim),now=e.timeStamp||performance.now();
+    if(T.lt&&now>T.lt){const v=(nx-z.x)/(now-T.lt);T.vx=T.vx==null?v:T.vx*.4+v*.6}T.lt=now;
+    z.x=nx;put(z);
   };
   const onEnd=e=>{if(e.__rb)return;e.__rb=1;if(!T)return;if(e.touches&&e.touches.length)return;
-    const z=T.z||T.fz,el=T.el;T=null;unhook(el);if(!z){cool();return}
-    if(z.x)release(z);else{disarm(z);watch(z)}};
+    const z=T.z||T.fz,el=T.el,now=e.timeStamp||performance.now();
+    // 指を離す直前まで動かしていたら、その速さを引き継ぐ（上限 1500px/秒）
+    const fv=T.vx!=null&&T.lt&&now-T.lt<70?Math.max(-1500,Math.min(1500,T.vx*1000)):0;
+    T=null;unhook(el);if(!z){cool();return}
+    if(z.x)release(z,fv);else{disarm(z);watch(z)}};
   const unhook=el=>{if(!el)return;el.removeEventListener('touchmove',onMove,O);el.removeEventListener('touchend',onEnd,O);el.removeEventListener('touchcancel',onEnd,O)};
   document.addEventListener('touchstart',e=>{
     if(T)unhook(T.el);
@@ -35938,7 +35944,7 @@ body .pick-panel .is-current::after{content:'';position:absolute;right:10px;top:
       if(hitEnd||hitStart){
         // 着いたコマは端で切られて遅く出るので、1つ前のコマの速さも使う
         let u=Math.abs(pv)>Math.abs(v)&&pv*v>0?pv*.94:v;
-        if(Math.abs(u)>.1){u=Math.max(-3.2,Math.min(3.2,u));release(z,-u*1000,HIT[S.hit].w);return}
+        if(Math.abs(u)>.1){u=Math.max(-3.2,Math.min(3.2,u));release(z,-u*1000,HIT[S.hit].w,LOOK[S.look].del*16.7);return}
       }
       still=q.p===lp?still+1:0;lp=q.p;lt=now;
       if(still>24||now-t0>6000){cool();return}
@@ -35978,9 +35984,9 @@ body .pick-panel .is-current::after{content:'';position:absolute;right:10px;top:
 <label><input type="checkbox" data-k="fit"${S.fit?' checked':''}>送る物がない所にも付ける（縦だけ）</label>
 <h4 style="margin-top:8px">流れて端にぶつかったときの大きさ（速いほど大きい）</h4>${Object.keys(HIT).map(k=>`<button class="pt${S.hit===k?' on':''}" data-h="${k}"><b>${HIT[k].n}</b><span>${HIT[k].d}</span></button>`).join('')}
 <h4 style="margin-top:8px">端からさらに引いたとき（左も右も同じ）</h4>${Object.keys(PAT).map(k=>`<button class="pt${S.p===k?' on':''}" data-p="${k}"><b>${PAT[k].n}</b><span>${PAT[k].d}</span></button>`).join('')}
-<h4 style="margin-top:8px">先読み（着く少し前に動きを渡す）</h4>${Object.keys(LOOK).map(k=>`<button class="pt${S.look===k?' on':''}" data-l="${k}"><b>${LOOK[k].n}</b><span>${LOOK[k].d}</span></button>`).join('')}
+<h4 style="margin-top:8px">ぶつかったとき、動きを始める時</h4>${Object.keys(LOOK).map(k=>`<button class="pt${S.look===k?' on':''}" data-l="${k}"><b>${LOOK[k].n}</b><span>${LOOK[k].d}</span></button>`).join('')}
 <h4 style="margin-top:8px">動かす面を用意する時（がたつきの比べ用）</h4>${Object.keys(WARM).map(k=>`<button class="pt${S.warm===k?' on':''}" data-w="${k}"><b>${WARM[k].n}</b><span>${WARM[k].d}</span></button>`).join('')}
-<p class="nt">試し用の札です。本体の版には出ません。</p></div>`:'')+`<button class="hd">遊びの試作5：${S.p==='N'?'遊びなし':'ぶつかり '+HIT[S.hit].n} ${S.open?'▾':'▴'}</button>`}
+<p class="nt">試し用の札です。本体の版には出ません。</p></div>`:'')+`<button class="hd">遊びの試作6：${S.p==='N'?'遊びなし':'ぶつかり '+HIT[S.hit].n} ${S.open?'▾':'▴'}</button>`}
   box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.classList.contains('hd'))S.open=!S.open;else if(b.dataset.p)S.p=b.dataset.p;else if(b.dataset.h)S.hit=b.dataset.h;else if(b.dataset.w)S.warm=b.dataset.w;else if(b.dataset.l)S.look=b.dataset.l;save();draw();fixTA();keep()});
   box.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){S[k]=e.target.checked;save();fixTA();keep()}});
@@ -35988,7 +35994,7 @@ body .pick-panel .is-current::after{content:'';position:absolute;right:10px;top:
   function keep(){if(S.warm==='A'&&S.p!=='N')warm();else if(!busy())cool(true)}
   setInterval(()=>{if(S.warm==='A')keep()},500);
   draw();keep();
-  try{document.title='【遊びの試作5】'+document.title}catch(e){}
+  try{document.title='【遊びの試作6】'+document.title}catch(e){}
 })();
 
 </script>
