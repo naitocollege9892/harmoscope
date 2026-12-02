@@ -2715,7 +2715,7 @@ header.appbar .button.button:not(:disabled):not(.pb-play):not(.is-on):active,hea
 <style id="k40-splash-style">
 #hsSplash{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0;padding:0;background:var(--hs-sp-bg,#f1f4f3);font-family:system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;opacity:1;transition:opacity .25s ease;touch-action:none;-webkit-user-select:none;user-select:none}
 #hsSplash.hs-sp-out{opacity:0;pointer-events:none}
-#hsSplash .hs-sp-mark,#hsSplash .hs-sp-text,#hsSplash .hs-sp-bar{transition:opacity .15s ease}
+#hsSplash:not(.hs-sp-wait) .hs-sp-mark,#hsSplash:not(.hs-sp-wait) .hs-sp-text,#hsSplash:not(.hs-sp-wait) .hs-sp-bar{transition:opacity .15s ease}
 #hsSplash.hs-sp-wait .hs-sp-mark,#hsSplash.hs-sp-wait .hs-sp-text,#hsSplash.hs-sp-wait .hs-sp-bar{opacity:0}
 #hsSplash .hs-sp-mark{display:block;width:92px;height:92px;max-width:none;margin:0 0 14px}
 #hsSplash .hs-sp-text{display:flex;flex-direction:column;align-items:stretch}
@@ -2741,7 +2741,7 @@ header.appbar .button.button:not(:disabled):not(.pb-play):not(.is-on):active,hea
 <script>
 /* v149 改40：起動画面の色を、開くときのテーマに合わせる（起動時の設定でテーマを決めていればそれ、なければ最後に使ったテーマ）。
    準備ができたら（load のあと少し待って）薄く消す。出してから最低0.8秒は出す。
-   v149 改43：iPadを横にして開くと、起動の途中の一瞬だけページ全体が左上を起点に約1.43倍で映り、ロゴが大きく右下にずれていた。
+   v149 改43（試作2）：iPadを横にして開くと、起動の途中の一瞬だけページ全体が左上を起点に約1.43倍で映り、ロゴが大きく右下にずれていた。
    描き始めにページの倍率（visualViewport.scale）が1でなければ、1になって窓の幅と高さが落ち着くまでロゴを出さず（地の色だけ）、そろったら0.15秒で出す。
    （本体のプログラムを読んでいる間は画面の更新の合図が来ないので、はじめから1なら待たずにすぐ出す）
    そろわないまま0.7秒たったら出す。ロゴを出してから最低0.5秒は出す。
@@ -2757,22 +2757,17 @@ header.appbar .button.button:not(:disabled):not(.pb-play):not(.is-on):active,hea
   var hide=function(){if(done)return;done=true;sp.classList.add('hs-sp-out');setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp)},320)};
   window.__k40HideSplash=hide;
   var tryHide=function(){if(done||!loaded)return;var w=Math.max(800-(P()-t0),shownAt===null?0:500-(P()-shownAt),80);setTimeout(function(){if(shownAt!==null||P()-t0>1500)hide();else tryHide()},w)};
-  // ---- ロゴを出してよいか ----
-  var seen=[],last='',stable=0,lastSize='';
-  var sc=function(){var vv=window.visualViewport;return vv&&vv.scale?vv.scale:1};
-  var ok0=Math.abs(sc()-1)<0.02;if(!ok0)sp.classList.add('hs-sp-wait');
-  var note=function(){var s='×'+(Math.round(sc()*100)/100)+' '+innerWidth+'×'+innerHeight;if(s!==last){seen.push(s);last=s}};
-  var show=function(why){if(shownAt!==null)return;shownAt=P();sp.classList.remove('hs-sp-wait');sp.setAttribute('data-k43',why+' '+Math.round(shownAt-t0)+'ms');tryHide()};
-  var check=function(){if(shownAt!==null||done)return;note();
-    var size=innerWidth+'x'+innerHeight;
-    if(Math.abs(sc()-1)<0.02&&size===lastSize)stable++;else stable=0;lastSize=size;
-    if(stable>=2){show('ok');return}
-    if(P()-t0>700){show('time');return}
-    requestAnimationFrame(check)};
-  if(ok0){note();show('ok')}else requestAnimationFrame(check);
-  if(window.visualViewport)visualViewport.addEventListener('resize',function(){stable=0;note()});
-  addEventListener('resize',function(){stable=0;note()});
-  window.__k43SplashSeen=function(){return seen.slice()};
+  // ---- 試作2：横で開いたときは、はじめの0.6秒は地の色だけにして、ロゴは後から出す ----
+  var land=innerWidth>innerHeight;
+  var log=[];var mark=function(n){log.push(n+' '+Math.round(P()-t0))};
+  var show=function(why){if(shownAt!==null)return;shownAt=P();sp.classList.remove('hs-sp-wait');sp.setAttribute('data-k43',why+' '+Math.round(shownAt-t0)+'ms');mark('ロゴ');tryHide()};
+  if(land){sp.classList.add('hs-sp-wait');setTimeout(function(){show('横0.6秒')},600)}else show('縦すぐ');
+  // 確かめ用：左上に、起動からの時間（ミリ秒）とできごとを出す。ページが左上を起点に大きく映っても見える位置。
+  var tm=document.createElement('div');tm.style.cssText='position:absolute;left:10px;top:calc(10px + env(safe-area-inset-top,0px));font:13px/1.35 monospace;color:#b0413e;text-align:left;white-space:pre;z-index:2';sp.appendChild(tm);
+  var fr=0;var tick=function(){if(done)return;fr++;tm.textContent=Math.round(P()-t0)+'ms 画面'+fr+'回 '+(land?'横':'縦')+' '+innerWidth+'×'+innerHeight+(window.visualViewport?' ×'+Math.round(visualViewport.scale*100)/100:'')+'\n'+log.join('  ');requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  ['resize','orientationchange','pageshow','focus','visibilitychange','DOMContentLoaded'].forEach(function(n){(n==='visibilitychange'||n==='DOMContentLoaded'?document:window).addEventListener(n,function(){mark(n==='visibilitychange'?'見え方:'+document.visibilityState:n)})});
+  if(window.visualViewport)visualViewport.addEventListener('resize',function(){mark('vv'+Math.round(visualViewport.scale*100)/100)});
+  addEventListener('load',function(){mark('load')});
   addEventListener('load',function(){loaded=true;tryHide()});
   setTimeout(hide,20000); // 何かで load が来なくても残らない
 })();
@@ -17968,7 +17963,7 @@ body.k225-open #k225SetPanel{display:block}
    版を上げるときは、下の HARMOSCOPE_VERSION の1行だけを書き換える。
    (1) 使い方（？）の見出しの右に版の札（PC・iPadの横・縦すべて）。
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
-var HARMOSCOPE_VERSION='v149 改42（起動画面の試作1）';
+var HARMOSCOPE_VERSION='v149 改42（起動画面の試作2）';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -20403,12 +20398,6 @@ try{const v=document.querySelector('#hsSplash .hs-sp-ver');if(v&&typeof HARMOSCO
   sync();
 }catch(e){}})();
 
-// ===================== v149 改43：起動画面の確かめ用の表示（一時的。次の版で消す） =====================
-// 起動画面の版の番号の横に、ロゴを出すまでに見たページの倍率と窓の幅×高さを並べる（iPadの録画で原因を確かめるため）。
-(()=>{try{const sp=document.getElementById('hsSplash'),v=sp&&sp.querySelector('.hs-sp-ver');if(!v)return;
-  const paint=()=>{try{const seen=window.__k43SplashSeen?window.__k43SplashSeen():[];v.textContent=(typeof HARMOSCOPE_VERSION==='string'?HARMOSCOPE_VERSION:'')+'　'+seen.join(' → ')+(sp.dataset.k43?'　['+sp.dataset.k43+']':'')}catch(e){}};
-  paint();const id=setInterval(()=>{if(!document.getElementById('hsSplash')){clearInterval(id);return}paint()},50);
-}catch(e){console.error('改43',e)}})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
