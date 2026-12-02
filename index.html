@@ -17900,7 +17900,7 @@ body.k225-open #k225SetPanel{display:block}
    版を上げるときは、下の HARMOSCOPE_VERSION の1行だけを書き換える。
    (1) 使い方（？）の見出しの右に版の札（PC・iPadの横・縦すべて）。
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
-var HARMOSCOPE_VERSION='v149 改37';
+var HARMOSCOPE_VERSION='v149 改38';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -20044,6 +20044,256 @@ body.k34-pz .fgz-ov .fgz-h,body.k34-pz .fgz-ov .fgz-h *{touch-action:manipulatio
       F+' .stage>.u11-open .u12-ch{width:22px!important;height:22px!important}'+
       F+' .stage>.u11-open .u12-ch svg{width:14px;height:14px}';
     document.head.append(css);
+  })();
+  /* v149 改38：スクロールの端の遊び（指で操作する端末だけ。PCは変えない）。試作12（iPadで試した形）を本体に入れた。
+     (1) 流れて端にぶつかったときのはね返りは iPad に任せる（改6の overscroll-behavior:none を、左の領域・右の欄は auto に戻す）。
+     (2) 端で止まっている所から外へ引いたときは、自前の「かため」で引く（指が最初に動いた向きで決める。拡大している間は出さない）。
+     (3) 送る物がない右の欄（ドローンなど）も、縦に引くと「かため」で動く。そこを縦に動かしても左の領域は送られない。
+     (4) 動かさない物：上の帯・境目・右の欄・モード切替の帯・スコアの右の欄の上の固定の部分は、はじめから画面に固定（position:fixed）で置く。
+         もとの場所には同じ大きさの空き（.k38-sp）を置き、大きさは ResizeObserver で合わせる。送っている間は JS で位置を書き直さない
+         （試作11の、送るたびに帯の位置を書き直す作りが、iPadでのずれ・がたつき・重さの原因だったため）。
+         指板の縦は、モード切替の帯が今まで「8px送ると上に貼り付く」だったのを、はじめから貼り付いた位置に置く（帯の下に8pxの空き）。
+     (5) はみ出す表は縦には動かさない（overflow-y:hidden）。左に続きがあるときは左にも影を出す。
+         和音「構成音」の再生ボタンを列の真ん中に（左右5px）、ドローンの表の再生の列を62px・表を754pxにする（了承済みの案）。 */
+  (()=>{
+    const B=document.body,DE=document.documentElement;
+    if(!B.classList.contains('k6-touch'))return;
+    DE.classList.add('k38-on');
+    const css=document.createElement('style');css.id='k38-style';
+    css.textContent=`
+html.k38-on,html.k38-on body{overscroll-behavior-y:auto!important}
+html.k38-on body.k6-touch #shell>.stage{overscroll-behavior-y:contain!important}
+html.k38-on .k11-sx{overscroll-behavior-x:contain!important;overflow-y:hidden!important}
+html.k38-on .appbar{position:fixed!important;top:0!important;left:0;right:0}
+html.k38-on #shell.k38-3>.stage-resizer{position:fixed;left:var(--k38-sx);width:var(--k38-sw);box-sizing:border-box;margin-left:0;margin-right:0}
+html.k38-on #shell.k38-3>.stage{position:fixed;left:var(--k38-sx);width:var(--k38-sw);box-sizing:border-box;margin-left:0;margin-right:0}
+html.k38-on #shell .k38-pin.k38-pin.k38-pin{position:fixed!important;left:var(--k38-l)!important;width:var(--k38-w)!important;margin:0!important;box-sizing:border-box!important}
+html.k38-on #shell .k38-pin.k38-pin.score-sticky{top:var(--k38-t)!important;z-index:5!important}
+.k38-sp{visibility:hidden!important;pointer-events:none!important;flex:none!important;box-sizing:border-box!important;padding:0!important;border:0!important;min-height:0!important}
+body.k6-touch .voice-table tbody tr>td:last-child{padding-left:5px!important;padding-right:5px!important;text-align:center!important}
+body.k6-touch .drone-table{min-width:754px!important;width:754px!important}
+body.k6-touch .drone-table col:last-child{width:62px!important}
+body.k6-touch .drone-table tbody tr>td:last-child{text-align:center!important}
+.k38-ledge{position:absolute;width:16px;pointer-events:none;z-index:3;background:linear-gradient(to right,rgba(30,50,48,.26),rgba(30,50,48,0));border-radius:6px 0 0 6px;opacity:0;transition:opacity .15s}
+.k38-ledge.on{opacity:1}`;
+    document.head.append(css);
+
+    const SE=()=>document.scrollingElement||DE;
+    const shell=()=>document.getElementById('shell');
+    const isC=e=>!e||getComputedStyle(e).display==='contents';
+    const vis=e=>!!e&&e.isConnected&&e.getClientRects().length>0;
+    const stageEl=()=>{const sh=shell(),st=sh&&sh.querySelector(':scope>.stage');
+      return st&&vis(st)&&/(auto|scroll)/.test(getComputedStyle(st).overflowY)?st:null};
+    const setVar=(el,k,v)=>{if(el.style.getPropertyValue(k)!==v)el.style.setProperty(k,v)};
+    const r1=v=>Math.round(v*100)/100+'px';
+
+    // ---- 固定で置く物の位置と大きさ（送っている間は書かない。大きさ・向き・タブが変わったときだけ） ----
+    const PINS=new Map(); // 置いた物 → 空き
+    let roPin=null,roSp=null,roGeo=null;
+    function spFit(el){const sp=PINS.get(el);if(!sp)return;
+      const h=el.getBoundingClientRect().height;setVar(sp,'height',r1(h))}
+    function elFit(sp){const el=sp.__k38el;if(!el||!el.isConnected)return;
+      if(!vis(sp))return;
+      const r=sp.getBoundingClientRect();setVar(el,'--k38-l',r1(r.left));setVar(el,'--k38-w',r1(r.width));
+      if(el.classList.contains('score-sticky')){const st=el.closest('#shell>.stage');if(st){const q=st.getBoundingClientRect();setVar(el,'--k38-t',r1(q.top+st.clientTop))}}}
+    function margins(el){el.classList.remove('k38-pin');const cs=getComputedStyle(el);
+      const m=[cs.marginTop,cs.marginRight,cs.marginBottom,cs.marginLeft,cs.gridRow,cs.gridColumn];el.classList.add('k38-pin');return m}
+    function pin(el,full){let sp=PINS.get(el);
+      if(!sp){full=true;sp=document.createElement('div');sp.className='k38-sp';sp.setAttribute('aria-hidden','true');sp.__k38el=el;
+        PINS.set(el,sp);el.after(sp);
+        sp.style.height=r1(el.getBoundingClientRect().height);
+        el.classList.add('k38-pin');
+        try{roPin.observe(el);roSp.observe(sp)}catch(e){}}
+      else if(sp.previousElementSibling!==el)el.after(sp);
+      if(!full){spFit(el);elFit(sp);return}
+      // 帯の余白（上下の margin）は空きに移す。読むのは置いたときと、画面の大きさ・向きが変わったときだけ
+      const m=margins(el);
+      for(const [k,v] of [['margin-top',m[0]],['margin-right',m[1]],['margin-bottom',m[2]],['margin-left',m[3]]])if(sp.style.getPropertyValue(k)!==v)sp.style.setProperty(k,v,'important');
+      if(sp.style.gridRow!==m[4])sp.style.gridRow=m[4];if(sp.style.gridColumn!==m[5])sp.style.gridColumn=m[5];
+      spFit(el);elFit(sp)}
+    function unpin(el){const sp=PINS.get(el);if(!sp)return;PINS.delete(el);el.classList.remove('k38-pin');
+      for(const k of ['--k38-l','--k38-w','--k38-t'])el.style.removeProperty(k);
+      try{roPin.unobserve(el);roSp.unobserve(sp)}catch(e){}sp.remove()}
+    let busyPull=false;
+    function sync(full){
+      if(busyPull){fullQ=fullQ||full;return}
+      const sh=shell(),bar=document.querySelector('.appbar');if(!sh||!bar)return;
+      // 上の帯：画面に固定し、同じ高さだけ body の上を空ける
+      // （CSS変数を html に置くと、ページ全部の見た目の計算がやり直しになり重いので、それぞれの物に直接書く）
+      const bh=r1(bar.getBoundingClientRect().height);if(B.style.getPropertyValue('padding-top')!==bh||B.style.getPropertyPriority('padding-top')!=='important')B.style.setProperty('padding-top',bh,'important');
+      // 境目と右の欄：グリッドの列の幅をそのまま使う
+      const rz=sh.querySelector(':scope>.stage-resizer'),st=sh.querySelector(':scope>.stage');
+      const cs=getComputedStyle(sh),cols=cs.gridTemplateColumns.split(' ').map(parseFloat);
+      const ok=cols.length===3&&cols.every(x=>x>=0)&&st&&getComputedStyle(st).display!=='none';
+      sh.classList.toggle('k38-3',!!ok);
+      if(ok){const r=sh.getBoundingClientRect(),g=parseFloat(cs.columnGap)||0,x0=r.left+(parseFloat(cs.borderLeftWidth)||0)+(parseFloat(cs.paddingLeft)||0);
+        if(rz){setVar(rz,'--k38-sx',r1(x0+cols[0]+g));setVar(rz,'--k38-sw',r1(cols[1]))}
+        setVar(st,'--k38-sx',r1(x0+cols[0]+g+cols[1]+g));setVar(st,'--k38-sw',r1(cols[2]))}
+      // モード切替の帯（左の領域）と、スコアの右の欄の上の固定の部分
+      const want=new Set([...sh.querySelectorAll(':scope>main .mode-strip'),...sh.querySelectorAll(':scope>.stage .score-sticky')]);
+      for(const el of [...PINS.keys()])if(!want.has(el)||!el.isConnected)unpin(el);
+      for(const el of want)pin(el,full);
+      fixTA();watchKids()}
+    // 合わせ直すのは ResizeObserver の知らせの中だけ（ブラウザが配置を計算し終えた後なので、測っても計算をやり直させない）。
+    // タブ・幅の指定・向きが変わると、左の領域・右の欄の中身・上の帯のどれかの大きさが変わるので、知らせが来る。
+    // full：画面の大きさが本当に変わったとき（帯の上下の余白も読み直す。余白は画面の幅で変わるため）
+    let fullQ=false,lastWH=innerWidth+'x'+innerHeight;
+    const onResize=()=>{const wh=innerWidth+'x'+innerHeight;if(wh!==lastWH){lastWH=wh;fullQ=true}};
+    function run(){const f=fullQ;fullQ=false;sync(f)}
+    // 右の欄の中身（スコアを読み込んだ・和音を選んだ）の大きさが変わったら合わせ直す
+    const kids=new WeakSet();
+    function watchKids(){const st=shell()&&shell().querySelector(':scope>.stage');if(!st||!roGeo)return;
+      for(const c of st.children)if(!kids.has(c)&&!c.classList.contains('k38-sp')){kids.add(c);try{roGeo.observe(c)}catch(e){}}}
+    try{
+      roPin=new ResizeObserver(es=>{for(const e of es)spFit(e.target)});
+      roSp=new ResizeObserver(es=>{for(const e of es)elFit(e.target)});
+      roGeo=new ResizeObserver(()=>{onResize();run()});
+    }catch(e){}
+
+    // ---- 送る物がない右の欄：縦に動かしても左の領域が送られないようにする ----
+    function fixTA(){const st=stageEl();if(!st)return;
+      const want=st.scrollHeight<=st.clientHeight+1?'pan-x':'';
+      if(st.dataset.k38Ta!==want){st.dataset.k38Ta=want;st.style.touchAction=want}}
+
+    // ---- 端から引くときの「かため」 ----
+    const C=.28,W=20;                       // 手ごたえの強さ・戻るばね
+    const zm=()=>!!(window.visualViewport&&window.visualViewport.scale>1.01); // 2本指でページを拡大している間（改34）
+    const SKIP='#svScroll,.fgz-ov,.fgz-sc,.stage-resizer,input[type=range]';
+    const SKIPX='.visual-piano-scroll,.fg-scroll';
+    const zones=new Map();
+    function zoneOf(sc,axis,kind){let z=zones.get(sc);if(!z||z.axis!==axis){z={sc,axis,kind,x:0,t:[],pins:[],armed:false,an:null};zones.set(sc,z)}return z}
+    function collect(z){
+      if(z.kind==='left'){const sh=shell(),m0=sh.querySelector(':scope>main'),m=isC(m0)?sh:m0;z.t=[m];
+        // 動かさない物：画面に固定した帯、スコアの帯、スコアの全画面の「戻る」
+        z.pins=[...m.querySelectorAll('.k38-pin,.k167-strip,.sv-back,:scope>.stage,:scope>.stage-resizer')].filter(e=>vis(e)&&(e.matches('.k38-pin,.k167-strip')||getComputedStyle(e).position==='fixed'))
+        // スコアの再生の帯は、上の帯の下に貼り付いているときだけ動かさない
+        const bb=document.querySelector('.appbar').getBoundingClientRect().bottom;
+        for(const e of m.querySelectorAll('#sv>.sv-bar'))if(vis(e)&&getComputedStyle(e).position==='sticky'&&e.getBoundingClientRect().top<=bb+2)z.pins.push(e)}
+      else if(z.kind==='right'){z.t=[...z.sc.children].filter(e=>vis(e)&&!e.classList.contains('k38-sp'));z.pins=[...z.sc.querySelectorAll('.k38-pin')].filter(vis)}
+      else{z.t=[...z.sc.children].filter(e=>!e.classList.contains('k11-edge')&&!e.classList.contains('k14-edge')&&vis(e));z.pins=[]}}
+    const orig=new WeakMap();
+    function setT(e,x,axis){
+      if(!orig.has(e))orig.set(e,[e.style.transform,e.style.willChange]);
+      if(x===null){const o=orig.get(e);e.style.transform=o[0];e.style.willChange=o[1];orig.delete(e);return}
+      e.style.willChange='transform';e.style.transform=axis==='y'?'translate3d(0,'+x+'px,0)':'translate3d('+x+'px,0,0)'}
+    // 動かす枠の中で画面に固定した物は、動かしている間だけ枠の中の位置に置き直す（transform の中では固定の物が枠に付いて動くため）
+    function arm(z){if(z.armed)return;collect(z);z.armed=true;busyPull=true;
+      const fx=z.pins.filter(e=>getComputedStyle(e).position==='fixed').map(e=>[e,e.getBoundingClientRect()]);
+      for(const e of z.t)setT(e,0,z.axis);for(const e of z.pins)setT(e,0,z.axis);
+      for(const [e,r] of fx){const t=z.t.find(t=>t.contains(e));if(!t)continue;const q=t.getBoundingClientRect();
+        if(!e.__k38c)e.__k38c=[e.style.getPropertyValue('top'),e.style.getPropertyPriority('top'),e.style.getPropertyValue('left'),e.style.getPropertyPriority('left')];
+        e.style.setProperty('top',(r.top-q.top)+'px','important');e.style.setProperty('left',(r.left-q.left)+'px','important')}}
+    function disarm(z){if(!z.armed)return;z.armed=false;for(const e of z.t)setT(e,null);for(const e of z.pins)setT(e,null);
+      for(const e of z.pins)if(e.__k38c){const c=e.__k38c;e.__k38c=null;e.style.removeProperty('top');e.style.removeProperty('left');if(c[0])e.style.setProperty('top',c[0],c[1]);if(c[2])e.style.setProperty('left',c[2],c[3])}
+      busyPull=[...zones.values()].some(q=>q.armed);if(!busyPull)requestAnimationFrame(run)}
+    function put(z){if(!z.armed)arm(z);const x=Math.round(z.x*10)/10;for(const e of z.t)setT(e,x,z.axis);for(const e of z.pins)setT(e,-x,z.axis)}
+    function pos(z){const s=z.sc;return z.axis==='y'
+      ?{p:s.scrollTop,max:s.scrollHeight-s.clientHeight,dim:s===SE()?innerHeight:s.clientHeight}
+      :{p:s.scrollLeft,max:s.scrollWidth-s.clientWidth,dim:s.clientWidth}}
+    const rubber=(raw,dim)=>(1-1/(raw*C/dim+1))*dim;
+    function pick(host,axis){
+      const sh=shell();if(!sh||!host||!sh.contains(host)||host.matches(SKIP)||zm())return null;
+      if(axis==='x'){if(T&&T.noX)return null;const c=host.closest('.k11-sx');if(!c||!(T&&T.hold===c))return null;return zoneOf(c,'x','table')}
+      const st=stageEl();
+      if(st&&st.contains(host)){if(st.scrollHeight<=st.clientHeight+1)return zoneOf(st,'y','right');return T&&T.hold===st?zoneOf(st,'y','right'):null}
+      return T&&T.hold===SE()?zoneOf(SE(),'y','left'):null}
+    // 指が置かれた所と、その枠の間に、別に送れる物（開いた一覧など）や画面に固定した別の物があれば、iPad に任せる
+    function inner(el,host,axis){for(let e=el;e&&e!==host&&e.nodeType===1;e=e.parentElement){
+      if(e.classList.contains('k38-pin'))return false;
+      const cs=getComputedStyle(e);if(cs.position==='fixed')return true;
+      if(axis==='y'?(/(auto|scroll)/.test(cs.overflowY)&&e.scrollHeight>e.clientHeight+1):(/(auto|scroll)/.test(cs.overflowX)&&e.scrollWidth>e.clientWidth+1&&!e.classList.contains('k11-sx')))return true}
+      return false}
+    let T=null;
+    const O={capture:true,passive:true};
+    const onMove=e=>{
+      if(e.__k38)return;e.__k38=1;
+      if(!T||e.touches.length!==1)return;const t=e.touches[0];
+      if(!T.axis){const dx=t.clientX-T.x,dy=t.clientY-T.y;if(Math.hypot(dx,dy)<6)return;
+        T.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';T.z=pick(T.host,T.axis);
+        if(T.fz&&T.fz!==T.z){release(T.fz);T.fz=null}
+        if(T.z){T.raw=0;if(T.z.x){const q0=pos(T.z),a=Math.min(.95,Math.abs(T.z.x)/q0.dim);T.raw=Math.sign(T.z.x)*(q0.dim/C)*(1/(1-a)-1)}}}
+      const d=T.axis==='x'?t.clientX-T.px:t.clientY-T.py;T.px=t.clientX;T.py=t.clientY;
+      const z=T.z;if(!z||!d)return;
+      const q=pos(z),can=q.max>1;if(!can&&z.axis==='x')return;
+      if(T.raw===0){if(!can)T.raw=d;else if(d>0&&q.p<=1.5)T.raw=d;else if(d<0&&q.p>=q.max-1.5)T.raw=d}
+      else{const b=T.raw;T.raw+=d;if(b>0!==T.raw>0)T.raw=0}
+      if(!T.raw&&!z.x)return;
+      const nx=Math.sign(T.raw)*rubber(Math.abs(T.raw),q.dim),now=e.timeStamp||performance.now();
+      if(T.lt&&now>T.lt){const v=(nx-z.x)/(now-T.lt);T.vx=T.vx==null?v:T.vx*.4+v*.6}T.lt=now;
+      z.x=nx;put(z)};
+    // 端で止まっている枠で、最初の指の動きが外へ向かっていたら、その指の間は送りを止めて自前の「かため」で引く
+    const gate=e=>{if(!T||e.touches.length!==1)return;
+      if(T.dec){if(T.lock&&e.cancelable)e.preventDefault();return}
+      const t=e.touches[0],dx=t.clientX-T.x,dy=t.clientY-T.y;if(Math.max(Math.abs(dx),Math.abs(dy))<1)return;
+      T.dec=true;if(zm()||!T.host)return;
+      const sh=shell();if(!sh||!sh.contains(T.host)||T.host.matches(SKIP))return;
+      const out=(p,max,d)=>(d>0&&p<=1.5)||(d<0&&p>=max-1.5);
+      if(Math.abs(dx)>Math.abs(dy)){const tb=T.host.closest('.k11-sx');
+        if(tb&&!T.noX&&!inner(T.el,tb,'x')){const max=tb.scrollWidth-tb.clientWidth;if(max>1&&out(tb.scrollLeft,max,dx)){T.lock=true;T.hold=tb}}}
+      else{const st=stageEl();
+        if(st&&st.contains(T.host)){const max=st.scrollHeight-st.clientHeight;
+          if(max<=1){if(!inner(T.el,st,'y')){T.lock=true;T.hold=st}}   // 送る物がない右の欄：縦はいつも止める（左が送られないように）
+          else if(out(st.scrollTop,max,dy)&&!inner(T.el,st,'y')){T.lock=true;T.hold=st}}
+        else if(sh.querySelector(':scope>main')&&!inner(T.el,T.host,'y')){const se=SE(),max=se.scrollHeight-se.clientHeight;
+          if(max<=1||out(se.scrollTop,max,dy)){T.lock=true;T.hold=se}}}
+      if(T.lock&&e.cancelable)e.preventDefault()};
+    const onEnd=e=>{if(e.__k38)return;e.__k38=1;if(!T)return;if(e.touches&&e.touches.length)return;
+      const z=T.z||T.fz,el=T.el,now=e.timeStamp||performance.now();
+      const fv=T.vx!=null&&T.lt&&now-T.lt<70?Math.max(-1500,Math.min(1500,T.vx*1000)):0;
+      T=null;unhook(el);if(!z)return;
+      if(z.x)release(z,fv);else disarm(z)};
+    const unhook=el=>{if(!el)return;el.removeEventListener('touchmove',onMove,O);el.removeEventListener('touchend',onEnd,O);el.removeEventListener('touchcancel',onEnd,O)};
+    document.addEventListener('touchstart',e=>{
+      if(T)unhook(T.el);
+      // 戻っている途中で指を置いたら、その位置で受け止める
+      let fz=null;
+      for(const z of zones.values()){if(z.an){const x=cur(z);stop(z);if(Math.abs(x)>.3){z.x=x;put(z);fz=z}else{z.x=0;disarm(z)}}}
+      if(e.touches.length!==1){const z0=(T&&(T.z||T.fz))||fz;T=null;if(z0)release(z0);return}
+      const t=e.touches[0],el=e.target;
+      // 触れた物が途中で描き直されて消えても場所が分かるよう、いまのうちに親をたどっておく
+      let host=el;while(host&&host.nodeType===1&&!(host.matches('.k11-sx,#shell>.stage,#shell>main,#shell')||host.matches(SKIP)))host=host.parentElement;
+      T={x:t.clientX,y:t.clientY,px:t.clientX,py:t.clientY,axis:null,z:null,fz,raw:0,el,host:host&&host.nodeType===1?host:null,noX:!!(el.closest&&el.closest(SKIPX))};
+      el.addEventListener('touchmove',onMove,O);el.addEventListener('touchend',onEnd,O);el.addEventListener('touchcancel',onEnd,O);
+    },O);
+    document.addEventListener('touchmove',gate,{capture:true,passive:false});
+    document.addEventListener('touchmove',onMove,O);
+    document.addEventListener('touchend',onEnd,O);
+    document.addEventListener('touchcancel',onEnd,O);
+    // 離したあと：ばねで元の位置へ。x(t)=(x0+(v0+w·x0)t)·e^(-wt)
+    function stop(z){if(z.an){const a=z.an;z.an=null;for(const x of a.list){try{x.cancel()}catch(e){}}}}
+    function cur(z){if(!z.an)return z.x;const a=z.an;let t=a.list[0].currentTime;t=t==null?0:+t;return a.f(t/1000)}
+    function release(z,v0){stop(z);v0=v0||0;
+      if(!z.x&&!v0){z.x=0;disarm(z);return}
+      const x0=z.x,f=t=>(x0+(v0+W*x0)*t)*Math.exp(-W*t);
+      let D=.05;for(let t=.02;t<4;t+=1/120){if(Math.abs(f(t))>=.3)D=t+1/60}
+      if(!z.armed)arm(z);else put(z);
+      const n=Math.max(2,Math.ceil(D*60)),ax=z.axis;
+      const kf=k=>{const a=[];for(let i=0;i<=n;i++){const x=i===n?0:Math.round(f(D*i/n)*k*10)/10;a.push({transform:ax==='y'?'translate3d(0,'+x+'px,0)':'translate3d('+x+'px,0,0)'})}return a};
+      const opt={duration:D*1000,easing:'linear',fill:'both'},list=[];
+      try{for(const e of z.t)list.push(e.animate(kf(1),opt));for(const e of z.pins)list.push(e.animate(kf(-1),opt))}catch(e){}
+      z.x=0;if(!list.length){disarm(z);return}
+      const an={list,f};z.an=an;
+      list[0].onfinish=()=>{if(z.an!==an)return;z.an=null;disarm(z);for(const x of list){try{x.cancel()}catch(e){}}}}
+
+    // ---- はみ出す表の左の影（左に続きがあるとき）。表を横に送ったときだけ合わせる ----
+    const ledges=new Map();
+    function ledge(c){let e=ledges.get(c);
+      if(!c.isConnected||!c.getClientRects().length){if(e)e.classList.remove('on');return}
+      const p=c.parentElement;if(!p)return;
+      if(!e||e.parentElement!==p){if(e)e.remove();e=document.createElement('div');e.className='k38-ledge';e.setAttribute('aria-hidden','true');c.after(e);ledges.set(c,e);
+        if(getComputedStyle(p).position==='static')p.style.position='relative'}
+      const on=c.scrollLeft>2;
+      if(on){e.style.top=c.offsetTop+'px';e.style.left=c.offsetLeft+'px';e.style.height=c.clientHeight+'px'}
+      e.classList.toggle('on',on)}
+    document.addEventListener('scroll',e=>{const c=e.target;if(c&&c.nodeType===1&&c.classList.contains('k11-sx'))ledge(c)},{capture:true,passive:true});
+
+    // ---- 合わせ直す時：大きさ・向き・タブ・幅の指定が変わったとき（送っている間は動かない） ----
+    try{const bar=document.querySelector('.appbar'),sh=shell();
+      if(roGeo){if(bar)roGeo.observe(bar);if(sh){roGeo.observe(sh);const m=sh.querySelector(':scope>main');if(m)roGeo.observe(m);const st=sh.querySelector(':scope>.stage');if(st)roGeo.observe(st)}}
+    }catch(e){}
+    window.addEventListener('resize',onResize);
+    window.addEventListener('orientationchange',onResize);
+    sync(true);
   })();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
