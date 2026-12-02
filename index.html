@@ -17944,7 +17944,7 @@ body.k225-open #k225SetPanel{display:block}
    版を上げるときは、下の HARMOSCOPE_VERSION の1行だけを書き換える。
    (1) 使い方（？）の見出しの右に版の札（PC・iPadの横・縦すべて）。
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
-var HARMOSCOPE_VERSION='v149 改40';
+var HARMOSCOPE_VERSION='v149 改41';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -19950,7 +19950,7 @@ html body.k9-n.k23-t:not(.score-focus) #shell #scorePanel #scoreView#scoreView>h
          帯の形などを決める幅を拡大に左右されない幅にする改6の直しは残す。
      (2) 安全策1：ページを拡大している間、説明カード・一覧・知らせなどが、いま見えている範囲からはみ出したら、見える範囲の中へ寄せる。
      (3) 安全策2：ページを拡大している間だけ、スコアの譜面とドローン・和音の五線の上でも、2本指はページの拡大・縮小にする（1本指はページを動かす）。
-         元の大きさに戻ったら、今までどおりその場所の拡大・操作に戻る。指板「大きく見る」の絵の中は変えない（見出しの帯の上だけ、ページを戻せるようにする）。 */
+         元の大きさに戻ったら、今までどおりその場所の拡大・操作に戻る。指板「大きく見る」の中は変えない（改41：開いている間はページの拡大・移動を受け付けない）。 */
   (()=>{
     const touch=(()=>{try{return matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''))}catch(e){return false}})();
     if(!touch)return;
@@ -19960,17 +19960,15 @@ html body.k9-n.k23-t:not(.score-focus) #shell #scorePanel #scoreView#scoreView>h
     // 自分で2本指の拡大をする所（ページを拡大している間は、ページの拡大・縮小に譲る）
     const AREA='#svScroll,#droneStaffViz,#chordStaffViz';
     const inArea=t=>!!(t&&t.closest&&t.closest(AREA));
-    const inFgzHead=t=>!!(t&&t.closest&&t.closest('.fgz-ov')&&!t.closest('.fgz-sc'));
     const css=document.createElement('style');css.id='k34-style';
     css.textContent=`
-body.k34-pz :is(${AREA}),body.k34-pz :is(${AREA}) *{touch-action:manipulation!important}
-body.k34-pz .fgz-ov .fgz-h,body.k34-pz .fgz-ov .fgz-h *{touch-action:manipulation!important}`;
+body.k34-pz :is(${AREA}),body.k34-pz :is(${AREA}) *{touch-action:manipulation!important}`;
     document.head.append(css);
 
     /* ---------- (1)(3) 2本指 ---------- */
     // window で先に受け取る：拡大中に譜面・五線・大きく見るの見出しで始まった2本指は、その場所の処理（譜面の拡大など）に渡さず、ページに任せる
     for(const t of ['gesturestart','gesturechange','gestureend'])window.addEventListener(t,e=>{
-      if(zoomed()&&(inArea(e.target)||inFgzHead(e.target)))e.stopImmediatePropagation();
+      if(zoomed()&&inArea(e.target))e.stopImmediatePropagation(); // 改41：大きく見るの中は渡さない
     },{capture:true,passive:true});
     // Safari の gesture がない端末（Chromium など）：拡大中に譜面で始まった2本指を、譜面の拡大の処理に渡さない
     window.addEventListener('touchstart',e=>{if(e.touches.length>=2&&zoomed()&&inArea(e.target))e.stopImmediatePropagation()},{capture:true,passive:true});
@@ -19984,6 +19982,7 @@ body.k34-pz .fgz-ov .fgz-h,body.k34-pz .fgz-ov .fgz-h *{touch-action:manipulatio
       '.k88-pk','.rp-pop','.rq-note','.u4-pop','.vl-pop','.own-pk','.mk-list','.mk-edit','.k18-kp','#svViewMenu.u19s-fixed','#k225SetPanel','.pick-panel','.defaults-menu'].join(',');
     const M=6;
     const fit=el=>{
+      if(el.closest&&el.closest('.fgz-ov.k41-s')){if(el.style.translate)el.style.translate='';return} // 改41：縮めた窓の中は改41が置く
       if(!el.isConnected||el.hidden){if(el.style.translate)el.style.translate='';return}
       const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden'){if(el.style.translate)el.style.translate='';return}
       if(cs.position!=='fixed'&&cs.position!=='absolute')return;
@@ -34920,22 +34919,66 @@ const fgTopName=()=>{const o=fgOpen()[0],m=Math.round(o[2]+12*Math.log2(1/(1-0.8
       lab.innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${[...svg.querySelectorAll('.fg-ostr')].map(g=>g.outerHTML).join('')}</svg>`};
     const apply=(z,mx,my)=>{const sc=Z.ov.querySelector('.fgz-sc'),old=Z.z,rel=mx==null?0:(sc.scrollLeft+mx)/old,relY=my==null?0:(sc.scrollTop+my)/old;Z.z=z;fgEl('fgBoard').style.zoom=Z.fit*z;zLab();
       if(mx!=null)sc.scrollLeft=rel*z-mx;if(my!=null)sc.scrollTop=relY*z-my; /* 改202: up and down too, round the pointer */const b=zEl();if(b)b.textContent=Math.round(Z.fit*z*100)+'%';if(FG.k20After)FG.k20After()};FG.k20Apply=apply;
-    function fgZoomClose(){if(!Z.ov)return;const bd=fgEl('fgBoard');bd.style.zoom='';bd.style.width='';bd.style.marginTop='';Z.home.insertBefore(bd,Z.next);Z.ov.remove();Z.ov=null;fgEl('fgTip').hidden=true;fgBigView(false);FG.boardW=-1;fgRender(); /* 改187 */try{fgEl('fgZoomOpen').focus()}catch(e){}}
-    function fgZoomOpen(){if(Z.ov)return;const bd=fgEl('fgBoard'),W0=bd.clientWidth;if(!W0)return;Z.home=bd.parentElement;Z.next=bd.nextSibling;
+    function fgZoomClose(){if(!Z.ov)return;const bd=fgEl('fgBoard');bd.style.zoom='';bd.style.width='';bd.style.marginTop='';Z.home.insertBefore(bd,Z.next);Z.ov.remove();Z.ov=null;fgEl('fgTip').hidden=true;fgBigView(false);FG.boardW=-1;fgRender(); /* 改187 */try{fgEl('fgZoomOpen').focus(Z.k41s>1?{preventScroll:true}:undefined)}catch(e){} /* 改41：ページを拡大したまま閉じたとき、見ていた所から動かさない */}
+    function fgZoomOpen(){if(Z.ov)return;const bd=fgEl('fgBoard'),W0=bd.clientWidth;if(!W0)return;const r41=bd.getBoundingClientRect();Z.home=bd.parentElement;Z.next=bd.nextSibling;
       const ov=document.createElement('div');ov.className='fgz-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','指板で押さえる所（大きく見る）');
       const w=Math.min(innerWidth-48,1700);
       ov.innerHTML=`<div class="fgz-box" style="width:${w}px"><div class="fgz-h">指板で押さえる所<span>${esc(document.querySelector('#fingerPanel .fg-tune').textContent)}</span></div><div class="fgz-r">ホイールで拡大・縮小　ドラッグで移動<b></b><button type="button" class="fg-chip fgz-x">✕ 閉じる（Esc）</button></div><div class="fgz-sc"></div></div>`;
-      fgEl('fingerPanel').append(ov);Z.ov=ov;const sc=ov.querySelector('.fgz-sc');bd.style.marginTop='0';bd.style.width=W0+'px';sc.append(bd);fgBigView(true);FG.boardW=-1;fgRender(); /* 改187 */
-      Z.fit=sc.clientWidth/W0;Z.z=1;apply(1,null);
+      fgEl('fingerPanel').append(ov);Z.ov=ov;FG.k41Geo(ov);const sc=ov.querySelector('.fgz-sc');bd.style.marginTop='0';bd.style.width=W0+'px';sc.append(bd);fgBigView(true);FG.boardW=-1;fgRender(); /* 改187 */
+      Z.fit=sc.clientWidth/W0;Z.z=1;apply(1,null);FG.k41After(sc,r41,W0);
       sc.addEventListener('wheel',e=>{e.preventDefault(); /* 改76: the wheel zooms without Ctrl too; sideways (or Shift) moves sideways; nothing reaches the page behind */
         if(!e.ctrlKey&&(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))){sc.scrollLeft+=e.deltaX||e.deltaY;return}if(!e.deltaY)return;
-        const r=sc.getBoundingClientRect();apply(Math.max(1,Math.min(2.5,Z.z*(e.deltaY<0?1.15:1/1.15))),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+        const r=sc.getBoundingClientRect();apply(Math.max(1,Math.min(FG.k41Max(),Z.z*(e.deltaY<0?1.15:1/1.15))),(e.clientX-r.left)*FG.k41S(),(e.clientY-r.top)*FG.k41S())},{passive:false});
       sc.addEventListener('click',e=>{const os=e.target.closest&&e.target.closest('.fgz-lab .fg-ostr');if(os)fgBrief(fgOpenF(os.dataset.s),null,'os:'+os.dataset.s)});
       ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.fgz-x'))fgZoomClose()});
       ov.addEventListener('wheel',e=>e.preventDefault(),{passive:false}); // 改76
       ov.querySelector('.fgz-x').focus();}
     window.addEventListener('keydown',e=>{if(Z.ov&&e.key==='Escape'){e.preventDefault();e.stopPropagation();fgZoomClose()}},true);
     window.addEventListener('resize',()=>{if(!Z.ov)return;const sc=Z.ov.querySelector('.fgz-sc'),box=Z.ov.querySelector('.fgz-box');box.style.width=Math.min(innerWidth-48,1700)+'px';Z.fit=sc.clientWidth/fgEl('fgBoard').clientWidth;apply(Z.z,null)});
+    /* v149 改41（⑦ページの拡大の続き）：指板「大きく見る」とページ全体の拡大
+       (1) 開いている間は、ページ全体の拡大・移動を受け付けない（2本指はどこでも指板の絵の拡大・縮小）。改34で見出しの帯の上だけページに渡していたのはやめた。
+       (2) ページを拡大している間に開いたら、窓（見出し・「✕ 閉じる」・暗い背景）はふつうの大きさで、いま見えている範囲いっぱいに出す。
+           窓を見えている範囲の位置に置き、大きさを倍率ぶん大きくしてから transform で倍率ぶん縮める（ページの拡大と打ち消し合う）。
+           中の指板の絵は、開く前と同じ大きさ・同じ場所で始める（倍率＝ページの倍率、画面の真ん中にあった所を真ん中に）。
+       (3) 大きく見るの最大を、ふだんの絵の500%にする（前は「窓に合わせた大きさ」の2.5倍＝横のiPadで約343%）。
+       窓を縮めている間は、指の位置・枠の位置を窓の中の座標に直してから使う（FG.k41Pt / FG.k41Rect / FG.k41S）。 */
+    {
+      const VV=window.visualViewport;
+      const k41css=document.createElement('style');k41css.id='k41css';
+      k41css.textContent='#fingerPanel .fgz-ov{touch-action:none}\n#fingerPanel .fgz-ov.k41-s{inset:auto;right:auto;bottom:auto;transform-origin:0 0}';
+      document.head.append(k41css);
+      const on=()=>!!(Z.ov&&Z.ov.classList.contains('k41-s'));
+      FG.k41S=()=>on()?Z.k41s:1;
+      const org=()=>{const r=Z.ov.getBoundingClientRect();return [r.left,r.top]};
+      FG.k41Pt=(x,y)=>{if(!on())return [x,y];const s=Z.k41s,[ox,oy]=org();return [(x-ox)*s,(y-oy)*s]};
+      FG.k41Rect=el=>{const r=el.getBoundingClientRect();if(!on())return r;const s=Z.k41s,[ox,oy]=org();
+        return {left:(r.left-ox)*s,top:(r.top-oy)*s,right:(r.right-ox)*s,bottom:(r.bottom-oy)*s,width:r.width*s,height:r.height*s}};
+      FG.k41Max=()=>Math.max(2.5,5/(Z.fit||1));
+      // 窓を見えている範囲に合わせる（ページが拡大されていないときは今までどおり画面いっぱい）
+      FG.k41Geo=ov=>{const s=VV?VV.scale:1,st=ov.style;
+        if(s>1.01){ov.classList.add('k41-s');Z.k41s=s;st.left=VV.offsetLeft+'px';st.top=VV.offsetTop+'px';st.width=VV.width*s+'px';st.height=VV.height*s+'px';st.transform=`scale(${1/s})`}
+        else{ov.classList.remove('k41-s');Z.k41s=1;for(const k of ['left','top','width','height','transform'])st[k]=''}};
+      // 開く前と同じ大きさ・同じ場所から始める
+      FG.k41After=(sc,r0,W0)=>{if(!on())return;const s=Z.k41s,bd=fgEl('fgBoard');
+        const z=Math.max(1,Math.min(FG.k41Max(),s/Z.fit));apply(z,null);
+        const k0=r0.width/W0||1,ox=VV.offsetLeft,oy=VV.offsetTop,vw=VV.width,vh=VV.height;
+        const u=(ox+vw/2-r0.left)/k0,v=(oy+vh/2-r0.top)/k0; // 画面の真ん中にあった絵の所（絵の元の大きさで）
+        const bn=FG.k41Rect(bd),k1=bn.width/W0;
+        sc.scrollLeft+=bn.left+u*k1-vw*s/2;sc.scrollTop+=bn.top+v*k1-vh*s/2};
+      // 説明カード（#fgTip は fixed）：窓を縮めている間は、窓の中の座標に直して、窓からはみ出さないように置く
+      const tip=fgEl('fgTip');let mine=null;
+      const tipFix=()=>{if(!on()||tip.hidden)return;const L=parseFloat(tip.style.left),T=parseFloat(tip.style.top);if(!isFinite(L)||!isFinite(T))return;
+        if(mine&&mine[0]===tip.style.left&&mine[1]===tip.style.top)return;
+        const s=Z.k41s,[ox,oy]=org(),M=8,W=Z.ov.offsetWidth,H=Z.ov.offsetHeight,w=tip.offsetWidth,h=tip.offsetHeight;
+        let x=(L-ox)*s,y=(T-oy)*s;x=Math.max(M,Math.min(W-w-M,x));y=Math.max(M,Math.min(H-h-M,y));
+        tip.style.left=Math.round(x)+'px';tip.style.top=Math.round(y)+'px';mine=[tip.style.left,tip.style.top]};
+      new MutationObserver(()=>{if(on())tipFix();else mine=null}).observe(tip,{attributes:true,attributeFilter:['style','hidden']});
+      // 開いている間は、ページを動かす・拡大する指の動きを止める（ボタンを押すことはできる）
+      window.addEventListener('touchmove',e=>{if(Z.ov&&e.cancelable&&e.target&&e.target.closest&&e.target.closest('.fgz-ov'))e.preventDefault()},{capture:true,passive:false});
+      window.addEventListener('touchstart',e=>{if(Z.ov&&e.touches.length>=2&&e.cancelable&&e.target&&e.target.closest&&e.target.closest('.fgz-ov'))e.preventDefault()},{capture:true,passive:false});
+      const re=()=>{if(Z.ov){FG.k41Geo(Z.ov);mine=null}};
+      if(VV)VV.addEventListener('resize',re);window.addEventListener('resize',re);
+    }
     fgEl('fgZoomOpen').addEventListener('click',fgZoomOpen);
     // the labels at the left follow every redraw while the large view is open
     const rb50=renderBoard;renderBoard=function(D){const r=rb50.apply(this,arguments);if(Z.ov){try{zLab()}catch(e){}}return r};
@@ -34974,7 +35017,7 @@ const fgTopName=()=>{const o=fgOpen()[0],m=Math.round(o[2]+12*Math.log2(1/(1-0.8
       const sc=e.target.closest&&e.target.closest('#fingerPanel .fgz-sc');if(!sc||e.button!==0||e.pointerType==='touch')return;if(e.target.closest('.fgz-lab,button,input,select'))return;
       const s0={x:e.clientX,y:e.clientY,l:sc.scrollLeft,t:sc.scrollTop};let moved=false;
       const mv=ev=>{const dx=ev.clientX-s0.x,dy=ev.clientY-s0.y;if(!moved&&Math.hypot(dx,dy)<5)return;
-        if(!moved){moved=true;sc.classList.add('fgx-drag');fgEl('fgTip').hidden=true;unHalo()}sc.scrollLeft=s0.l-dx;sc.scrollTop=s0.t-dy;ev.preventDefault()};
+        if(!moved){moved=true;sc.classList.add('fgx-drag');fgEl('fgTip').hidden=true;unHalo()}sc.scrollLeft=s0.l-dx*FG.k41S();sc.scrollTop=s0.t-dy*FG.k41S();ev.preventDefault()};
       const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);sc.classList.remove('fgx-drag');
         if(moved){const kill=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener('click',kill,{capture:true,once:true});setTimeout(()=>removeEventListener('click',kill,true),0)}};
       addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)},true);
@@ -35097,10 +35140,10 @@ const fgTopName=()=>{const o=fgOpen()[0],m=Math.round(o[2]+12*Math.log2(1/(1-0.8
       const z0=Z.z;g={s,z0,z:z0,W1:s.scrollWidth/z0,H1:s.scrollHeight/z0,sx:s.scrollLeft,sy:s.scrollTop,maxH:parseFloat(getComputedStyle(s).maxHeight)||1e9,h:-1,u:1,vx:0,vy:0,n:0};
       window.__k20G=1;tipHide();return g};
     // 拡大・縮小に入るとき：CSS zoom の下で、translate の 1px が画面で何pxになるかを測り、絵を別の層にする
-    const tfOn=()=>{if(g.tf)return;const b=BD(),r0=b.getBoundingClientRect();b.style.transform='translate(100px,0)';g.u=(b.getBoundingClientRect().left-r0.left)/100||1;b.style.transform='';g.s.classList.add('k20-g');g.tf=1};
+    const tfOn=()=>{if(g.tf)return;const b=BD(),r0=b.getBoundingClientRect();b.style.transform='translate(100px,0)';g.u=(b.getBoundingClientRect().left-r0.left)/100*FG.k41S()||1;b.style.transform='';g.s.classList.add('k20-g');g.tf=1};
     const tfOff=()=>{if(!g.tf)return;const b=BD(),lab=g.s.querySelector('.fgz-lab');b.style.transform='';if(lab)lab.style.transform='';g.tf=2};
     const mid=pts=>[pts.reduce((a,p)=>a+p[0],0)/pts.length,pts.reduce((a,p)=>a+p[1],0)/pts.length];
-    const anchor=pts=>{const r=g.s.getBoundingClientRect(),[mx,my]=mid(pts);
+    const anchor=pts=>{const r=FG.k41Rect(g.s),[mx,my]=mid(pts);
       g.cx=(g.sx+mx-r.left)/g.z;g.cy=(g.sy+my-r.top)/g.z;g.n=pts.length;g.d0=pts.length>1?Math.max(1,Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1])):0;g.zs=g.z;g.pm=[mx,my,performance.now()]};
     const place=()=>{const h=Math.min(g.maxH,g.H1*g.z);if(Math.abs(h-g.h)>.5){g.s.style.height=h+'px';g.h=h}};
     const paint=()=>{const {s}=g,k=g.z/g.z0,b=BD(),lab=s.querySelector('.fgz-lab');
@@ -35114,8 +35157,8 @@ const fgTopName=()=>{const o=fgOpen()[0],m=Math.round(o[2]+12*Math.log2(1/(1-0.8
     const step=()=>{raf=0;if(!g||!last)return;const pts=last;
       if(pts.length!==g.n)anchor(pts);
       const [mx,my]=mid(pts);
-      if(pts.length>1){const d=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]);g.z=clamp(g.zs*d/g.d0,1,2.5)}
-      place();const r=g.s.getBoundingClientRect();
+      if(pts.length>1){const d=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]);g.z=clamp(g.zs*d/g.d0,1,FG.k41Max())}
+      place();const r=FG.k41Rect(g.s);
       g.sx=g.cx*g.z-(mx-r.left);g.sy=g.cy*g.z-(my-r.top);
       const now=performance.now(),dt=Math.max(1,now-g.pm[2]);
       if(pts.length===1){g.vx=.6*g.vx+.4*(g.pm[0]-mx)/dt;g.vy=.6*g.vy+.4*(g.pm[1]-my)/dt}else{g.vx=g.vy=0}
@@ -35130,7 +35173,7 @@ const fgTopName=()=>{const o=fgOpen()[0],m=Math.round(o[2]+12*Math.log2(1/(1-0.8
     const glide=()=>{let t=performance.now();const run=()=>{if(!g){ine=0;return}const now=performance.now(),dt=Math.min(40,now-t);t=now;
         const f=Math.pow(.998,dt);g.vx*=f;g.vy*=f;const ox=g.sx,oy=g.sy;g.sx+=g.vx*dt;g.sy+=g.vy*dt;place();paint();
         if(Math.hypot(g.vx,g.vy)<.03||(g.sx===ox&&g.sy===oy)){ine=0;commit();return}ine=requestAnimationFrame(run)};ine=requestAnimationFrame(run)};
-    const P=e=>[...e.touches].map(t=>[t.clientX,t.clientY]).slice(0,2);
+    const P=e=>[...e.touches].map(t=>FG.k41Pt(t.clientX,t.clientY)).slice(0,2);
     const inSc=e=>!!(SC()&&e.target&&e.target.closest&&e.target.closest('#fingerPanel .fgz-sc'));
     window.addEventListener('touchstart',e=>{if(!inSc(e))return;const pts=P(e);
       if(pts.length>=2){e.preventDefault();begin();last=pts;anchor(pts);t0=null;return}
