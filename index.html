@@ -35774,13 +35774,12 @@ body .pick-panel .is-current::after{content:'';position:absolute;right:10px;top:
 </style>
 
 <script>
-/* 試作9：スクロールの端の遊び。v149 改20 の複製に足した試し用の処理。本体の版には入っていない。
-   ・流れて端にぶつかったときのはね返り：iPad 任せ（左の領域・右の欄・表の横）。
-   ・端で止まっている所に指を置いて、さらに引いたとき：自前の「かため」。
-     指を置いた時点で端にいたら、その枠だけ iPad のはね返りを止め（overscroll-behavior:none）、自前で動かす。指を離したら iPad 任せに戻す。
-   ・送る物がない右の欄：自前の「かため」（引くだけなので、ぶつかりは起きない）。
-   ・帯・境目・右の欄・モード切替の帯は、試作7・8と同じく画面に固定の置き方にする。
-   ・指板の縦（左右が1列に並ぶ置き方）は試作6のまま（ぶつかりも自前）。 */
+/* 試作10：スクロールの端の遊び。v149 改20 の複製に足した試し用の処理。本体の版には入っていない。
+   試作9との違い：指板の縦（左右の欄が1列に並ぶ置き方）も、ぶつかりを iPad 任せにした。
+   上の帯とモード切替の帯を画面に固定に置き換える処理を、縦の指板でも動くようにした。
+   モード切替の帯は、もとの「少し送ると上に貼り付く」動き（縦の指板では8px送ると貼り付く）を、送った量から計算してまねる。
+   はね返りの間は送った量を端で止めて計算するので、帯は動かない。
+   ほかは試作9と同じ（ぶつかりは iPad 任せ、端で止まっている所から引くときは自前の「かため」、送る物がない右の欄にも「かため」）。 */
 (()=>{
   const PAT={
     B:{n:'かため',d:'端で止まっている所からさらに引いたときの強さ（決まった形）',c:.28,w:20,z:1},
@@ -35795,9 +35794,9 @@ body .pick-panel .is-current::after{content:'';position:absolute;right:10px;top:
   const WARM={T:{n:'さわったとき',d:'指を置いた時点で用意し、止まったら片づける（はじめの設定）'},A:{n:'ずっと',d:'開いている間ずっと用意したままにする'},H:{n:'ぶつかったとき',d:'試作3と同じ。比べるために残した'}};
   const LOOK={a2:{n:'2コマ先に渡す',d:'試作5のはじめの設定。比べるために残した',f:2,del:0},d0:{n:'着いたらすぐ',d:'遅らせない',f:0,del:0},d1:{n:'1コマ遅らせる',d:'着いたのを見てから約17ms後に動きを始める',f:0,del:1},d2:{n:'2コマ遅らせる',d:'約33ms後に始める（はじめの設定）',f:0,del:2},d3:{n:'3コマ遅らせる',d:'約50ms後に始める',f:0,del:3}};
   let S={p:'B',hit:'M',warm:'T',look:'d2',lm:'nat',all:true,fitJs:true,left:true,right:true,table:true,fit:true,open:false};
-  try{Object.assign(S,JSON.parse(localStorage.getItem('hsTrialRB9')||'{}'))}catch(e){}
+  try{Object.assign(S,JSON.parse(localStorage.getItem('hsTrialRB10')||'{}'))}catch(e){}
   if(!PAT[S.p])S.p='B';if(!HIT[S.hit])S.hit='M';if(!WARM[S.warm])S.warm='T';if(!LOOK[S.look])S.look='d2';
-  const save=()=>{try{localStorage.setItem('hsTrialRB9',JSON.stringify(S))}catch(e){}};
+  const save=()=>{try{localStorage.setItem('hsTrialRB10',JSON.stringify(S))}catch(e){}};
   const SE=()=>document.scrollingElement||document.documentElement;
   const shell=()=>document.getElementById('shell');
   const isC=e=>!e||getComputedStyle(e).display==='contents';
@@ -35809,9 +35808,9 @@ body .pick-panel .is-current::after{content:'';position:absolute;right:10px;top:
   const zones=new Map();
   function zoneOf(sc,axis,kind){let z=zones.get(sc);if(!z||z.axis!==axis){z={sc,axis,kind,x:0,v:0,raf:0,w:0,t:[],pins:[],armed:false};zones.set(sc,z)}return z}
   function collect(z){
-    if(z.kind==='left'&&NAT.on){const m=shell().querySelector(':scope>main'),ex=NAT.strip,out=[];
+    if(z.kind==='left'&&NAT.on){const sh=shell(),m0=sh.querySelector(':scope>main'),m=isC(m0)?sh:m0,ex=NAT.strip,out=[];
       const exs=[ex,...m.querySelectorAll('.k167-strip')].filter(Boolean);
-      const walk=p=>{for(const c of p.children){if(!vis(c)||exs.includes(c))continue;if(exs.some(x=>c.contains(x)))walk(c);else out.push(c)}};walk(m);
+      const walk=p=>{for(const c of p.children){if(exs.includes(c)||c.classList.contains('stage-resizer'))continue;if(isC(c)){walk(c);continue}if(!vis(c))continue;if(exs.some(x=>c.contains(x)))walk(c);else out.push(c)}};walk(m);
       z.t=out;z.pins=[];return}
     if(z.kind==='left'){const sh=shell(),m=sh&&sh.querySelector(':scope>main'),root=isC(m)?sh:m;
       z.t=[root];
@@ -35987,11 +35986,12 @@ body .pick-panel .is-current::after{content:'';position:absolute;right:10px;top:
 
   // ---- 左の領域を iPad 任せにする：動かしたくない物を「画面に固定」に置き直す ----
   const allNat=()=>S.all&&S.p!=='N';
-  const natOk=()=>{const sh=shell(),m=sh&&sh.querySelector(':scope>main');return S.lm==='nat'&&S.left&&S.p!=='N'&&!!m&&!isC(m)};
+  const natOk=()=>{const sh=shell(),m=sh&&sh.querySelector(':scope>main');return S.lm==='nat'&&S.left&&S.p!=='N'&&!!m};
   const NAT={saved:new Map(),spacer:null,strip:null,on:false};
   function setS(e,o){let sv=NAT.saved.get(e);if(!sv){sv={};NAT.saved.set(e,sv)}
-    for(const k in o){if(!(k in sv))sv[k]=e.style[k];if(e.style[k]!==o[k])e.style[k]=o[k]}}
-  function unS(e){const sv=NAT.saved.get(e);if(!sv)return;for(const k in sv)e.style[k]=sv[k];NAT.saved.delete(e)}
+    // 帯の余白などに !important の指定があるので、こちらも important で上書きする
+    for(const k in o){if(!(k in sv))sv[k]=e.style[k];const kk=k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase());if(e.style.getPropertyValue(kk)!==o[k]||e.style.getPropertyPriority(kk)!=='important')e.style.setProperty(kk,o[k],'important')}}
+  function unS(e){const sv=NAT.saved.get(e);if(!sv)return;for(const k in sv){const kk=k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase());e.style.removeProperty(kk);e.style[k]=sv[k]}NAT.saved.delete(e)}
   function natStripOff(){if(NAT.strip)unS(NAT.strip);if(NAT.spacer)NAT.spacer.remove();NAT.strip=null;NAT.spacer=null}
   function natOff(){if(!NAT.on)return;NAT.on=false;document.documentElement.classList.remove('rb-nat');natStripOff();for(const e of [...NAT.saved.keys()])unS(e)}
   function natSync(){
@@ -36013,13 +36013,21 @@ body .pick-panel .is-current::after{content:'';position:absolute;right:10px;top:
     const strip=[...sh.querySelectorAll(':scope>main .mode-strip')].find(e=>e===NAT.strip?vis(NAT.spacer):vis(e));
     if(NAT.strip&&NAT.strip!==strip)natStripOff();
     if(strip){
-      if(!NAT.spacer){const cs=getComputedStyle(strip),sp=document.createElement('div');sp.className='rb-sp';
-        sp.style.cssText='visibility:hidden;pointer-events:none;height:'+strip.getBoundingClientRect().height+'px;margin:'+cs.marginTop+' '+cs.marginRight+' '+cs.marginBottom+' '+cs.marginLeft;
+      if(!NAT.spacer){unS(strip);const cs=getComputedStyle(strip),sp=document.createElement('div');sp.className='rb-sp';
+        // もとの帯と同じ場所・大きさの空き（縦の指板ではグリッドの何行目かも写す）
+        sp.style.cssText='visibility:hidden;pointer-events:none;height:'+strip.getBoundingClientRect().height+'px;margin:'+cs.marginTop+' '+cs.marginRight+' '+cs.marginBottom+' '+cs.marginLeft+';grid-row:'+cs.gridRow+';grid-column:'+cs.gridColumn;sp.style.setProperty('margin-top',cs.marginTop,'important');sp.style.setProperty('margin-bottom',cs.marginBottom,'important');
         strip.before(sp);NAT.spacer=sp;NAT.strip=strip}
-      const q=NAT.spacer.getBoundingClientRect();
-      setS(strip,{position:'fixed',top:bh+'px',left:q.left+'px',width:q.width+'px',margin:'0px',boxSizing:'border-box'});
+      NAT.bh=bh;placeStrip();
     }
   }
+  // 帯の位置：もとの場所（空き）から、送った量を引いた所。上の帯の下より上には行かない。
+  // はね返りの間（送った量が 0 より小さい・最大より大きい）は端の値で計算するので、帯は動かない
+  function placeStrip(){const strip=NAT.strip,sp=NAT.spacer;if(!strip||!sp||!NAT.on)return;
+    const se=SE(),max=se.scrollHeight-se.clientHeight,y=se.scrollTop,yc=Math.max(0,Math.min(max,y));
+    const zl=zones.get(se),sh0=zl&&zl.armed&&zl.axis==='y'?cur(zl):0;
+    const q=sp.getBoundingClientRect(),docTop=q.top-sh0+y,top=Math.max(NAT.bh||0,docTop-yc);
+    setS(strip,{position:'fixed',top:Math.round(top*10)/10+'px',left:q.left+'px',width:q.width+'px',margin:'0px',boxSizing:'border-box'})}
+  window.addEventListener('scroll',placeStrip,{passive:true});
   setInterval(natSync,300);
   document.addEventListener('click',()=>{setTimeout(natSync,0);setTimeout(natSync,80)},true);
   window.addEventListener('resize',natSync);
@@ -36056,7 +36064,7 @@ html.rb-alln .k11-sx{overscroll-behavior-x:contain!important}`;
 <h4 style="margin-top:8px">端からさらに引いたとき（左も右も同じ）</h4>${Object.keys(PAT).map(k=>`<button class="pt${S.p===k?' on':''}" data-p="${k}"><b>${PAT[k].n}</b><span>${PAT[k].d}</span></button>`).join('')}
 <h4 style="margin-top:8px">ぶつかったとき、動きを始める時</h4>${Object.keys(LOOK).map(k=>`<button class="pt${S.look===k?' on':''}" data-l="${k}"><b>${LOOK[k].n}</b><span>${LOOK[k].d}</span></button>`).join('')}
 <h4 style="margin-top:8px">動かす面を用意する時（がたつきの比べ用）</h4>${Object.keys(WARM).map(k=>`<button class="pt${S.warm===k?' on':''}" data-w="${k}"><b>${WARM[k].n}</b><span>${WARM[k].d}</span></button>`).join('')}
-<p class="nt">試し用の札です。本体の版には出ません。</p></div>`:'')+`<button class="hd">遊びの試作9：${S.p==='N'?'遊びなし':(allNat()&&S.lm==='nat'?'ぶつかりはiPad・引きはかため':(S.lm==='nat'?'左はiPad任せ':'左は自前'))} ${S.open?'▾':'▴'}</button>`}
+<p class="nt">試し用の札です。本体の版には出ません。</p></div>`:'')+`<button class="hd">遊びの試作10：${S.p==='N'?'遊びなし':(allNat()&&S.lm==='nat'?'ぶつかりはiPad・引きはかため':(S.lm==='nat'?'左はiPad任せ':'左は自前'))} ${S.open?'▾':'▴'}</button>`}
   box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.classList.contains('hd'))S.open=!S.open;else if(b.dataset.p)S.p=b.dataset.p;else if(b.dataset.h)S.hit=b.dataset.h;else if(b.dataset.w)S.warm=b.dataset.w;else if(b.dataset.l)S.look=b.dataset.l;else if(b.dataset.m)S.lm=b.dataset.m;save();draw();fixTA();keep();natSync()});
   box.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){S[k]=e.target.checked;save();fixTA();keep();natSync()}});
@@ -36064,7 +36072,7 @@ html.rb-alln .k11-sx{overscroll-behavior-x:contain!important}`;
   function keep(){if(S.warm==='A'&&S.p!=='N')warm();else if(!busy())cool(true)}
   setInterval(()=>{if(S.warm==='A')keep()},500);
   draw();keep();natSync();
-  try{document.title='【遊びの試作9】'+document.title}catch(e){}
+  try{document.title='【遊びの試作10】'+document.title}catch(e){}
 })();
 
 </script>
