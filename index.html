@@ -22627,14 +22627,14 @@ const it=K.ITEMS.find(x=>x.id==='tags');if(it)it.run=open;
 #slWin .sl-ls .h{background:#e4eeeb;font-size:12px;color:#4d625e;padding:6px 12px;font-weight:700;line-height:1.45}
 #slWin .sl-ls button{display:flex;width:100%;gap:8px;align-items:baseline;text-align:left;padding:8px 12px;border:0;border-top:1px solid #edf2f0;background:#fff;font:inherit;font-size:14px;color:#243a40;cursor:pointer;border-radius:0;box-shadow:none;min-height:0}
 #slWin .sl-ls button small{color:#6c7f7b;font-size:11.5px}
-#slWin .sl-ls button[aria-pressed=true]{outline:2px solid #136f63;outline-offset:-2px;font-weight:700}
+#slWin .sl-ls button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #136f63;position:relative;z-index:1;font-weight:700}
 #slWin .sl-ls button[aria-pressed=true]::after{content:'✓';margin-left:auto;color:#136f63}
 @media(hover:hover){#slWin .sl-ls button[aria-pressed=false]:hover{background:#f1f7f5}}
 #slWin .sl-mn{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
 #slWin .sl-mn>*,#slWin .sl-bd>*{flex-shrink:0}
 #slWin .sl-row{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;font-size:13px}
 #slWin .sl-row>label,#slWin .sl-lab{color:#4d625e;font-size:12px;font-weight:700}
-#slWin .sl-card{border:1px solid #d3ddda;border-radius:10px;background:#fff;padding:8px 10px;overflow-x:auto}
+#slWin .sl-card{border:1px solid #d3ddda;border-radius:10px;background:#fff;padding:8px 10px;overflow-x:auto;overscroll-behavior-x:contain}
 #slWin .sl-staff{display:block;max-width:none}
 #slWin .sl-staff .sl-hit{cursor:pointer}
 @media(hover:hover){#slWin .sl-staff .sl-n:hover .sl-hit{fill:rgba(47,143,127,.07)}}
@@ -22654,8 +22654,8 @@ const it=K.ITEMS.find(x=>x.id==='tags');if(it)it.run=open;
 #slWin .sl-msg{font-size:12.5px;color:#b4593f;min-height:0}
 #slWin .sl-ruler{display:block;width:100%;max-width:920px;height:auto}
 #slWin .sl-sel{border:1px solid #a3b4b1;border-radius:8px;background:#fff;padding:5px 8px;font:inherit;font-size:13.5px;font-weight:700}
-@media(max-width:899px){#slWin .sl-bd{flex-direction:column}#slWin .sl-ls{width:auto;align-self:stretch;display:flex;flex-wrap:wrap}
-  #slWin .sl-ls .h{width:100%}#slWin .sl-ls button{width:auto;border-top:0;border-right:1px solid #edf2f0;padding:7px 10px;font-size:13px}#slWin .sl-ls button small{display:none}}
+@media(max-width:899px){#slWin .sl-bd{flex-direction:column}#slWin .sl-ls{width:auto;align-self:stretch;display:flex;flex-wrap:wrap;gap:4px;padding-bottom:6px}
+  #slWin .sl-ls .h{width:100%}#slWin .sl-ls .h~.h{margin-top:2px}#slWin .sl-ls button{width:auto;border:0;border-radius:7px;margin-left:4px;padding:7px 10px;font-size:13px}#slWin .sl-ls button small{display:none}}
 `;
     document.head.append(st);
   }
@@ -22675,7 +22675,7 @@ const it=K.ITEMS.find(x=>x.id==='tags');if(it)it.run=open;
     document.documentElement.style.setProperty('--sl-top',slTop()+'px');
     slWin.bg.hidden=false;slWin.w.hidden=false;SL.on=true;
     SL.sig=slSig();slRender();
-    clearInterval(slPoll);slPoll=setInterval(()=>{if(!SL.on)return;document.documentElement.style.setProperty('--sl-top',slTop()+'px');
+    clearInterval(slPoll);slPoll=setInterval(()=>{if(!SL.on)return;
       const s=slSig();if(s!==SL.sig){SL.sig=s;slStop();slRender()}},400);
     try{slWin.w.querySelector('.sl-x').focus({preventScroll:true})}catch(e){}
   }
@@ -23032,6 +23032,27 @@ const it=K.ITEMS.find(x=>x.id==='tags');if(it)it.run=open;
       53:'53等分：5度・長3度ともほぼ純正（差1.5¢以内）。トルコ音楽の理論の物差しとしても使われます。1段は約22.6¢。'};
     mn.append(slDiv('sl-note',tx[N]));
   }
+
+
+  // ---------- 窓や使い方を開いている間、後ろの画面を送らない ----------
+  // 窓（音階の聴き比べ）か使い方の窓が開いている間は、ホイール・指の縦の動きで後ろのページが動かないようにする。
+  // 送れるのは、窓の中で送れる所（窓の本文・譜表の横）と、上の帯から開く一覧だけ。それらは端に来ても後ろへつながない（overscroll-behavior:contain）。
+  addEventListener('resize',()=>{if(SL.on)document.documentElement.style.setProperty('--sl-top',slTop()+'px')});
+  const slLockRoot=()=>{if(SL.on&&slWin)return slWin.w;const d=document.getElementById('helpDialog');return d&&d.open?d:null};
+  function slScroller(el,ax){const se=document.scrollingElement||document.documentElement,sh=document.getElementById('shell');
+    for(let e=el;e&&e.nodeType===1&&e!==se&&e!==document.body;e=e.parentElement){
+      if(sh&&sh.contains(e))return null;
+      const cs=getComputedStyle(e);
+      if(ax!=='x'&&/(auto|scroll)/.test(cs.overflowY)&&e.scrollHeight>e.clientHeight+1)return e;
+      if(ax!=='y'&&/(auto|scroll)/.test(cs.overflowX)&&e.scrollWidth>e.clientWidth+1)return e}
+    return null}
+  document.addEventListener('wheel',e=>{if(!slLockRoot()||e.ctrlKey)return;
+    const ax=Math.abs(e.deltaX)>Math.abs(e.deltaY)?'x':'y';if(!slScroller(e.target,ax)&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
+  let slT0=null;
+  document.addEventListener('touchstart',e=>{slT0=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,ax:null}:null},{capture:true,passive:true});
+  document.addEventListener('touchmove',e=>{if(!slLockRoot()||!slT0||e.touches.length!==1)return;
+    const t=e.touches[0];if(!slT0.ax){const dx=t.clientX-slT0.x,dy=t.clientY-slT0.y;if(Math.hypot(dx,dy)<4)return;slT0.ax=Math.abs(dx)>Math.abs(dy)?'x':'y'}
+    if(!slScroller(e.target,slT0.ax)&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
 
   // ---------- 入口：「？」の一覧の3つ目 ----------
   try{if(window.__k64&&window.__k64.ITEMS&&!window.__k64.ITEMS.some(x=>x.id==='scale'))
