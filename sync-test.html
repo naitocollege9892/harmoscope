@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HS同期の試し">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="color-scheme" content="light">
+<title>HarmoScope 同期の試し</title>
+<style>
+:root{--g:#1f6f5c;--line:#a3b4b1;--bg:#f6faf9;--ink:#1d2a27}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;padding:16px;padding-top:max(16px,env(safe-area-inset-top))}
+h1{font-size:18px;margin:0 0 4px}
+p.sub{margin:0 0 14px;color:#4b5b57;font-size:13px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+h2{font-size:15px;margin:0 0 8px;color:var(--g)}
+label{display:block;font-size:13px;color:#4b5b57;margin:0 0 4px}
+input{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+button{font:inherit;font-weight:600;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);min-height:40px}
+button.main{background:var(--g);border-color:var(--g);color:#fff}
+button:disabled{opacity:.45}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td{border-top:1px solid #e3ebe9;padding:4px 6px;vertical-align:top;word-break:break-all}
+td:first-child{white-space:nowrap;color:#4b5b57;width:7em}
+#log{font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;background:#f1f5f4;border-radius:8px;padding:8px;max-height:260px;overflow:auto;margin:0}
+.ok{color:#1f6f5c;font-weight:700}.ng{color:#b42318;font-weight:700}
+small{color:#4b5b57}
+</style>
+</head>
+<body>
+<h1>HarmoScope 同期の試し</h1>
+<p class="sub">Google にログインして、Drive のアプリ専用の場所に小さなメモを1つ書き、読み戻すだけのページです。HarmoScope 本体のデータには触りません。</p>
+
+<section>
+  <h2>1. この端末のようす</h2>
+  <table id="env"></table>
+</section>
+
+<section>
+  <h2>2. クライアントID</h2>
+  <label for="cid">Google Cloud で作った「ウェブアプリ」のクライアントID（最初から入っています。変えたときはこの端末に覚えます）</label>
+  <input id="cid" placeholder="xxxxxxxx.apps.googleusercontent.com" autocomplete="off" autocapitalize="off" spellcheck="false">
+</section>
+
+<section>
+  <h2>3. ログイン</h2>
+  <small>2つの方法を試せます。A は小さな窓（ポップアップ）を開きます。B はこのページごと Google の画面へ移って、終わると戻ってきます。</small>
+  <div class="row">
+    <button class="main" id="loginA" type="button">A：窓でログイン</button>
+    <button id="loginB" type="button">B：ページごと移ってログイン</button>
+  </div>
+  <p id="who" style="margin:8px 0 0"></p>
+</section>
+
+<section>
+  <h2>4. Drive に書く・読む</h2>
+  <label for="memo">書くメモ</label>
+  <input id="memo" value="">
+  <div class="row">
+    <button class="main" id="write" type="button" disabled>書く</button>
+    <button id="read" type="button" disabled>読む</button>
+  </div>
+  <p id="readOut" style="margin:8px 0 0"></p>
+</section>
+
+<section>
+  <h2>記録</h2>
+  <pre id="log"></pre>
+  <div class="row"><button id="copy" type="button">記録をコピー</button></div>
+</section>
+
+<script>
+(()=>{
+  const SCOPE='https://www.googleapis.com/auth/drive.appdata';
+  const FILE='harmoscope-sync-test.json';
+  const $=id=>document.getElementById(id);
+  const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+  const sstore={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},del:k=>{try{sessionStorage.removeItem(k)}catch(e){}}};
+  const logEl=$('log');
+  const log=(s,cls)=>{const t=new Date().toLocaleTimeString('ja-JP');const line=document.createElement('span');if(cls)line.className=cls;line.textContent='['+t+'] '+s+'\n';logEl.append(line);logEl.scrollTop=logEl.scrollHeight};
+  const standalone=(navigator.standalone===true)||matchMedia('(display-mode: standalone)').matches;
+  const device=/iPhone/.test(navigator.userAgent)?'iPhone':/iPad|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1?'iPad':/Android/.test(navigator.userAgent)?'Android':'PC';
+
+  // 1. 端末のようす
+  const env=[['開き方',standalone?'ホーム画面のアプリ（全画面）':'ブラウザのタブ'],['端末',device],['場所',location.origin+location.pathname],['ブラウザ',navigator.userAgent]];
+  $('env').innerHTML=env.map(([k,v])=>'<tr><td>'+k+'</td><td></td></tr>').join('');
+  [...$('env').querySelectorAll('td:last-child')].forEach((td,i)=>td.textContent=env[i][1]);
+  if(location.protocol==='file:')log('ファイルを直接開いています。Google のログインは公開URL（https）からでないと動きません。','ng');
+
+  // 2. クライアントID
+  const CID_DEFAULT='125736951472-jc4lh0u6r2i48953evrlipnt7lv8q31v.apps.googleusercontent.com';// プロジェクト harmoscope の「HarmoScope web」（公開してよい値）
+  $('cid').value=store.get('hsSyncTestCid')||CID_DEFAULT;
+  $('cid').addEventListener('change',()=>{store.set('hsSyncTestCid',$('cid').value.trim());log('クライアントIDを覚えました。')});
+  const cid=()=>{const v=$('cid').value.trim();if(!v){log('先にクライアントIDを入れてください。','ng');return null}store.set('hsSyncTestCid',v);return v};
+  $('memo').value=device+'から '+new Date().toLocaleString('ja-JP');
+
+  // 合いことば（トークン）
+  let token=null;
+  const setToken=(t,how)=>{token=t;sstore.set('hsSyncTestTok',t);$('write').disabled=$('read').disabled=!t;$('who').innerHTML='<span class="ok">ログインできました（'+how+'）</span>';log('ログインできました（'+how+'）。','ok')};
+
+  // B の戻り：#access_token=... が付いて帰ってくる
+  if(location.hash.includes('access_token=')){
+    const h=new URLSearchParams(location.hash.slice(1));const st=h.get('state'),want=sstore.get('hsSyncTestState');
+    history.replaceState(null,'',location.pathname+location.search);
+    if(st&&want&&st===want){sstore.del('hsSyncTestState');setToken(h.get('access_token'),'B：ページごと')}
+    else log('戻ってきた印が合いません（state）。もう一度Bを押してください。','ng');
+  }else if(location.hash.includes('error=')){
+    const h=new URLSearchParams(location.hash.slice(1));history.replaceState(null,'',location.pathname+location.search);log('ログインが断られました：'+h.get('error'),'ng');
+  }else{const t=sstore.get('hsSyncTestTok');if(t){token=t;$('write').disabled=$('read').disabled=false;$('who').textContent='前のログインの続き（1時間で切れます）';}}
+
+  // A：Google Identity Services の窓
+  let gisReady=null;
+  const loadGis=()=>gisReady||(gisReady=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>{gisReady=null;rej(new Error('読み込めない'))};document.head.append(s)}));
+  $('loginA').addEventListener('click',async()=>{
+    const id=cid();if(!id)return;
+    log('A：Google の部品を読み込みます…');
+    try{await loadGis()}catch(e){log('A：Google の部品を読み込めませんでした（通信）。','ng');return}
+    try{
+      const tc=google.accounts.oauth2.initTokenClient({client_id:id,scope:SCOPE,
+        callback:r=>{if(r&&r.access_token)setToken(r.access_token,'A：窓');else log('A：合いことばが来ませんでした：'+JSON.stringify(r),'ng')},
+        error_callback:e=>log('A：窓のエラー：'+(e&&e.type||'')+' '+(e&&e.message||''),'ng')});
+      log('A：窓を開きます。');tc.requestAccessToken();
+    }catch(e){log('A：エラー：'+e.message,'ng')}
+  });
+
+  // B：ページごと移る（戻り先はこのページ。Google Cloud に同じURLを「承認済みのリダイレクトURI」として登録する）
+  $('loginB').addEventListener('click',()=>{
+    const id=cid();if(!id)return;
+    const state=Math.random().toString(36).slice(2)+Date.now().toString(36);sstore.set('hsSyncTestState',state);
+    const p=new URLSearchParams({client_id:id,redirect_uri:location.origin+location.pathname,response_type:'token',scope:SCOPE,include_granted_scopes:'true',state,prompt:'select_account'});
+    log('B：Google の画面へ移ります。戻り先：'+location.origin+location.pathname);
+    location.href='https://accounts.google.com/o/oauth2/v2/auth?'+p;
+  });
+
+  // Drive：書く・読む
+  const api=async(url,opt={})=>{
+    const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+token}});
+    if(r.status===401){token=null;sstore.del('hsSyncTestTok');$('write').disabled=$('read').disabled=true;throw new Error('ログインが切れました。もう一度ログインしてください。')}
+    if(!r.ok)throw new Error('Drive が '+r.status+' を返しました：'+(await r.text()).slice(0,200));
+    return r;
+  };
+  const findFile=async()=>{const q=new URLSearchParams({spaces:'appDataFolder',q:"name='"+FILE+"'",fields:'files(id,name,modifiedTime,size)'});const j=await (await api('https://www.googleapis.com/drive/v3/files?'+q)).json();return j.files&&j.files[0]||null};
+  $('write').addEventListener('click',async()=>{
+    const body=JSON.stringify({memo:$('memo').value,from:device,standalone,at:new Date().toISOString()});
+    const t0=performance.now();
+    try{
+      const f=await findFile();
+      if(f){await api('https://www.googleapis.com/upload/drive/v3/files/'+f.id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body})}
+      else{
+        const fd=new FormData();
+        fd.append('metadata',new Blob([JSON.stringify({name:FILE,parents:['appDataFolder'],mimeType:'application/json'})],{type:'application/json'}));
+        fd.append('file',new Blob([body],{type:'application/json'}));
+        await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',body:fd});
+      }
+      log('書きました（'+Math.round(performance.now()-t0)+'ミリ秒）：'+body,'ok');
+    }catch(e){log('書けませんでした：'+e.message,'ng')}
+  });
+  $('read').addEventListener('click',async()=>{
+    const t0=performance.now();
+    try{
+      const f=await findFile();
+      if(!f){$('readOut').textContent='まだ何も書かれていません。';log('読みました：まだ何も書かれていません。');return}
+      const txt=await (await api('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media')).text();
+      let o=null;try{o=JSON.parse(txt)}catch(e){}
+      $('readOut').textContent=o?'「'+o.memo+'」（'+o.from+(o.standalone?'のホーム画面アプリ':'のブラウザ')+'で '+new Date(o.at).toLocaleString('ja-JP')+' に書いたもの）':txt;
+      log('読みました（'+Math.round(performance.now()-t0)+'ミリ秒）：'+txt,'ok');
+    }catch(e){log('読めませんでした：'+e.message,'ng')}
+  });
+  $('copy').addEventListener('click',async()=>{const t=env.map(x=>x.join('：')).join('\n')+'\n'+logEl.textContent;try{await navigator.clipboard.writeText(t);log('記録をコピーしました。')}catch(e){log('コピーできませんでした。記録を長押しして選んでください。','ng')}});
+  log('準備できました（'+(standalone?'ホーム画面のアプリ':'ブラウザのタブ')+'）。');
+})();
+</script>
+</body>
+</html>
