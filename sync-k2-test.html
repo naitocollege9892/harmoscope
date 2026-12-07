@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HarmoScope 同期の試し（5秒ごと・鍵の自動の取り直し）</title>
+<style>
+body{font:15px/1.6 -apple-system,system-ui,sans-serif;margin:0;background:#f3f6f5;color:#223}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#fff;border-bottom:1px solid #d5dcdb;position:sticky;top:0}
+header h1{font-size:16px;margin:0;flex:1}
+#ic{width:28px;height:28px}#ic svg{width:28px;height:28px}
+.spin{animation:sp 1s linear infinite;transform-origin:12px 13.6px}@keyframes sp{to{transform:rotate(360deg)}}
+main{max-width:640px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid #d5dcdb;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 6px}
+button{font:600 14px sans-serif;background:#fff;border:1px solid #a3b4b1;border-radius:9px;padding:8px 14px;margin:4px 6px 4px 0;color:#2f4a45}
+button.main{background:#2f7a68;color:#fff;border-color:#2f7a68}
+.st{font-weight:700}.small{font-size:12.5px;color:#5b6866}
+.big{font-size:22px;font-weight:700}
+#log{width:100%;height:220px;font:12px/1.4 ui-monospace,monospace;box-sizing:border-box}
+.row{display:flex;gap:16px;flex-wrap:wrap}.row>div{min-width:130px}
+</style></head><body>
+<header><span id="ic"></span><h1>同期の試し</h1><span id="stText" class="st">ログインしていません</span></header>
+<main>
+<div class="card"><h2>1. ログイン</h2>
+<p class="small">HarmoScope と同じ Google のしくみを使います。この試しは、ドライブのアプリ専用の場所に「harmoscope-k2-test.json」という小さなファイルを1つ作るだけです（HarmoScope のデータにはさわりません）。</p>
+<button class="main" id="bLogin">Google にログイン</button> <span id="acct" class="small"></span></div>
+
+<div class="card"><h2>2. 5秒ごとに見る</h2>
+<p class="small">画面が前にある間だけ、5秒ごとに「変わった物」をドライブに聞きます。</p>
+<div class="row"><div>回数<div class="big" id="nPoll">0</div></div><div>1回の時間（平均）<div class="big" id="msPoll">—</div></div><div>1回の大きさ（平均）<div class="big" id="bPoll">—</div></div></div></div>
+
+<div class="card"><h2>3. ほかの端末に届くまでの秒数</h2>
+<p class="small">2台（例：PC と iPad）でこのページを開いてログインし、片方で「書き込む」を押すと、もう片方に届くまでの秒数が出ます。</p>
+<button class="main" id="bWrite">書き込む</button> <span id="wInfo" class="small"></span>
+<div class="row"><div>届いた回数<div class="big" id="nGot">0</div></div><div>届くまで（平均）<div class="big" id="avgGot">—</div></div><div>届くまで（最長）<div class="big" id="maxGot">—</div></div></div>
+<p class="small">端末の時計が数秒ずれていると、その分だけ秒数もずれます。</p></div>
+
+<div class="card"><h2>4. 鍵の自動の取り直し（K2）</h2>
+<p class="small">Google の鍵は約1時間で切れます。このページは、切れる5分前を過ぎたら、次に画面のどこかを押した瞬間に、裏で取り直します。1時間待たずに試せるよう、下のボタンで「切れたこと」にできます。押したあと、画面のどこか（このカードの外の空いた所など）を1回押してください。<b>そのとき窓が見えたかどうか</b>を下で選んでください。</p>
+<button id="bDrop">鍵が切れたことにする</button><button id="bNear">残り4分にする</button>
+<div class="row"><div>取り直した回数<div class="big" id="nRenew">0</div></div><div>かかった時間（最後）<div class="big" id="msRenew">—</div></div><div>失敗<div class="big" id="nFail">0</div></div></div>
+<p class="small">窓は：<button data-saw="見えなかった">見えなかった</button><button data-saw="一瞬見えた">一瞬見えた</button><button data-saw="しばらく残った・何か押した">しばらく残った</button></p></div>
+
+<div class="card"><h2>記録</h2><textarea id="log" readonly></textarea><button id="bCopy">記録をコピー</button></div>
+</main>
+<script>
+const CID='125736951472-jc4lh0u6r2i48953evrlipnt7lv8q31v.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.appdata',FILE='harmoscope-k2-test.json';
+const DRV='https://www.googleapis.com/drive/v3',UPL='https://www.googleapis.com/upload/drive/v3/files';
+const POLL=5000,MARGIN=5*60000;
+const DEV=(()=>{const u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':(/iPad/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(u)?'Android':'PC'})()+'-'+Math.random().toString(36).slice(2,6);
+const S={tok:null,exp:0,email:'',page:null,fileId:null,busy:false,renewing:false,polls:[],bytes:[],got:[],renew:0,fail:0,state:'out'};
+const $=id=>document.getElementById(id);
+const t0=Date.now();const log=m=>{const l=$('log');l.value+=((Date.now()-t0)/1000).toFixed(1)+'s '+m+'\n';l.scrollTop=1e9};
+// 印
+const cloud='<path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 9.2 4.4 4.4 0 0 0 7 18z"/>';
+const IC={ok:['#44605b',''],busy:['#44605b','<g class="spin"><path d="M9.4 13.2a2.7 2.7 0 0 1 4.6-1.6"/><path d="M14 10.6v1.3h-1.3"/><path d="M14.6 14a2.7 2.7 0 0 1-4.6 1.6"/><path d="M10 16.6v-1.3h1.3"/></g>'],stop:['#c2553c','<path d="M12 10.8v3"/><circle cx="12" cy="16" r=".4"/>'],off:['#98a3a1','<path d="M4.5 5.5l15 13"/>'],pause:['#98a3a1','<path d="M10.6 11.4v4.2M13.4 11.4v4.2"/>'],out:['#98a3a1','']};
+const TX={ok:'同期できています',busy:'確かめています…',stop:'止まりました（ログインし直してください）',off:'ネットがありません',pause:'一時停止中（どこかを押すと再開）',out:'ログインしていません'};
+function setState(s){S.state=s;const [c,i]=IC[s];$('ic').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+cloud+i+'</svg>';$('stText').textContent=TX[s]}
+setState('out');
+// GIS
+let gisP=null;function gis(){if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();return gisP||(gisP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=res;s.onerror=rej;document.head.append(s)}))}
+gis().catch(()=>log('GIS を読めませんでした'));
+function getToken(prompt){return new Promise((res,rej)=>{
+  const act=navigator.userActivation?navigator.userActivation.isActive:'不明';
+  const tc=google.accounts.oauth2.initTokenClient({client_id:CID,scope:SCOPE,login_hint:S.email||undefined,
+    callback:r=>{if(r&&r.access_token){S.tok=r.access_token;S.exp=Date.now()+(+r.expires_in||3600)*1000;res(r)}else rej(new Error((r&&r.error)||'no_token'))},
+    error_callback:e=>rej(new Error((e&&e.type)||'popup'))});
+  log('鍵を取りにいく（prompt='+JSON.stringify(prompt)+'、押した操作の中='+act+'）');
+  tc.requestAccessToken({prompt});
+})}
+async function api(url,opt={}){
+  if(!S.tok){const e=new Error('notok');e.notok=true;throw e}
+  const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+S.tok}});
+  if(r.status===401){S.tok=null;const e=new Error('401');e.notok=true;throw e}
+  if(!r.ok)throw new Error('drive '+r.status);return r;
+}
+$('bLogin').onclick=async()=>{try{await gis();await getToken('select_account');
+  const u=await (await api(DRV+'/about?fields=user(emailAddress)')).json();S.email=u.user.emailAddress;$('acct').textContent=S.email+'（この端末：'+DEV.split('-')[0]+'）';log('ログインできた');
+  const j=await (await api(DRV+'/changes/startPageToken')).json();S.page=j.startPageToken;setState('ok');}catch(e){log('ログイン失敗：'+e.message);setState('stop')}};
+// K2：押した瞬間に取り直す
+async function renew(){
+  if(S.renewing||!S.email)return S.renewP;S.renewing=true;const a=performance.now();
+  return S.renewP=(async()=>{try{await getToken('none');S.renew++;$('nRenew').textContent=S.renew;$('msRenew').textContent=Math.round(performance.now()-a)+'ms';log('取り直せた '+Math.round(performance.now()-a)+'ms');if(S.state!=='off')setState('ok');poll()}
+  catch(e){S.fail++;$('nFail').textContent=S.fail;log('取り直し失敗：'+e.message);setState('stop')}
+  finally{S.renewing=false;S.renewP=null}})();
+}
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#bLogin,#bDrop,#bNear'))return;if(S.email&&(!S.tok||S.exp-Date.now()<MARGIN))renew()},true);
+$('bDrop').onclick=()=>{S.tok=null;S.exp=0;setState('pause');log('鍵が切れたことにした')};
+$('bNear').onclick=()=>{S.exp=Date.now()+4*60000;log('残り4分にした（鍵そのものはまだ使える）')};
+document.querySelectorAll('[data-saw]').forEach(b=>b.onclick=()=>log('窓：'+b.dataset.saw));
+$('bCopy').onclick=()=>{navigator.clipboard.writeText($('log').value+'\n端末 '+DEV+' '+navigator.userAgent).then(()=>log('コピーした'),()=>log('コピーできなかった'))};
+// 5秒ごと
+async function poll(){
+  if(S.busy||!S.page)return;if(document.visibilityState!=='visible')return;
+  if(!navigator.onLine){setState('off');return}
+  if(!S.tok||S.exp<Date.now()){S.tok=null;setState('pause');return}
+  S.busy=true;const prev=S.state;setState('busy');const a=performance.now();
+  try{
+    const q=new URLSearchParams({pageToken:S.page,spaces:'appDataFolder',fields:'newStartPageToken,nextPageToken,changes(fileId,removed,file(name))'});
+    const r=await api(DRV+'/changes?'+q);const txt=await r.text();const ms=performance.now()-a;
+    S.polls.push(ms);S.bytes.push(txt.length+(+r.headers.get('content-length')?0:0));
+    $('nPoll').textContent=S.polls.length;$('msPoll').textContent=Math.round(S.polls.reduce((x,y)=>x+y,0)/S.polls.length)+'ms';$('bPoll').textContent=Math.round(S.bytes.reduce((x,y)=>x+y,0)/S.bytes.length)+'B';
+    const j=JSON.parse(txt);if(j.newStartPageToken)S.page=j.newStartPageToken;else if(j.nextPageToken)S.page=j.nextPageToken;
+    for(const c of j.changes||[])if(c.file&&c.file.name===FILE&&!c.removed){S.fileId=c.fileId;const d=await (await api(DRV+'/files/'+c.fileId+'?alt=media')).json();
+      if(d.dev!==DEV&&d.at){const sec=(Date.now()-d.at)/1000;S.got.push(sec);$('nGot').textContent=S.got.length;$('avgGot').textContent=(S.got.reduce((x,y)=>x+y,0)/S.got.length).toFixed(1)+'秒';$('maxGot').textContent=Math.max(...S.got).toFixed(1)+'秒';log('届いた（'+d.dev.split('-')[0]+' から）'+sec.toFixed(1)+'秒')}}
+    setState('ok');
+  }catch(e){if(e.notok)setState('pause');else{log('見るのに失敗：'+e.message);setState('stop')}}
+  finally{S.busy=false}
+}
+setInterval(poll,POLL);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')poll()});
+window.addEventListener('online',()=>poll());window.addEventListener('offline',()=>setState('off'));
+// 書き込む
+$('bWrite').onclick=async()=>{
+  if(S.renewP)await S.renewP;
+  try{setState('busy');const a=performance.now();const body=JSON.stringify({at:Date.now(),dev:DEV});
+    if(!S.fileId){const q=new URLSearchParams({spaces:'appDataFolder',q:"name='"+FILE+"' and trashed=false",fields:'files(id)'});const j=await (await api(DRV+'/files?'+q)).json();S.fileId=j.files&&j.files[0]&&j.files[0].id||null}
+    if(S.fileId)await api(UPL+'/'+S.fileId+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body});
+    else{const fd=new FormData();fd.append('metadata',new Blob([JSON.stringify({name:FILE,parents:['appDataFolder']})],{type:'application/json'}));fd.append('file',new Blob([body],{type:'application/json'}));S.fileId=(await (await api(UPL+'?uploadType=multipart&fields=id',{method:'POST',body:fd})).json()).id}
+    const ms=Math.round(performance.now()-a);$('wInfo').textContent='書けた（'+ms+'ms）';log('書き込んだ '+ms+'ms');setState('ok')}
+  catch(e){log('書き込み失敗：'+e.message);setState(e.notok?'pause':'stop')}};
+</script></body></html>
