@@ -18717,7 +18717,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v150.9';
+var HARMOSCOPE_VERSION='v150.10';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -30306,6 +30306,43 @@ html body #ex126Dlg .ex-pill:where(.hs-hov *):hover,html body #ex126Dlg .ex-seg 
       return r;
     };
   }
+  // ===================== v149.129: 和声の札の「?」を小さく、拍の幅に入らない札は ? だけ =====================
+  // 決めた所：v150.9 の通しの回帰テストで見つけた札の重なり（PC・iPad・スマホ共通、2026-12-08 私の「おすすめで」）。
+  // ・迷いの「?」（v149.96）の印を 3/4 の大きさにする（縮尺100%で16→12px、37%前後で12→9px）。札の左の余白も「印＋3px」に詰める（前は印＋7px）。
+  // ・それでも札の字が入らない狭い拍（字の入る幅が8px未満）では、札は拍の幅のまま、字を隠して ? だけを札の真ん中に出す。
+  //   札を押すと今までどおり和声を直す窓、? を押すと候補の見比べが開く。拡大して幅が足りれば字に戻る。
+  // ・? が描かれるたびに当てる。札の位置・幅・押したときの動きは変えない。
+  {
+    const st=document.createElement('style');st.id='v149129css';st.textContent=`
+.mk-layer .hr-tag.u10-band.v96-hasq.k129-qo .hr-sym{visibility:hidden}`;
+    document.head.appendChild(st);
+    const k129Fit=()=>{
+      const layer=document.getElementById('svMarks');if(!layer)return;
+      const qs=[...layer.querySelectorAll('.v96-q')];if(!qs.length)return;
+      const tags=[...layer.querySelectorAll('.hr-tag.u10-band.v96-hasq')];
+      for(const q of qs){
+        if(q.dataset.k129)continue;
+        const s0=parseFloat(q.style.getPropertyValue('--qs'))||16,s1=Math.max(7,Math.round(s0*.75));
+        const x=parseFloat(q.style.left),y=parseFloat(q.style.top);
+        q.style.setProperty('--qs',s1+'px');q.style.top=(y+(s0-s1)/2)+'px';q.dataset.k129=s1;q.dataset.k129x=x;
+        // この ? が乗る札（? は札の左端＋3px に置かれている）
+        const t=tags.find(t=>Math.abs(parseFloat(t.style.left)+3-x)<1.5&&Math.abs(parseFloat(t.style.top)-y)<s0);
+        if(!t)continue;
+        t.style.setProperty('padding-left',(s1+3)+'px','important');
+        const cs=getComputedStyle(t),pr=parseFloat(cs.paddingRight)||0,bw=(parseFloat(cs.borderLeftWidth)||0)+(parseFloat(cs.borderRightWidth)||0);
+        const W=parseFloat(t.style.width)||t.offsetWidth,room=W-(s1+3)-pr-bw;
+        if(room<8){
+          t.classList.add('k129-qo');t.style.setProperty('padding-left','0px','important');t.style.setProperty('padding-right','0px','important');
+          q.style.left=(parseFloat(t.style.left)+Math.max(0,(W-s1)/2))+'px';
+        }
+      }
+    };
+    // ? は札のあとから描き足されるので、? が足されたのを見て当てる（同じ ? には1回だけ）
+    let k129T=0;
+    const k129Soon=()=>{if(k129T)return;k129T=requestAnimationFrame(()=>{k129T=0;try{k129Fit()}catch(e){console.error('v149.129',e)}})};
+    new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&n.classList.contains('v96-q')){k129Soon();return}}).observe(document.body,{childList:true,subtree:true});
+  }
+
   // ===================== v150.0: スマホの枠（上の帯40px・下のタブ・タブごとに1つの送る箱） =====================
   // スマホ版の最初の版。決めた所：記録8節「スマホ版の方針」「スマホ版の方針の追加と見直し」（見本22・見直し1）。
   // ・指定はすべて html.hs-dev-phone（v149 改58 の見分け方：指の端末で短い辺が600px未満）の下に書く。幅では書かない
@@ -32357,6 +32394,66 @@ html.hs-dev-phone.v159fs #sv .sv-bar>.v159x:not(#v159none)::before{content:'';po
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V159.on&&!document.querySelector('dialog[open]')){v159Exit()}});
   setInterval(()=>{if(v159Phone()||V159.on)v159Apply()},800);
   document.addEventListener('hs-dev-change',()=>setTimeout(v159Apply,0));
+  // ===================== v150.10: スマホの幅375px未満で、スコアの帯の ▶ と和声を直す画面の「もっと」を収める =====================
+  // 帯：小節の字を「12〜16」（第・小節を外す）にし、◀▶ を34pxに。字の幅の下限（入れうる一番長い小節番号で測った値）も外す。
+  // 3桁の小節でも入らないときは「読み：自分」を「読み」にする。「もっと（…）」は1行に入るまで後ろの欄の名前を「ほか」にまとめる。
+  // 375px以上では、小節の字が「…」で切れるときだけ同じ短い形にする。PC・iPad と横向き全画面は変わらない。
+  {
+    const NARROW='(max-width:374px)';
+    const st=document.createElement('style');st.id='v15010css';st.textContent=`
+html.hs-dev-phone.v15010n:not(.v159fs) #sv .sv-bar #svPrev,html.hs-dev-phone.v15010n:not(.v159fs) #sv .sv-bar #svNext{width:34px!important;min-width:34px!important;padding:0!important}
+html.hs-dev-phone.v15010n:not(.v159fs) #sv .sv-bar #svLabel{flex:0 1 auto!important;padding:0 8px!important}
+html.hs-dev-phone.v15010n:not(.v159fs) #sv .sv-bar>.sv-seg:has(#svPrev){min-width:0!important;flex:0 1 auto!important;width:auto!important}
+html.hs-dev-phone.v15010n:not(.v159fs) #sv .sv-bar>.sv-tg{margin-left:auto!important}
+html.hs-dev-phone.v15010n.v15010r #sv .sv-bar #v96Read>span{font-size:0!important}
+html.hs-dev-phone.v15010n.v15010r #sv .sv-bar #v96Read>span::before{content:'読み';font-size:var(--v15010fs,12.5px)}`;
+    document.head.appendChild(st);
+    const mq=matchMedia(NARROW);
+    const v15010Fit=()=>{
+      const H=document.documentElement,lab=scoreEl('svLabel');
+      if(!lab||lab.querySelector('input'))return;
+      const phone=H.classList.contains('hs-dev-phone')&&!H.classList.contains('v159fs');
+      const full=lab.dataset.mkFull||lab.textContent;
+      // いったん元の形（「第N〜M小節」・字の幅の下限・◀▶40px）に戻して測る
+      if(H.classList.contains('v15010n')){
+        H.classList.remove('v15010n','v15010r');
+        if(lab.dataset.v15010mw!=null){if(lab.dataset.v15010mw)lab.style.setProperty('min-width',lab.dataset.v15010mw,'important');else lab.style.removeProperty('min-width');delete lab.dataset.v15010mw}
+        if(lab.dataset.v15010s){lab.classList.remove('mk-short');delete lab.dataset.v15010s;lab.textContent=full;delete lab.dataset.mkFull;lab.title='小節番号を入れて移動'}
+      }
+      if(!phone)return;
+      if(!mq.matches&&!(lab.scrollWidth>lab.clientWidth+1))return;
+      // 短い形：「N〜M」・下限なし・◀▶34px
+      H.classList.add('v15010n');
+      lab.dataset.v15010mw=lab.style.getPropertyValue('min-width')||'';lab.style.setProperty('min-width','0px','important');
+      if(/^第.+小節$/.test(full)){if(!lab.classList.contains('mk-short'))lab.dataset.v15010s=1;lab.classList.add('mk-short');lab.dataset.mkFull=full;lab.textContent=full.replace(/^第/,'').replace(/小節$/,'');lab.title=full+'\n押すと小節番号を入れて移動'}
+      // まだ小節の字が切れる（…になる）か ▶ が「読み」に重なるなら、読みの「：自分」を隠す
+      const nx=document.getElementById('svNext'),tg=document.getElementById('v96Read');
+      if(nx&&tg&&nx.offsetParent&&tg.offsetParent&&(lab.scrollWidth>lab.clientWidth+1||nx.getBoundingClientRect().right>tg.getBoundingClientRect().left-2)){
+        const sp=tg.querySelector(':scope>span');
+        if(sp&&!tg.style.getPropertyValue('--v15010fs'))tg.style.setProperty('--v15010fs',getComputedStyle(sp).fontSize);
+        H.classList.add('v15010r');
+      }
+    };
+    const nc0=svNarrowCheck;
+    svNarrowCheck=function(){const r=nc0.apply(this,arguments);try{v15010Fit()}catch(e){console.error('v150.10',e)}return r};
+    const bar0=svBar;
+    svBar=function(){const r=bar0.apply(this,arguments);try{v15010Fit()}catch(e){console.error('v150.10',e)}return r};
+    mq.addEventListener('change',()=>{try{svNarrowCheck()}catch(e){}});
+    // 和声を直す画面の「もっと（…）」：1行に入らなければ後ろから欄の名前を「ほか」にまとめる
+    const lines=el=>{const t=[...el.childNodes].find(n=>n.nodeType===3&&n.data.trim());if(!t)return 1;const rg=document.createRange();rg.selectNodeContents(t);const tops=new Set([...rg.getClientRects()].map(r=>Math.round(r.top)));return tops.size};
+    const moreFit=mo=>{
+      if(!document.documentElement.classList.contains('hs-dev-phone')||!mo.isConnected||!mo.offsetParent)return;
+      const full=mo.dataset.v15010||mo.textContent;mo.dataset.v15010=full;mo.textContent=full;
+      if(lines(mo)<=1)return;
+      const m=/^もっと（(.*)）$/.exec(full);if(!m)return;
+      const items=m[1].split('・');
+      for(let k=items.length-1;k>=1;k--){mo.textContent='もっと（'+items.slice(0,k).join('・')+'ほか）';if(lines(mo)<=1)return}
+      mo.textContent='もっと';
+    };
+    let moT=0;
+    new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;const mo=n.classList.contains('v156more')?n:n.querySelector&&n.querySelector('.v156more');if(mo){if(!moT)moT=requestAnimationFrame(()=>{moT=0;for(const b of document.querySelectorAll('.v156more'))try{moreFit(b)}catch(e){console.error('v150.10',e)}});return}}}).observe(document.body,{childList:true,subtree:true});
+    addEventListener('resize',()=>{for(const b of document.querySelectorAll('.v156more'))try{moreFit(b)}catch(e){}});
+  }
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
