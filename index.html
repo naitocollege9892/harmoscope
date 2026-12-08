@@ -18717,7 +18717,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v150.11';
+var HARMOSCOPE_VERSION='v150.12';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -32468,6 +32468,38 @@ html.hs-dev-phone.v15010n.v15010r #sv .sv-bar #v96Read>span::before{content:'読
     let moT=0;
     new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;const mo=n.classList.contains('v156more')?n:n.querySelector&&n.querySelector('.v156more');if(mo){if(!moT)moT=requestAnimationFrame(()=>{moT=0;for(const b of document.querySelectorAll('.v156more'))try{moreFit(b)}catch(e){console.error('v150.10',e)}});return}}}).observe(document.body,{childList:true,subtree:true});
     addEventListener('resize',()=>{for(const b of document.querySelectorAll('.v156more'))try{moreFit(b)}catch(e){}});
+  }
+  // ===================== v150.12: スマホの「⤢ 楽譜を横で」で段の多い曲は初めから50%に、「和声の流れ」の見出しを折らない =====================
+  // ・横向きの全画面で「枠に合わせる」を始める前に、合わせたときの大きさ（いまの大きさ×枠の高さ÷1段の高さ）を見積もる。
+  //   50% 未満になる曲（交響曲など）は、合わせずにすぐ 50% にする（v150.9 では約10秒 20% の小さな譜面が出てから 50% になっていた）。
+  //   段の少ない曲はこれまでどおり高さに合わせる。PC・iPad は変わらない（横向きの全画面はスマホだけ）。
+  // ・和声の流れの見出し「和声の流れ」を折らないようにし、説明を「拍を押すと札に出ます」に短くする（幅361〜390で「和声の流 / れ」と折れていた）。
+  {
+    const fit0=svFitPage;
+    svFitPage=function(){
+      try{
+        if(V159.on&&document.documentElement.classList.contains('hs-dev-phone')&&SV.pages&&score.data){
+          const sy=SV.sys,H=svContentH();
+          if(sy&&sy.length&&SV.zoom>0&&H>0){
+            const tall=Math.max(...sy.map(x=>x.bottom-x.top));
+            if(tall>0&&SV.zoom*H/tall<50){SV.fit=false;if(Math.abs(SV.zoom-50)>.5)svZoomTo(50,0,0);try{svZoomLabel()}catch(e){}return}
+          }
+        }
+      }catch(e){console.error('v150.12',e)}
+      return fit0.apply(this,arguments);
+    };
+    const st=document.createElement('style');st.id='v15012css';
+    st.textContent='html.hs-dev-phone #scorePanel>.v156cap .v15012h{white-space:nowrap;flex:none;font-weight:inherit}';
+    document.head.appendChild(st);
+    const capFix=()=>{
+      const cap=document.querySelector('#scorePanel>.v156cap');if(!cap||cap.querySelector('.v15012h'))return;
+      const t=[...cap.childNodes].find(n=>n.nodeType===3&&n.data.trim());if(!t)return;
+      const h=document.createElement('b');h.className='v15012h';h.textContent=t.data;cap.replaceChild(h,t);
+      const s=cap.querySelector(':scope>span');if(s&&s.textContent==='拍を押すと下の札に出ます')s.textContent='拍を押すと札に出ます';
+    };
+    const top0=v156Top;
+    v156Top=function(){const r=top0.apply(this,arguments);try{capFix()}catch(e){console.error('v150.12',e)}return r};
+    try{capFix()}catch(e){}
   }
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
