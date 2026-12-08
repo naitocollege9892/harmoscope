@@ -18717,7 +18717,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v150.10';
+var HARMOSCOPE_VERSION='v150.11';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -30342,6 +30342,21 @@ html body #ex126Dlg .ex-pill:where(.hs-hov *):hover,html body #ex126Dlg .ex-seg 
     const k129Soon=()=>{if(k129T)return;k129T=requestAnimationFrame(()=>{k129T=0;try{k129Fit()}catch(e){console.error('v149.129',e)}})};
     new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&n.classList.contains('v96-q')){k129Soon();return}}).observe(document.body,{childList:true,subtree:true});
   }
+
+  // ===================== v149.130: 和声の流れから楽譜モードへ戻しても、楽譜の文字（score.xml）を残す =====================
+  // v140 で score.xml を「いまの score.data のときだけ読める」形（数えられない値）にした。改174 の入れ替え（k174Snap/k174Put）は
+  // Object.keys で写すので score.xml が写らず、戻した楽譜では score.xml が null になっていた（音を直す・トレモロ・装飾音などが楽譜の文字を読めない）。
+  // score.data ごとに楽譜の文字を覚える形にして、入れ替えで data が戻れば文字も戻るようにする（読める・読めないの決まりは v140 と同じ）。
+  // v140 の形はこの行より後ろ（起動の処理のあと）で決まるので、読み込みが終わってから置き換える。
+  setTimeout(()=>{
+    const XM=new WeakMap();let xa=null,da=null;
+    const cur=score.xml;
+    const put=(d,v)=>{if(d&&typeof d==='object')XM.set(d,v);else{xa=v;da=d}};
+    put(score.data,cur);
+    Object.defineProperty(score,'xml',{configurable:true,
+      get(){const d=score.data;if(d&&typeof d==='object'){const v=XM.get(d);return v===undefined?null:v}return da===d?xa:null},
+      set(v){put(score.data,v)}});
+  },0);
 
   // ===================== v150.0: スマホの枠（上の帯40px・下のタブ・タブごとに1つの送る箱） =====================
   // スマホ版の最初の版。決めた所：記録8節「スマホ版の方針」「スマホ版の方針の追加と見直し」（見本22・見直し1）。
