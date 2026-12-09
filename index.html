@@ -51048,6 +51048,25 @@ html:not(.myPC) #myHero:after{opacity:0}
 html.myPC #myHero:after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#1f6f62 0 35%,#7fc3b5 50%,#1f6f62 65%) 0 0/200% 100%;animation:protoFlow 1.6s linear infinite;opacity:1}
 @keyframes protoFlow{from{background-position:200% 0}to{background-position:0 0}}
 html:not(.myDr) #myHero{display:none!important}
+.appbar{transition:transform .22s ease}
+html.myDr .appbar.pHid{transform:translateY(-100%)}
+html.myDr .appbar{border-bottom:1px solid #dbe5e2!important;box-shadow:none!important}
+html.myDr #myHero{transition:top .22s ease;background:#f3f8f6!important;border-bottom:1px solid #d3dfdc!important}
+html.myDr.pTop #myHero{padding-top:20px!important}
+html.myDr #shell .k112-host{padding-top:16px!important;gap:0!important}
+html.myDr #shell .k112-host .field-grid{row-gap:14px!important}
+html.myDr #shell .k112-host .control.large:not(.key-field)>label{margin:0 0 3px 2px!important;color:#155e56!important;font-weight:700!important}
+html.myDr #shell .k112-host>#k114Go{margin-top:12px!important}
+html.myDr #shell .k112-host>#k114Go button{padding:0 12px!important;height:28px!important;border-radius:14px!important}
+html.myDr #shell .k112-host>#k114Go{height:28px!important}
+html.myDr #droneStaffViz{touch-action:pan-y!important}
+html.myDr #droneOpenCard .myMH{border-bottom:0!important;padding:0 0 0 10px!important;position:relative;margin:14px 16px 8px!important}
+html.myDr #droneOpenCard .myMH:before{content:'';position:absolute;left:0;top:2px;bottom:2px;width:4px;border-radius:2px;background:#2a8a78}
+html.myDr #droneOpenCard .myMH b{color:#155e56!important}
+html.myDr #droneOpenCard .myMH+*{margin-top:0}
+html.myDr #droneOpenCard .myMH.p2{margin-top:0!important;padding-top:0!important}
+html.myDr #droneOpenCard .pSep{height:10px;background:#eef3f1;margin:18px 0 14px;border-top:1px solid #dfe7e5;border-bottom:1px solid #dfe7e5}
+
 #protoNote{position:fixed;left:8px;bottom:84px;z-index:99;font-size:10.5px;color:#6a7d78;background:rgba(255,255,255,.85);padding:1px 6px;border-radius:6px;pointer-events:none}
 html:not(.myDr) #protoNote{display:none}
 `;document.head.appendChild(st)}
@@ -51072,16 +51091,20 @@ function pick(i){const sh=document.getElementById('shell');const tabs=document.g
  S.forEach((s,j)=>{s.classList.toggle('myon',j===i);s.classList.toggle('myoff',j!==i);s.style.setProperty('padding-bottom',j===i?sh.clientHeight+'px':'','important');if(j!==i)s.style.removeProperty('padding-bottom')});
  [...tabs.querySelectorAll('.mySeg b')].forEach((b,j)=>b.classList.toggle('on',j===i));
  const csv=[...document.querySelectorAll('#shell button')].find(b=>/CSV/.test(b.innerText));if(csv){if(i===S.length-1){csv.style.removeProperty('display');S[i].appendChild(csv)}else csv.style.setProperty('display','none','important')}
- if(stuck){sh.scrollTop=tabs.offsetTop-(window.__myPinH||0)+0;}
+ if(stuck){const pv=tabs.previousElementSibling;const nat=(pv?pv.getBoundingClientRect().bottom:tabs.getBoundingClientRect().top)-sh.getBoundingClientRect().top+sh.scrollTop;sh.scrollTop=nat-parseFloat(tabs.style.top||0)+1;lastY=sh.scrollTop;skip=2;}
  onScroll()}
-let lastY=0;
+let lastY=0,barHid=false,skip=0;
+function place(){const hero=document.getElementById('myHero');const a=$('.appbar');const sh=document.getElementById('shell');
+ const ah=a.getBoundingClientRect().height;const top=barHid?0:ah;hero.style.top=top+'px';
+ H.classList.toggle('pTop',barHid);
+ const hh=hero.offsetHeight;const st=sh.getBoundingClientRect().top;
+ document.getElementById('myTabs').style.setProperty('top',Math.max(0,top+hh-st)+'px','important');
+ return {top,hh,st}}
 function onScroll(){if(!built||!H.classList.contains('myDr'))return;const sh=document.getElementById('shell');const y=sh.scrollTop;const a=$('.appbar');
- if(y>lastY+4&&y>48){if(a.style.display!=='none')a.style.setProperty('display','none','important')}
- else if(y<lastY-4||y<=48){if(a.style.display==='none')a.style.removeProperty('display')}
- lastY=y;
- const hero=document.getElementById('myHero');const sm=y>8;if(hero.classList.contains('sm')!==sm){hero.classList.toggle('sm',sm)}
- window.__myPinH=hero.getBoundingClientRect().height;if(window.__myPinPlace)__myPinPlace();
- const tabs=document.getElementById('myTabs');const tt=tabs.getBoundingClientRect().top,hb=hero.getBoundingClientRect().bottom;H.classList.toggle('myStuck',tt<=hb+1)}
+ const max=sh.scrollHeight-sh.clientHeight;
+ if(skip>0){skip--}else if(y>lastY+6&&y>60&&y<max-4)barHid=true;else if(y<lastY-6||y<=60)barHid=false;if(y<=60)barHid=false;
+ lastY=y;a.classList.toggle('pHid',barHid);
+ const r=place();const tabs=document.getElementById('myTabs');H.classList.toggle('myStuck',tabs.getBoundingClientRect().top<=r.top+r.hh+1)}
 function build(){if(built)return;built=true;window.__protoMocks();
  const C=window;
  C.__npT(1);C.__tb('A');C.__myHow();C.__v2('U');C.__myMerge();C.__myMergeHeads();
@@ -51092,7 +51115,7 @@ function build(){if(built)return;built=true;window.__protoMocks();
  const st=document.createElement('style');st.textContent=`html.myPC #myHero .t em.on:before{content:'';display:inline-block;width:12px;height:9px;margin-right:4px;vertical-align:-1px;background:linear-gradient(#fff,#fff) 0 3px/2px 6px no-repeat,linear-gradient(#fff,#fff) 5px 0/2px 9px no-repeat,linear-gradient(#fff,#fff) 10px 2px/2px 7px no-repeat}
  @media (max-width:359px){html.myDr #shell .table-panel.myon{padding-left:10px!important;padding-right:10px!important}}`;document.head.appendChild(st);
  const hero=document.getElementById('myHero');
- C.__myPin();C.__myPinSmall();hero.classList.remove('sm');
+ C.__myPin();window.__myPinPlace=place;
  // __my320Vis：切り替えの行がはみ出すときは2行に
  try{C.__my320Vis()}catch(e){}
  hero.querySelector('.pl').addEventListener('click',()=>{const b=document.getElementById('droneBtn');if(b)b.click();setTimeout(heroSync,60)});
@@ -51101,10 +51124,11 @@ function build(){if(built)return;built=true;window.__protoMocks();
  [...document.querySelectorAll('#myTabs .mySeg b')].forEach((b,i)=>{b.setAttribute('role','tab');b.addEventListener('click',()=>pick(i))});
  const mb=document.querySelector('.appbar .npRound');if(mb)mb.addEventListener('click',()=>{const b=document.getElementById('k225SetOpen');if(b)b.click()});
  const sh=document.getElementById('shell');sh.addEventListener('scroll',onScroll,{passive:true});
+ const mh=document.querySelectorAll('#droneOpenCard .myMH');if(mh[1]){mh[1].classList.add('p2');mh[1].style.marginTop='0';const sp=document.createElement('div');sp.className='pSep';mh[1].before(sp)}
  heroSync();setInterval(heroSync,300);onScroll()}
 function gate(){if(!H.classList.contains('hs-dev-phone'))return;const on=droneOn();
  if(on){if(!built){try{build()}catch(e){console.error('proto',e)}}else{saved.forEach(c=>H.classList.add(c));saved=[];H.classList.add('myDr');onScroll()}}
- else if(built&&H.classList.contains('myDr')){saved=MYCLS.filter(c=>H.classList.contains(c));MYCLS.forEach(c=>H.classList.remove(c));const a=$('.appbar');if(a)a.style.removeProperty('display');
+ else if(built&&H.classList.contains('myDr')){saved=MYCLS.filter(c=>H.classList.contains(c));MYCLS.forEach(c=>H.classList.remove(c));const a=$('.appbar');if(a)a.classList.remove('pHid');barHid=false;
   const hero=document.getElementById('myHero');if(hero)hero.classList.remove('pin')}
  if(on&&built){const hero=document.getElementById('myHero');if(hero&&!hero.classList.contains('pin'))hero.classList.add('pin')}}
 function start(){let n=0;const iv=setInterval(()=>{n++;if(document.getElementById('droneBtn')&&document.getElementById('shell')&&n>5){clearInterval(iv);
