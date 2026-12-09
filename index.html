@@ -50993,6 +50993,79 @@ window.__my320=function(){const P='html.hs-dev-phone #shell .table-panel';const 
 window.__my320Vis=function(){const v=document.getElementById('droneVisualizer');const sw=[...v.querySelectorAll('*')].find(e=>{const c=e.children;return c.length>=2&&getComputedStyle(e).display.includes('flex')&&e.scrollWidth>e.clientWidth+5});if(sw){sw.style.setProperty('flex-wrap','wrap','important');sw.style.setProperty('overflow','visible','important');sw.style.setProperty('row-gap','6px','important')}return !!sw};
 
 }
+{
+// 見本38：旋律的と比べる＝3本を縦に並べ、それぞれ横に送る／2列の見方＝メーターと幅の帯
+window.__mlNew=function(){
+ const st=document.createElement('style');st.textContent=`
+ .mlH{display:flex;align-items:baseline;gap:8px;margin:18px 4px 8px;padding-left:10px;position:relative}
+ .mlH:before{content:'';position:absolute;left:0;top:2px;bottom:2px;width:4px;border-radius:2px;background:#2a8a78}
+ .mlH b{font-size:14.5px;font-weight:800;color:#155e56}.mlH span{font-size:11.5px;color:#5f706c;font-weight:600}
+ .mlLead2{font-size:12.5px;color:#4c5d59;margin:0 4px 10px;line-height:1.5}
+ .mlLead2 b{color:#1f2d2a}
+ #shell details.ml-cmp{border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
+ #shell details.ml-cmp>summary{display:none!important}
+ #shell details.ml-cmp .ml-top,#shell details.ml-cmp .ml-fighead{display:none!important}
+ #shell details.ml-cmp .ml-fig{border:0!important;background:none!important;padding:0!important;margin:0!important;box-shadow:none!important}
+ #shell details.ml-cmp .ml-bar{margin:0 4px 8px!important}
+ #shell details.ml-cmp :is(.ml-body,.ml-rows,.ml-fig){border:0!important;background:none!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
+ #shell details.ml-cmp .ml-r{border:1px solid #d6e1df;border-radius:12px;margin:0 0 10px!important;padding:8px 0 4px!important;background:#fff}
+ #shell details.ml-cmp .ml-r>.lab{padding:0 10px!important;margin:0 0 2px!important}
+ .mlSc{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:relative;padding:0 0 4px}
+ .mlSc::-webkit-scrollbar{display:none}
+ .mlSc>.ml-ax{width:640px!important;min-width:640px!important;margin:0 14px!important}
+ .mlHint{font-size:10.5px;color:#8a9a96;text-align:right;padding:0 10px 2px}
+ #shell details.ml-cmp .ml-adj{margin-top:4px!important}
+ /* 2列 */
+ #shell .table-panel details.diff-help.p2c{border:0!important;background:none!important;padding:0!important}
+ #shell .table-panel details.diff-help.p2c>summary{display:none!important}
+ #shell .table-panel details.diff-help.p2c>:not(summary):not(.c2){display:none!important}
+ .c2{display:grid;gap:10px}
+ .c2 .k{border:1px solid #d6e1df;border-radius:12px;padding:10px 12px 12px;background:#fff}
+ .c2 .k h4{margin:0;font-size:13.5px;color:#1f2d2a}.c2 .k h4 small{font-weight:600;color:#5f706c;font-size:11.5px;margin-left:6px}
+ .c2 .k .q{font-size:12px;color:#5f706c;margin:2px 0 8px}
+ .mt{position:relative;height:58px;margin:0 6px}
+ .mt .sc{position:absolute;left:0;right:0;top:30px;height:2px;background:#cfdad7}
+ .mt .tk{position:absolute;top:24px;width:1px;height:14px;background:#b9c7c4}
+ .mt .tl{position:absolute;top:42px;font-size:10px;color:#8a9a96;transform:translateX(-50%)}
+ .mt .z{position:absolute;top:14px;width:2px;height:30px;background:#7d8f8b;transform:translateX(-1px)}
+ .mt .zl{position:absolute;top:0;font-size:10.5px;color:#5f706c;transform:translateX(-50%);white-space:nowrap}
+ .mt .nd{position:absolute;top:10px;width:0;height:0;transform:translateX(-7px);border-left:7px solid transparent;border-right:7px solid transparent;border-top:12px solid #b5452a}
+ .mt .nl{position:absolute;top:22px;width:3px;height:16px;background:#b5452a;transform:translateX(-1.5px);border-radius:2px}
+ .vv{font-size:15px;font-weight:800;color:#b5452a;margin-top:2px}.vv small{font-size:11.5px;color:#5f706c;font-weight:600;margin-left:6px}
+ .wd{margin:4px 2px 0}
+ .wd .r{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:6px;margin:6px 0}
+ .wd .r span{font-size:11.5px;color:#5f706c}
+ .wd .bx{position:relative;height:22px}
+ .wd .br{position:absolute;left:0;top:4px;height:14px;border-radius:7px}
+ .wd .br em{position:absolute;right:6px;top:-1px;font-style:normal;font-size:11px;font-weight:800;color:#fff}
+ .wd .gap{position:absolute;top:2px;height:18px;border:1.5px dashed #b5452a;border-left:0;border-radius:0 6px 6px 0}
+ .c2 .nt{font-size:11.5px;color:#6a7d78;margin:0 4px}
+ `;document.head.appendChild(st);
+ const tp=document.querySelector('#shell .table-panel');
+ // 旋律的
+ const ml=tp.querySelector('details.ml-cmp');ml.open=true;
+ const h=document.createElement('div');h.className='mlH';h.innerHTML='<b>旋律的と比べる</b><span>上行・下行の取り方</span>';ml.before(h);
+ const ld=document.createElement('div');ld.className='mlLead2';ld.innerHTML='旋律では、<b>上がるとき</b>第3・6・7音を高く、<b>下がるとき</b>第4音を低く取ることがあります。▶で聴き比べ。各行は横に送れます。';ml.before(ld);
+ ml.querySelectorAll('.ml-r').forEach(r=>{const ax=r.querySelector('.ml-ax');const sc=document.createElement('div');sc.className='mlSc';ax.before(sc);sc.appendChild(ax);const hi=document.createElement('div');hi.className='mlHint';hi.textContent='← 横に送る →';r.appendChild(hi)});
+ // 2列
+ const d2=[...tp.querySelectorAll('details.diff-help')].find(x=>!x.classList.contains('ml-cmp')&&!x.classList.contains('fgk-help'));
+ if(d2){d2.open=true;d2.classList.add('p2c');
+  const h2=document.createElement('div');h2.className='mlH';h2.innerHTML='<b>「12平均律との差」の2列</b><span>例：C♯</span>';d2.before(h2);
+  const c=document.createElement('div');c.className='c2';
+  const X=v=>50+v*(50/50);// −50〜+50¢ を 0〜100%
+  c.innerHTML=`<div class="k"><h4>音階音 − 12平均律<small>1つの音の高さ</small></h4><div class="q">チューナー（A4 = 442 Hz）で C♯5 を測ると</div>
+   <div class="mt"><div class="sc"></div>${[-50,-25,0,25,50].map(v=>`<div class="tk" style="left:${X(v)}%"></div><div class="tl" style="left:${X(v)}%">${v>0?'+':''}${v}</div>`).join('')}
+   <div class="z" style="left:50%"></div><div class="zl" style="left:50%">ピアノの C♯5</div><div class="nl" style="left:${X(-13.69)}%"></div><div class="nd" style="left:${X(-13.69)}%"></div></div>
+   <div class="vv">−13.69¢<small>ピアノより低い</small></div></div>
+  <div class="k"><h4>左の値 − ドローン音の値<small>2つの音の幅</small></h4><div class="q">ドローン音 A から C♯ までの長3度（帯は 300¢ から先を拡大）</div>
+   <div class="wd"><div class="r"><span>ピアノの長3度</span><div class="bx"><div class="br" style="width:100%;background:#9fb3ae"><em>400¢</em></div></div></div>
+   <div class="r"><span>この音階</span><div class="bx"><div class="br" style="width:${(386.31-300)}%;background:#1f6f62"><em>386.31¢</em></div><div class="gap" style="left:${(386.31-300)}%;width:${400-386.31}%"></div></div></div></div>
+   <div class="vv">−13.69¢<small>ピアノより狭い</small></div></div>
+  <div class="nt">いまはドローン音 A が12平均律と同じ高さなので、2つの値は同じです。ドローン音がずれると分かれます。</div>`;
+  d2.appendChild(c)}
+};
+
+}
 
 };
 // 試作：スマホのドローン練習タブだけ、12-09 までに決めた形にする（版の番号なし・検討用）
@@ -51049,17 +51122,21 @@ html.myPC #myHero:after{content:'';position:absolute;left:0;right:0;bottom:0;hei
 @keyframes protoFlow{from{background-position:200% 0}to{background-position:0 0}}
 html:not(.myDr) #myHero{display:none!important}
 .appbar{transition:transform .22s ease}
-html.myDr .appbar.pHid{transform:translateY(-100%)}
+html.myDr.pHidB .appbar{transform:translateY(-24px)}
+html.myDr .appbar>*{transition:opacity .2s}html.myDr.pHidB .appbar>*{opacity:0}
+html.myDr #myHero.pin{transition:transform .22s ease!important}html.myDr.pHidB #myHero.pin{transform:translateY(-24px)}
+html.myDr #myTabs{transition:transform .22s ease}html.myDr.pHidB.myStuck #myTabs{transform:translateY(-24px)}
 html.myDr .appbar{border-bottom:1px solid #dbe5e2!important;box-shadow:none!important}
-html.myDr #myHero{transition:top .22s ease;background:#f3f8f6!important;border-bottom:1px solid #d3dfdc!important}
-html.myDr.pTop #myHero{padding-top:20px!important}
-html.myDr #shell .k112-host{padding-top:16px!important;gap:0!important}
+html.myDr #myHero{background:#f3f8f6!important;border-bottom:1px solid #d3dfdc!important}
+html.myDr #shell .k112-host{padding-top:24px!important;gap:0!important}
 html.myDr #shell .k112-host .field-grid{row-gap:14px!important}
 html.myDr #shell .k112-host .control.large:not(.key-field)>label{margin:0 0 3px 2px!important;color:#155e56!important;font-weight:700!important}
 html.myDr #shell .k112-host>#k114Go{margin-top:12px!important}
 html.myDr #shell .k112-host>#k114Go button{padding:0 12px!important;height:28px!important;border-radius:14px!important}
 html.myDr #shell .k112-host>#k114Go{height:28px!important}
 html.myDr #droneStaffViz{touch-action:pan-y!important}
+html.myDr.hs-dev-phone #shell .table-panel .table-scroll{overflow:hidden!important;touch-action:pan-y!important;overscroll-behavior:none}
+html.myDr #shell .mlSc{touch-action:pan-x pan-y;overscroll-behavior-x:contain}
 html.myDr #droneOpenCard .myMH{border-bottom:0!important;padding:0 0 0 10px!important;position:relative;margin:14px 16px 8px!important}
 html.myDr #droneOpenCard .myMH:before{content:'';position:absolute;left:0;top:2px;bottom:2px;width:4px;border-radius:2px;background:#2a8a78}
 html.myDr #droneOpenCard .myMH b{color:#155e56!important}
@@ -51086,6 +51163,7 @@ function heroSync(){const hero=document.getElementById('myHero');if(!hero)return
  if(hs[1]){const h3=document.querySelector('#droneHow>h3');const m=h3&&h3.textContent.match(/[：:]\s*(.+)$/);const v='いま：'+(m?m[1].replace(/^ドローン音を/,''):'');if(m&&hs[1].textContent!==v)hs[1].textContent=v}
  const ht=document.querySelector('#droneHow .myHowT');if(ht)ht.style.setProperty('display','none','important');
 }
+let lastY=0,barHid=false,skip=0;
 function secs(){return [...document.querySelectorAll('#shell .work .panel.card.myon,#shell .work .panel.card.myoff')]}
 function pick(i){const sh=document.getElementById('shell');const tabs=document.getElementById('myTabs');const S=secs();const stuck=H.classList.contains('myStuck');
  S.forEach((s,j)=>{s.classList.toggle('myon',j===i);s.classList.toggle('myoff',j!==i);s.style.setProperty('padding-bottom',j===i?sh.clientHeight+'px':'','important');if(j!==i)s.style.removeProperty('padding-bottom')});
@@ -51093,18 +51171,19 @@ function pick(i){const sh=document.getElementById('shell');const tabs=document.g
  const csv=[...document.querySelectorAll('#shell button')].find(b=>/CSV/.test(b.innerText));if(csv){if(i===S.length-1){csv.style.removeProperty('display');S[i].appendChild(csv)}else csv.style.setProperty('display','none','important')}
  if(stuck){const pv=tabs.previousElementSibling;const nat=(pv?pv.getBoundingClientRect().bottom:tabs.getBoundingClientRect().top)-sh.getBoundingClientRect().top+sh.scrollTop;sh.scrollTop=nat-parseFloat(tabs.style.top||0)+1;lastY=sh.scrollTop;skip=2;}
  onScroll()}
-let lastY=0,barHid=false,skip=0;
 function place(){const hero=document.getElementById('myHero');const a=$('.appbar');const sh=document.getElementById('shell');
- const ah=a.getBoundingClientRect().height;const top=barHid?0:ah;hero.style.top=top+'px';
- H.classList.toggle('pTop',barHid);
+ const ah=a.offsetHeight;hero.style.top=ah+'px';
+ H.classList.toggle('pHidB',barHid);
  const hh=hero.offsetHeight;const st=sh.getBoundingClientRect().top;
- document.getElementById('myTabs').style.setProperty('top',Math.max(0,top+hh-st)+'px','important');
- return {top,hh,st}}
-function onScroll(){if(!built||!H.classList.contains('myDr'))return;const sh=document.getElementById('shell');const y=sh.scrollTop;const a=$('.appbar');
+ document.getElementById('myTabs').style.setProperty('top',Math.max(0,ah+hh-st)+'px','important');
+ return {top:ah-(barHid?24:0),hh}}
+function onScroll(){if(!built||!H.classList.contains('myDr'))return;const sh=document.getElementById('shell');const y=sh.scrollTop;
  const max=sh.scrollHeight-sh.clientHeight;
- if(skip>0){skip--}else if(y>lastY+6&&y>60&&y<max-4)barHid=true;else if(y<lastY-6||y<=60)barHid=false;if(y<=60)barHid=false;
- lastY=y;a.classList.toggle('pHid',barHid);
- const r=place();const tabs=document.getElementById('myTabs');H.classList.toggle('myStuck',tabs.getBoundingClientRect().top<=r.top+r.hh+1)}
+ if(skip>0){skip--}else if(y>lastY+8&&y>80&&y<max-8)barHid=true;else if(y<lastY-8)barHid=false;
+ if(y<=80)barHid=false;
+ lastY=y;
+ const r=place();const tabs=document.getElementById('myTabs');const t0=tabs.getBoundingClientRect().top+(H.classList.contains('myStuck')&&barHid?24:0);
+ H.classList.toggle('myStuck',t0<=40+r.hh+1)}
 function build(){if(built)return;built=true;window.__protoMocks();
  const C=window;
  C.__npT(1);C.__tb('A');C.__myHow();C.__v2('U');C.__myMerge();C.__myMergeHeads();
@@ -51115,7 +51194,8 @@ function build(){if(built)return;built=true;window.__protoMocks();
  const st=document.createElement('style');st.textContent=`html.myPC #myHero .t em.on:before{content:'';display:inline-block;width:12px;height:9px;margin-right:4px;vertical-align:-1px;background:linear-gradient(#fff,#fff) 0 3px/2px 6px no-repeat,linear-gradient(#fff,#fff) 5px 0/2px 9px no-repeat,linear-gradient(#fff,#fff) 10px 2px/2px 7px no-repeat}
  @media (max-width:359px){html.myDr #shell .table-panel.myon{padding-left:10px!important;padding-right:10px!important}}`;document.head.appendChild(st);
  const hero=document.getElementById('myHero');
- C.__myPin();window.__myPinPlace=place;
+ C.__myPin();document.body.appendChild(hero);window.__myPinPlace=place;
+ if(window.__mlNew)try{C.__mlNew()}catch(e){console.error(e)}
  // __my320Vis：切り替えの行がはみ出すときは2行に
  try{C.__my320Vis()}catch(e){}
  hero.querySelector('.pl').addEventListener('click',()=>{const b=document.getElementById('droneBtn');if(b)b.click();setTimeout(heroSync,60)});
@@ -51128,7 +51208,7 @@ function build(){if(built)return;built=true;window.__protoMocks();
  heroSync();setInterval(heroSync,300);onScroll()}
 function gate(){if(!H.classList.contains('hs-dev-phone'))return;const on=droneOn();
  if(on){if(!built){try{build()}catch(e){console.error('proto',e)}}else{saved.forEach(c=>H.classList.add(c));saved=[];H.classList.add('myDr');onScroll()}}
- else if(built&&H.classList.contains('myDr')){saved=MYCLS.filter(c=>H.classList.contains(c));MYCLS.forEach(c=>H.classList.remove(c));const a=$('.appbar');if(a)a.classList.remove('pHid');barHid=false;
+ else if(built&&H.classList.contains('myDr')){saved=MYCLS.filter(c=>H.classList.contains(c));MYCLS.forEach(c=>H.classList.remove(c));barHid=false;H.classList.remove('pHidB');
   const hero=document.getElementById('myHero');if(hero)hero.classList.remove('pin')}
  if(on&&built){const hero=document.getElementById('myHero');if(hero&&!hero.classList.contains('pin'))hero.classList.add('pin')}}
 function start(){let n=0;const iv=setInterval(()=>{n++;if(document.getElementById('droneBtn')&&document.getElementById('shell')&&n>5){clearInterval(iv);
