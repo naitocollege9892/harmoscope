@@ -50256,17 +50256,1089 @@ html:root[data-theme] body #chordPanel .mode-strip,html:root[data-theme] body #f
 </style>
 
 <script>
-// 調べる用（本体には入れない）：表の倍率が何回変わったかを右下に出す。「止める」で #fxEdit の書き直しを止めて比べる
+window.__protoMocks=function(){
+{
+// 見本用の一時注入（本体は変えない）。v='A'細い線 / 'B'見出しの帯 / 'C'余白だけ
+window.__flat=function(v){
+ const H=document.documentElement;H.classList.add('fl-'+v,'fl');
+ const css=`
+ html.fl.hs-dev-phone body{background:#fff}
+ html.fl.hs-dev-phone #stageResizer{display:none!important}
+ html.fl.hs-dev-phone #shell .stage{background:#fff!important;box-shadow:none!important}
+ html.fl.hs-dev-phone #shell .panel.card{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;overflow:visible}
+ html.fl.hs-dev-phone #shell .panel.card>h2,html.fl.hs-dev-phone #shell .panel.card>.panel-head{border-radius:0!important;box-shadow:none!important}
+ html.fl.hs-dev-phone #droneStaffViz,html.fl.hs-dev-phone #chordStaffViz,html.fl.hs-dev-phone #shell .visual-staff{box-shadow:none!important;border:1px solid #dbe3e1!important}
+ html.fl.hs-dev-phone #shell .visual-piano-scroll{box-shadow:none!important;border:1px solid #dbe3e1!important}
+ /* 案A：細い線 */
+ html.fl-A.hs-dev-phone #shell .panel.card{border-top:1px solid #d3dcda!important;padding-top:6px}
+ html.fl-A.hs-dev-phone #shell .panel.card>h2,html.fl-A.hs-dev-phone #shell .panel.card>.panel-head{background:transparent!important;border-top:0!important;padding-left:16px}
+ /* 案B：見出しの帯（端から端まで） */
+ html.fl-B.hs-dev-phone #shell .panel.card>h2,html.fl-B.hs-dev-phone #shell .panel.card>.panel-head{border-top:0!important}
+ /* 案C：余白だけ */
+ html.fl-C.hs-dev-phone #shell .panel.card{margin-top:14px!important}
+ html.fl-C.hs-dev-phone #shell .panel.card>h2,html.fl-C.hs-dev-phone #shell .panel.card>.panel-head{background:transparent!important;border-top:0!important;font-size:17px!important;padding-left:16px}
+ html.fl-C.hs-dev-phone #shell .panel.card>h2 *,html.fl-C.hs-dev-phone #shell .panel.card>.panel-head>:first-child{font-size:17px}
+ html.fl.hs-dev-phone #shell .fg-box:not(.fg-hero),html.fl.hs-dev-phone #shell #ckRel{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important}
+ html.fl.hs-dev-phone #shell .fg-box:not(.fg-hero)>h3,html.fl.hs-dev-phone #shell #ckRel>h3{border-radius:0!important}
+ html.fl-A.hs-dev-phone #shell .fg-box:not(.fg-hero),html.fl-A.hs-dev-phone #shell #ckRel{border-top:1px solid #d3dcda!important}
+ html.fl-A.hs-dev-phone #shell .fg-box:not(.fg-hero)>h3,html.fl-C.hs-dev-phone #shell .fg-box:not(.fg-hero)>h3{background:transparent!important}
+ html.fl-B.hs-dev-phone #shell .fg-box:not(.fg-hero)>h3,html.fl-B.hs-dev-phone #shell #ckRel>h3{background:#e9f0ee!important}
+ html.fl-C.hs-dev-phone #shell .fg-box:not(.fg-hero),html.fl-C.hs-dev-phone #shell #ckRel{margin-top:14px!important}
+ `;
+ const s=document.createElement('style');s.id='flcss';s.textContent=css;document.head.appendChild(s);
+ // 端から端まで：親の左右の余白だけ外へ出す
+ for(const c of document.querySelectorAll('#shell .panel.card,#shell .fg-box:not(.fg-hero),#shell #ckRel')){if(!c.offsetParent||c.id==='scoreView')continue;c.style.marginLeft='';c.style.marginRight='';const R=c.getBoundingClientRect();
+  c.style.setProperty('margin-left',(-R.left)+'px','important');c.style.setProperty('margin-right','0','important');c.style.setProperty('width',innerWidth+'px','important');c.style.setProperty('max-width','none','important');c.style.setProperty('box-sizing','border-box','important');}
+
+};
+
+window.__count=function(){const W=innerWidth;let deco=0,frames=0;const press='button,select,summary,input,label,a,[role=button],[role=tab],.k112-go';
+  for(const e of document.querySelectorAll('#shell *')){if(!e.offsetParent)continue;const q=e.getBoundingClientRect();if(q.width<W*0.4||q.height<24)continue;if(e.matches(press)||e.closest('button,select,summary,a'))continue;
+   const s=getComputedStyle(e);const sh=s.boxShadow!=='none'&&!/inset/.test(s.boxShadow);const bd=['Top','Right','Bottom','Left'].filter(k=>parseFloat(s['border'+k+'Width'])>0).length>=3;
+   if(sh)deco++;if(bd||sh)frames++;}
+  return {shadow:deco,frames,len:document.getElementById('shell').scrollHeight}};
+
+}
+{
+// 見本用の一時注入（本体は変えない）。2回目の案。
+// U：内藤さん案（見出しの帯を薄く塗る＋区画の境に横線）／F：U＋見出しが上に貼り付く／D：影も枠もない白い面（地は薄い灰）
+// E：区画の間に太い灰の帯／G：U＋区画をたたむ（いちばん上の区画だけ開く）
+window.__v2=function(v){
+ const H=document.documentElement;H.classList.add('v2','v2-'+v);
+ const SEC='#shell .panel.card,#shell .fg-box:not(.fg-hero),#shell #ckRel';
+ const secs=[...document.querySelectorAll(SEC)].filter(e=>e.offsetParent);
+ const head=s=>s.querySelector(':scope>h2,:scope>.panel-head,:scope>h3');
+ // 見出しの帯のいまの色と字の色を読む
+ const mix=(c,k)=>{const m=c.match(/[\d.]+/g);if(!m)return c;let [r,g,b]=m.map(Number);if(/^color\(/.test(c)){r*=255;g*=255;b*=255}return `rgb(${Math.round(r+(255-r)*k)},${Math.round(g+(255-g)*k)},${Math.round(b+(255-b)*k)})`};
+ for(const s of secs){const h=head(s);if(!h)continue;const cs=getComputedStyle(h);let bg=cs.backgroundColor;if(/rgba\(0, 0, 0, 0\)/.test(bg))bg='rgb(228,236,234)';
+  const line=cs.borderTopColor;s.dataset.v2bg=bg;h.style.setProperty('--v2tint',mix(bg,0.45));h.style.setProperty('--v2line',line);h.style.setProperty('--v2ink',cs.color);s.style.setProperty('--v2line',line)}
+ const P='html.v2.hs-dev-phone ';
+ const css=`
+ ${P}body{background:#fff}
+ ${P}#stageResizer{display:none!important}
+ ${P}#shell .stage{background:#f3f7f6!important;box-shadow:none!important;border-bottom:1px solid #cfd9d7}
+ ${P}#shell :is(.panel.card,.fg-box:not(.fg-hero),#ckRel){box-shadow:none!important;border:0!important;border-radius:0!important;overflow:visible!important}
+ ${P}#shell :is(.panel.card,.fg-box:not(.fg-hero),#ckRel)>:is(h2,.panel-head,h3){border-radius:0!important;box-shadow:none!important;border-top:0!important;background-image:none!important}
+ /* U・F・G：見出しは薄い色の帯、区画の上に横線 */
+ html.v2-U.hs-dev-phone #shell :is(.panel.card,.fg-box:not(.fg-hero),#ckRel),html.v2-F.hs-dev-phone #shell :is(.panel.card,.fg-box:not(.fg-hero),#ckRel),html.v2-G.hs-dev-phone #shell :is(.panel.card,.fg-box:not(.fg-hero),#ckRel){background:#fff!important;border-top:1px solid #c5d1ce!important}
+ html.v2-U.hs-dev-phone #shell :is(.panel.card,.fg-box:not(.fg-hero),#ckRel)>:is(h2,.panel-head,h3),html.v2-F.hs-dev-phone #shell :is(.panel.card,.fg-box:not(.fg-hero),#ckRel)>:is(h2,.panel-head,h3),html.v2-G.hs-dev-phone #shell :is(.panel.card,.fg-box:not(.fg-hero),#ckRel)>:is(h2,.panel-head,h3){background:var(--v2tint)!important}
+ /* F：見出しが上に貼り付く */
+ html.v2-F.hs-dev-phone #shell .panel.card>:is(h2,.panel-head){position:sticky!important;top:0;z-index:6;border-bottom:1px solid rgba(0,0,0,.08)!important}
+ /* D：影も枠もない白い面、地は薄い灰、見出しは帯なしで字だけ */
+ html.v2-D.hs-dev-phone body,html.v2-D.hs-dev-phone #shell .work{background:#edf1f0!important}
+ html.v2-D.hs-dev-phone #shell .stage{background:#edf1f0!important;border-bottom:0}
+ html.v2-D.hs-dev-phone #shell :is(.panel.card,.fg-box:not(.fg-hero),#ckRel){background:#fff!important;border-radius:14px!important}
+ html.v2-D.hs-dev-phone #shell :is(.panel.card,.fg-box:not(.fg-hero),#ckRel)>:is(h2,.panel-head,h3){background:transparent!important;font-size:16px}
+ html.v2-D.hs-dev-phone #shell #ckRel,html.v2-D.hs-dev-phone #shell .fg-box:not(.fg-hero){background:#fff!important}
+ /* E：区画の間に太い灰の帯（8px）、見出しは字だけ */
+ html.v2-E.hs-dev-phone #shell .work{background:#e3e9e7!important}
+ html.v2-E.hs-dev-phone #shell :is(.panel.card,.fg-box:not(.fg-hero),#ckRel){background:#fff!important}
+ html.v2-E.hs-dev-phone #shell :is(.panel.card,.fg-box:not(.fg-hero),#ckRel)>:is(h2,.panel-head,h3){background:transparent!important}
+ html.v2-E.hs-dev-phone #shell .stage{border-bottom:0}
+ /* G：たたんだ区画 */
+ html.v2-G.hs-dev-phone .v2-shut>:not(h2):not(.panel-head):not(h3){display:none!important}
+ html.v2-G.hs-dev-phone .v2-shut>:is(h2,.panel-head,h3){margin-bottom:0!important}
+ html.v2-G.hs-dev-phone #shell .panel.card.v2-shut{padding-bottom:0!important}
+ html.v2-G.hs-dev-phone .v2-tw{position:absolute;right:16px;top:10px;font-size:15px;color:#4a5a57;font-weight:700}
+ html.v2-G.hs-dev-phone .v2-hd{position:relative!important;padding-right:36px!important}
+ `;
+ const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+ // D 以外は端から端まで
+ if(v!=='D')for(const c of secs){if(c.id==='scoreView')continue;c.style.marginLeft='';const R=c.getBoundingClientRect();
+  c.style.setProperty('margin-left',(-R.left)+'px','important');c.style.setProperty('margin-right','0','important');c.style.setProperty('width',innerWidth+'px','important');c.style.setProperty('max-width','none','important');c.style.setProperty('box-sizing','border-box','important')}
+ if(v==='G'){const inMain=secs.filter(s=>s.closest('.work'));inMain.forEach((s,i)=>{const h=head(s);if(!h)return;const tw=document.createElement('span');tw.className='v2-tw';tw.textContent=i===0?'▾':'▸';
+   h.classList.add('v2-hd');h.appendChild(tw);if(i>0)s.classList.add('v2-shut')})}
+};
+
+}
+{
+// 見本用：F を詰める。__v2('U') のあとに呼ぶ。
+// __stick('one')：見出しはそのまま流れ、見出しが上に消えたら1行の帯を上に重ねる（親の区画だけ）
+// __stick('child')：同じ1行の帯に「親 › 子」（指板の取り方3つ・和音の関係の図も）
+window.__stick=function(mode){
+ const sh=document.getElementById('shell');
+ const head=s=>s.querySelector(':scope>h2,:scope>.panel-head,:scope>h3');
+ const title=h=>{const t=h.querySelector('h2');let s=(t||h).innerText.split('\n')[0].trim();s=s.replace(/\s*A\d だけ$/,'');return s};
+ const stageName=k=>k.classList.contains('fg-box')?'選択中の音':'選んだ和音';
+ const parents=[...document.querySelectorAll('#shell .panel.card')].filter(e=>e.offsetParent&&head(e));
+ const kids=mode==='child'?[...document.querySelectorAll('#shell .fg-box:not(.fg-hero),#shell #ckRel')].filter(e=>e.offsetParent&&head(e)):[];
+ const bar=document.createElement('div');bar.id='v3bar';
+ bar.style.cssText='position:fixed;left:0;right:0;height:36px;z-index:50;display:none;align-items:center;padding:0 16px;font:700 14px/1.2 system-ui,sans-serif;border-bottom:1px solid #c5d1ce;box-shadow:0 2px 6px rgba(0,0,0,.06);white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+ document.body.appendChild(bar);
+ const upd=()=>{const top=sh.getBoundingClientRect().top;bar.style.top=top+'px';
+  const cur=(list)=>{let c=null;for(const s of list){const r=s.getBoundingClientRect();if(r.top<=top+2&&r.bottom>top+40)c=s}return c};
+  const p=cur(parents),k=cur(kids);let sec=k||p;
+  if(!sec){bar.style.display='none';return}
+  const h=head(sec);if(h.getBoundingClientRect().bottom>top+4){bar.style.display='none';return}
+  const hp=head(k?(k.closest('.panel.card')||k):p);const cs=getComputedStyle(h);
+  bar.style.background=getComputedStyle(head(sec)).backgroundColor;bar.style.color=cs.color;
+  if(k){const par=k.closest('.panel.card');bar.innerHTML='<span style="font-weight:500;opacity:.75">'+(par?title(head(par)):stageName(k))+'&nbsp;›&nbsp;</span>'+title(h)}
+  else bar.textContent=title(h);
+  bar.style.display='flex'};
+ sh.addEventListener('scroll',upd,{passive:true});window.__v3upd=upd;upd();
+};
+// 帯の濃さを変える（k＝白を混ぜる割合）
+window.__tint=function(k){const mix=(c,k)=>{const m=c.match(/[\d.]+/g);if(!m)return c;let [r,g,b]=m.map(Number);if(/^color\(/.test(c)){r*=255;g*=255;b*=255}return `rgb(${Math.round(r+(255-r)*k)},${Math.round(g+(255-g)*k)},${Math.round(b+(255-b)*k)})`};
+ for(const s of document.querySelectorAll('#shell .panel.card,#shell .fg-box:not(.fg-hero),#shell #ckRel')){const h=s.querySelector(':scope>h2,:scope>.panel-head,:scope>h3');if(h&&s.dataset.v2bg)h.style.setProperty('--v2tint',mix(s.dataset.v2bg,k))}};
+
+}
+{
+// 内藤さん案（2026-12-08）：譜面と鍵盤を右から引き出す／選ぶ欄を上に／ボタンを詰める／表を囲む。一時注入。
+// __ns({open:bool, frac:0.75})。__v2('U');__stick('one') の前に呼ぶ。
+window.__ns=function(o){o=o||{};const P='html.hs-dev-phone.ns ';document.documentElement.classList.add('ns');if(o.open)document.documentElement.classList.add('nsopen');
+ const vis=document.getElementById('droneVisualizer');
+ const dw=document.createElement('div');dw.id='nsDrawer';
+ dw.innerHTML='<div class="nsHead"><b>譜面と鍵盤</b><button class="nsClose" type="button">閉じる ›</button></div><div class="nsBody"></div>';
+ document.body.appendChild(dw);dw.querySelector('.nsBody').appendChild(vis);
+ const hd=document.createElement('button');hd.id='nsHandle';hd.type='button';hd.innerHTML='<span class="g">‹</span><span class="t">譜面・鍵盤</span>';document.body.appendChild(hd);
+ const fr=o.frac||0.75;
+ const css=`
+ ${P}#nsDrawer{position:fixed;z-index:45;right:0;top:calc(40px + (100dvh - 40px - 48px - ${Math.round(100*fr)}dvh)/2);height:${Math.round(100*fr)}dvh;width:calc(100vw - 28px);max-width:420px;background:#f3f7f6;
+   border:1px solid #a3b4b1;border-right:0;border-radius:16px 0 0 16px;box-shadow:-10px 0 30px rgba(0,0,0,.22),0 2px 8px rgba(0,0,0,.10);transform:translateX(${o.open?'0':'calc(100% + 4px)'});display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
+ ${P}#nsDrawer .nsHead{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 6px 0 16px;border-bottom:1px solid #d3dcda;background:#e4eeeb;flex:none}
+ ${P}#nsDrawer .nsHead b{font-size:15px;color:#26413c}
+ ${P}#nsDrawer .nsClose{height:34px;padding:0 12px;border:1px solid #a3b4b1;border-radius:8px;background:#fff;font:600 13px system-ui,sans-serif;color:#2f4f4a}
+ ${P}#nsDrawer .nsBody{flex:1;overflow:auto;padding:8px 8px 10px}
+ ${P}#nsDrawer #droneVisualizer{margin:0!important;width:auto!important}
+ ${P}#nsHandle{position:fixed;z-index:44;right:0;top:calc(40px + (100dvh - 40px - 48px)*.42);width:20px;height:84px;padding:0;border:1px solid #a3b4b1;border-right:0;border-radius:12px 0 0 12px;background:#fff;
+   box-shadow:-4px 4px 14px rgba(0,0,0,.20);display:${o.open?'none':'flex'};flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#1f6f62;font:700 11px/1.15 system-ui,sans-serif}
+ ${P}#nsHandle .g{font-size:18px;line-height:1}
+ ${P}#nsHandle .t{writing-mode:vertical-rl;font-size:10px;letter-spacing:1px}
+ ${P}#shell .work{padding-right:18px!important}
+ ${P}#nsDrawer .stage-chiprow{display:none!important}
+ ${P}#shell .k112-host .control.ns-inl{display:grid!important;grid-template-columns:104px minmax(0,1fr);align-items:center;column-gap:6px}
+ ${P}#shell .k112-host .control.ns-inl>label{margin:0!important}
+ ${P}#shell .k112-host{padding-bottom:8px!important}
+ /* 選ぶ欄を詰める */
+ ${P}#shell .k112-host .field-grid{gap:10px!important}
+ ${P}#shell .k112-host .control>label{font-size:12px!important;margin:0 0 4px!important;min-height:0!important}
+ ${P}#shell .k112-host #keyOpen{min-height:0!important;height:40px!important;padding-top:0!important;padding-bottom:0!important;font-size:16px!important}
+ ${P}#shell .k112-host #keyOpen *{font-size:16px!important}
+ ${P}#shell .k112-host .degree-btn{min-height:0!important;height:40px!important;padding:0!important}
+ ${P}#shell .k112-host .degree-btn b{font-size:15px!important;line-height:1.1!important}
+ ${P}#shell .k112-host .degree-btn small{font-size:10px!important;line-height:1!important}
+ ${P}#shell .k112-host .degree-row{min-height:0!important}
+ ${P}#shell .k112-host .k7-oct-wrap,${P}#shell .k112-host #droneOctave{height:40px!important;min-height:0!important}
+ ${P}#shell .k112-host .k7-oct-face{height:38px!important;min-height:0!important;padding-top:1px!important;padding-bottom:1px!important}
+ ${P}#shell .k112-host .k7-oct-face b{font-size:14px!important;line-height:1.2!important}
+ ${P}#shell .k112-host .k7-oct-face small{font-size:11px!important;line-height:1.2!important}
+ ${P}#shell .k112-host .drone-open{min-height:0!important;padding-top:0!important;margin-top:0!important}
+ ${P}#shell .k112-host .drone-open label{font-size:13px!important}
+ ${P}#shell .k112-host #droneHow{margin-top:8px!important}
+ ${P}#shell .k112-host #droneHow>h3{padding-top:8px!important;padding-bottom:8px!important;font-size:13px!important}
+ ${P}#shell .k112-host>h2{padding-top:9px!important;padding-bottom:9px!important}
+ ${P}#k114Go{margin-top:-2px}
+ /* 表を囲む */
+ ${P}#shell .table-panel .table-scroll{border:1px solid #b9c7c4!important;border-radius:10px!important;margin:6px 12px 10px!important;overflow:hidden!important;background:#fff;box-shadow:none!important}
+ ${P}#shell .table-panel .scale-table{border-collapse:collapse!important}
+ ${P}#shell .table-panel .scale-table :is(th,td){border-bottom:1px solid #e3e9e7!important}
+ ${P}#shell .table-panel .scale-table tbody tr:last-child td{border-bottom:0!important}
+ ${P}#shell .table-panel .scale-table thead th{background:#eef3f2!important}
+ ${P}#shell .table-panel .scale-table thead tr:last-child th{border-bottom:1px solid #b9c7c4!important}
+ `;
+ const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+};
+// 上の固定の領域（内藤さんの要望 13:04、全体の方針スレッドで決める形の仮置き）：下の帯を上へ移し、「現在の音」の札・停止の行はなくす。
+window.__nsTop=function(){
+ for(const c of document.querySelectorAll('#shell .k112-host .control'))if(c.querySelector('#keyOpen,#droneOctave'))c.classList.add('ns-inl');const P='html.hs-dev-phone.ns ';
+ const sh=document.getElementById('shell');const top=document.createElement('div');top.id='nsTop';sh.before(top);
+ const bar=document.getElementById('v15036bar');top.appendChild(bar);const g=document.createElement('div');g.className='grab';top.appendChild(g);
+ const css=`
+ ${P}#nsTop{position:relative;z-index:30;flex:none;background:#fff;padding:6px 10px 12px;box-shadow:0 8px 14px -8px rgba(0,0,0,.35);border-bottom:1px solid #d3dcda}
+ ${P}#nsTop #v15036bar.on{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;box-shadow:none!important;border:0!important;border-radius:0!important;min-height:50px!important;padding:4px 4px 4px 50px!important}
+ ${P}#nsTop #v15036bar .pl{left:2px!important}
+ ${P}#nsTop .grab{position:absolute;left:50%;bottom:4px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:#c3ceca}
+ ${P}#shell .stage{display:none!important}
+ html.k91.hs-dev-phone.ns>body>#shell[data-tab=drone]{padding-bottom:calc(48px + 24px + env(safe-area-inset-bottom))!important}
+ `;const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+ const h=top.getBoundingClientRect().height;
+ const dw=document.getElementById('nsDrawer');if(dw){const t0=top.getBoundingClientRect().bottom,b0=innerHeight-48;const hh=Math.min(Math.round(innerHeight*.75),b0-t0-16);dw.style.setProperty('top',(t0+(b0-t0-hh)/2)+'px','important');dw.style.setProperty('height',hh+'px','important');const hd=document.getElementById('nsHandle');hd.style.setProperty('top',(t0+(b0-t0)*.40)+'px','important')}
+ const kb=document.querySelector('#nsDrawer .keyboard-tools button');if(kb)kb.click();sh.style.setProperty('height',(sh.getBoundingClientRect().height-h)+'px','important');
+};
+{const s=document.createElement('style');s.textContent=`html.hs-dev-phone.ns #shell .k112-host .degree-row{height:auto!important;padding:0!important}html.hs-dev-phone.ns #shell .k112-host .control.large{min-height:0!important}html.hs-dev-phone.ns #shell .k112-host #droneHow{min-height:0!important}`;document.head.appendChild(s)}
+
+}
+{
+// NewsPicks・マイナビ・音楽アプリを参考にした見本（2026-12-08）。本体は変えない一時注入。
 (function(){
-const box=document.createElement('div');box.id='dgBox';box.style.cssText='position:fixed;right:6px;bottom:96px;z-index:9999;background:rgba(20,40,40,.88);color:#fff;font:11px/1.35 -apple-system,sans-serif;padding:6px 8px;border-radius:8px;max-width:210px';
-let runs=0,changes=0,last='',hist=[],stop=false;
-box.innerHTML='<div id="dgT">調べ中…</div><button id="dgB" style="margin-top:4px;font-size:11px;padding:3px 8px;border-radius:6px;border:0">1秒ごとの書き直しを止める</button>';
-function wire(){document.body.appendChild(box);
- document.getElementById('dgB').onclick=()=>{stop=!stop;document.getElementById('dgB').textContent=stop?'止めている（押すと戻す）':'1秒ごとの書き直しを止める';runs=0;changes=0;hist=[]};
- const fx=document.getElementById('fxEdit');if(fx){const d=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'hidden');Object.defineProperty(fx,'hidden',{get(){return d.get.call(this)},set(v){if(stop&&d.get.call(this)===!!v)return;d.set.call(this,v)},configurable:true})}
- setInterval(()=>{const t=document.querySelector('table.drone-table');if(!t)return;if(!t.__dg){t.__dg=1;new MutationObserver(()=>{runs++;const z=t.style.zoom||'1';if(z!==last){if(last)changes++;hist.push(z);if(hist.length>6)hist.shift();last=z}}).observe(t,{attributes:true,attributeFilter:['style']})}
-  const r=t.getBoundingClientRect();document.getElementById('dgT').innerHTML='表の測り直し：'+(runs>>2)+'回<br>倍率が変わった：<b>'+changes+'回</b><br>倍率の移り：'+hist.join(' → ')+'<br>いまの幅：'+Math.round(r.width)+'px';},500)}
-if(document.readyState==='complete')setTimeout(wire,1500);else addEventListener('load',()=>setTimeout(wire,1500));
+const P='html.hs-dev-phone.np ';document.documentElement.classList.add('np');
+const ic={
+ tabDrone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 11v2M21 12h0"/></svg>',
+ tabChord:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="9" cy="17" rx="3.2" ry="2.3"/><ellipse cx="9" cy="11" rx="3.2" ry="2.3"/><ellipse cx="9" cy="5.6" rx="3.2" ry="2.3"/><path d="M12.2 5.6V17"/></svg>',
+ tabScore:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M7 8h10M7 11h10M7 14h10"/><circle cx="10" cy="14" r="1.4" fill="currentColor"/></svg>',
+ tabFinger:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 2h6v20H9z"/><path d="M11 2v20M13 2v20"/><path d="M9 7h6M9 12h6"/></svg>'};
+const tabs=document.querySelector('.mode-tabs');
+for(const b of tabs.querySelectorAll('button,[role=tab]')){if(ic[b.id]&&!b.querySelector('.npi')){const s=document.createElement('span');s.className='npi';s.innerHTML=ic[b.id];b.prepend(s)}}
+const css=`
+/* 上の帯：☰・ロゴ（アプリの絵と字の画像）・↶↷。共通の設定と？は☰の一覧へ */
+${P}.appbar{height:48px!important;min-height:48px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:0 8px!important;background:#fff!important;box-shadow:none!important;border-bottom:0!important}
+${P}.appbar .global #k225SetOpen,${P}.appbar #helpOpen{display:none!important}
+${P}.npRound{width:38px;height:38px;border-radius:50%;border:1px solid #d5dedc;background:#f4f7f6;display:flex;align-items:center;justify-content:center;color:#26413c;padding:0;box-shadow:none}
+${P}.appbar .history-btn{width:38px!important;height:38px!important;border-radius:50%!important;border:1px solid #d5dedc!important;background:#f4f7f6!important;box-shadow:none!important}
+${P}.appbar .history-tools{gap:6px!important;display:flex!important}
+${P}.npLogo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;pointer-events:none}
+${P}.npLogo img{display:block}
+${P}.appbar .brand{display:none!important}
+/* 下のタブ：T1 浮いた錠剤形（NewsPicks）／T2 白い帯・上の角丸（マイナビ） */
+${P}.mode-tabs .npi{display:block;width:22px;height:22px;margin:0 auto 1px}
+${P}.mode-tabs .npi svg{width:22px;height:22px}
+html.np.npT1.hs-dev-phone .mode-tabs{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;height:60px!important;border-radius:30px!important;background:rgba(255,255,255,.94)!important;border:1px solid #d5dedc!important;box-shadow:0 10px 26px rgba(0,0,0,.20),0 2px 6px rgba(0,0,0,.10)!important;padding:4px!important;display:flex!important;gap:2px;backdrop-filter:blur(10px)}
+html.np.npT1.hs-dev-phone .mode-tabs>*{flex:1;border-radius:26px!important;border:0!important;background:transparent!important;color:#5d6e6a!important;font-size:10.5px!important;height:auto!important;box-shadow:none!important;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0!important}
+html.np.npT1.hs-dev-phone .mode-tabs>[aria-selected=true],html.np.npT1.hs-dev-phone .mode-tabs>.active,html.np.npT1.hs-dev-phone .mode-tabs>.is-active{background:#e2efeb!important;color:#155e56!important;font-weight:700!important}
+html.np.npT1.hs-dev-phone .mode-tabs>*::before,html.np.npT1.hs-dev-phone .mode-tabs>*::after{display:none!important}
+html.np.npT2.hs-dev-phone .mode-tabs{height:62px!important;border-radius:18px 18px 0 0!important;background:#fff!important;border:0!important;box-shadow:0 -4px 16px rgba(0,0,0,.10)!important;display:flex!important;padding:4px 0 0!important}
+html.np.npT2.hs-dev-phone .mode-tabs>*{flex:1;border:0!important;background:transparent!important;color:#8a9894!important;font-size:10.5px!important;height:auto!important;box-shadow:none!important;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0!important}
+html.np.npT2.hs-dev-phone .mode-tabs>[aria-selected=true],html.np.npT2.hs-dev-phone .mode-tabs>.active,html.np.npT2.hs-dev-phone .mode-tabs>.is-active{color:#155e56!important;font-weight:700!important}
+html.np.npT2.hs-dev-phone .mode-tabs>*::before,html.np.npT2.hs-dev-phone .mode-tabs>*::after{display:none!important}
+/* 区画の見出しを大きく（NewsPicks の「今日のニュース」） */
+${P}#shell .work .panel.card>h2,${P}#shell .work .panel.card>.panel-head>h2{font-size:19px!important;font-weight:800!important;letter-spacing:.01em}
+/* 上の「トップ・HOT」形の切り替え（和音・指板のモード） */
+${P}.npSeg{display:flex!important;gap:0!important;background:#fff!important;border:0!important;border-bottom:1px solid #d3dcda!important;border-radius:0!important;padding:0 6px!important;box-shadow:none!important;overflow-x:auto;position:sticky;top:0;z-index:7;margin:0 0 8px!important}
+${P}.npSeg>button{flex:none!important;height:42px!important;min-height:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#6a7d78!important;font-size:14px!important;font-weight:600!important;padding:0 12px!important;position:relative}
+${P}.npSeg>button.npOn{color:#152a32!important;font-weight:800!important}
+${P}.npSeg>button.npOn::after{content:'';position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:2px;background:#1f6f62}
+`;
+const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+// 上の帯
+const bar=document.querySelector('.appbar');const menu=document.createElement('button');menu.className='npRound';menu.type='button';
+menu.innerHTML='<svg width="18" height="18" viewBox="0 0 18 18" stroke="#26413c" stroke-width="1.8" stroke-linecap="round"><path d="M3 5h12M3 9h12M3 13h12"/></svg>';bar.prepend(menu);
+const mk=document.querySelector('img.brand-mark'),wd=document.querySelector('img.brand-word');
+const lg=document.createElement('div');lg.className='npLogo';const a=new Image();a.src=mk.src;a.style.height='24px';const b=new Image();b.src=wd.src;b.style.height='17px';lg.append(a,b);bar.style.position='relative';bar.appendChild(lg);
+window.__npT=k=>document.documentElement.classList.add('npT'+k);
+window.__npSeg=function(labels){const btns=[...document.querySelectorAll('#shell button')].filter(x=>x.offsetParent&&labels.includes(x.innerText.trim()));if(!btns.length)return;
+ const par=btns[0].parentElement;par.classList.add('npSeg');btns.forEach(x=>{if(/is-active|active|on|selected|current/.test(x.className)||x.getAttribute('aria-pressed')==='true'||x.getAttribute('aria-selected')==='true')x.classList.add('npOn')});if(!par.querySelector('.npOn'))btns[0].classList.add('npOn')};
+// 上の帯を隠した所（下へ送ったとき）
+window.__npHide=function(){const ab=document.querySelector('.appbar');const h=ab.getBoundingClientRect().height;ab.style.setProperty('display','none','important');const sh=document.getElementById('shell');sh.style.setProperty('height',(sh.getBoundingClientRect().height+h)+'px','important');setTimeout(()=>window.__v3upd&&__v3upd(),50)};
+// ☰ の一覧（左から）
+window.__npMenu=function(){const m=document.createElement('div');m.id='npMenu';
+ m.style.cssText='position:fixed;left:0;top:0;bottom:0;width:100vw;z-index:80;padding-bottom:90px;background:#fff;box-shadow:8px 0 30px rgba(0,0,0,.25);font:14px/1.4 system-ui,sans-serif;color:#26413c;overflow:auto';
+ const sh='<style>html.np .mode-tabs{z-index:90!important}</style>';
+ const row=(t,v,sub)=>`<div style="display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 16px;border-bottom:1px solid #e3e9e7"><span>${t}${sub?`<br><small style="color:#6a7d78;font-size:11px">${sub}</small>`:''}</span><span style="color:#155e56;font-weight:700">${v||''} <span style="color:#9aa8a5">›</span></span></div>`;
+ const hd=t=>`<div style="padding:16px 16px 6px;font-size:12px;font-weight:700;color:#6a7d78">${t}</div>`;
+ m.innerHTML=`<div style="display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid #e3e9e7"><img src="${mk.src}" style="height:28px"><img src="${wd.src}" style="height:18px"><span style="margin-left:auto;font-size:11px;color:#6a7d78">v150.x</span></div>`+
+ hd('共通の設定')+row('楽器','ヴァイオリン')+row('音律','和声に従う純正律')+row('音色','弦楽合奏風')+row('A4の高さ','442 Hz')+row('起動時の設定','')+
+ hd('使い方ほか')+row('使い方','')+row('名札（押すと何が起きるか）','')+row('参考文献','')+row('おまけ：音階の聴き比べ','')+
+ hd('データ')+row('同期','同期済み','Googleドライブ')+row('書き出し・読み込み','');
+ document.body.insertAdjacentHTML('beforeend',sh);document.body.appendChild(m)};
+})();
+;window.__npSet=function(){const tabs=document.querySelector('.mode-tabs');const src=tabs.querySelector('#tabFinger');const b=src.cloneNode(true);b.id='npSetTab';b.removeAttribute('aria-selected');b.classList.remove('active','is-active');
+ b.innerHTML='<span class="npi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></span>設定';tabs.appendChild(b)};
+window.__npSegTop=function(labels){const btns=[...document.querySelectorAll('#shell button')].filter(x=>labels.includes(x.innerText.trim()));if(!btns.length)return;const par=btns[0].parentElement;
+ window.__npSeg(labels);const top=document.getElementById('nsTop');top.prepend(par);par.style.cssText+='position:static!important;margin:-6px -10px 6px!important;';
+ const sh=document.getElementById('shell');sh.style.setProperty('height',(sh.getBoundingClientRect().height-par.getBoundingClientRect().height)+'px','important')};
+;{const s=document.createElement('style');s.textContent=`html.np .npSeg>button.npOn{box-shadow:inset 0 -3px 0 #1f6f62!important}
+html.hs-dev-phone.ns.npc #shell .stage{display:block!important}
+html.hs-dev-phone.ns.npc #shell .stage :is(.stage-head,.stage-actions,.stage-chiprow){display:none!important}`;document.head.appendChild(s)}
+window.__npChord=function(){document.documentElement.classList.add('ns','npc')};
+
+}
+{
+// 上の帯の3案（2026-12-08）。mocknp.js のあとに呼ぶ。
+window.__tb=function(v){const bar=document.querySelector('.appbar');const menu=bar.querySelector('.npRound');const lg=bar.querySelector('.npLogo');const ht=bar.querySelector('.history-tools');
+ const st=document.createElement('style');st.textContent=`
+ html.np.tbB .npLogo,html.np.tbC .npLogo{position:static!important;transform:none!important;margin-right:auto}
+ html.np .appbar .global{display:contents!important}
+ html.np .appbar .history-tools{margin-left:0!important}
+ .tbChip{height:38px;border-radius:19px;border:1px solid #d5dedc;background:#f4f7f6;display:flex;align-items:center;gap:6px;padding:0 10px 0 12px;font:700 13px system-ui,sans-serif;color:#26413c;white-space:nowrap;margin-right:6px}
+ .tbChip .i{color:#9c5c1b}.tbChip .t{color:#155e56;font-weight:700;max-width:72px;overflow:hidden;text-overflow:ellipsis}.tbChip .c{color:#7a8a86;font-weight:400}
+ @media (max-width:340px){.tbChip .t{display:none}}
+ `;document.head.appendChild(st);document.documentElement.classList.add('tb'+v);
+ if(v==='A'){}// ☰ 左・ロゴ真ん中・↶↷ 右
+ if(v==='B'){bar.prepend(lg);bar.appendChild(ht);ht.after(menu);menu.style.marginLeft='6px'}
+ if(v==='C'){bar.prepend(lg);menu.remove();const c=document.createElement('button');c.className='tbChip';c.innerHTML='<span class="i">Vn</span><span class="t">純正律</span><span class="c">▾</span>';ht.before(c)}
+ const L=bar.querySelector('.npLogo');const r=L.getBoundingClientRect();let ov=0;for(const e of bar.querySelectorAll('button')){const q=e.getBoundingClientRect();if(q.width&&q.left<r.right&&q.right>r.left)ov++}window.__tbOv=ov};
+// ☰（またはチップ）を押した所：いまの共通の設定の下から出る一覧のうち、楽器・音律・A4・音色だけ
+window.__tbSheet=function(){document.getElementById('k225SetOpen').click();setTimeout(()=>{const dl=[...document.querySelectorAll('dialog[open],body *')].find(e=>e.getClientRects().length&&/一度決めたら触らないもの/.test(e.innerText||'')&&e.getBoundingClientRect().height<900&&e.getBoundingClientRect().height>300);
+ if(!dl)return;const all=[...dl.querySelectorAll('*')];
+ const hide=t=>{const e=all.filter(x=>x.children.length<6&&(x.innerText||'').trim().startsWith(t)).pop();let r=e;while(r&&r.parentElement&&r.parentElement.innerText.trim().startsWith(t))r=r.parentElement;if(r)r.style.setProperty('display','none','important')};
+ // 音色を上の区切りへ移し、残りを隠す
+ const row=t=>{let e=all.filter(x=>(x.innerText||'').trim().startsWith(t)&&x.getBoundingClientRect().height<70&&x.getBoundingClientRect().width>300).pop();return e};
+ const tim=row('音色'),a4=row('A4の高さ');if(tim&&a4)a4.after(tim);
+ for(const t of ['一度決めたら触らないもの','テーマ','ほかの端末と同期','アプリ起動時の設定','この端末で動いている版'])hide(t);
+ const h=all.find(x=>(x.innerText||'').trim()==='よく変えるもの');if(h)h.textContent='楽器と音';},300)};
+// 5つ目のタブ「その他」の中身
+window.__tbMore=function(){const mk=document.querySelector('img.brand-mark'),wd=document.querySelector('img.brand-word');const m=document.createElement('div');
+ m.style.cssText='position:fixed;left:0;right:0;top:48px;bottom:0;z-index:80;background:#fff;font:15px/1.4 system-ui,sans-serif;color:#26413c;overflow:auto;padding-bottom:90px';
+ const row=(t,v,sub)=>`<div style="display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 16px;border-bottom:1px solid #e3e9e7"><span>${t}${sub?`<br><small style="color:#6a7d78;font-size:11px">${sub}</small>`:''}</span><span style="color:#155e56;font-weight:700">${v||''} <span style="color:#9aa8a5">›</span></span></div>`;
+ const hd=t=>`<div style="padding:7px 16px;font-size:13px;font-weight:700;color:#26413c;background:#d9e8e4">${t}</div>`;
+ m.innerHTML=`<div style="padding:16px 16px 10px;font-size:22px;font-weight:800">その他</div>`+hd('見た目と端末')+row('テーマ','<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#7fb3a6;vertical-align:-1px"></span> 標準')+row('ほかの端末と同期','<span style="color:#7a8a86;font-weight:400">しない</span>')+row('アプリ起動時の設定','')+
+ hd('使い方ほか')+row('使い方','')+row('名札（押すと何が起きるか）','')+row('参考文献','')+row('おまけ：音階の聴き比べ','')+
+ `<div style="display:flex;justify-content:space-between;padding:14px 16px;color:#6a7d78;font-size:13px">この端末で動いている版<b style="color:#26413c">HarmoScope v150.x</b></div>`;
+ document.body.appendChild(m);const t=document.getElementById('npSetTab');t.style.cssText='background:#e2efeb!important;color:#155e56!important;font-weight:700!important';t.lastChild.textContent='その他';
+ document.querySelector('.mode-tabs [aria-selected=true]')?.style.setProperty('background','transparent','important');
+ const st=document.createElement('style');st.textContent='html.np .mode-tabs{z-index:90!important}';document.head.appendChild(st)};
+// ☰ を押すと左から出る（NewsPicks のように、下の画面ごと右へ押し出す）
+window.__tbDrawer=function(){const mk=document.querySelector('img.brand-mark'),wd=document.querySelector('img.brand-word');
+ const W=Math.round(innerWidth*.84);const st=document.createElement('style');st.textContent=`
+ html.np body>*:not(#tbDr):not(#nsDrawer):not(script):not(style){transform:translateX(${W}px)!important}
+ #nsDrawer{display:none!important}
+ #tbDim{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:85}
+ #tbDr{position:fixed;left:0;top:0;bottom:0;width:${W}px;z-index:95;background:#fff;box-shadow:6px 0 24px rgba(0,0,0,.18);font:15px/1.4 system-ui,sans-serif;color:#26413c;overflow:auto}
+ #tbDr .r{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 16px;border-bottom:1px solid #e3e9e7}
+ #tbDr .v{font-weight:700}#tbDr .g{color:#9aa8a5;margin-left:4px}
+ #tbDr .h{padding:16px 16px 6px;font-size:12px;font-weight:700;color:#6a7d78}
+ #tbDr .pm{width:38px;height:38px;border:1px solid #a3b4b1;border-radius:9px;background:#fff;font-size:20px;color:#26413c;display:inline-flex;align-items:center;justify-content:center}`;
+ document.head.appendChild(st);
+ const dim=document.createElement('div');dim.id='tbDim';document.querySelector('.appbar').parentElement.appendChild(dim);
+ const d=document.createElement('div');d.id='tbDr';
+ d.innerHTML=`<div style="display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;border-bottom:1px solid #e3e9e7"><img src="${mk.src}" style="height:24px"><img src="${wd.src}" style="height:16px"></div>
+ <div style="display:flex;align-items:center;gap:12px;margin:12px 12px 4px;padding:12px 14px;border:1px solid #cfe0db;border-radius:12px;background:#f2f8f6">
+  <span style="width:12px;height:12px;border-radius:50%;background:#2e9a6e;box-shadow:0 0 0 4px #d5eee3;flex:none"></span>
+  <span style="flex:1;min-width:0"><b style="font-size:15px">同期済み</b><br><small style="color:#6a7d78;font-size:12px">Googleドライブ・2分前にほかの端末から更新</small></span><span class="g">›</span></div>
+ <div class="h">楽器と音</div>
+ <div class="r"><span>楽器</span><span><span class="v" style="color:#9c5c1b">ヴァイオリン</span><span class="g">›</span></span></div>
+ <div class="r"><span>音律</span><span><span class="v" style="color:#155e56">和声に従う純正律</span><span class="g">›</span></span></div>
+ <div class="r"><span>A4の高さ</span><span style="display:flex;align-items:center;gap:8px"><span class="pm">−</span><b style="color:#155e56;font-size:18px;border-bottom:1px dotted #155e56">442</b><small style="color:#6a7d78">Hz</small><span class="pm">＋</span></span></div>
+ <div class="r"><span>音色</span><span><span class="v" style="color:#155e56">オルガン</span><span class="g">›</span></span></div>
+ <div class="h">一度決めたら触らないもの</div>
+ <div class="r"><span>テーマ</span><span><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#7fb3a6;vertical-align:-1px"></span> <span class="v" style="color:#155e56">標準</span><span class="g">›</span></span></div>
+ <div class="r"><span>ほかの端末と同期</span><span><span style="color:#155e56;font-weight:700">する</span><span class="g">›</span></span></div>
+ <div class="r"><span>アプリ起動時の設定</span><span class="g">›</span></div>
+ <div class="h">使い方ほか</div>
+ <div class="r"><span>使い方</span><span class="g">›</span></div>
+ <div class="r"><span>名札（押すと何が起きるか）</span><span class="g">›</span></div>
+ <div class="r"><span>参考文献</span><span class="g">›</span></div>
+ <div class="r"><span>おまけ：音階の聴き比べ</span><span class="g">›</span></div>
+ <div style="display:flex;justify-content:space-between;padding:14px 16px 24px;color:#6a7d78;font-size:12px">この端末で動いている版<b style="color:#26413c">HarmoScope v150.x</b></div>`;
+ document.body.appendChild(d)};
+
+}
+{
+// モードの行（NewsPicks の「トップ・HOT」）と上に固定する再生の欄（2026-12-08、見本）。mocknp.js・mocktop.js のあとに。
+window.__fix=function(tab,o){o=o||{};const H=document.documentElement;H.classList.add('fx');
+ const st=document.createElement('style');st.textContent=`
+ #fxTop{position:fixed;left:0;right:0;z-index:40;background:#fff;box-shadow:0 1px 0 #d3dcda,0 6px 14px -6px rgba(20,50,45,.28)}
+ #fxTop .seg{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #e3e9e7;padding:0 6px}
+ #fxTop .seg::-webkit-scrollbar{display:none}
+ #fxTop .seg b{flex:none;height:40px;line-height:40px;padding:0 12px;font-size:14px;font-weight:600;color:#6a7d78;position:relative;white-space:nowrap}
+ #fxTop .seg b.on{color:#152a32;font-weight:800}
+ #fxTop .seg b.on::after{content:'';position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:2px;background:var(--mc,#1f6f62)}
+ #fxTop .row{display:flex;align-items:center;gap:8px;padding:6px 10px 0 10px;min-height:52px;box-sizing:border-box}
+ #fxTop .pl{flex:none;width:44px;height:44px;border-radius:50%;background:#1f6f62;border:0;display:grid;place-items:center;box-shadow:0 2px 5px rgba(0,0,0,.18);padding:0}
+ #fxTop .pl svg{width:17px;height:17px;fill:#fff;margin-left:3px}
+ #fxTop .tx{flex:1;min-width:0;line-height:1.2}
+ #fxTop .k{font-size:11px;color:#5f706c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+ #fxTop .t{font-size:18px;font-weight:800;color:#1f2d2a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #fxTop .t small{font-size:12px;font-weight:500;color:#4c5d59;margin-left:6px}
+ #fxTop .bt{flex:none;height:36px;min-width:36px;padding:0 10px;border:1px solid #a3b4b1;border-radius:9px;background:#fff;font-size:13px;color:#26413b;display:flex;align-items:center;justify-content:center;gap:4px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+ #fxTop .bt.sq{padding:0;width:38px}
+ #fxTop .bt i{display:inline-block;width:11px;height:11px;background:#3a4a48;border-radius:2px}
+ #fxTop .chip{flex:none;height:36px;padding:0 10px;border-radius:18px;border:1px solid #a3b4b1;background:#fff;font-size:12.5px;font-weight:700;color:#1f6f62;display:flex;align-items:center;gap:5px}
+ #fxTop .grab{height:14px;display:grid;place-items:center}
+ #fxTop .grab b{width:36px;height:4px;border-radius:2px;background:#c3ccca}
+ html.fx #v15036bar,html.fx #v154sel,html.fx #v156card,html.fx #nsTop,html.fx .v15036top{display:none!important}
+ html.fx #shell :is(#droneStage,#chordStage)>:is(.stage-head,.stage-actions),html.fx #shell .stage-chiprow{display:none!important}
+ html.fx.fxhide .appbar{display:none!important}
+ `;document.head.appendChild(st);
+ const play='<button class="pl"><svg viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg></button>';const stop='<button class="bt sq"><i></i></button>';
+ const tx=s=>((document.querySelector(s)||{}).innerText||'').trim();
+ let row='';
+ if(tab==='Drone')row=`${play}<div class="tx"><div class="k">ドローン音・停止中</div><div class="t">A4<small>442.00 Hz　和声に従う純正律</small></div></div>${stop}`;
+ if(tab==='Chord')row=`${play}<div class="tx"><div class="k">和音・イ長調の I・停止中</div><div class="t">A 長三和音<small>A3 = 221.00 Hz</small></div></div>${stop}`;
+ if(tab==='Finger'){const s=document.querySelector('#v154sel');const k=s?s.querySelector('.t1').innerText:'選択中の音';const t2=s?s.querySelector('.t2'):null;const bb=t2?t2.querySelector('b').innerText:'';const rest=t2?t2.innerText.replace(bb,'').trim():'';row=`${play}<div class="tx"><div class="k">${k}</div><div class="t">${bb}<small>${rest}</small></div></div>${stop}<button class="bt sq">›</button>`}
+ if(tab==='Score')row=`<span class="chip">▶ 曲 ♩72</span>${play}<div class="tx"><div class="k">第1小節 1拍目</div><div class="t">I<small>A C♯ E</small></div></div><button class="bt sq">‹</button><button class="bt sq">›</button>`;
+ const top=document.createElement('div');top.id='fxTop';
+ top.innerHTML=(o.modes?`<div class="seg" style="--mc:${o.mc||'#1f6f62'}">${o.modes.map((m,i)=>`<b class="${i===(o.on||0)?'on':''}">${m}</b>`).join('')}</div>`:'')+`<div class="row">${row}</div><div class="grab"><b></b></div>`;
+ document.body.appendChild(top);
+ // もとのモードの切り替え・「▶曲」を隠す
+ if(o.modes&&!o.keep){const btn=[...document.querySelectorAll('#shell button')].filter(b=>o.modes.some(m=>b.innerText.trim().startsWith(m.replace(/^● /,''))));if(btn.length>1){let p=btn[0].parentElement;while(p&&!btn.every(b=>p.contains(b)))p=p.parentElement;if(p)p.style.setProperty('display','none','important')}}
+ if(tab==='Score'){const pl=[...document.querySelectorAll('#shell button')].find(e=>/曲/.test(e.innerText)&&/72|100/.test(e.innerText));if(pl)pl.style.setProperty('display','none','important');const fl=[...document.querySelectorAll('#shell *')].find(e=>e.children.length<4&&/^和声の流れ/.test((e.innerText||'').trim())&&/拍を押す/.test(e.innerText||''));if(fl&&fl.parentElement)[...fl.parentElement.children].forEach(c=>{if(!c.querySelector('button')||/流れ/.test(c.innerText))c.style.setProperty('display','none','important')})}
+ const place=()=>{const ab=document.querySelector('.appbar');const t=H.classList.contains('fxhide')?0:ab.getBoundingClientRect().bottom;top.style.top=t+'px';const sh=document.getElementById('shell');
+  const tb=t+top.getBoundingClientRect().height;sh.style.removeProperty('height');sh.style.setProperty('margin-top',(tb-sh.getBoundingClientRect().top+ (parseFloat(sh.style.marginTop)||0))+'px','important');sh.style.setProperty('height',(innerHeight-tb)+'px','important')};
+ place();window.__fxPlace=place;window.__fxH=()=>Math.round(top.getBoundingClientRect().bottom)};
+window.__fxHide=function(){document.documentElement.classList.add('fxhide');__fxPlace()};
+
+}
+{
+// NewsPicks のマイページ形（2026-12-08 23:22 内藤さん案）：上の「顔」（再生＋右の欄の中身）は送ると流れて消え、区画の切り替えの行が上に貼り付く。行で区画を切り替える（1つずつ出す）。
+window.__my=function(sel,o){o=o||{};const H=document.documentElement;H.classList.add('my');
+ let secs=[...document.querySelectorAll('#shell .work .panel.card')].filter(e=>e.offsetParent);
+ if(o.vis!=null){const v=document.getElementById('droneVisualizer');const pane=document.createElement('section');pane.className='panel card myVis';pane.appendChild(v);secs[0].parentElement.insertBefore(pane,secs[o.vis]||null);secs=[...document.querySelectorAll('#shell .work .panel.card')].filter(e=>e.offsetParent||e.classList.contains('myVis'))}
+ let topSec=null;if(o.top!=null){topSec=secs.splice(o.top,1)[0];topSec.classList.add('myTop')}
+ const names=o.names||secs.map((s,i)=>'区画'+i);
+ const st=document.createElement('style');st.textContent=`
+ html.my #v15036bar,html.my #nsTop,html.my .v15036top{display:none!important}
+ html.my #shell :is(#droneStage,#chordStage)>:is(.stage-head,.stage-actions),html.my #shell .stage-chiprow{display:none!important}
+ html.my #shell .work .panel.card>:is(h2,.panel-head){display:none!important}
+ html.my #shell .work .panel.card{margin-top:0!important;border-top:0!important}
+ html.my #shell .work .panel.card.myoff{display:none!important}
+ html.my #shell .myVis{padding:4px 10px 10px!important;background:#fff}
+ html.my #shell .myVis .stage-chiprow{display:none!important}
+ html.my #shell .work .panel.card.myTop{padding-top:2px!important;border-bottom:0!important}
+ #myHero{display:flex;align-items:center;gap:10px;padding:12px 12px 8px;background:#fff}
+ #myHero .pl{flex:none;width:52px;height:52px;border-radius:50%;background:#1f6f62;border:0;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+ #myHero .pl svg{width:20px;height:20px;fill:#fff;margin-left:3px}
+ #myHero .tx{flex:1;min-width:0}
+ #myHero .k{font-size:12px;font-weight:700;color:#5f706c}
+ #myHero .t{font-size:26px;font-weight:800;color:#1f2d2a;line-height:1.15}
+ #myHero .t small{font-size:14px;font-weight:600;color:#155e56;margin-left:8px}
+ #myHero .s{font-size:12px;color:#4c5d59}
+ .myBt{flex:none;height:40px;min-width:40px;padding:0 10px;border:1px solid #a3b4b1;border-radius:10px;background:#fff;font-size:13px;color:#26413b;display:flex;align-items:center;justify-content:center;gap:5px}
+ .myBt i{display:inline-block;width:11px;height:11px;background:#3a4a48;border-radius:2px}
+ #myTabs{position:sticky;top:0;z-index:20;background:#fff;display:flex;align-items:center;border-bottom:1px solid #d3dcda;box-shadow:0 6px 12px -8px rgba(20,50,45,.25);margin:0 0 10px}
+ #myTabs .mySeg{display:flex;flex:1;min-width:0;overflow-x:auto;padding:0 4px;scrollbar-width:none}
+ #myTabs .mySeg::-webkit-scrollbar{display:none}
+ html.my #shell .work .panel.card.myon{padding-top:4px!important}
+ #myTabs b{flex:none;height:44px;line-height:44px;padding:0 12px;font-size:14.5px;font-weight:600;color:#6a7d78;position:relative;white-space:nowrap}
+ #myTabs b.on{color:#152a32;font-weight:800}
+ #myTabs b.on::after{content:'';position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:2px;background:#1f6f62}
+ #myTabs .myMini{display:none;align-items:center;gap:6px;padding:0 8px 0 4px}
+ html.my.myStuck #myTabs .myMini{display:flex}
+ #myTabs .myMini .p{width:34px;height:34px;border-radius:50%;background:#1f6f62;display:grid;place-items:center}
+ #myTabs .myMini .p svg{width:13px;height:13px;fill:#fff;margin-left:2px}
+ #myTabs .myMini .q{width:34px;height:34px;border-radius:9px;border:1px solid #a3b4b1;display:grid;place-items:center}
+ #myTabs .myMini .q i{width:10px;height:10px;background:#3a4a48;border-radius:2px}
+ `;document.head.appendChild(st);
+ const play='<button class="pl"><svg viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg></button>';
+ const stage=document.querySelector('#shell .stage');const hero=document.createElement('div');hero.id='myHero';
+ hero.innerHTML=`${play}<div class="tx"><div class="k">ドローン音・停止中</div><div class="t">A4<small>442.00 Hz</small></div><div class="s">A major｜イ長調 / 和声に従う純正律</div></div><button class="myBt"><i></i></button>`;
+ stage.prepend(hero);
+ const work=secs[0].parentElement;const tabs=document.createElement('div');tabs.id='myTabs';
+ tabs.innerHTML=`<div class="mySeg">${names.map((n,i)=>`<b class="${i===sel?'on':''}">${n}</b>`).join('')}</div><div class="myMini"><span class="p"><svg viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg></span><span class="q"><i></i></span></div>`;
+ secs[0].before(tabs);
+ // sticky は .work の中なので、.work が送る箱の中にあることを前提に。
+ secs.forEach((s,i)=>{if(i!==sel)s.classList.add('myoff');else s.classList.add('myon')});
+ const csv=[...document.querySelectorAll('#shell button')].find(b=>/CSV/.test(b.innerText));if(csv){if(sel!==secs.length-1)csv.style.setProperty('display','none','important');else{secs[sel].appendChild(csv);csv.style.cssText+='margin:8px 12px!important;'}}
+ const R=tabs.getBoundingClientRect();tabs.style.setProperty('margin-left',(-R.left)+'px','important');tabs.style.setProperty('width',innerWidth+'px','important');tabs.style.setProperty('box-sizing','border-box','important');
+ const sh=document.getElementById('shell');secs[sel].style.setProperty('padding-bottom',(sh.clientHeight)+'px','important');
+};
+window.__myStick=function(){const sh=document.getElementById('shell');const t=document.getElementById('myTabs');document.documentElement.classList.add('myStuck');
+ sh.scrollTop=t.getBoundingClientRect().top-sh.getBoundingClientRect().top+sh.scrollTop+1-(window.__myModeH||0);sh.dispatchEvent(new Event('scroll'))};
+// 幅320の重なりの直し（12-08 23:35）：A=▶1つ（鳴らすと■に変わる）、B=札を詰める（字13.5・左右9px）、AB=両方
+window.__myFix=function(v,playing){const st=document.createElement('style');let c='';
+ if(/A/.test(v))c+=`#myTabs .myMini .q{display:none!important} #myTabs .myMini{padding:0 8px 0 2px!important}`;
+ if(/B/.test(v))c+=`#myTabs b{padding:0 9px!important;font-size:13.5px!important} #myTabs b.on::after{left:9px!important;right:9px!important}`;
+ st.textContent=c;document.head.appendChild(st);
+ if(playing){const p=document.querySelector('#myTabs .myMini .p');p.innerHTML='<i style="width:11px;height:11px;background:#fff;border-radius:2px"></i>'}};
+window.__mySeg=function(){const s=document.querySelector('#myTabs .mySeg');const m=document.querySelector('#myTabs .myMini').getBoundingClientRect();const bs=[...s.querySelectorAll('b')].map(b=>{const r=b.getBoundingClientRect();return [Math.round(r.left),Math.round(r.right)]});return {sw:s.scrollWidth,cw:s.clientWidth,miniL:Math.round(m.left),miniW:Math.round(m.width),bs}};
+// 12-08 23:39 内藤さん案：送ると左の▶が右の■へスッと寄り、▶■が一緒に上に貼り付く。行の字は▶■の下で薄くなる（消えきらない）。
+window.__myFly=function(s,o){o=o||{};const sh=document.getElementById('shell');const H=document.documentElement;
+ if(!window.__myFly0){const __f=!document.getElementById('myFlp');const pl=document.querySelector('#myHero .pl,#mySel .r1 .pl'),bt=document.querySelector('#myHero .myBt,#mySel .r1 .myBt');sh.scrollTop=0;
+  const a=pl.getBoundingClientRect(),q=bt.getBoundingClientRect(),hero=document.getElementById('myHero').getBoundingClientRect();
+  window.__myFly0={a:[a.left,a.top,a.width],q:[q.left,q.top,q.width],hh:window.__mySyncD||hero.height+10};
+  if(__f){const st=document.createElement('style');st.textContent=`
+  html.myF #myTabs .myMini{display:none!important}
+  html.myF #myTabs .mySeg{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 118px),rgba(0,0,0,.28) calc(100% - 64px));mask-image:linear-gradient(90deg,#000 calc(100% - 118px),rgba(0,0,0,.28) calc(100% - 64px));padding-right:90px}
+  html.myF #myHero .pl,html.myF #myHero .myBt,html.myF #mySel .r1 .pl,html.myF #mySel .r1 .myBt{visibility:hidden}
+  .myFl{position:fixed;z-index:60;display:grid;place-items:center;box-sizing:border-box}
+  .myFl.p{border-radius:50%;background:#1f6f62;box-shadow:0 3px 10px -2px rgba(20,50,45,.45)}
+  .myFl.p svg{width:42%;height:42%;fill:#fff;margin-left:8%}
+  .myFl.q{border:1px solid #a3b4b1;background:#fff;box-shadow:0 3px 10px -3px rgba(20,50,45,.35)}
+  .myFl.q i{width:30%;height:30%;background:#3a4a48;border-radius:2px}`;document.head.appendChild(st);
+  for(const c of ['p','q']){const e=document.createElement('div');e.className='myFl '+c;e.id='myFl'+c;e.innerHTML=c=='p'?'<svg viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg>':'<i></i>';document.body.appendChild(e)}}}
+ H.classList.add('myF');const F=window.__myFly0;const W=innerWidth,__ab=document.querySelector('.appbar'),top=(__ab&&getComputedStyle(__ab).display!='none')?__ab.getBoundingClientRect().bottom:0;
+ if(s==='stick'){__myStick();s=sh.scrollTop}else{sh.scrollTop=s;sh.dispatchEvent(new Event('scroll'))}
+ const p=Math.max(0,Math.min(1,s/F.hh)),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,L=(a,b)=>a+(b-a)*e;
+ const S=34,y=top+(window.__myModeH||0)+3,T={a:[W-10-S-6-S,y,S],q:[W-10-S,y,S]};
+ for(const k of ['a','q']){const n=F[k],el=document.getElementById(k=='a'?'myFlp':'myFlq');const sz=L(n[2],T[k][2]);
+  el.style.cssText=`left:${L(n[0],T[k][0])}px;top:${Math.max(T[k][1],Math.min(n[1]-s,L(n[1],T[k][1])))}px;width:${sz}px;height:${sz}px;border-radius:${k=='a'?'50%':(L(10,9))+'px'}`}
+ return {s,p:+p.toFixed(2)}};
+// 12-08 23:42：▶が途中の間は「選ぶ」を薄くして押せなくする。mode 1=動いている間だけ（0<p<1）、2=行が来るまで
+window.__myDim=function(mode){const sh=document.getElementById('shell');const t=document.querySelector('.myTop');const F=window.__myFly0;const s=sh.scrollTop;const p=s/F.hh;
+ const tabs=document.getElementById('myTabs').getBoundingClientRect().top-sh.getBoundingClientRect().top;
+ const on=mode==1?(p>0&&p<1):(p>0&&tabs>1);
+ if(!document.getElementById('myDimSt')){const st=document.createElement('style');st.id='myDimSt';st.textContent=`.myTop{transition:opacity .2s}.myTop.myDim{opacity:.32;pointer-events:none;filter:saturate(.4)}`;document.head.appendChild(st)}
+ t.classList.toggle('myDim',on);return on};
+
+// 12-08 23:43：「選ぶ」を詰め、▶が■に着く所＝行が貼り付く所にそろえる
+window.__myCompact=function(){document.documentElement.classList.add('myC');for(const c of document.querySelectorAll('#shell .k112-host .control'))if(c.querySelector('#keyOpen,#droneOctave'))c.classList.add('ns-inl');
+ const s=document.createElement('style');s.textContent=` html.hs-dev-phone.myC #shell .k112-host .control.ns-inl{display:grid!important;grid-template-columns:104px minmax(0,1fr);align-items:center;column-gap:6px}
+ html.hs-dev-phone.myC #shell .k112-host .control.ns-inl>label{margin:0!important}
+ html.hs-dev-phone.myC #shell .k112-host{padding-bottom:8px!important}
+ /* 選ぶ欄を詰める */
+ html.hs-dev-phone.myC #shell .k112-host .field-grid{gap:10px!important}
+ html.hs-dev-phone.myC #shell .k112-host .control>label{font-size:12px!important;margin:0 0 4px!important;min-height:0!important}
+ html.hs-dev-phone.myC #shell .k112-host #keyOpen{min-height:0!important;height:40px!important;padding-top:0!important;padding-bottom:0!important;font-size:16px!important}
+ html.hs-dev-phone.myC #shell .k112-host #keyOpen *{font-size:16px!important}
+ html.hs-dev-phone.myC #shell .k112-host .degree-btn{min-height:0!important;height:40px!important;padding:0!important}
+ html.hs-dev-phone.myC #shell .k112-host .degree-btn b{font-size:15px!important;line-height:1.1!important}
+ html.hs-dev-phone.myC #shell .k112-host .degree-btn small{font-size:10px!important;line-height:1!important}
+ html.hs-dev-phone.myC #shell .k112-host .degree-row{min-height:0!important}
+ html.hs-dev-phone.myC #shell .k112-host .k7-oct-wrap,html.hs-dev-phone.myC #shell .k112-host #droneOctave{height:40px!important;min-height:0!important}
+ html.hs-dev-phone.myC #shell .k112-host .k7-oct-face{height:38px!important;min-height:0!important;padding-top:1px!important;padding-bottom:1px!important}
+ html.hs-dev-phone.myC #shell .k112-host .k7-oct-face b{font-size:14px!important;line-height:1.2!important}
+ html.hs-dev-phone.myC #shell .k112-host .k7-oct-face small{font-size:11px!important;line-height:1.2!important}
+ html.hs-dev-phone.myC #shell .k112-host .drone-open{min-height:0!important;padding-top:0!important;margin-top:0!important}
+ html.hs-dev-phone.myC #shell .k112-host .drone-open label{font-size:13px!important}
+ html.hs-dev-phone.myC #shell .k112-host #droneHow{margin-top:8px!important}
+ html.hs-dev-phone.myC #shell .k112-host #droneHow>h3{padding-top:8px!important;padding-bottom:8px!important;font-size:13px!important}
+ html.hs-dev-phone.myC #shell .k112-host>h2{padding-top:9px!important;padding-bottom:9px!important}
+html.hs-dev-phone.myC #shell .k112-host .degree-row{height:auto!important;padding:0!important}html.hs-dev-phone.myC #shell .k112-host .control.large{min-height:0!important}html.hs-dev-phone.myC #shell .k112-host #droneHow{min-height:0!important}
+html.hs-dev-phone.myC #shell .k112-host .control.ns-inl{grid-template-columns:96px minmax(0,1fr)}
+`;document.head.appendChild(s)};
+window.__mySync=function(){const sh=document.getElementById('shell');sh.scrollTop=0;const t=document.getElementById('myTabs').getBoundingClientRect().top-sh.getBoundingClientRect().top-(window.__myModeH||0);window.__myFly0=null;window.__mySyncD=t;return Math.round(t)};
+// 12-08 23:45：「選ぶ」をスマホ専用の並びに（PC・タブレットの並びを持ち込まない）
+window.__mySel=function(){const h=document.querySelector('#shell .k112-host');for(const c of h.children)c.style.setProperty('display','none','important');
+ const st=document.createElement('style');st.textContent=`
+ #mySel{padding:10px 12px 10px;display:grid;gap:8px;font-family:inherit}
+ #mySel .bt{height:40px;box-sizing:border-box;border:1px solid #a3b4b1;border-radius:10px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 10px;color:#1f2d2a;box-shadow:0 1px 2px rgba(20,50,45,.08)}
+ #mySel .bt .lb{font-size:11.5px;font-weight:700;color:#6a7d78;flex:none}
+ #mySel .bt .v{font-size:16px;font-weight:800;color:#155e56;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+ #mySel .bt .v small{font-size:11.5px;font-weight:600;color:#4c5d59;margin-left:6px}
+ #mySel .bt .ch{flex:none;width:7px;height:7px;border-right:1.6px solid #3a4a48;border-bottom:1.6px solid #3a4a48;transform:rotate(45deg);margin:-4px 2px 0 0}
+ #mySel .cap{font-size:11.5px;font-weight:700;color:#6a7d78;margin:0 0 -4px 2px}
+ #mySel .deg{display:grid;grid-template-columns:repeat(7,1fr);height:40px;border:1px solid #a3b4b1;border-radius:10px;overflow:hidden;background:#fff}
+ #mySel .deg span{display:flex;flex-direction:column;align-items:center;justify-content:center;border-left:1px solid #d3dcda;line-height:1}
+ #mySel .deg span:first-child{border-left:0}
+ #mySel .deg b{font-size:15px;font-weight:700;color:#1f2d2a}
+ #mySel .deg i{font-style:normal;font-size:9px;color:#6a7d78;margin-top:2px}
+ #mySel .deg span.on{background:#1f6f62}#mySel .deg span.on b,#mySel .deg span.on i{color:#fff}
+ #mySel .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ #mySel .tg{height:40px;box-sizing:border-box;border:1px solid #1f6f62;border-radius:10px;background:#e6f2ef;display:flex;align-items:center;gap:6px;padding:0 10px;font-size:13px;font-weight:700;color:#155e56;white-space:nowrap}
+ #mySel .tg u{text-decoration:none;width:16px;height:16px;border-radius:4px;background:#1f6f62;display:grid;place-items:center;color:#fff;font-size:11px}
+ @media (max-width:359px){#mySel .row .bt .v small{display:none}#mySel .tg{padding:0 8px;font-size:12px;gap:5px}#mySel .row .bt{padding:0 8px}}
+ #mySel .lk{display:flex;gap:14px;font-size:12.5px;color:#155e56;font-weight:600;padding:0 2px;height:20px;align-items:center}
+ #mySel .lk span{border-bottom:1px dotted #155e56}
+ `;document.head.appendChild(st);
+ const d=document.createElement('div');d.id='mySel';
+ d.innerHTML=`<div class="bt"><span class="lb">調</span><span class="v">A major｜イ長調</span><span class="ch"></span></div>
+ <div class="cap">ドローン音</div>
+ <div class="deg">${[['A','I'],['B','II'],['C♯','III'],['D','IV'],['E','V'],['F♯','VI'],['G♯','VII']].map((x,i)=>`<span class="${i?'':'on'}"><b>${x[0]}</b><i>${x[1]}</i></span>`).join('')}</div>
+ <div class="row"><div class="bt"><span class="lb">高さ</span><span class="v">A4<small>442.00 Hz</small></span><span class="ch"></span></div><div class="tg"><u>✓</u>開放弦に合わせる</div></div>
+ <div class="lk">${window.__myNoHowLink?'':'<span>いまの高さの決め方</span>'}<span>指板タブで見る ↗</span></div>`;
+ h.appendChild(d)};
+// 12-08 23:52：「いまの高さの決め方」を切り替えの区画に独立させる
+window.__myHow=function(){const h=document.getElementById('droneHow');const sec=document.createElement('section');sec.className='panel card myHowSec';
+ const tb=document.querySelector('#shell .table-panel');tb.parentElement.insertBefore(sec,tb);sec.appendChild(h);h.classList.remove('k63-shut');
+ const st=document.createElement('style');st.textContent=`#shell .myHowSec{padding:6px 12px 12px!important;background:#fff}#shell .myHowSec #droneHow{margin:0!important;border-left:0!important;background:none!important;padding:0!important}#shell .myHowSec #droneHow>h3{display:none!important}#shell .myHowSec #droneHow>:not(h3){display:block!important}#shell .myHowSec #droneHow>.how-flow{display:grid!important}
+ .myHowT{font-size:13px;font-weight:800;color:#1f2d2a;margin:6px 0 8px}`;document.head.appendChild(st);
+ const t=document.createElement('div');t.className='myHowT';t.textContent='ドローン音を開放弦に合わせる（いまの決め方）';h.prepend(t);
+ window.__myNoHowLink=1};
+// 12-08 23:58：送るとロゴの帯を隠す／モードの行を上に（2本の行でもじゃまに見えない形）
+window.__myBarHide=function(){const a=document.querySelector('.appbar');a.style.setProperty('display','none','important');const m=document.getElementById('myMode');if(m)m.style.top='0px'};
+window.__myMode=function(modes,on,sty){const H=document.documentElement;H.classList.add('myM','myM'+sty);const sh=document.getElementById('shell');
+ const st=document.createElement('style');st.textContent=`
+ #myMode{position:fixed;left:0;right:0;z-index:25;background:#fff;display:flex;align-items:flex-end;gap:2px;padding:0 10px;box-sizing:border-box}
+ html.myMA #myMode{height:40px}
+ #myMode b{position:relative;font-size:15.5px;font-weight:700;color:#8a9a96;padding:0 10px;line-height:38px;white-space:nowrap}
+ #myMode b.on{color:#152a32;font-weight:800}
+ html.myMA #myMode b.on::after{content:'';position:absolute;left:10px;right:10px;bottom:0;height:3px;border-radius:2px;background:var(--mc,#1f6f62)}
+ html.myMA #myTabs{border-bottom:1px solid #e3e9e7!important}
+ html.myMA #myTabs b{height:36px!important;line-height:36px!important;font-size:13px!important;padding:0 6px!important;margin:0 2px}
+ html.myMA #myTabs .mySeg{align-items:center;padding:0 8px!important;gap:4px}
+ html.myMA #myTabs b{height:28px!important;line-height:28px!important;padding:0 11px!important;border-radius:14px;background:#eef3f1;color:#4c5d59!important;font-weight:600!important}
+ html.myMA #myTabs b.on{background:#24403a;color:#fff!important}
+ html.myMA #myTabs b.on::after{display:none}
+ html.myMA #myTabs{height:40px;box-shadow:0 6px 12px -8px rgba(20,50,45,.25)!important}
+ html.myMB #myMode{height:44px;align-items:center}
+ html.myMB #myMode .sg{display:flex;flex:1;background:#eef3f1;border-radius:10px;padding:3px;gap:3px}
+ html.myMB #myMode .sg b{flex:1;text-align:center;line-height:30px;font-size:13.5px;border-radius:8px;padding:0}
+ html.myMB #myMode .sg b.on{background:#fff;box-shadow:0 1px 3px rgba(20,50,45,.25);color:#155e56}
+ `;document.head.appendChild(st);
+ const m=document.createElement('div');m.id='myMode';m.innerHTML=sty==='B'?`<div class="sg">${modes.map((x,i)=>`<b class="${i===on?'on':''}">${x}</b>`).join('')}</div>`:modes.map((x,i)=>`<b class="${i===on?'on':''}">${x}</b>`).join('');document.body.appendChild(m);
+ window.__myModePlace=function(){const t=sh.getBoundingClientRect().top;m.style.top=t+'px';const h=m.getBoundingClientRect().height;window.__myModeH=h;
+  document.getElementById('myTabs').style.setProperty('top',h+'px','important');
+  const w=sh.querySelector('.work');const stg=sh.querySelector('.stage');if(stg&&!stg.dataset.myPad){stg.dataset.myPad=1;stg.style.setProperty('padding-top',h+'px','important')}};
+ __myModePlace()};
+// 12-09 0:06：上の再生のカード 3案。H1=いま、H2=詰めた1段、H3=カードをなくし▶■を「選ぶ」の調の行へ
+window.__myHero=function(v,playing){const H=document.documentElement;H.classList.add('myH'+v);const hero=document.getElementById('myHero');
+ const st=document.createElement('style');st.textContent=`
+ html.myH2 #shell .stage,html.myH3 #shell .stage{background:#fff!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important}
+ html.myH2 #myHero{padding:8px 12px!important;gap:10px;border-bottom:1px solid #e3e9e7}
+ html.myH2 #myHero .pl{width:44px!important;height:44px!important}
+ html.myH2 #myHero .k{display:none}
+ html.myH2 #myHero .t{font-size:20px!important;line-height:1.1!important}
+ html.myH2 #myHero .t small{font-size:12.5px!important}
+ html.myH2 #myHero .t em{font-style:normal;font-size:11px;font-weight:700;color:#6a7d78;background:#eef3f1;border-radius:9px;padding:1px 7px;margin-left:6px;vertical-align:3px}
+ html.myH2 #myHero .t em.on{background:#1f6f62;color:#fff}
+ html.myH2 #myHero .s{font-size:11.5px!important;margin-top:1px}
+ html.myH2 #myHero .myBt{height:40px;width:40px;padding:0}
+ html.myH3 #myHero{display:none!important}
+ #mySel .r1{display:grid;grid-template-columns:minmax(0,1fr) 44px 40px;gap:8px;align-items:center}
+ #mySel .r1 .pl{width:44px;height:44px;border-radius:50%;background:#1f6f62;border:0;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+ #mySel .r1 .pl svg{width:17px;height:17px;fill:#fff;margin-left:3px}
+ #mySel .r1 .myBt{height:40px;width:40px;padding:0;border:1px solid #a3b4b1;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center}
+ #mySel .r1 .myBt i{display:inline-block;width:11px;height:11px;background:#3a4a48;border-radius:2px}
+ #mySel .st3{font-size:12px;color:#4c5d59;margin:-2px 0 -2px 2px}#mySel .st3 b{color:#155e56}
+ `;document.head.appendChild(st);
+ const stg=document.querySelector('#shell .stage'),wk=document.querySelector('#shell .work');if(v>1){stg.style.setProperty('background','#fff','important');stg.style.setProperty('padding','0','important');stg.style.setProperty('box-shadow','none','important');wk.style.setProperty('padding-top','0','important')}
+ if(v==2){hero.querySelector('.t').innerHTML=`A4<small>442.00 Hz</small><em class="${playing?'on':''}">${playing?'鳴っている':'停止中'}</em>`;hero.querySelector('.s').textContent='和声に従う純正律 / A major｜イ長調';
+  if(playing){hero.querySelector('.pl').innerHTML='<i style="width:13px;height:13px;background:#fff;border-radius:2px;display:block"></i>'}}
+ if(v==3){const sel=document.getElementById('mySel');const first=sel.firstElementChild;const r=document.createElement('div');r.className='r1';sel.insertBefore(r,first);r.appendChild(first);r.appendChild(hero.querySelector('.pl'));r.appendChild(hero.querySelector('.myBt'));stg.style.setProperty('display','none','important');
+  const s=document.createElement('div');s.className='st3';s.innerHTML='<b>停止中</b>　A4 442.00 Hz・和声に従う純正律';sel.insertBefore(s,r)}};
+// 12-09：「選ぶ」と行のまわりの空きを詰める
+window.__myGap=function(){const k=document.querySelector('#shell .k112-host');k.style.setProperty('padding-bottom','2px','important');
+ const s=document.getElementById('mySel');s.style.setProperty('padding-bottom','8px','important');
+ const t=document.getElementById('myTabs');t.style.setProperty('margin-top','0','important');t.style.setProperty('margin-bottom','0','important');
+ const st=document.createElement('style');st.textContent=`html.my #shell .work .panel.card.myon{margin-top:0!important} html.my #shell #dronePanel{row-gap:0!important;gap:0!important}`;document.head.appendChild(st);
+ for(const e of document.querySelectorAll('#shell .work .panel.card')){e.style.setProperty('margin-bottom','0','important')}};
+window.__myMeasure=function(){const sh=document.getElementById('shell');const on=document.querySelector('#shell .work .panel.card.myon');const r=on.getBoundingClientRect();const pb=parseFloat(getComputedStyle(on).paddingBottom);
+ const tb=document.querySelector('.mode-tabs').getBoundingClientRect();const t=document.getElementById('myTabs').getBoundingClientRect();return {secH:Math.round(r.height-pb+4),avail:Math.round(tb.top-t.bottom)}};
+// 12-09 16:03：H2の再生の帯を上に貼り付けたままにする（▶は飛ばない）
+window.__myPin=function(){const hero=document.getElementById('myHero');const sh=document.getElementById('shell');const stg=document.querySelector('#shell .stage');
+ const ph=document.createElement('div');ph.id='myPinPh';stg.insertBefore(ph,hero);
+ const st=document.createElement('style');st.textContent=`#myHero.pin{position:fixed;left:0;right:0;z-index:30;background:#fff;box-shadow:0 1px 0 #d3dcda,0 6px 14px -6px rgba(20,50,45,.28)}`;document.head.appendChild(st);
+ const h=hero.getBoundingClientRect().height;ph.style.height=h+'px';hero.classList.add('pin');
+ window.__myPinH=h;const place=()=>{const ab=document.querySelector('.appbar');const top=(ab&&getComputedStyle(ab).display!='none')?ab.getBoundingClientRect().bottom:0;hero.style.top=top+'px';document.getElementById('myTabs').style.setProperty('top',window.__myPinH+'px','important')};place();window.__myPinPlace=place};
+window.__myPinScroll=function(s){const sh=document.getElementById('shell');if(window.__myPinPlace)__myPinPlace();
+ if(s==='stick'){const t=document.getElementById('myTabs');sh.scrollTop=t.getBoundingClientRect().top-sh.getBoundingClientRect().top+sh.scrollTop+1-window.__myPinH;document.documentElement.classList.add('myStuck')}else sh.scrollTop=s;
+ sh.dispatchEvent(new Event('scroll'));__myPinPlace()};
+window.__myPinSmall=function(){const st=document.createElement('style');st.textContent=`#myHero.pin.sm{padding:4px 12px!important}#myHero.pin.sm .s{display:none}#myHero.pin.sm .pl{width:36px!important;height:36px!important}#myHero.pin.sm .myBt{width:36px!important;height:36px!important}#myHero.pin.sm .t{font-size:18px!important}`;document.head.appendChild(st);
+ const h=document.getElementById('myHero');h.classList.add('sm');window.__myPinH=h.getBoundingClientRect().height;__myPinPlace()};
+// 12-09 16:08：「音階との関係」の区画。T1=表を枠で囲んで詰める、T2=T1＋差の2列を1列に2段
+window.__myTable=function(v){const P='html.hs-dev-phone #shell .table-panel';const st=document.createElement('style');st.textContent=`
+ ${P} .table-scroll{border:1px solid #b9c7c4!important;border-radius:10px!important;margin:4px 0 8px!important;overflow-x:auto!important;background:#fff;box-shadow:none!important}
+ ${P} .scale-table{border-collapse:collapse!important}
+ ${P} .scale-table :is(th,td){border-bottom:1px solid #e3e9e7!important}
+ ${P} .scale-table tbody tr:last-child td{border-bottom:0!important}
+ ${P} .scale-table thead th{background:#eef3f2!important;font-size:10.5px!important;line-height:1.25!important;padding:5px 3px!important}
+ ${P} .scale-table thead tr:last-child th{border-bottom:1px solid #b9c7c4!important}
+ ${P} .scale-table tbody td{padding:3px 3px!important;height:40px;box-sizing:border-box}
+ ${P} .scale-table .octave-select{height:30px!important;min-height:0!important;font-size:12px!important;padding-top:0!important;padding-bottom:0!important}
+ ${P} .scale-table button.listen{width:32px!important;height:32px!important;min-height:0!important}
+ ${P} details.diff-help,${P} details.ml-cmp{margin:0!important;border:0!important;background:none!important;box-shadow:none!important}
+ ${P} details.diff-help>summary,${P} details.ml-cmp>summary{min-height:0!important;padding:8px 4px!important;font-size:13px!important}
+ ${P} .myTblFoot{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:2px 4px}
+ html.my #shell .table-panel.myon{padding:4px 12px 0!important}
+ `;document.head.appendChild(st);
+ const tp=document.querySelector('#shell .table-panel');const cmp=tp.querySelector('#mlCmp'),dh=tp.querySelector('details.diff-help:not(#mlCmp)');const ts=tp.querySelector('.table-scroll');
+ const f=document.createElement('div');f.className='myTblFoot';ts.after(f);if(cmp)f.appendChild(cmp);if(dh)f.appendChild(dh);
+ const csv=[...document.querySelectorAll('#shell button')].find(b=>/CSV/.test(b.innerText));if(csv){f.appendChild(csv);csv.style.cssText='margin:0!important;height:32px!important;min-height:0!important;font-size:12px!important;padding:0 10px!important'}
+ for(const x of tp.querySelectorAll('table.drone-table tbody :is(select,button.listen)')){x.style.setProperty('min-height','0','important');x.style.setProperty('height',x.tagName==='SELECT'?'30px':'32px','important');if(x.tagName!=='SELECT'){x.style.setProperty('width','32px','important')}x.style.setProperty('margin','0','important')}
+ for(const td of tp.querySelectorAll('table.drone-table tbody td')){td.style.setProperty('padding-top','3px','important');td.style.setProperty('padding-bottom','3px','important')}
+ if(v==='T2'){const tb=tp.querySelector('table.drone-table');
+  const th=tb.querySelector('thead');th.innerHTML='<tr><th>音階音</th><th>周波数比</th><th></th><th>12平均律との差<br><span style="font-weight:500">上 音階音／下 ドローン音との差</span></th><th>開放弦との関係</th><th>鳴らす高さ</th><th>再生</th></tr>';
+  for(const tr of tb.querySelectorAll('tbody tr')){const c=tr.children;if(c.length<8)continue;const a=c[3],b=c[4];a.innerHTML=`<div style="line-height:1.15">${a.innerHTML}</div><div style="line-height:1.15;font-size:11px;opacity:.85">${b.innerHTML}</div>`;b.style.display='none';c[2].style.display='none'}}};
+window.__myTblMeasure=function(){const ts=document.querySelector('#shell .table-panel .table-scroll');const t=ts.querySelector('table');const tr=t.querySelector('tbody tr');return {tblW:Math.round(t.scrollWidth),boxW:Math.round(ts.clientWidth),tblH:Math.round(t.getBoundingClientRect().height),rowH:Math.round(tr.getBoundingClientRect().height)}};
+// 12-09 16:13：見出しの線をそろえる＋改行を減らす（短い呼び名・1行）
+window.__myTblHead=function(short){const tp=document.querySelector('#shell .table-panel');const th=[...tp.querySelectorAll('table.drone-table thead th')];
+ const st=document.createElement('style');st.textContent=`html.hs-dev-phone #shell .table-panel .scale-table thead th{border-bottom:1px solid #e3e9e7!important;border-left:0!important;border-right:0!important}
+ html.hs-dev-phone #shell .table-panel .scale-table thead th.myBot{border-bottom:1px solid #b9c7c4!important}
+ html.hs-dev-phone #shell .table-panel .scale-table thead th.myGrp{border-bottom:1px solid #d3dcda!important}
+ html.myTS #shell .table-panel .scale-table thead th{white-space:nowrap!important;font-size:11px!important;padding:6px 3px!important}`;document.head.appendChild(st);
+ for(const h of th){if(h.rowSpan===2||h.closest('tr')===h.closest('thead').lastElementChild)h.classList.add('myBot');else h.classList.add('myGrp')}
+ if(short){document.documentElement.classList.add('myTS');const map={'開放弦との関係':'開放弦','音階音−12平均律':'音階音','左の値−ドローン音の値':'対ドローン'};
+  for(const h of th){const k=h.innerText.replace(/\s+/g,'');if(map[k])h.textContent=map[k]}}};
+// 12-09 16:17：見出しにも本文と同じ縦の区切り線（薄い #d6e1df、組の境目は #a2b9b4）
+window.__myTblVLine=function(){const tb=document.querySelector('#shell .table-panel table.drone-table');const rows=tb.querySelectorAll('thead tr');
+ const dark=new Set(['12平均律との差','開放弦との関係','開放弦','鳴らす高さ','音階音−12平均律','音階音']);
+ const set=(h,c)=>{h.style.setProperty('border-left','1px solid '+c,'important')};
+ [...rows].forEach((tr,ri)=>[...tr.children].forEach((h,i)=>{if(getComputedStyle(h).display==='none')return;const k=h.innerText.replace(/\s+/g,'');if(ri===0&&i===0)return;
+  const d=(ri===0&&dark.has(k)&&k!=='音階音')||(ri===1&&i===0);set(h,d?'#a2b9b4':'#d6e1df')}))};
+// 12-09 16:18：線の色を2段にそろえる（中の線 #dbe3e1／枠・見出しの下・組の境目 #b9c7c4）
+window.__myTblUnify=function(){const tp=document.querySelector('#shell .table-panel');const tb=tp.querySelector('table.drone-table');const L='#dbe3e1',S='#b9c7c4';
+ tp.querySelector('.table-scroll').style.setProperty('border-color',S,'important');
+ for(const c of tb.querySelectorAll('th,td')){const cs=getComputedStyle(c);if(cs.display==='none')continue;
+  const bl=parseFloat(cs.borderLeftWidth)>0?cs.borderLeftColor:null;const dark=bl&&(/162, 185, 180/.test(bl)||c.style.borderLeft.includes('#a2b9b4'));
+  if(parseFloat(cs.borderLeftWidth)>0)c.style.setProperty('border-left','1px solid '+(dark?S:L),'important');
+  if(parseFloat(cs.borderRightWidth)>0)c.style.setProperty('border-right','1px solid '+L,'important');
+  if(c.tagName==='TD')c.style.setProperty('border-bottom-color',L,'important');
+  if(c.classList.contains('myGrp'))c.style.setProperty('border-bottom','1px solid '+L,'important');
+  if(c.classList.contains('myBot'))c.style.setProperty('border-bottom','1px solid '+S,'important')}};
+// 12-09 16:20：「譜面と鍵盤」を詰める K1
+window.__myVis=function(o){o=o||{};const v=document.getElementById('droneVisualizer');const st=document.createElement('style');st.textContent=`
+ html.my #droneVisualizer .staff-switches{margin:2px 0 4px!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:6px!important}
+ html.my #droneVisualizer .staff-switches::-webkit-scrollbar{display:none}
+ html.my #droneVisualizer .staff-switches *{font-size:11px!important}
+ html.my #droneVisualizer .staff-switches>*{flex:none!important}
+ html.my #droneVisualizer .keyboard-tools{margin-top:4px!important;display:flex;align-items:center;gap:8px}
+ html.my #droneVisualizer #droneKeyboardFit{height:28px!important;min-height:0!important;font-size:12px!important}
+ html.my #droneVisualizer .visual-bottom{font-size:10.5px!important;margin-top:4px!important}
+ html.my #droneVisualizer .visual-bottom .visual-dot{margin-left:6px!important}
+ `;document.head.appendChild(st);
+ const sv=v.querySelector('#dronePianoViz svg');const k=o.k||0.75;sv.style.setProperty('width',(1260*k)+'px','important');sv.style.setProperty('height',(192*k)+'px','important');sv.style.setProperty('margin-right','0','important');
+ const pz=v.querySelector('#dronePianoViz');pz.style.setProperty('padding','4px','important');pz.scrollLeft=0;
+ // ドローン音の位置へ と 凡例を1行に
+ const kt=v.querySelector('.keyboard-tools'),vb=v.querySelector('.visual-bottom');if(o.oneRow&&kt&&vb){kt.appendChild(vb);vb.style.setProperty('margin','0','important')}
+ const sw=v.querySelector('.staff-switches');sw.style.setProperty('flex-wrap','nowrap','important')};
+window.__myVisMeasure=function(){const on=document.querySelector('#shell .work .panel.card.myon');const pb=parseFloat(getComputedStyle(on).paddingBottom);const r=on.getBoundingClientRect();const sw=document.querySelector('#droneVisualizer .staff-switches');return {secH:Math.round(r.height-pb),swH:Math.round(sw.getBoundingClientRect().height),swOver:sw.scrollWidth-sw.clientWidth}};
+// 12-09 16:23：高さの決め方を詰める（外の枠なし・矢印と説明を1行）／開放弦と合わせる案
+window.__myHowCompact=function(){const st=document.createElement('style');st.textContent=`
+ #shell .myHowSec #droneHow{border:0!important;box-shadow:none!important;border-radius:0!important}
+ #shell :is(.myHowSec,#droneOpenCard) .how-flow{gap:0!important;row-gap:0!important}
+ #shell :is(.myHowSec,#droneOpenCard) .how-flow>*{margin:0!important}
+ #shell :is(.myHowSec,#droneOpenCard) .how-flow>:not(:nth-child(odd)){display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:6px;padding:4px 0!important;min-height:0!important;height:auto!important;font-size:12px!important}
+ #shell :is(.myHowSec,#droneOpenCard) .how-flow>:nth-child(odd){padding:6px 10px!important}
+ #shell :is(.myHowSec,#droneOpenCard) .how-flow>:nth-child(odd) *{line-height:1.3!important}
+ #shell :is(.myHowSec,#droneOpenCard) #droneHow>p{font-size:12px!important;margin:6px 0 0!important}
+ .myHowT{margin:4px 0 6px!important}
+ #shell :is(.myHowSec,#droneOpenCard) .how-arrow:before{content:'↓'!important}`;document.head.appendChild(st)};
+window.__myMerge=function(){const op=document.getElementById('droneOpenCard');const hs=document.querySelector('#shell .myHowSec');const h=document.getElementById('droneHow');
+ const sep=document.createElement('div');sep.style.cssText='height:1px;background:#dbe3e1;margin:12px 16px 8px';op.appendChild(sep);op.appendChild(h);hs.remove();
+ const st=document.createElement('style');st.textContent=`#droneOpenCard #droneHow{margin:0 16px!important;border:0!important;background:none!important;padding:0!important;box-shadow:none!important}#droneOpenCard #droneHow>h3{display:none!important}#droneOpenCard #droneHow>:not(h3){display:block!important}#droneOpenCard #droneHow>.how-flow{display:grid!important}`;document.head.appendChild(st)};
+// 12-09 16:27：まとめた区画の2つに見出し
+window.__myMergeHeads=function(){const op=document.getElementById('droneOpenCard');const st=document.createElement('style');st.textContent=`
+ .myMH{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:1px;margin:10px 16px 6px;padding-bottom:5px;border-bottom:1px solid #dbe3e1}
+ .myMH b{white-space:nowrap;font-size:14.5px;font-weight:800;color:#1f2d2a}
+ .myMH span{white-space:nowrap;font-size:11.5px;color:#5f706c;font-weight:600}
+ #droneOpenCard .myHowT{display:none!important}`;document.head.appendChild(st);
+ const h1=document.createElement('div');h1.className='myMH';h1.innerHTML='<b>開放弦はこの調で使えるか</b><span>ヴァイオリン</span>';op.insertBefore(h1,op.querySelector('#droneOpenCardBody'));
+ const how=document.getElementById('droneHow');const sep=how.previousElementSibling;if(sep&&!sep.id)sep.remove();
+ const h2=document.createElement('div');h2.className='myMH';h2.style.marginTop='18px';h2.innerHTML='<b>ドローン音の高さの決め方</b><span>いま：開放弦に合わせる</span>';op.insertBefore(h2,how);how.querySelectorAll('.myHowT').forEach(e=>e.style.setProperty('display','none','important'))};
+// 12-09 16:40：鳴っている間の帯。A=札だけ、B=帯の地が色、C=札＋流れる線と波の絵
+window.__myPlay=function(v){const hero=document.getElementById('myHero');const em=hero.querySelector('.t em');em.textContent='再生中';em.classList.add('on');
+ const pl=hero.querySelector('.pl');pl.innerHTML='<i style="width:14px;height:14px;background:#fff;border-radius:2px;display:block"></i>';pl.setAttribute('aria-label','この音を止める');
+ const st=document.createElement('style');st.textContent=`
+ html.myPB #myHero{background:#1f6f62!important;border-bottom-color:#1f6f62!important}
+ html.myPB #myHero .t,html.myPB #myHero .t small{color:#fff!important}
+ html.myPB #myHero .s{color:#d5ebe6!important}
+ html.myPB #myHero .t em.on{background:#fff!important;color:#1f6f62!important}
+ html.myPB #myHero .pl{background:#fff!important;box-shadow:none!important}
+ html.myPB #myHero .pl i{background:#1f6f62!important}
+ html.myPB #myHero .myBt{background:#1f6f62!important;border-color:#8fc1b7!important}
+ html.myPB #myHero .myBt i,html.myPB #myHero .myBt *{border-color:#fff!important}
+ html.myPC #myHero{border-bottom:0!important}
+ html.myPC #myHero:after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#1f6f62 0 30%,#7fc3b5 30% 55%,#1f6f62 55%)}
+ html.myPC #myHero .t em.on:before{content:'';display:inline-block;width:12px;height:9px;margin-right:4px;vertical-align:-1px;background:linear-gradient(#fff,#fff) 0 3px/2px 6px no-repeat,linear-gradient(#fff,#fff) 5px 0/2px 9px no-repeat,linear-gradient(#fff,#fff) 10px 2px/2px 7px no-repeat}
+ `;document.head.appendChild(st);
+ document.documentElement.classList.add('myP'+v);if(v==='C'&&getComputedStyle(hero).position==='static')hero.style.position='relative';
+ const bt=hero.querySelector('.myBt i');if(bt&&v==='B')bt.style.background='#fff'};
+// 12-09 16:50：幅320の詰め。表＝余白と字を少し詰める、譜面＝切り替えを2行に
+window.__my320=function(){const P='html.hs-dev-phone #shell .table-panel';const st=document.createElement('style');st.textContent=`
+ html.hs-dev-phone #shell #dronePanel table.drone-table{min-width:0!important;width:100%!important}
+ ${P} .scale-table thead th,${P} .scale-table tbody td{padding-left:1px!important;padding-right:1px!important}
+ ${P} .scale-table td small,${P} .scale-table td .hz{font-size:9px!important}
+ ${P} .scale-table .octave-select{max-width:46px!important;padding-left:4px!important;padding-right:14px!important;background-position:right 3px center!important}
+ html.my #shell .table-panel.myon{padding-left:8px!important;padding-right:8px!important}`;document.head.appendChild(st)};
+window.__my320Vis=function(){const v=document.getElementById('droneVisualizer');const sw=[...v.querySelectorAll('*')].find(e=>{const c=e.children;return c.length>=2&&getComputedStyle(e).display.includes('flex')&&e.scrollWidth>e.clientWidth+5});if(sw){sw.style.setProperty('flex-wrap','wrap','important');sw.style.setProperty('overflow','visible','important');sw.style.setProperty('row-gap','6px','important')}return !!sw};
+
+}
+{
+// 見本38：旋律的と比べる＝3本を縦に並べ、それぞれ横に送る／2列の見方＝メーターと幅の帯
+window.__mlNew=function(){
+ const st=document.createElement('style');st.textContent=`
+ .mlH{display:flex;align-items:baseline;gap:8px;margin:18px 4px 8px;padding-left:10px;position:relative}
+ .mlH:before{content:'';position:absolute;left:0;top:2px;bottom:2px;width:4px;border-radius:2px;background:#2a8a78}
+ .mlH b{font-size:14.5px;font-weight:800;color:#155e56}.mlH span{font-size:11.5px;color:#5f706c;font-weight:600}
+ .mlLead2{font-size:12.5px;color:#4c5d59;margin:0 4px 10px;line-height:1.5}
+ .mlLead2 b{color:#1f2d2a}
+ #shell details.ml-cmp{border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
+ #shell details.ml-cmp>summary{display:none!important}
+ #shell details.ml-cmp .ml-top,#shell details.ml-cmp .ml-fighead{display:none!important}
+ #shell details.ml-cmp .ml-fig{border:0!important;background:none!important;padding:0!important;margin:0!important;box-shadow:none!important}
+ #shell details.ml-cmp .ml-bar{margin:0 4px 8px!important}
+ #shell details.ml-cmp :is(.ml-body,.ml-rows,.ml-fig){border:0!important;background:none!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
+ #shell details.ml-cmp .ml-r{border:1px solid #d6e1df;border-radius:12px;margin:0 0 10px!important;padding:8px 0 4px!important;background:#fff}
+ #shell details.ml-cmp .ml-r>.lab{padding:0 10px!important;margin:0 0 2px!important}
+ .mlSc{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:relative;padding:0 0 4px}
+ .mlSc::-webkit-scrollbar{display:none}
+ .mlSc>.ml-ax{width:640px!important;min-width:640px!important;margin:0 14px!important}
+ .mlHint{font-size:10.5px;color:#8a9a96;text-align:right;padding:0 10px 2px}
+ #shell details.ml-cmp .ml-adj{margin-top:4px!important}
+ /* 2列 */
+ #shell .table-panel details.diff-help.p2c{border:0!important;background:none!important;padding:0!important}
+ #shell .table-panel details.diff-help.p2c>summary{display:none!important}
+ #shell .table-panel details.diff-help.p2c>:not(summary):not(.c2){display:none!important}
+ .c2{display:grid;gap:10px}
+ .c2 .k{border:1px solid #d6e1df;border-radius:12px;padding:10px 12px 12px;background:#fff}
+ .c2 .k h4{margin:0;font-size:13.5px;color:#1f2d2a}.c2 .k h4 small{font-weight:600;color:#5f706c;font-size:11.5px;margin-left:6px}
+ .c2 .k .q{font-size:12px;color:#5f706c;margin:2px 0 8px}
+ .mt{position:relative;height:58px;margin:0 6px}
+ .mt .sc{position:absolute;left:0;right:0;top:30px;height:2px;background:#cfdad7}
+ .mt .tk{position:absolute;top:24px;width:1px;height:14px;background:#b9c7c4}
+ .mt .tl{position:absolute;top:42px;font-size:10px;color:#8a9a96;transform:translateX(-50%)}
+ .mt .z{position:absolute;top:14px;width:2px;height:30px;background:#7d8f8b;transform:translateX(-1px)}
+ .mt .zl{position:absolute;top:0;font-size:10.5px;color:#5f706c;transform:translateX(-50%);white-space:nowrap}
+ .mt .nd{position:absolute;top:10px;width:0;height:0;transform:translateX(-7px);border-left:7px solid transparent;border-right:7px solid transparent;border-top:12px solid #b5452a}
+ .mt .nl{position:absolute;top:22px;width:3px;height:16px;background:#b5452a;transform:translateX(-1.5px);border-radius:2px}
+ .vv{font-size:15px;font-weight:800;color:#b5452a;margin-top:2px}.vv small{font-size:11.5px;color:#5f706c;font-weight:600;margin-left:6px}
+ .wd{margin:4px 2px 0}
+ .wd .r{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:6px;margin:6px 0}
+ .wd .r span{font-size:11.5px;color:#5f706c}
+ .wd .bx{position:relative;height:22px}
+ .wd .br{position:absolute;left:0;top:4px;height:14px;border-radius:7px}
+ .wd .br em{position:absolute;right:6px;top:-1px;font-style:normal;font-size:11px;font-weight:800;color:#fff}
+ .wd .gap{position:absolute;top:2px;height:18px;border:1.5px dashed #b5452a;border-left:0;border-radius:0 6px 6px 0}
+ .c2 .nt{font-size:11.5px;color:#6a7d78;margin:0 4px}
+ `;document.head.appendChild(st);
+ const tp=document.querySelector('#shell .table-panel');
+ // 旋律的
+ const ml=tp.querySelector('details.ml-cmp');ml.open=true;
+ const h=document.createElement('div');h.className='mlH';h.innerHTML='<b>旋律的と比べる</b><span>上行・下行の取り方</span>';ml.before(h);
+ const ld=document.createElement('div');ld.className='mlLead2';ld.innerHTML='旋律では、<b>上がるとき</b>第3・6・7音を高く、<b>下がるとき</b>第4音を低く取ることがあります。▶で聴き比べ。各行は横に送れます。';ml.before(ld);
+ ml.querySelectorAll('.ml-r').forEach(r=>{const ax=r.querySelector('.ml-ax');const sc=document.createElement('div');sc.className='mlSc';ax.before(sc);sc.appendChild(ax);const hi=document.createElement('div');hi.className='mlHint';hi.textContent='← 横に送る →';r.appendChild(hi)});
+ // 2列
+ const d2=[...tp.querySelectorAll('details.diff-help')].find(x=>!x.classList.contains('ml-cmp')&&!x.classList.contains('fgk-help'));
+ if(d2){d2.open=true;d2.classList.add('p2c');
+  const h2=document.createElement('div');h2.className='mlH';h2.innerHTML='<b>「12平均律との差」の2列</b><span>例：C♯</span>';d2.before(h2);
+  const c=document.createElement('div');c.className='c2';
+  const X=v=>50+v*(50/50);// −50〜+50¢ を 0〜100%
+  c.innerHTML=`<div class="k"><h4>音階音 − 12平均律<small>1つの音の高さ</small></h4><div class="q">チューナー（A4 = 442 Hz）で C♯5 を測ると</div>
+   <div class="mt"><div class="sc"></div>${[-50,-25,0,25,50].map(v=>`<div class="tk" style="left:${X(v)}%"></div><div class="tl" style="left:${X(v)}%">${v>0?'+':''}${v}</div>`).join('')}
+   <div class="z" style="left:50%"></div><div class="zl" style="left:50%">ピアノの C♯5</div><div class="nl" style="left:${X(-13.69)}%"></div><div class="nd" style="left:${X(-13.69)}%"></div></div>
+   <div class="vv">−13.69¢<small>ピアノより低い</small></div></div>
+  <div class="k"><h4>左の値 − ドローン音の値<small>2つの音の幅</small></h4><div class="q">ドローン音 A から C♯ までの長3度（帯は 300¢ から先を拡大）</div>
+   <div class="wd"><div class="r"><span>ピアノの長3度</span><div class="bx"><div class="br" style="width:100%;background:#9fb3ae"><em>400¢</em></div></div></div>
+   <div class="r"><span>この音階</span><div class="bx"><div class="br" style="width:${(386.31-300)}%;background:#1f6f62"><em>386.31¢</em></div><div class="gap" style="left:${(386.31-300)}%;width:${400-386.31}%"></div></div></div></div>
+   <div class="vv">−13.69¢<small>ピアノより狭い</small></div></div>
+  <div class="nt">いまはドローン音 A が12平均律と同じ高さなので、2つの値は同じです。ドローン音がずれると分かれます。</div>`;
+  d2.appendChild(c)}
+};
+
+}
+{
+window.__pColor=function(){const H=document.documentElement;H.classList.add('pCol');
+const hero=document.getElementById('myHero');if(!hero.querySelector('.pCard')){const c=document.createElement('div');c.className='pCard';while(hero.firstChild)c.appendChild(hero.firstChild);hero.appendChild(c)}
+const SH='rgba(40,70,68,.08) 0 0 0 1px,rgba(40,70,68,.1) 0 1px 1px,rgba(40,70,68,.16) 0 5px 12px -3px,rgba(40,70,68,.2) 0 14px 26px -12px';
+const st=document.createElement('style');st.textContent=`
+html.pCol.myDr body{background:linear-gradient(var(--st-a),var(--st-b))!important}
+html.pCol.myDr #shell,html.pCol.myDr #shell .work,html.pCol.myDr #shell>.stage,html.pCol.myDr #dronePanel{background:transparent!important}
+html.pCol.myDr #shell #dronePanel>section.panel.card{margin:10px 0 0!important;border-radius:12px!important;box-shadow:${SH}!important;border:0!important;background:#fff!important}
+html.pCol.myDr #shell #dronePanel>section.panel.card.myoff{box-shadow:none!important;margin:0!important}
+html.pCol.myDr #myHero.pin{background:var(--st-a)!important;border-bottom:0!important;box-shadow:none!important;padding:6px 10px 4px!important;display:block!important}
+html.pCol.myDr #myHero .pCard{display:flex;align-items:center;gap:10px;background:#e3f0ec;border:1px solid #6f9d92;border-radius:12px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.18);padding:0 10px 0 0;min-height:58px;position:relative}
+html.pCol.myDr #myHero .pl{align-self:stretch;width:54px!important;height:auto!important;border-radius:0!important;background:radial-gradient(circle,#fff 0 18px,transparent 18.6px),#1f6f62!important;box-shadow:none!important;flex:none}
+html.pCol.myDr #myHero .pl svg{width:15px!important;height:15px!important;fill:#1f6f62!important;color:#1f6f62!important;margin-left:2px}
+html.pCol.myDr #myHero .pl svg path{fill:#1f6f62!important}
+html.pCol.myDr #myHero .pl i{background:#1f6f62!important;width:13px!important;height:13px!important}
+html.pCol.myDr #myHero .t{color:#152a32!important}
+html.pCol.myDr #myHero .t small{color:#0a4f49!important;font-weight:800}
+html.pCol.myDr #myHero .s{color:#34494f!important}
+html.pCol.myDr #myHero .t em{background:#c9ddd7!important;color:#2a4a45!important}
+html.pCol.myDr #myHero .t em.on{background:#1f6f62!important;color:#fff!important}
+html.pCol.myDr #myHero .myBt{background:#26393f!important;border-color:#26393f!important;border-radius:10px!important}
+html.pCol.myDr #myHero .myBt i{background:#fff!important}
+html.pCol.myDr #myHero:after{left:11px;right:11px;bottom:5px;border-radius:0 0 11px 11px}
+html.pCol.myDr #myTabs{background:var(--st-a)!important;box-shadow:none!important;border-bottom:0!important;padding-top:4px!important}
+html.pCol.myDr.myStuck #myTabs{box-shadow:0 8px 10px -8px rgba(20,50,45,.35)!important}
+html.pCol.myDr #myTabs .mySeg b{color:var(--st-text)!important;opacity:.78}
+html.pCol.myDr #myTabs .mySeg b.on{color:var(--st-text)!important;opacity:1}
+html.pCol.myDr #myTabs .mySeg b.on:after,html.pCol.myDr #myTabs .mySeg b.on::after{background:var(--st-text)!important}
+html.pCol.myDr #myTabs .myMini{display:none!important}
+html.pCol.myDr .appbar{box-shadow:0 1px 0 rgba(20,50,45,.12)!important}
+html.pCol.myDr #myHero .s{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}html.pCol.myDr #myHero .tx{min-width:0!important;flex:1 1 auto!important}
+@media (max-width:359px){html.pCol.myDr #shell .k112-host .k7-oct-face b{font-size:13px!important;letter-spacing:-.2px}html.pCol.myDr #shell .k112-host .k7-oct-face{padding-left:8px!important;padding-right:22px!important}html.pCol.myDr #shell .k112-host .drone-open>label{padding:0 7px!important;gap:4px!important}html.pCol.myDr #shell .k112-host .drone-open>label::before{font-size:11.5px!important}html.pCol.myDr #shell #dronePanel>section.panel.card.k112-host{padding-left:10px!important;padding-right:10px!important}}
+`;document.head.appendChild(st);
+const tp=document.querySelector('#dronePanel>section.k112-host');if(tp){tp.style.setProperty('margin-left','0','important');tp.style.setProperty('width','auto','important')}
+const fix=()=>{document.querySelectorAll('#dronePanel>section.panel.card').forEach(x=>{const v=x.style.getPropertyValue('padding-bottom');if(v){x.style.removeProperty('padding-bottom');x.style.setProperty('margin-bottom',v,'important')}else if(x.classList.contains('myoff'))x.style.removeProperty('margin-bottom')})};
+new MutationObserver(fix).observe(document.getElementById('dronePanel'),{subtree:true,attributes:true,attributeFilter:['style','class']});fix();
+if(window.__myPinPlace)__myPinPlace();window.dispatchEvent(new Event('resize'));document.getElementById('shell').dispatchEvent(new Event('scroll'))};
+
+}
+{
+// 試作4：譜面・鍵盤・表を1つずつ横の全画面で見る（縦に持っているときは中身を90度回す、本当に横なら回さない＝スコアの横の全画面と同じ）
+(function(){
+const ic='<svg viewBox="0 0 16 16" width="16" height="16" style="width:16px;height:16px"><path d="M10 2h4v4M14 2l-5 5M6 14H2v-4M2 14l5-5" fill="none" stroke="#26413b" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const Q={staff:'#droneStaffViz',piano:'#dronePianoViz',table:'#shell .table-panel .table-scroll'};
+const NM={staff:'譜面',piano:'鍵盤',table:'音階との関係'};
+let cur=null;
+function css(){const st=document.createElement('style');st.textContent=`
+ .fsB{position:absolute;z-index:6;width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.94);border:1px solid #a3b4b1;display:grid;place-items:center;box-shadow:0 1px 3px rgba(20,50,45,.15);cursor:pointer;padding:0}
+ .fsB::after{content:'';position:absolute;inset:-6px}
+ html:not(.myDr) .fsB{display:none}
+ .fsRow{display:flex;justify-content:flex-end;margin:-2px 0 4px}html:not(.myDr) .fsRow{display:none}
+ .fsB.inl{position:static!important;width:auto;height:32px;padding:0 10px;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#26413b;box-shadow:none;margin-left:auto}
+ #fsOv{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:300;background:#fff;display:flex;flex-direction:column;transform-origin:0 0}
+ #fsBar{flex:none;height:44px;background:#e3f0ec;border-bottom:1px solid #6f9d92;display:flex;align-items:center;gap:10px;padding:0 10px 0 0;font-family:inherit;box-sizing:border-box}
+ #fsBar .pl{align-self:stretch;width:50px;border:0;background:radial-gradient(circle,#fff 0 14px,transparent 14.6px),#1f6f62;display:grid;place-items:center;padding:0}
+ #fsBar .pl svg{width:12px;height:12px;fill:#1f6f62;margin-left:2px}#fsBar .pl i{width:11px;height:11px;background:#1f6f62;border-radius:2px}
+ #fsBar .t{font-size:17px;font-weight:800;color:#152a32;white-space:nowrap}#fsBar .t small{font-size:12px;color:#0a4f49;margin-left:6px;font-weight:800}
+ #fsBar .sq{width:34px;height:34px;border:0;border-radius:9px;display:grid;place-items:center;background:#26393f;padding:0}#fsBar .sq i{width:11px;height:11px;background:#fff;border-radius:2px}
+ #fsBar .nm{font-size:12.5px;color:#34494f;margin-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ #fsBar .x{margin-left:auto;flex:none;height:34px;padding:0 12px;border:1px solid #a3b4b1;border-radius:17px;display:flex;align-items:center;font-size:13px;font-weight:700;color:#26413b;background:#fff}
+ #fsBody{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px 12px;box-sizing:border-box}
+ #fsBody>*{position:static!important;margin:0!important;max-width:none!important;width:auto!important;box-shadow:none!important;border-radius:0!important}
+ #fsBody .fsB{display:none}
+ #fsBody .table-scroll{overflow:visible!important;border:0!important;touch-action:auto!important}
+ #fsBody .scale-table{width:100%!important}
+ #fsBody #dronePianoViz{overflow-x:auto!important;overflow-y:hidden!important;height:auto!important;touch-action:pan-x pan-y!important}
+ #fsBody #droneStaffViz{height:auto!important;max-height:none!important;touch-action:auto!important}
+ html.pFs body{overflow:hidden}`;document.head.appendChild(st)}
+function addBtns(){for(const k of Object.keys(Q)){const e=document.querySelector(Q[k]);if(!e||e.dataset.fsb)continue;e.dataset.fsb=1;const par=e.parentElement;if(getComputedStyle(par).position==='static')par.style.position='relative';
+ const b=document.createElement('button');b.className='fsB';b.type='button';b.setAttribute('aria-label',NM[k]+'を横の全画面で見る');b.innerHTML=ic;b.dataset.k=k;if(k==='table'){const row=document.createElement('div');row.className='fsRow';b.classList.add('inl');b.innerHTML=ic+'横で見る';row.appendChild(b);e.after(row)}else par.appendChild(b);b.addEventListener('click',ev=>{ev.stopPropagation();open(k)})}
+ posBtns()}
+function posBtns(){document.querySelectorAll('.fsB:not(.inl)').forEach(b=>{const e=document.querySelector(Q[b.dataset.k]);if(!e)return;const par=b.parentElement;b.style.top=(e.offsetTop+6)+'px';b.style.right=Math.max(4,par.clientWidth-e.offsetLeft-e.offsetWidth+6)+'px'})}
+function layout(){const ov=document.getElementById('fsOv');if(!ov)return;const W=innerWidth,Hh=innerHeight;const rot=Hh>W;
+ ov.style.width=(rot?Hh:W)+'px';ov.style.height=(rot?W:Hh)+'px';ov.style.transform=rot?`translateX(${W}px) rotate(90deg)`:'none';
+ setTimeout(fitKind,450)}
+function fitKind(){if(!cur)return;const el=cur.el,body=document.getElementById('fsBody');const bh=body.clientHeight-16,bw=body.clientWidth-24;
+ if(cur.k==='staff'){const sv=el.querySelector('svg');if(!sv)return;try{const bb=sv.getBBox();if(bb.width>0){const pd=8;sv.setAttribute('viewBox',(bb.x-pd)+' '+(bb.y-pd)+' '+(bb.width+2*pd)+' '+(bb.height+2*pd));sv.setAttribute('preserveAspectRatio','xMidYMid meet');sv.style.setProperty('width','100%','important');sv.style.setProperty('height',bh+'px','important');sv.style.setProperty('max-height','none','important');sv.style.setProperty('max-width','none','important')}}catch(e){}}
+ if(cur.k==='piano'){const sv=el.querySelector('svg');if(!sv)return;sv.style.removeProperty('height');sv.style.removeProperty('width');const r=sv.getBoundingClientRect();const w0=sv.width.baseVal.value||r.width,h0=sv.height.baseVal.value||r.height;const h=Math.max(120,bh-50);sv.style.setProperty('height',h+'px','important');sv.style.setProperty('width',(w0*h/h0)+'px','important');sv.style.setProperty('max-width','none','important');
+  const a=el.querySelector('.is-drone,[data-drone="1"]');el.scrollLeft=(el.scrollWidth-el.clientWidth)*0.45}
+ if(cur.k==='table'){const t=el.querySelector('table');if(t){t.style.zoom='';t.dataset.k6z=''}}}
+function sync(){const bar=document.getElementById('fsBar');const hero=document.getElementById('myHero');if(!bar||!hero)return;
+ const t=hero.querySelector('.t');const play=(document.getElementById('droneBtn')||{getAttribute:()=>null}).getAttribute('aria-pressed')==='true';
+ const k=(t?t.dataset.k:'')+'|'+play;if(bar.dataset.k===k)return;bar.dataset.k=k;const [n,f]=(t?t.dataset.k:'—|').split('|');
+ bar.querySelector('.t').innerHTML=`${n}<small>${f||''}</small>`;bar.querySelector('.pl').innerHTML=play?'<i></i>':'<svg viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg>'}
+let iv=0;
+function open(k){if(cur)close();const el=document.querySelector(Q[k]);if(!el)return;
+ cur={k,el,par:el.parentElement,next:el.nextSibling,style:el.getAttribute('style'),svg:[...el.querySelectorAll('svg')].map(s=>[s,s.getAttribute('style'),s.getAttribute('viewBox'),s.getAttribute('preserveAspectRatio')])};
+ const ov=document.createElement('div');ov.id='fsOv';ov.innerHTML=`<div id="fsBar"><button class="pl" type="button" aria-label="ドローン音"></button><span class="t"></span><button class="sq" type="button" aria-label="すべて停止"><i></i></button><span class="nm">${NM[k]}</span><button class="x" type="button">縦にもどす</button></div><div id="fsBody"></div>`;
+ document.body.appendChild(ov);document.getElementById('fsBody').appendChild(el);
+ if(k==='table')el.classList.add('fgz-ov');
+ ov.querySelector('.pl').onclick=()=>{const b=document.getElementById('droneBtn');if(b)b.click();setTimeout(sync,80)};
+ ov.querySelector('.sq').onclick=()=>{const b=document.getElementById('stopBtn');if(b)b.click();setTimeout(sync,80)};
+ ov.querySelector('.x').onclick=close;
+ if(!document.documentElement.classList.contains('pFs'))document.documentElement.classList.add('pFs');
+ layout();sync();iv=setInterval(sync,300);dispatchEvent(new Event('resize'))}
+function close(){if(!cur)return;const c=cur;cur=null;clearInterval(iv);
+ if(c.k==='table'&&document.querySelector('.fsRow'))document.querySelector('.fsRow').before(c.el);else if(c.next&&c.next.parentNode===c.par)c.par.insertBefore(c.el,c.next);else c.par.insertBefore(c.el,c.par.querySelector('.fsB'));
+ if(c.style==null)c.el.removeAttribute('style');else c.el.setAttribute('style',c.style);c.el.classList.remove('fgz-ov');
+ for(const [s,st,vb,pa] of c.svg){if(!s.isConnected)continue;st==null?s.removeAttribute('style'):s.setAttribute('style',st);vb==null?s.removeAttribute('viewBox'):s.setAttribute('viewBox',vb);pa==null?s.removeAttribute('preserveAspectRatio'):s.setAttribute('preserveAspectRatio',pa)}
+ const ov=document.getElementById('fsOv');if(ov)ov.remove();document.documentElement.classList.remove('pFs');dispatchEvent(new Event('resize'));setTimeout(posBtns,300)}
+window.__fsInit=function(){css();addBtns();setInterval(()=>{addBtns();if(!cur)posBtns()},1000);addEventListener('resize',()=>{if(cur)layout()})};
+window.__fsOpen=open;window.__fsClose=close;
+})();
+
+}
+
+};
+// 試作：スマホのドローン練習タブだけ、12-09 までに決めた形にする（版の番号なし・検討用）
+(function(){
+const H=document.documentElement;
+const MYCLS=['my','myH2','myStuck','myPC','myDr'];
+let built=false,saved=[];
+const $=s=>document.querySelector(s);
+// 値が変わるときだけ class を書き換える（同じ値でも書き直すと本体の見張りが動き、表の倍率合わせが走っていた）
+function tg(c,v){v=!!v;if(H.classList.contains(c)!==v)H.classList.toggle(c,v)}
+function droneOn(){const t=document.getElementById('tabDrone');return t&&(t.getAttribute('aria-selected')==='true'||t.classList.contains('active')||t.classList.contains('is-active'))||(document.getElementById('dronePanel')&&document.getElementById('dronePanel').offsetParent)}
+function selCSS(){const st=document.createElement('style');st.id='protoSelCss';st.textContent=`
+html.myDr #shell .k112-host{display:flex!important;flex-direction:column!important;padding:10px 12px 8px!important;gap:8px!important;margin:0!important;border:0!important;box-shadow:none!important;background:#fff!important}
+html.myDr #shell .k112-host>h2{display:none!important}
+html.myDr #shell .k112-host>#k114Go{order:3;justify-content:flex-start!important;margin:0!important;padding:0 2px!important;height:22px!important;min-height:0!important;display:flex!important;align-items:center}
+html.myDr #shell .k112-host>#k114Go button{font-size:12.5px!important;min-height:0!important;height:22px!important;padding:0!important}
+html.myDr #shell .k112-host .field-grid{order:1;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:8px!important;margin:0!important;padding:0!important}
+html.myDr #shell .k112-host .field-grid>.control{margin:0!important;padding:0!important;min-width:0!important}
+html.myDr #shell .k112-host .field-grid>.control.large{grid-column:1/-1!important}
+html.myDr #shell .k112-host .key-field>label{display:none!important}
+html.myDr #shell #keyOpen{height:40px!important;min-height:0!important;font-size:16px!important;padding:0 10px!important;border-radius:10px!important;display:flex!important;align-items:center!important}
+html.myDr #shell #keyOpen::before{content:'調';font-size:11.5px;font-weight:700;color:#6a7d78;margin-right:8px}
+html.myDr #shell .k112-host .control.large:not(.key-field)>label{font-size:11.5px!important;margin:0 0 4px 2px!important;line-height:1.2!important}
+html.myDr #shell #degreeRow{height:40px!important;min-height:0!important}
+html.myDr #shell #degreeRow .degree-btn{height:100%!important;min-height:0!important;padding:0!important}
+html.myDr #shell #degreeRow .degree-btn b{font-size:15px!important;line-height:1!important}
+html.myDr #shell #degreeRow .degree-btn small{font-size:9px!important;line-height:1!important}
+html.myDr #shell .k112-host .control.medium>label{display:none!important}
+html.myDr #shell .k112-host .k7-oct-wrap,html.myDr #shell #droneOctave{height:40px!important;min-height:0!important}
+html.myDr #shell .k112-host .k7-oct-face{height:38px!important;display:flex!important;align-items:center!important}
+html.myDr #shell .k112-host .k7-oct-face small{display:none!important}
+html.myDr #shell .k112-host .k7-oct-face{padding-top:0!important;padding-bottom:0!important;top:0!important;bottom:0!important;height:auto!important;flex-direction:row!important}
+html.myDr #shell .k112-host .k7-oct-face b{margin:0!important;line-height:1.2!important}
+@media (max-width:359px){html.myDr #shell .k112-host .k7-oct-face b{font-size:14px!important}}
+html.myDr #shell .k112-host .drone-open{margin:0!important;padding:0!important;align-self:end}
+html.myDr #shell .k112-host .drone-open>label{height:40px!important;box-sizing:border-box!important;border:1px solid #1f6f62!important;border-radius:10px!important;background:#e6f2ef!important;padding:0 10px!important;display:flex!important;align-items:center!important;gap:6px!important;font-size:13px!important;font-weight:700!important;color:#155e56!important;white-space:nowrap!important;margin:0!important}
+html.myDr #shell .k112-host .drone-open>:not(label){display:none!important}
+html.myDr #shell .k112-host .drone-open>label{font-size:0!important}
+html.myDr #shell .k112-host .drone-open>label::before{content:'開放弦に合わせる';font-size:13px;font-weight:700;order:2}
+html.myDr #shell .k112-host .drone-open>label>input{order:1;margin:0!important}
+html.myDr #shell .k112-host .drone-open,html.myDr #shell .k112-host .drone-open>label{width:auto!important;min-width:0!important}
+html.myDr #shell #keyOpen,html.myDr #shell .k112-host .k7-oct-face{justify-content:flex-start!important;text-align:left!important}
+html.myDr #shell .k112-host .drone-open>label>:not(input){display:none!important}
+html.myDr #shell .k112-host .field-grid>:not(.control):not(.drone-open){display:none!important}
+@media (max-width:359px){html.myDr #shell .k112-host .drone-open>label{padding:0 8px!important}html.myDr #shell .k112-host .drone-open>label::before{font-size:12px}}
+html.myDr #myTabs{margin-top:0!important;margin-bottom:0!important}
+html.myDr #shell .work .panel.card{margin-bottom:0!important}
+html.myDr #shell .work .panel.card.myon{margin-top:0!important}
+html.myDr #shell #dronePanel{row-gap:0!important;gap:0!important}
+html.myDr #myTabs .myMini{display:none!important}
+html.myDr #myTabs b{cursor:pointer}
+html.myDr #myHero .pl,html.myDr #myHero .myBt{cursor:pointer}
+html.myDr #myHero:after{transition:opacity .2s}
+html:not(.myPC) #myHero:after{opacity:0}
+html.myPC #myHero:after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#1f6f62 0 35%,#7fc3b5 50%,#1f6f62 65%) 0 0/200% 100%;animation:protoFlow 1.6s linear infinite;opacity:1}
+@keyframes protoFlow{from{background-position:200% 0}to{background-position:0 0}}
+html:not(.myDr) #myHero{display:none!important}
+.appbar{transition:transform .22s ease}
+html.myDr.pHidB .appbar{transform:translateY(-40px)}
+html.myDr .appbar>*{transition:opacity .2s}html.myDr.pHidB .appbar>*{opacity:0}
+html.myDr #myHero.pin{transition:transform .22s ease!important}html.myDr.pHidB #myHero.pin{transform:translateY(-40px)}html.myDr.pHidB.pCol #myHero.pin{padding-top:4px!important}html.myDr.pHidB.pCol.pStand #myHero.pin{padding-top:calc(4px + env(safe-area-inset-top))!important}
+html.myDr #myTabs{position:relative!important;top:auto!important}
+html.myDr #myTabs.pTabFix{position:fixed!important;left:0!important;right:0!important;width:auto!important;margin:0!important;z-index:25!important;transition:top .22s ease}
+html.myDr .appbar{border-bottom:1px solid #dbe5e2!important;box-shadow:none!important}
+html.myDr #myHero{background:#f3f8f6!important;border-bottom:1px solid #d3dfdc!important}
+html.myDr #shell #dronePanel>section.panel.card.k112-host.myTop{padding-top:13px!important;gap:0!important}
+html.myDr #shell .k112-host .field-grid{row-gap:14px!important}
+html.myDr #shell .k112-host .control.large:not(.key-field)>label{margin:0 0 3px 2px!important;color:#155e56!important;font-weight:700!important}
+html.myDr #shell .k112-host>#k114Go{margin-top:12px!important}
+html.myDr #shell .k112-host>#k114Go button{padding:0 9px!important;height:22px!important;border-radius:11px!important;font-size:12px!important;position:relative!important}
+html.myDr #shell .k112-host>#k114Go button::after{content:'';position:absolute;left:-4px;right:-4px;top:-11px;bottom:-11px}
+html.myDr #shell .k112-host>#k114Go{height:22px!important}
+html.myDr #droneStaffViz{touch-action:pan-y!important}
+html.myDr.hs-dev-phone #shell .table-panel .table-scroll{overflow:hidden!important;touch-action:pan-y!important;overscroll-behavior:none}
+html.myDr #shell .mlSc{touch-action:pan-x pan-y;overscroll-behavior-x:contain}
+html.myDr #droneOpenCard .myMH{border-bottom:0!important;padding:0 0 0 10px!important;position:relative;margin:14px 16px 8px!important}
+html.myDr #droneOpenCard .myMH:before{content:'';position:absolute;left:0;top:2px;bottom:2px;width:4px;border-radius:2px;background:#2a8a78}
+html.myDr #droneOpenCard .myMH b{color:#155e56!important}
+html.myDr #droneOpenCard .myMH+*{margin-top:0}
+html.myDr #droneOpenCard .myMH.p2{margin-top:0!important;padding-top:0!important}
+html.myDr #droneOpenCard .pSep{height:10px;background:#eef3f1;margin:18px 0 14px;border-top:1px solid #dfe7e5;border-bottom:1px solid #dfe7e5}
+
+#protoNote{position:fixed;left:8px;bottom:84px;z-index:99;font-size:10.5px;color:#6a7d78;background:rgba(255,255,255,.85);padding:1px 6px;border-radius:6px;pointer-events:none}
+html:not(.myDr) #protoNote{display:none}
+`;document.head.appendChild(st)}
+function heroSync(){const hero=document.getElementById('myHero');if(!hero)return;
+ const nm=(document.getElementById('droneName')||{}).textContent||'';const note=nm.replace(/\s*ドローン音\s*$/,'').trim()||'—';
+ const fq=((document.getElementById('droneFrequency')||{}).textContent||'').trim();
+ const kc=((document.getElementById('keyCaption')||{}).textContent||'').trim();
+ const play=(document.getElementById('droneBtn')||{getAttribute:()=>null}).getAttribute('aria-pressed')==='true';
+ const t=hero.querySelector('.t');const want=`${note}|${fq}|${play}`;
+ if(t.dataset.k!==want){t.dataset.k=want;t.innerHTML=`${note}<small>${fq}</small><em class="${play?'on':''}">${play?'再生中':'停止中'}</em>`}
+ const s=hero.querySelector('.s');const sv=kc.split(' / ').reverse().join(' / ');if(s.textContent!==sv)s.textContent=sv;
+ const pl=hero.querySelector('.pl');if(pl.dataset.p!==String(play)){pl.dataset.p=String(play);pl.innerHTML=play?'<i style="width:14px;height:14px;background:#fff;border-radius:2px;display:block"></i>':'<svg viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg>';pl.setAttribute('aria-label',play?'ドローン音を止める':'ドローン音を鳴らす')}
+ tg('myPC',play&&H.classList.contains('myDr'));
+ // 開放弦の区画の見出し（楽器名・いまの決め方）
+ const hs=document.querySelectorAll('#droneOpenCard .myMH span');
+ if(hs[0]){const inst=((document.getElementById('k168InstOpen')||{}).textContent||'').trim();if(inst&&hs[0].textContent!==inst)hs[0].textContent=inst}
+ if(hs[1]){const h3=document.querySelector('#droneHow>h3');const m=h3&&h3.textContent.match(/[：:]\s*(.+)$/);const v='いま：'+(m?m[1].replace(/^ドローン音を/,''):'');if(m&&hs[1].textContent!==v)hs[1].textContent=v}
+ const ht=document.querySelector('#droneHow .myHowT');if(ht)ht.style.setProperty('display','none','important');
+}
+let lastY=0,barHid=false,skip=0;
+function secs(){return [...document.querySelectorAll('#shell .work .panel.card.myon,#shell .work .panel.card.myoff')]}
+function pick(i){const sh=document.getElementById('shell');const tabs=document.getElementById('myTabs');const S=secs();const stuck=H.classList.contains('myStuck');
+ S.forEach((s,j)=>{s.classList.toggle('myon',j===i);s.classList.toggle('myoff',j!==i);s.style.setProperty('padding-bottom',j===i?sh.clientHeight+'px':'','important');if(j!==i)s.style.removeProperty('padding-bottom')});
+ [...tabs.querySelectorAll('.mySeg b')].forEach((b,j)=>b.classList.toggle('on',j===i));
+ const csv=[...document.querySelectorAll('#shell button')].find(b=>/CSV/.test(b.innerText));if(csv){if(i===S.length-1){csv.style.removeProperty('display');S[i].appendChild(csv)}else csv.style.setProperty('display','none','important')}
+ if(stuck){const ph=tabsPh();const a=$('.appbar');const hh=document.getElementById('myHero').offsetHeight;const line=a.offsetHeight+hh-(barHid?a.offsetHeight:0);const nat=ph.getBoundingClientRect().top-sh.getBoundingClientRect().top+sh.scrollTop;sh.scrollTop=nat-(line-sh.getBoundingClientRect().top);lastY=sh.scrollTop;acc=0;skip=2;}
+ onScroll()}
+// 区画の行：動かない置き場（ph）の位置で貼り付いたかを決め、貼り付いたら画面に固定する（動いている途中の位置では決めない）
+function tabsPh(){let ph=document.getElementById('pTabPh');const tabs=document.getElementById('myTabs');if(!ph&&tabs){ph=document.createElement('div');ph.id='pTabPh';ph.style.cssText='height:0;margin:0;padding:0';tabs.before(ph)}return ph}
+let fixedNow=false,tabsOrig=null;
+function unfix(){const tabs=document.getElementById('myTabs');const ph=document.getElementById('pTabPh');if(!tabs)return;fixedNow=false;tabs.classList.remove('pTabFix');tabs.style.removeProperty('top');if(tabsOrig){tabs.style.setProperty('margin-left',tabsOrig.ml,'important');tabs.style.setProperty('width',tabsOrig.w,'important')}if(ph)ph.style.height='0'}
+function place(){const hero=document.getElementById('myHero');const a=$('.appbar');
+ const ah=a.offsetHeight;if(hero.style.top!==ah+'px')hero.style.top=ah+'px';
+ tg('pHidB',barHid);
+ const hh=hero.offsetHeight;const line=ah+hh-(barHid?ah:0);
+ const tabs=document.getElementById('myTabs');const ph=tabsPh();
+ const stuck=ph.getBoundingClientRect().top<=line+0.5;
+ if(stuck!==fixedNow){fixedNow=stuck;
+  if(stuck){if(!tabsOrig)tabsOrig={ml:tabs.style.getPropertyValue('margin-left'),w:tabs.style.getPropertyValue('width')};tabs.style.setProperty('margin-left','0','important');tabs.style.setProperty('width','100%','important');ph.style.height=tabs.offsetHeight+'px';tabs.style.transition='none';tabs.classList.add('pTabFix');tabs.style.setProperty('top',line+'px','important');void tabs.offsetHeight;requestAnimationFrame(()=>{tabs.style.transition=''})}
+  else{fixedNow=true;unfix()}}
+ else if(stuck&&tabs.style.getPropertyValue('top')!==line+'px')tabs.style.setProperty('top',line+'px','important');
+ tg('myStuck',stuck);
+ return {line,hh}}
+// ロゴの帯：同じ向きに送った量を足していき、12pxで隠す・戻す（iPhone は細かく刻んで届くので1回ごとの量では決めない）
+let acc=0;
+function onScroll(){if(!built||!H.classList.contains('myDr'))return;const sh=document.getElementById('shell');const y=sh.scrollTop;
+ const max=sh.scrollHeight-sh.clientHeight;const d=y-lastY;
+ if(skip>0){skip--}else if(y>=0&&y<=max){if(d>0)acc=Math.max(0,acc)+d;else if(d<0)acc=Math.min(0,acc)+d;
+  if(acc>12&&y>4)barHid=true;else if(acc<-12)barHid=false}
+ if(y<=4){barHid=false;acc=0}
+ lastY=y;place()}
+function build(){if(built)return;built=true;window.__protoMocks();
+ const C=window;
+ C.__npT(1);C.__tb('A');C.__myHow();C.__v2('U');C.__myMerge();C.__myMergeHeads();
+ C.__my(0,{names:['譜面と鍵盤','開放弦','音階との関係'],vis:1,top:0});
+ selCSS();H.classList.add('myDr');
+ C.__myHero(2);C.__myHowCompact();C.__myVis();C.__myTable('T1');C.__myTblVLine();C.__myTblUnify();
+ // 鳴っている間（C）の札の波の絵
+ const st=document.createElement('style');st.textContent=`html.myPC #myHero .t em.on:before{content:'';display:inline-block;width:12px;height:9px;margin-right:4px;vertical-align:-1px;background:linear-gradient(#fff,#fff) 0 3px/2px 6px no-repeat,linear-gradient(#fff,#fff) 5px 0/2px 9px no-repeat,linear-gradient(#fff,#fff) 10px 2px/2px 7px no-repeat}
+ @media (max-width:359px){html.myDr #shell .table-panel.myon{padding-left:10px!important;padding-right:10px!important}}`;document.head.appendChild(st);
+ const hero=document.getElementById('myHero');
+ C.__myPin();document.body.appendChild(hero);window.__myPinPlace=place;
+ if(window.__mlNew)try{C.__mlNew()}catch(e){console.error(e)}
+ // __my320Vis：切り替えの行がはみ出すときは2行に
+ try{C.__my320Vis()}catch(e){}
+ hero.querySelector('.pl').addEventListener('click',()=>{const b=document.getElementById('droneBtn');if(b)b.click();setTimeout(heroSync,60)});
+ hero.querySelector('.myBt').setAttribute('aria-label','すべて停止');
+ hero.querySelector('.myBt').addEventListener('click',()=>{const b=document.getElementById('stopBtn');if(b)b.click();setTimeout(heroSync,60)});
+ [...document.querySelectorAll('#myTabs .mySeg b')].forEach((b,i)=>{b.setAttribute('role','tab');b.addEventListener('click',()=>pick(i))});
+ const mb=document.querySelector('.appbar .npRound');if(mb)mb.addEventListener('click',()=>{const b=document.getElementById('k225SetOpen');if(b)b.click()});
+ const sh=document.getElementById('shell');sh.addEventListener('scroll',onScroll,{passive:true});
+ const mh=document.querySelectorAll('#droneOpenCard .myMH');if(mh[1]){mh[1].classList.add('p2');mh[1].style.marginTop='0';const sp=document.createElement('div');sp.className='pSep';mh[1].before(sp)}
+ if(window.__pColor)try{C.__pColor()}catch(e){console.error(e)}
+ if(window.__fsInit)try{C.__fsInit()}catch(e){console.error(e)}
+ tg('pStand',navigator.standalone===true||matchMedia('(display-mode: standalone)').matches);
+ heroSync();setInterval(heroSync,300);onScroll()}
+function gate(){if(!H.classList.contains('hs-dev-phone'))return;const on=droneOn();
+ if(on){if(!built){try{build()}catch(e){console.error('proto',e)}}else{saved.forEach(c=>tg(c,1));saved=[];tg('myDr',1);onScroll()}}
+ else if(built&&H.classList.contains('myDr')){saved=MYCLS.filter(c=>H.classList.contains(c));MYCLS.forEach(c=>tg(c,0));barHid=false;tg('pHidB',0);if(window.__fsClose)__fsClose();
+  const hero=document.getElementById('myHero');if(hero)hero.classList.remove('pin')}
+ if(on&&built){const hero=document.getElementById('myHero');if(hero&&!hero.classList.contains('pin'))hero.classList.add('pin')}}
+addEventListener('resize',()=>{if(built&&H.classList.contains('myDr')){unfix();place()}});
+function start(){let n=0;const iv=setInterval(()=>{n++;if(document.getElementById('droneBtn')&&document.getElementById('shell')&&n>5){clearInterval(iv);
+ if(H.classList.contains('hs-dev-phone')&&!droneOn()){const t=document.getElementById('tabDrone');if(t)t.click()}
+ setTimeout(()=>{gate();setInterval(gate,250)},900)}},300)}
+if(document.readyState==='complete')start();else addEventListener('load',start);
 })();
 
 </script>
