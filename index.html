@@ -51278,16 +51278,16 @@ function pick(i){const sh=document.getElementById('shell');const tabs=document.g
  S.forEach((s,j)=>{s.classList.toggle('myon',j===i);s.classList.toggle('myoff',j!==i);s.style.setProperty('padding-bottom',j===i?sh.clientHeight+'px':'','important');if(j!==i)s.style.removeProperty('padding-bottom')});
  [...tabs.querySelectorAll('.mySeg b')].forEach((b,j)=>b.classList.toggle('on',j===i));
  const csv=[...document.querySelectorAll('#shell button')].find(b=>/CSV/.test(b.innerText));if(csv){if(i===S.length-1){csv.style.removeProperty('display');S[i].appendChild(csv)}else csv.style.setProperty('display','none','important')}
- if(stuck){const ph=tabsPh();const a=$('.appbar');const hh=document.getElementById('myHero').offsetHeight;const line=a.offsetHeight+hh-(barHid?a.offsetHeight:0);const nat=ph.getBoundingClientRect().top-sh.getBoundingClientRect().top+sh.scrollTop;sh.scrollTop=nat-(line-sh.getBoundingClientRect().top);lastY=sh.scrollTop;acc=0;skip=2;}
+ if(stuck){const ph=tabsPh();const a=$('.appbar');const hh=H.classList.contains('pBot')?0:document.getElementById('myHero').offsetHeight;const line=a.offsetHeight+hh-(barHid?a.offsetHeight:0);const nat=ph.getBoundingClientRect().top-sh.getBoundingClientRect().top+sh.scrollTop;sh.scrollTop=nat-(line-sh.getBoundingClientRect().top);lastY=sh.scrollTop;acc=0;skip=2;}
  onScroll()}
 // 区画の行：動かない置き場（ph）の位置で貼り付いたかを決め、貼り付いたら画面に固定する（動いている途中の位置では決めない）
 function tabsPh(){let ph=document.getElementById('pTabPh');const tabs=document.getElementById('myTabs');if(!ph&&tabs){ph=document.createElement('div');ph.id='pTabPh';ph.style.cssText='height:0;margin:0;padding:0';tabs.before(ph)}return ph}
 let fixedNow=false,tabsOrig=null;
 function unfix(){const tabs=document.getElementById('myTabs');const ph=document.getElementById('pTabPh');if(!tabs)return;fixedNow=false;tabs.classList.remove('pTabFix');tabs.style.removeProperty('top');if(tabsOrig){tabs.style.setProperty('margin-left',tabsOrig.ml,'important');tabs.style.setProperty('width',tabsOrig.w,'important')}if(ph)ph.style.height='0'}
 function place(){const hero=document.getElementById('myHero');const a=$('.appbar');
- const ah=a.offsetHeight;if(hero.style.top!==ah+'px')hero.style.top=ah+'px';
+ const ah=a.offsetHeight;const bot=H.classList.contains('pBot');if(!bot&&hero.style.top!==ah+'px')hero.style.top=ah+'px';
  tg('pHidB',barHid);
- const hh=hero.offsetHeight;const line=ah+hh-(barHid?ah:0);
+ const hh=bot?0:hero.offsetHeight;const line=ah+hh-(barHid?ah:0);
  const tabs=document.getElementById('myTabs');const ph=tabsPh();
  const stuck=ph.getBoundingClientRect().top<=line+0.5;
  if(stuck!==fixedNow){fixedNow=stuck;
@@ -51341,6 +51341,22 @@ function start(){let n=0;const iv=setInterval(()=>{n++;if(document.getElementByI
 if(document.readyState==='complete')start();else addEventListener('load',start);
 })();
 
+</script>
+<script>
+window.__pBot=function(){const H=document.documentElement;H.classList.add('pBot');const hero=document.getElementById('myHero');hero.style.top='';
+const nav=document.querySelector('nav.mode-tabs');const nb=innerHeight-nav.getBoundingClientRect().top;
+const st=document.createElement('style');st.textContent=`
+html.pBot.myDr #myHero.pin{top:auto!important;bottom:${nb+6}px!important;background:transparent!important;padding:0 10px!important;transform:none!important}
+html.pBot.myDr.pHidB #myHero.pin{transform:none!important;padding-top:0!important}
+html.pBot.myDr #myHero .pCard{box-shadow:0 6px 18px -4px rgba(20,50,45,.35),0 0 0 1px rgba(20,50,45,.06)!important}
+html.pBot.myDr #myPinPh,html.pBot.myDr #shell>.stage{display:none!important}
+html.pBot.myDr #shell .work{padding-bottom:${nb+80}px!important}
+html.pBot.myDr #shell #dronePanel>section.panel.card.k112-host.myTop{padding-top:13px!important}
+`;document.head.appendChild(st);
+// 上の欄のぶん：区画の行の top はロゴの帯の下だけ
+if(window.__myPinPlace)__myPinPlace();document.getElementById('shell').dispatchEvent(new Event('scroll'))};
+
+(function(){let n=0;const iv=setInterval(()=>{n++;if(document.querySelector("#myHero .pCard")&&document.querySelector("nav.mode-tabs")){clearInterval(iv);setTimeout(()=>{__pBot();const s=document.getElementById("shell");s.scrollTop=0;s.dispatchEvent(new Event("scroll"))},300)}if(n>200)clearInterval(iv)},200)})();
 </script>
 </body>
 </html>
