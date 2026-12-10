@@ -52208,7 +52208,7 @@ function capItems(){const out=[];const rows=$$('#rows tr');
  return out}
 function capsule(){let T=$('#eCap');if(!T){T=document.createElement('div');T.id='eCap';document.body.append(T)}
  const items=capItems();const keys=items.map(i=>i.k);
- const pc=$('#myHero .pCard'),bt=$('#myHero .eBig');if(pc&&bt){const r=pc.getBoundingClientRect(),b=bt.getBoundingClientRect();T.style.top=(r.top-26)+'px';T.style.right=(innerWidth-b.left+6)+'px'}
+ const pc=$('#myHero .pCard'),bt=$('#myHero .eBig');if(pc&&bt){const r=pc.getBoundingClientRect(),b=bt.getBoundingClientRect();const tp=(r.top-26)+'px',rt=(innerWidth-b.left+6)+'px';if(T.style.top!==tp)T.style.top=tp;if(T.style.right!==rt)T.style.right=rt}
  if(keys.join()===capKeys.join())return;
  const prev=capKeys;capKeys=keys;
  // 消える札
@@ -52217,7 +52217,7 @@ function capsule(){let T=$('#eCap');if(!T){T=document.createElement('div');T.id=
   if(!c){c=document.createElement('button');c.className='zc'+(it.t.length>3?'':' s')+(prev.length?' in':'');c.dataset.k=it.k;c.innerHTML='<b></b><i></i>';c.setAttribute('aria-label',it.t+' を止める');T.append(c);if(prev.length)requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.remove('in')))}
   c.querySelector('b').textContent=it.t;c.onclick=()=>{it.stop();later(()=>{window.__eSync&&window.__eSync();capsule()})}});
  if(items.length){T.classList.remove('bye');T.classList.add('on')}else if(T.classList.contains('on')){T.classList.remove('on');T.classList.add('bye')}}
-setInterval(()=>{capsule();if($('#zF'))bigPlay()},250);
+setInterval(()=>{if(document.hidden)return;capsule();if($('#zF'))bigPlay()},250);
 
 // ---------- 調の板（案Q＋一覧｜五度圏＋取っ手） ----------
 function keySheet(){const s=$$('#eRoot .sheet').find(x=>x.querySelector('.keys'));return s}
