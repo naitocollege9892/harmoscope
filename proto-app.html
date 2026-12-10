@@ -52420,7 +52420,7 @@ function pad(){const a=$('.appbar');if(a){const v=a.offsetHeight+'px';if(H.style
  // 下の余白：区画の終わりが再生の帯の上に来るまで。ただし区画の行が上に貼り付けるだけは送れるようにする
  const sh=$('#shell'),ph=$('#pTabPh');let m=__ePadB();
  // 譜面と鍵盤：下の限りは「ドローン音の位置へ」が再生の帯のすぐ上に来るところまで（12-10 iPhone の指摘）
- if(sh&&on.querySelector('#droneVisualLayout')){const dp=$('#dronePanel');const tr=sh.scrollHeight-sh.scrollTop+sh.getBoundingClientRect().top-dp.getBoundingClientRect().bottom;m=Math.max(0,Math.round(m-tr))}
+ if(sh&&on.querySelector('#droneVisualLayout')){const g=$('.eGoK'),pc=$('#myHero .pCard')||$('#myHero');if(g&&pc&&g.offsetParent){const cur=parseFloat(on.style.getPropertyValue('margin-bottom'))||0;const st=sh.scrollTop,sT=sh.getBoundingClientRect().top;const gb=g.getBoundingClientRect().bottom-sT+st;const mx=gb+sT-(pc.getBoundingClientRect().top-24);m=Math.max(0,Math.round(mx+sh.clientHeight-(sh.scrollHeight-cur)))}else{const dp=$('#dronePanel');const tr=sh.scrollHeight-sh.scrollTop+sh.getBoundingClientRect().top-dp.getBoundingClientRect().bottom;m=Math.max(0,Math.round(m-tr))}}
  else if(sh&&ph){const cur=parseFloat(on.style.getPropertyValue('margin-bottom'))||0;const maxW=sh.scrollHeight-sh.clientHeight-cur;const nat=ph.getBoundingClientRect().top-sh.getBoundingClientRect().top+sh.scrollTop;const ah=($('.appbar')||{}).offsetHeight||40;m=Math.max(m,Math.ceil(nat-ah-maxW)+2)}
  tabSp();
  const v=m+'px';if(on.style.getPropertyValue('margin-bottom')!==v)on.style.setProperty('margin-bottom',v,'important')}
