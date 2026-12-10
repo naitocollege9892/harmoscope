@@ -52432,7 +52432,7 @@ function goKey(){const pv=$('#dronePianoViz');if(!pv||pv.closest('#zF'))return;l
  if(g.previousElementSibling!==pv)pv.after(g)}
 
 // ---------- 拡大表示：ロゴの帯と再生の帯を残す・「横で見る」は中身を90度回す ----------
-function zfClamp(sc){const svg=sc.querySelector('svg');if(!svg)return;const r=svg.getBoundingClientRect(),cr=sc.getBoundingClientRect();const mx=Math.max(0,Math.round(r.right-cr.left+sc.scrollLeft-sc.clientWidth));if(sc.scrollLeft>mx)sc.scrollLeft=mx}
+function zfClamp(sc){if(sc.closest('#zF.land'))return;const svg=sc.querySelector('svg');if(!svg)return;const r=svg.getBoundingClientRect(),cr=sc.getBoundingClientRect();const mx=Math.max(0,Math.round(r.right-cr.left+sc.scrollLeft-sc.clientWidth));if(sc.scrollLeft>mx)sc.scrollLeft=mx}
 function zfPlace(){const F=$('#zF');if(!F)return;$$('.sc',F).forEach(sc=>{if(!sc.__cl){sc.__cl=1;sc.addEventListener('scroll',()=>zfClamp(sc),{passive:true})}});const a=$('.appbar'),pc=$('#myHero .pCard')||$('#myHero');
  const t=a?Math.round(a.getBoundingClientRect().bottom):40,b=pc?Math.round(innerHeight-pc.getBoundingClientRect().top+8):140;
  F.style.setProperty('--zfT',t+'px');F.style.setProperty('--zfB',b+'px');
@@ -52677,7 +52677,7 @@ if(document.readyState==='complete')boot();else addEventListener('load',boot);
 // 下のタブと同じ順番：札が透けた玉に変わる → 速く横へ → 少しゆれてとどまる → しぼんで札に戻る。
 // 玉の絵は前もって作っておき（見えている切り替えだけ、少しずつ）、動きは画面側。本体の切り替えは玉が動き出してから渡す。
 (function(){
-const SEL='#myTabs .mySeg > b, #eRoot .eView > button, #eRoot .kseg > button, .mlx .xSeg > button',BOX='#myTabs .mySeg, #eRoot .eView, #eRoot .kseg, .mlx .xSeg';
+const SEL='#myTabs .mySeg > b, #eRoot .eView > button, #eRoot .kseg > button, .mlx .xSeg > button, #zF .zSeg > button',BOX='#myTabs .mySeg, #eRoot .eView, #eRoot .kseg, .mlx .xSeg, #zF .zSeg';
 // 見た目の強さ（12-10 内藤さん：下のタブ以外はガラスっぽ過ぎる → 控えめ）。glass＝下のタブと同じ強さ／soft＝控えめ／plain＝ガラスなしで札がすべる
 const MODE='soft';
 const K={glass:{M:1.22,ws:1.12,wa:16,hs:1.32,edge:1,ch:.2,hl:1,tintA:.06,wob:1,str:1,sh:null},soft:{M:1.08,ws:1.03,wa:4,hs:1.12,edge:.3,ch:.05,hl:.45,tintA:.03,wob:.35,str:.5,sh:'0 2px 6px rgba(20,60,55,.12), 0 0 0 .5px rgba(20,60,55,.10)'},plain:{M:1,ws:1,wa:0,hs:1,edge:0,ch:0,hl:0,tintA:0,wob:.35,str:.5,sh:null}}[MODE];
@@ -52908,6 +52908,161 @@ new MutationObserver(()=>{const T=$('#zT');if(T)onOpen(T);else if(saved)onClose(
 tidy();
 })();
 
+// ☰で左から出る一覧（試作E、12-10 決定）：今の「共通の設定」の一覧（#v150Sheet・v151Render）を左から出す形にする
+// 決まったこと：押し出す形・見出し「設定と使い方」・✕を残す・行を押した先は一覧の中で横に進む（D1）・幅は画面の80%（最大340px）・字は少し小さく
+// 動きは NewsPicks の録画から測った値：開く 0.5秒 cubic-bezier(.15,1,.45,1)／閉じる 0.3秒 cubic-bezier(.2,.2,.3,.1)・暗さ黒50%
+// 並び：同期のカード → 楽器と音（楽器・音律・A4・音色）→ 一度決めたら触らないもの（テーマ・同期・起動時の設定）→ 使い方ほか → 版
+(function(){
+'use strict';
+if(window.__dw)return;window.__dw=1;
+const H=document.documentElement;
+const OP='.5s cubic-bezier(.15,1,.45,1)',CL='.3s cubic-bezier(.2,.2,.3,.1)';
+const W='min(80vw,340px)';
+const ic={
+ inst:'<path d="M9 3v8.5a2.5 2.5 0 1 1-1.6-2.33V3h1.6zM12 4l4 1.2v2L12 6z"/>',
+ tune:'<path d="M3 15h14M5 15V8M9 15V5M13 15V9M17 15V3"/>',
+ a4:'<path d="M3 10h3l2-5 4 10 2-5h3"/>',
+ tim:'<path d="M3 8v4h3l4 3V5L6 8H3zM13.5 7.5a3.5 3.5 0 0 1 0 5M15.5 5a7 7 0 0 1 0 10"/>',
+ theme:'<circle cx="10" cy="10" r="6.5"/><path d="M10 3.5v13"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/>',
+ sync:'<path d="M4.5 8a6 6 0 0 1 10.5-2.5M15.5 12A6 6 0 0 1 5 14.5"/><path d="M15 2.5v3h-3M5 17.5v-3h3"/>',
+ boot:'<rect x="3.5" y="4" width="13" height="12" rx="2"/><path d="M3.5 8h13M7 11.5l2 1.5-2 1.5"/>',
+ read:'<circle cx="10" cy="10" r="7"/><path d="M8 8a2 2 0 1 1 2.7 1.9c-.5.2-.7.6-.7 1.1V12M10 14.5v.1"/>',
+ tags:'<path d="M3.5 4h7l6 6-6.5 6.5-6.5-6.5z"/><circle cx="7" cy="7.5" r="1"/>',
+ ref:'<path d="M5 3.5h8.5a1.5 1.5 0 0 1 1.5 1.5v11.5H6.5A1.5 1.5 0 0 1 5 15z M5 15a1.5 1.5 0 0 1 1.5-1.5H15"/>',
+ scale:'<path d="M3.5 13.5c2-6 4-6 6.5 0s4.5 6 6.5 0"/><path d="M3.5 6.5h13"/>'
+};
+const svg=k=>'<svg class="dwI" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ic[k]+'</svg>';
+const X='<svg width="18" height="18" viewBox="0 0 18 18" stroke="#26413c" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M4 4l10 10M14 4L4 14"/></svg>';
+const css=`
+html.dwPh #v150Sheet{left:0!important;right:auto!important;top:0!important;bottom:0!important;width:${W}!important;height:100vh!important;height:100dvh!important;max-height:none!important;border-radius:0!important;box-shadow:none!important;
+  border-right:1px solid #c3d3cf;background:#f4f8f7!important;transform:translateX(-100%);transition:transform ${CL};z-index:2147483001!important;overflow:hidden;padding-top:env(safe-area-inset-top)}
+html.dwPh.dwOpen #v150Sheet{transform:none;transition:transform ${OP}}
+html.dwPh #v150Dim{background:rgba(0,0,0,.5)!important;opacity:0;transition:opacity ${CL};z-index:2147483000!important}
+html.dwPh.dwOpen #v150Dim{opacity:1;transition:opacity ${OP}}
+html.dwPh body{transition:transform ${CL}}
+html.dwPh.dwOpen body{transform:translateX(${W});transition:transform ${OP}}
+html.dwPh #v150Sheet .grab{display:none}
+html.dwPh #v150Sheet .top{position:relative;background:#f4f8f7;border-bottom:1px solid #dbe5e2;min-height:46px;display:flex;align-items:center}
+html.dwPh #v150Sheet .hd{flex:1;padding:0 2px 0 12px;height:46px}
+html.dwPh #v150Sheet .hd b{font-size:15px;letter-spacing:.02em}
+html.dwPh #v150Sheet .x,html.dwPh #v150Sheet .dwX{all:unset;margin-left:auto;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;flex:none}
+html.dwPh #v150Sheet .top .back{flex:1}
+html.dwPh #v150Sheet{display:flex;flex-direction:column}
+html.dwPh #v150Sheet[hidden]{display:none}
+html.dwPh #v150Sheet .scr{background:#f4f8f7;min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+html.dwPh #v150Sheet .band{background:none;color:#4f6c66;font-size:11.5px;font-weight:700;letter-spacing:.04em;padding:14px 12px 5px;margin-top:0;border-bottom:1px solid #c9d8d4}
+html.dwPh #v150Sheet .dwMain .rw{min-height:44px;gap:9px;padding:0 4px 0 12px;font-size:14px;border-bottom:1px solid #dfe8e5}
+html.dwPh #v150Sheet .dwMain .rw:has(+ .band),html.dwPh #v150Sheet .dwMain .rw:has(+ .ver){border-bottom:1px solid #c9d8d4}
+html.dwPh #v150Sheet .dwMain .rw .v{font-size:13px}
+html.dwPh #v150Sheet .dwMain .rw .ch{font-size:16px;width:14px;text-align:center}
+html.dwPh #v150Sheet .dwI{flex:none;width:18px;height:18px;color:#3d6a62}
+html.dwPh #v150Sheet .dwMain .a4{gap:3px}
+html.dwPh #v150Sheet .dwMain .a4 .pm{width:30px;height:30px;font-size:15px}
+html.dwPh #v150Sheet .dwMain .a4 .num{min-width:44px;font-size:14px}
+html.dwPh #v150Sheet .dwSync{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;margin:10px 10px 2px;width:calc(100% - 20px);border:1px solid #c3d3cf;border-radius:12px;background:#fff;padding:8px 4px 8px 10px;min-height:50px;cursor:pointer}
+html.dwPh #v150Sheet .dwSync i{flex:none;width:10px;height:10px;border-radius:5px;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 20%,transparent)}
+html.dwPh #v150Sheet .dwSync .t{min-width:0;flex:1}
+html.dwPh #v150Sheet .dwSync .t b{display:block;font-size:13.5px}
+html.dwPh #v150Sheet .dwSync .t span{display:block;font-size:11px;color:#5d6f6b;margin-top:2px;line-height:1.35}
+html.dwPh #v150Sheet .dwSync .ch{flex:none;color:#8a9794;font-size:16px;width:14px;text-align:center}
+html.dwPh #v150Sheet .dwSync:active{background:#f1f6f5}
+html.dwPh #v150Sheet .ver{padding:14px 12px 0;font-size:11.5px;flex-wrap:wrap;gap:2px 8px}
+html.dwPh #v150Sheet .ver span,html.dwPh #v150Sheet .ver b{white-space:nowrap}
+@media (max-width:359px){html.dwPh #v150Sheet .dwMain .rw{gap:7px;font-size:13.5px;padding-left:10px}html.dwPh #v150Sheet .dwMain .rw .v{font-size:12.5px}
+  html.dwPh #v150Sheet .dwMain .a4 .pm{width:28px}html.dwPh #v150Sheet .dwMain .a4 .num{min-width:40px}html.dwPh #v150Sheet .dwMain .rw .lb{letter-spacing:-.02em}}
+@media (prefers-reduced-motion:reduce){html.dwPh #v150Sheet,html.dwPh #v150Dim,html.dwPh body{transition:none!important}}
+`;
+const st=document.createElement('style');st.id='dwCss';st.textContent=css;document.head.appendChild(st);
+const phone=()=>H.classList.contains('hs-dev-phone');
+function tgl(){H.classList.toggle('dwPh',phone())}
+tgl();new MutationObserver(tgl).observe(H,{attributes:true,attributeFilter:['class']});
+
+// 開け閉めの動き：#v150Sheet の hidden を見て、閉じるときは動きが終わってから隠す
+let sh=null,dim=null,quiet=false,tm=0,lastSig='',moH=null;
+function setHidden(v){sh.hidden=v;dim.hidden=v;if(moH)moH.takeRecords()}
+function onHidden(){
+  if(quiet||!phone())return;
+  clearTimeout(tm);
+  if(!sh.hidden){ // 開く
+    if(!H.classList.contains('dwOpen')){void sh.offsetWidth;requestAnimationFrame(()=>H.classList.add('dwOpen'))}
+  }else{ // 閉じる：いったん見せたまま動かし、終わったら隠す
+    if(!H.classList.contains('dwOpen'))return;
+    setHidden(false);H.classList.remove('dwOpen');
+    tm=setTimeout(()=>{if(!H.classList.contains('dwOpen'))setHidden(true)},320);
+  }
+}
+// 一覧の中身：本体の v151Render のあとに並べ替える
+function sigOf(){const hd=sh.querySelector('.top .hd');if(hd)return 'main';const b=sh.querySelector('.top .back');return 'sub:'+(b?b.dataset.go+'|'+(sh.querySelector('.band.first')||{}).textContent:'')}
+function syncCard(){
+  const r=sh.querySelector('.scr [data-a="sync"]');if(!r)return null;
+  const v=r.querySelector('.v'),off=v&&v.classList.contains('off'),t=v?v.textContent.trim():'しない';
+  const k=off?'off':(v.querySelector('.sd')||{className:''}).className.replace('sd','').trim()||'ok';
+  const col={ok:'#2f9a62',busy:'#c9a227',warn:'#c8553d',off:'#9aa7a4'}[k]||'#2f9a62';
+  const b=document.createElement('button');b.type='button';b.className='dwSync';b.dataset.a='sync';b.style.setProperty('--c',col);
+  b.innerHTML='<i></i><span class="t"><b></b><span></span></span><span class="ch">›</span>';
+  b.querySelector('b').textContent=off?'同期していません':t;
+  b.querySelector('.t span').textContent=off?'ほかの端末と同期は「しない」':'Googleドライブ・押すと状態とくわしく';
+  return b;
+}
+function rowBtn(id,label){const b=document.createElement('button');b.type='button';b.className='rw';b.dataset.dw=id;b.innerHTML=svg(id)+'<span class="lb"></span><span class="v"></span><span class="ch">›</span>';b.querySelector('.lb').textContent=label;return b}
+function decorate(){
+  if(!sh||!phone())return;
+  const sig=sigOf(),top=sh.querySelector('.top'),scr=sh.querySelector('.scr');if(!top||!scr)return;
+  if(sig==='main'&&!scr.classList.contains('dwMain')){
+    sh.setAttribute('aria-label','設定と使い方');
+    const hb=top.querySelector('.hd b');if(hb)hb.textContent='設定と使い方';
+    const x=top.querySelector('.x');if(x)x.innerHTML=X;
+    scr.classList.add('dwMain');
+    const bands=scr.querySelectorAll('.band');
+    if(bands[0])bands[0].textContent='楽器と音';
+    const tim=scr.querySelector('[data-go="tim"]'),a4=scr.querySelector('.rw.nb');
+    if(tim&&a4)a4.after(tim);
+    // 行に線の絵
+    [['inst','[data-go="inst"]'],['tune','[data-go="tune"]'],['a4','.rw.nb'],['tim','[data-go="tim"]'],['theme','[data-go="theme"]'],['sync','.rw[data-a="sync"]'],['boot','[data-go="boot"]']].forEach(([k,s])=>{const r=scr.querySelector(s);if(r&&!r.querySelector('.dwI'))r.insertAdjacentHTML('afterbegin',svg(k))});
+    const sc=syncCard();if(sc)scr.prepend(sc);
+    const ver=scr.querySelector('.ver');
+    const bd=document.createElement('div');bd.className='band';bd.textContent='使い方ほか';
+    const rows=[bd,rowBtn('read','使い方'),rowBtn('tags','名札（押すと何が起きるか）'),rowBtn('ref','参考文献'),rowBtn('scale','おまけ：音階の聴き比べ')];
+    if(ver)rows.forEach(r=>ver.before(r));else rows.forEach(r=>scr.append(r));
+  }
+  if(sig!=='main'){
+    const bk=top.querySelector('.back');if(bk&&/共通の設定/.test(bk.textContent))bk.textContent='‹ 設定と使い方';
+    if(!top.querySelector('.dwX')){const x=document.createElement('button');x.type='button';x.className='dwX';x.dataset.a='close';x.setAttribute('aria-label','閉じる');x.innerHTML=X;top.append(x)}
+  }
+  // 一覧の中で横に進む（D1）：ページが変わったら右から入る／戻るときは左から
+  if(lastSig&&sig!==lastSig&&!sh.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const fwd=lastSig==='main'||(sig.startsWith('sub:bootSec')||sig.startsWith('sub:bootAll'));
+    const from=fwd?'translateX(100%)':'translateX(-30%)';
+    [top,scr].forEach(e=>e.animate([{transform:from,opacity:fwd?1:.6},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'}));
+  }
+  lastSig=sig;
+}
+// 使い方ほかの行
+function runItem(id){
+  const K=window.__k64;if(!K)return;const it=K.ITEMS.find(i=>i.id===id);
+  if(id==='ref'){const r=K.ITEMS.find(i=>i.id==='read');if(r){r.run();setTimeout(()=>{try{K.show('help-ch-ref',true)}catch(e){}},60)}return}
+  if(it)it.run();
+}
+function hook(){
+  sh=document.getElementById('v150Sheet');dim=document.getElementById('v150Dim');if(!sh||!dim||sh.__dw)return;
+  sh.__dw=1;
+  // body を押し出すので、一覧と暗い所は body の外（html の直下）に置く
+  const ff=getComputedStyle(document.body).fontFamily;H.append(dim,sh);sh.style.fontFamily=ff;
+  moH=new MutationObserver(onHidden);moH.observe(sh,{attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(()=>decorate()).observe(sh,{childList:true});
+  sh.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dw]');if(!b)return;e.stopPropagation();
+    const id=b.dataset.dw;const x=sh.querySelector('[data-a="close"]');if(x)x.click();setTimeout(()=>runItem(id),phone()?320:0)},true);
+  decorate();if(!sh.hidden)onHidden();
+}
+new MutationObserver(()=>{if(!document.getElementById('v150Sheet')||!document.getElementById('v150Sheet').__dw)hook()}).observe(document.body,{childList:true});
+hook();
+// 左へ払って閉じる（一覧の上で、横に40px以上・縦より横が大きいとき）
+let t0=null;
+addEventListener('touchstart',e=>{if(!sh||sh.hidden||!sh.contains(e.target))return;const t=e.touches[0];t0={x:t.clientX,y:t.clientY}},{passive:true,capture:true});
+addEventListener('touchend',e=>{if(!t0)return;const t=e.changedTouches[0],dx=t.clientX-t0.x,dy=t.clientY-t0.y;t0=null;
+  if(dx<-40&&Math.abs(dx)>Math.abs(dy)*1.5){const x=sh.querySelector('[data-a="close"]');if(x)x.click()}},{passive:true,capture:true});
+})();
+
 // 上のロゴの帯の左右のボタン：案A（丸なし、押している間だけ丸い影）2026-12-10 内藤さん決定（見本75・76）
 // mkL.py では relx.js の後に足す。#undoBtn/#redoBtn の大きさは html.hs-dev-phone #undoBtn（id）で決まっているので :is(#undoBtn,#redoBtn) で上書きする。
 (function(){
@@ -52927,6 +53082,151 @@ const st=document.createElement('style');st.id='eTopBtnA';st.textContent=css;doc
 // iOS Safari は touchstart の受け手がないと :active が付かない
 document.addEventListener('touchstart',function(){},{passive:true});
 })();
+
+// ---------- 譜面と鍵盤の拡大：「横で見る」を画面ごと横にする（12-10 内藤さんの指摘11の直し・見本） ----------
+// いままで：拡大の中身（.body）だけを90度回し、上の帯・見出し・再生の帯・下のタブは縦のまま残っていた。
+// 直し：拡大の画面（#zF）ごと回し、横の大きさに合わせて 譜面（上）と鍵盤（下）を1画面に収める。
+//   - 上の帯・下のタブ・アプリの再生の帯は隠れる（拡大が画面いっぱいを覆う）。再生は見出しの行の小さな札で。
+//   - 譜面は上下の空きを切って、横の高さいっぱいに描く。鍵盤は左右に送る。
+//   - 回した枠の中ではブラウザの送りに頼らず、指の動きを回した向きに直して自前で送る。
+//   - 回す向きは端末の向きに合わせる（端末を右へ回していたら逆向き）。縦持ちのときは「左へ回して見る」向き。
+(function(){'use strict';
+const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const st=document.createElement('style');st.textContent=`
+#zF.land{top:0!important;left:0!important;right:auto!important;bottom:auto!important;width:var(--zlW)!important;height:var(--zlH)!important;transform-origin:0 0;border-radius:0!important;box-shadow:none!important;z-index:2147483000!important}
+#zF.land.r90{transform:translateX(var(--zlH)) rotate(90deg)}
+#zF.land.rm90{transform:translateY(var(--zlW)) rotate(-90deg)}
+#zF.land .bar{height:var(--zlBar,40px)!important;gap:6px!important;padding:0 calc(8px + env(safe-area-inset-right)) 0 calc(2px + env(safe-area-inset-left))!important}
+#zF.land .bar b{flex:1;font-size:15px!important}
+#zF.land .body{position:static!important;transform:none!important;width:auto!important;height:auto!important;flex:1!important;overflow:hidden!important;padding:6px calc(8px + env(safe-area-inset-right)) 2px calc(8px + env(safe-area-inset-left))!important;gap:6px!important}
+#zF.land .pn .h{display:none!important}
+#zF.land .pn:first-child .tip{display:none!important}
+#zF.land .pn{flex:none!important}
+#zF.land .pn:last-child{display:flex!important;flex-wrap:wrap;align-items:center;overflow:visible!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
+#zF.land .pn:last-child .sc{flex:0 0 100%;background:#fff;border-radius:10px;box-shadow:0 0 0 1px #c3d3cf}
+#zF.land .pn:last-child .go.eGo2{margin:5px 10px 0 0!important}
+#zF.land .pn:last-child .tip{padding:5px 0 0!important;font-size:10.5px!important}
+#zF.land .sc{touch-action:none!important;overflow:hidden!important}
+#zF.land .sc>div{overflow:hidden}
+#zF.land .play{display:flex!important;position:absolute;top:4px;right:calc(104px + env(safe-area-inset-right));height:32px;margin:0!important;padding:0 12px 0 2px!important;gap:7px!important;border-radius:16px!important;box-shadow:none!important;border:1px solid #c3d3cf;background:#fff}
+#zF.land .play .side{display:none}
+#zF.land .play i{order:-1;width:28px!important;height:28px!important;border-radius:14px!important}
+#zF.land .play i:after{border-left-width:10px!important;border-top-width:6px!important;border-bottom-width:6px!important;margin-left:3px!important}
+#zF.land .play i.live:after{width:10px!important;height:10px!important;margin:0!important}
+#zF.land .play b{font-size:15px!important}#zF.land .play small{font-size:11px!important;flex:none!important}
+html.eZL #eCap{display:none!important}
+#zF.land[data-zh] .play{display:none!important}
+#zF.land[data-zh] #myHero{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;transform:none!important;flex:none!important;width:auto!important;margin:4px calc(10px + env(safe-area-inset-right)) 10px calc(10px + env(safe-area-inset-left))!important;padding:0!important;z-index:1}
+#zF.land[data-zh] #myHero .pCard{margin:0!important;transform:none!important}
+/* 横：音律と調の行を1行目（A4 442.00 Hz 停止中）の右の空きへ */
+#zF.land[data-zone]:not([data-zone='3']) #myHero .tx{display:flex!important;align-items:baseline;gap:14px;min-width:0;height:auto!important}
+#zF.land[data-zone]:not([data-zone='3']) #myHero .tx .t{flex:none;white-space:nowrap}
+#zF.land[data-zone]:not([data-zone='3']) #myHero .tx .s{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px!important}
+/* さらに帯を低く（丸40px・左の緑46px） */
+#zF.land[data-zone='2'] #myHero .pCard{height:46px!important;min-height:0!important}
+#zF.land[data-zone='2'] #myHero .eSide{height:44px!important}
+#zF.land[data-zone='2'] #myHero .eBig{width:40px!important;height:40px!important}
+/* zRight：帯を右へ寄せて短くし、鍵盤のときは空いた左に「ドローン音の位置へ」を置く */
+#zF.land[data-zr] #myHero{width:max-content!important;max-width:calc(100% - 160px - env(safe-area-inset-left))!important;margin-left:auto!important}
+#zF.land[data-zr] #myHero .tx{flex:0 1 auto!important}
+#zF.land[data-zr] .pn:last-child{position:static!important}
+#zF.land[data-zr] .pn:last-child .tip{display:none!important}
+#zF.land[data-zr] .pn:last-child .go.eGo2{position:absolute!important;left:calc(10px + env(safe-area-inset-left))!important;bottom:19px!important;top:auto!important;margin:0!important;height:30px!important;padding:0 12px!important;font-size:12px!important}
+/* zTwo（one='3'）：2行のまま字を小さく、帯を低く（右へ寄せる形と組む） */
+#zF.land[data-zone='3'] #myHero .pCard{height:46px!important;min-height:0!important}
+#zF.land[data-zone='3'] #myHero .eSide{height:44px!important}
+#zF.land[data-zone='3'] #myHero .eBig{width:38px!important;height:38px!important}
+#zF.land[data-zone='3'] #myHero .tx{display:block!important;padding:0 12px!important;height:auto!important}
+#zF.land[data-zone='3'] #myHero .tx .t{display:flex!important;align-items:baseline;gap:0;font-size:16px!important;line-height:1.1!important;white-space:nowrap}
+#zF.land[data-zone='3'] #myHero .tx .t small{font-size:11.5px!important}
+#zF.land[data-zone='3'] #myHero .tx .t em{font-size:9.5px!important;align-self:center;display:inline-flex!important;align-items:center;justify-content:center;height:15px!important;line-height:1!important;padding:1.5px 7px 0!important;box-sizing:border-box}
+#zF.land[data-zone='3'] #myHero .tx .s{display:block!important;font-size:10px!important;line-height:1.2!important;margin-top:3px;white-space:nowrap}
+/* zCenter：帯の字を左の緑と▶の間の真ん中に。右の小さい字は「A4」の字の下の線（ベースライン）にそろえる */
+#zF.land[data-zone]:not([data-zone='3']) #myHero .tx{flex:1!important;justify-content:center;padding-left:12px!important;padding-right:12px!important}
+#zF.land[data-zone]:not([data-zone='3']) #myHero .tx .t{display:flex!important;align-items:baseline;line-height:1!important;gap:0}
+#zF.land[data-zone]:not([data-zone='3']) #myHero .tx .t>*{line-height:1!important}
+#zF.land[data-zone]:not([data-zone='3']) #myHero .tx .t em{align-self:center}
+#zF.land[data-zone]:not([data-zone='3']) #myHero .tx .s{flex:0 1 auto!important;line-height:1!important}
+#zF .zSeg{display:none}
+#zF.land[data-zs=t][data-zv=s] .pn:last-child,#zF.land[data-zs=t][data-zv=k] .pn:first-child{display:none!important}
+#zF.land[data-zs=t] .zSeg{display:flex;height:30px;border-radius:15px;background:#e3ecea;padding:2px;gap:2px;margin-right:auto}
+#zF.land[data-zs=t] .bar b{flex:none!important;margin-right:10px}
+#zF.land .zSeg button{border:0;border-radius:13px;background:transparent;font:700 12.5px/1 inherit;font-family:inherit;color:#3d5a55;padding:0 16px;height:26px}
+#zF.land[data-zv=s] .zSeg [data-v=s],#zF.land[data-zv=k] .zSeg [data-v=k]{background:#fff;color:#155e56;box-shadow:0 1px 3px rgba(20,50,45,.18)}
+#zF.land[data-zs='1'] .body{display:block!important}#zF.land[data-zs='1'] .pn{margin-bottom:6px}
+#zF.land[data-zgo] .pn:last-child .tip{display:none!important}
+#zF.land[data-zgo=bar] .pn:last-child .go.eGo2{position:absolute!important;top:calc((var(--zlBar,40px) - 28px)/2)!important;right:calc(104px + env(safe-area-inset-right))!important;margin:0!important}
+#zF.land[data-zgo=bar] .play{right:calc(240px + env(safe-area-inset-right))!important}
+#zF.land[data-zgo=bar] .pn:last-child{position:static!important}
+#zF.land[data-zgo=over] .pn:last-child{position:relative!important}
+#zF.land[data-zgo=over] .pn:last-child .go.eGo2{position:absolute!important;left:6px;bottom:5px;margin:0!important;z-index:3;box-shadow:0 1px 4px rgba(20,50,45,.18)!important}
+/* 押せる範囲を広げる仕掛け（k227）は画面の座標で測るので、回した枠の中では広がりすぎて鍵盤を覆う。回した枠の中では使わない */
+#zF.land .k227-ha::after,#zF.land .k227-hb::before{display:none!important}
+/* 拡大（縦・横とも）：「ドローン音の位置へ」の押せる範囲が鍵盤の上まで広がっていた（札が position:static になり、広げる仕掛けが区画全体を覆った。鍵を押すと位置へが動く）。札を relative に戻す */
+#zF .pn .go.eGo2{position:relative!important}
+`;document.head.appendChild(st);
+
+let saved=null;
+const deg=()=>(typeof window.orientation==='number'&&window.orientation===-90)?-90:90;
+function fit(F){
+ const W=innerWidth,Hh=innerHeight;F.style.setProperty('--zlW',Hh+'px');F.style.setProperty('--zlH',W+'px');
+ const d=deg();F.classList.toggle('r90',d===90);F.classList.toggle('rm90',d===-90);
+ const pn=$$('.pn',F);if(pn.length<2)return;
+ const o=window.__zl||{mode:'t',bar:40,hero:1,one:'3',right:1};const bar=o.bar||40,padT=6,padB=o.go?4:2,gap=6,row=o.go?0:33;
+ const hb=F.dataset.zh?(($('#myHero',F)||{}).offsetHeight||60)+14:0;
+ const avail=W-bar-padT-padB-gap-row-hb;
+ const hS=Math.round(avail*(o.sh||0.6)),hK=avail-hS;F.dataset.zgo=o.go||'';F.style.setProperty('--zlBar',bar+'px')
+ const putS=(p,k,crop)=>{const svg=p.querySelector('svg');if(!svg)return;const vb=svg.viewBox.baseVal;let y0=vb.y,hh=vb.height;if(crop){try{const bb=svg.getBBox();y0=Math.max(vb.y,bb.y-4);hh=Math.min(vb.y+vb.height,bb.y+bb.height+6)-y0}catch(e){}}put(p,Math.round(hh*k),crop)};
+function segT(F){if(F.querySelector('.zSeg'))return;const g=document.createElement('div');g.className='zSeg';g.innerHTML='<button data-v="s">譜面</button><button data-v="k">鍵盤</button>';F.querySelector('.bar b').after(g);
+ g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();F.dataset.zv=b.dataset.v;fit(F);if(b.dataset.v==='k')setTimeout(()=>goLand(F),30)})}
+ // 譜面：上下の空きを切る
+ const put=(p,h,crop)=>{const sc=$('.sc',p),In=sc&&sc.firstElementChild,src=In&&In.firstElementChild,svg=src&&src.querySelector('svg');if(!svg)return;
+  const vb=svg.viewBox&&svg.viewBox.baseVal;if(!vb||!vb.height)return;
+  let y0=vb.y,hh=vb.height;if(crop){try{const bb=svg.getBBox();y0=Math.max(vb.y,bb.y-4);hh=Math.min(vb.y+vb.height,bb.y+bb.height+6)-y0}catch(e){}}
+  const k=h/hh,w=Math.round(vb.width*k),H2=Math.round(vb.height*k);
+  if(!saved.has(svg))saved.set(svg,svg.getAttribute('style'));if(!saved.has(src))saved.set(src,src.getAttribute('style'));if(!saved.has(In))saved.set(In,In.getAttribute('style'));if(!saved.has(sc))saved.set(sc,sc.getAttribute('style'));
+  svg.style.width=w+'px';svg.style.height=H2+'px';
+  src.style.setProperty('width',w+'px','important');src.style.setProperty('min-height','0','important');src.style.setProperty('height',H2+'px','important');src.style.setProperty('align-items','flex-start','important');src.style.setProperty('justify-content','flex-start','important');src.style.setProperty('margin-top',(-Math.round((y0-vb.y)*k))+'px','important');
+  In.style.width=w+'px';In.style.height=h+'px';sc.style.height=h+'px'};
+ if(o.mode==='t'){F.dataset.zs='t';segT(F);const v=F.dataset.zv||'s';F.dataset.zv=v;const hh=W-bar-padT-8-hb;pn[0].style.display=v==='s'?'':'none';pn[1].style.display=v==='k'?'':'none';if(v==='s')put(pn[0],hh-4,true);else put(pn[1],hh-(F.dataset.zone&&F.dataset.zr?0:33),false)}else if(o.mode==='s'){F.dataset.zs='1';putS(pn[0],o.ss||1.02,true);putS(pn[1],o.ks||1.15,false)}else{F.dataset.zs='';put(pn[0],hS,true);put(pn[1],hK,false)}
+ $$('.sc',F).forEach(sc=>{const mx=Math.max(0,sc.scrollWidth-sc.clientWidth);if(sc.scrollLeft>mx)sc.scrollLeft=mx})}
+function heroIn(F){const o=window.__zl||{mode:'t',bar:40,hero:1,one:'3',right:1};if(!o.hero)return;F.dataset.zone=o.one||'';if(o.right)F.dataset.zr='1';else delete F.dataset.zr;const h=$('#myHero');if(!h||h.parentElement===F)return;F.__heroHome=[h.parentElement,h.nextSibling];F.append(h);F.dataset.zh='1'}
+function heroOut(F){const h=$('#myHero');const r=F.__heroHome;if(h&&r&&h.parentElement===F){r[0].insertBefore(h,r[1]);}F.__heroHome=null;delete F.dataset.zh}
+function on(F){saved=new Map();heroIn(F);F.classList.add('land');document.documentElement.classList.add('eZL');fit(F);
+ setTimeout(()=>goLand(F),60)}
+function off(F){heroOut(F);F.classList.remove('land','r90','rm90');$$('.pn',F).forEach(p=>p.style.display='');document.documentElement.classList.remove('eZL');
+ if(saved)for(const [el,s] of saved){if(s==null)el.removeAttribute('style');else el.setAttribute('style',s)}saved=null}
+// 「横で見る」「縦に戻す」：前の「中身だけ回す」より先に受ける
+addEventListener('click',e=>{const t=e.target;const fs=t.closest&&t.closest('#zF .bar .fs');if(!fs)return;e.stopImmediatePropagation();e.preventDefault();
+ const F=$('#zF');F.classList.remove('rot');const go=!F.classList.contains('land');if(go)on(F);else off(F);
+ fs.lastChild.textContent=go?'縦に戻す':'横で見る'},true);
+// 「ドローン音の位置へ」：回した枠の中は画面の座標が使えないので、絵の中の座標で真ん中に送る
+function goLand(F){const sc=$$('.sc',F)[1];const svg=sc&&sc.querySelector('svg');const pc=$('#myHero .pCard');const m=(((pc||{}).innerText||'').match(/([A-G])[♯♭]?(\d)/));if(!svg||!m)return;
+ const vb=svg.viewBox.baseVal;const k=parseFloat(svg.style.width)/vb.width;const cs=$$('text',svg).filter(t=>/^C\d$/.test(t.textContent.trim()));if(cs.length<2)return;
+ const bx=t=>{const b=t.getBBox();return b.x+b.width/2};const wk=(bx(cs[1])-bx(cs[0]))/7;const c=cs.find(t=>t.textContent.trim()==='C'+m[2])||cs[0];
+ const x=(bx(c)-vb.x+'CDEFGAB'.indexOf(m[1])*wk)*k;sc.scrollLeft=Math.max(0,Math.round(x-sc.clientWidth/2))}
+addEventListener('click',e=>{const t=e.target;const g=t.closest&&t.closest('#zF.land .go');if(!g)return;e.stopImmediatePropagation();e.preventDefault();goLand(g.closest('#zF'))},true);
+// 閉じるときは元に戻す
+addEventListener('click',e=>{const t=e.target;if(t.closest&&t.closest('#zF .bar .x')){const F=$('#zF');if(F&&F.classList.contains('land'))off(F)}},true);
+addEventListener('resize',()=>{const F=$('#zF.land');if(F)fit(F)});
+// 本体が譜面・鍵盤を描き直すと大きさの指定が消えるので、描き直したら合わせ直す
+let mo=0;new MutationObserver(()=>{const F=$('#zF.land');if(!F||mo)return;mo=requestAnimationFrame(()=>{mo=0;const bad=$$('.sc svg',F).some(v=>!v.style.width);if(bad){const l=$$('.sc',F).map(x=>x.scrollLeft),t=$('.body',F).scrollTop;fit(F);$$('.sc',F).forEach((x,i)=>x.scrollLeft=l[i]);$('.body',F).scrollTop=t}})}).observe(document.body,{childList:true,subtree:true});
+addEventListener('orientationchange',()=>setTimeout(()=>{const F=$('#zF.land');if(F)fit(F)},80));
+// 回した枠の中の送り：指の動きを回した向きに直す（鍵盤・譜面とも左右に送るだけ）
+let s=null,raf=0;
+addEventListener('touchstart',e=>{const B=e.target.closest&&e.target.closest('#zF.land .body');if(!B||e.touches.length!==1){s=null;return}cancelAnimationFrame(raf);const t=e.touches[0];s={B,sc:e.target.closest('.sc'),x:t.clientX,y:t.clientY,lx:t.clientX,ly:t.clientY,t:performance.now(),v:0,ax:null}},{passive:true,capture:true});
+addEventListener('touchmove',e=>{if(!s)return;const t=e.touches[0];
+ if(!s.ax){if(Math.hypot(t.clientX-s.x,t.clientY-s.y)<6)return;s.ax=Math.abs(t.clientY-s.y)>=Math.abs(t.clientX-s.x)?'x':'y';if(s.ax==='x'&&!s.sc)s.ax='y'}
+ e.preventDefault();const d=deg();const now=performance.now(),dt=Math.max(1,now-s.t);let dl;
+ if(s.ax==='x'){dl=d===90?(t.clientY-s.ly):-(t.clientY-s.ly);s.sc.scrollLeft-=dl}else{dl=d===90?-(t.clientX-s.lx):(t.clientX-s.lx);s.B.scrollTop-=dl}
+ s.v=.8*(-dl/dt)+.2*s.v;s.lx=t.clientX;s.ly=t.clientY;s.t=now},{passive:false,capture:true});
+addEventListener('touchend',()=>{if(!s)return;const k=s;s=null;if(!k.ax)return;let v=k.v;if(performance.now()-k.t>80)v=0;let last=performance.now();const el=k.ax==='x'?k.sc:k.B,pr=k.ax==='x'?'scrollLeft':'scrollTop';
+ const step=now=>{const dt=now-last;last=now;if(Math.abs(v)<.02)return;el[pr]+=v*dt;v*=Math.pow(.95,dt/16);raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)},{passive:true,capture:true});
+})();
+
+// 拡大の横で見る「譜面｜鍵盤」にもガラス玉（seg7 は .on で今の所を見るので、#zF の data-zv に合わせて .on を付ける）12-10
+(function(){const sync=()=>{const F=document.getElementById('zF');if(!F)return;F.querySelectorAll('.zSeg > button').forEach(b=>b.classList.toggle('on',b.dataset.v===(F.dataset.zv||'s')))};
+new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-zv']});})();
 
 </script>
 <style>/* ドローンへ戻る途中：組み替え前の形と下のぼかしを出さない（ガラス玉のスレッド 12-10） */html.hs-dev-phone:not(.eOn) #eFade{display:none!important}html.hs-dev-phone.v2:not(.eOn) #dronePanel{visibility:hidden!important}</style>
