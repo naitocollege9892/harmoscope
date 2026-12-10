@@ -52499,7 +52499,9 @@ addEventListener('orientationchange',()=>setTimeout(lock,50));addEventListener('
 // ---------- 見張り ----------
 function whyCut(){const y=$('.eOpen .yV .yS');if(!y||y.dataset.cut===y.textContent)return;const t=y.textContent.trim();const i=t.indexOf('。');if(i>0&&i<t.length-1){y.textContent=t.slice(0,i+1)}y.dataset.cut=y.textContent}
 function w3(){const b=$('.eOpen');if(b&&!b.classList.contains('w3'))b.classList.add('w3')}
-function tick(){w3();whyCut();fade();staffGuard();hint();pad();goKey();relFs();zfPlace()}
+// 五度圏：幅320（340px以下）は日本語名を消す（12-10 2:37 決定、案Q）
+function fifJa(){const nar=innerWidth<=340;$$('#eRoot .eFif svg text').forEach(t=>{if(!/[長短]調$/.test(t.textContent.trim()))return;const x=+t.getAttribute('x'),y=+t.getAttribute('y');if(Math.hypot(x,y)<60)return;const v=nar?'none':'';if(t.style.display!==v)t.style.display=v})}
+function tick(){w3();fifJa();whyCut();fade();staffGuard();hint();pad();goKey();relFs();zfPlace()}
 window.__ePadB=()=>{const pc=$('#myHero .pCard')||$('#myHero');return pc?Math.round(innerHeight-pc.getBoundingClientRect().top+12):160};
 setInterval(()=>{if(!document.hidden)tick()},400);tick();
 })();
