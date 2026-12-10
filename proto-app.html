@@ -52419,10 +52419,11 @@ function pad(){const a=$('.appbar');if(a){const v=a.offsetHeight+'px';if(H.style
  const on=$('#dronePanel>section.panel.card.myon');if(!on||!window.__ePadB)return;
  // 下の余白：区画の終わりが再生の帯の上に来るまで。ただし区画の行が上に貼り付けるだけは送れるようにする
  const sh=$('#shell'),ph=$('#pTabPh');let m=__ePadB();
- // 譜面と鍵盤：下の限りは「ドローン音の位置へ」が再生の帯のすぐ上に来るところまで（12-10 iPhone の指摘）
- if(sh&&on.querySelector('#droneVisualLayout')){const g=$('.eGoK'),pc=$('#myHero .pCard')||$('#myHero');if(g&&pc&&g.offsetParent){const cur=parseFloat(on.style.getPropertyValue('margin-bottom'))||0;const st=sh.scrollTop,sT=sh.getBoundingClientRect().top;const gb=g.getBoundingClientRect().bottom-sT+st;const mx=gb+sT-(pc.getBoundingClientRect().top-24);m=Math.max(0,Math.round(mx+sh.clientHeight-(sh.scrollHeight-cur)))}else{const dp=$('#dronePanel');const tr=sh.scrollHeight-sh.scrollTop+sh.getBoundingClientRect().top-dp.getBoundingClientRect().bottom;m=Math.max(0,Math.round(m-tr))}}
+ // 譜面と鍵盤：下の限りは「ドローン音の位置へ」の下端が再生の帯の4px上（ギリギリ、12-10 内藤さん）
+ if(sh&&on.querySelector('#droneVisualLayout')){const g=$('.eGoK'),pc=$('#myHero .pCard')||$('#myHero');if(g&&pc&&g.offsetParent){const cur=parseFloat(on.style.getPropertyValue('margin-bottom'))||0;const st=sh.scrollTop,sT=sh.getBoundingClientRect().top;const gb=g.getBoundingClientRect().bottom-sT+st;const mx=gb+sT-(pc.getBoundingClientRect().top-4);m=Math.max(0,Math.round(mx+sh.clientHeight-(sh.scrollHeight-cur)))}else{const dp=$('#dronePanel');const tr=sh.scrollHeight-sh.scrollTop+sh.getBoundingClientRect().top-dp.getBoundingClientRect().bottom;m=Math.max(0,Math.round(m-tr))}}
  else if(sh&&ph){const cur=parseFloat(on.style.getPropertyValue('margin-bottom'))||0;const maxW=sh.scrollHeight-sh.clientHeight-cur;const nat=ph.getBoundingClientRect().top-sh.getBoundingClientRect().top+sh.scrollTop;const ah=($('.appbar')||{}).offsetHeight||40;m=Math.max(m,Math.ceil(nat-ah-maxW)+2)}
  tabSp();
+ {const wk=on.closest('main'),pc=$('#myHero .pCard')||$('#myHero');if(wk&&pc&&sh){const sT=sh.getBoundingClientRect().top;const v2=Math.ceil(pc.getBoundingClientRect().top+12-(wk.getBoundingClientRect().top-sT+sh.scrollTop)-sT)+'px';if(wk.style.getPropertyValue('min-height')!==v2)wk.style.setProperty('min-height',v2,'important')}}
  const v=m+'px';if(on.style.getPropertyValue('margin-bottom')!==v)on.style.setProperty('margin-bottom',v,'important')}
 
 // ---------- 鍵盤の「ドローン音の位置へ」 ----------
