@@ -51381,9 +51381,10 @@ let acc=0;
 function onScroll(){if(!built||!H.classList.contains('myDr'))return;const sh=document.getElementById('shell');const y=sh.scrollTop;
  const max=sh.scrollHeight-sh.clientHeight;const d=y-lastY;
  const ah0=$('.appbar').offsetHeight,cl=v=>Math.min(Math.max(v,0),Math.max(max,0));
- if(skip>0){skip--}else{bo=Math.min(ah0,Math.max(0,bo+cl(y)-cl(lastY)))}
- if(y<=0)bo=0;barHid=bo>=ah0-0.5;
+ if(skip>0){skip--}else if(!window.__ttRun){bo=Math.min(ah0,Math.max(0,bo+cl(y)-cl(lastY)))}
+ if(y<=0&&!window.__ttRun)bo=0;barHid=bo>=ah0-0.5;
  lastY=y;place()}
+window.__ttBo=v=>{if(v!=null&&built&&H.classList.contains('myDr')){bo=v;barHid=bo>=$('.appbar').offsetHeight-0.5;place()}return bo};
 function build(){if(built)return;built=true;window.__protoMocks();
  const C=window;
  C.__npT(1);C.__tb('A');C.__myHow();C.__v2('U');C.__myMerge();C.__myMergeHeads();
@@ -52753,9 +52754,40 @@ async function prepare(now){if(!nav||making)return;const k=key();if(tab&&tabKey=
   if(key()===k){tab=t;tabKey=k;const c=L.c;c.innerHTML='';c.append(t.cv);S(t.cv,'width',(t.cv.width/d)+'px');S(t.cv,'height',(t.cv.height/d)+'px');S(t.cv,'display','block');S(L.w,'width',Lw+'px');S(L.w,'height',Lh+'px')}}
  catch(e){console.error('glass2',e)}finally{making=false}}
 // 押した瞬間：いまの札が少しふくらむ
-function press(t){if(busy||red())return;const i=tabs.indexOf(t),c=cur();if(i<0||c<0||i===c)return;
+function press(t){if(busy||red())return;const i=tabs.indexOf(t),c=cur();if(i<0||c<0)return;if(i===c){lensP={i,p:lensMake(i)};return}
  const tr=pill.style.transform.replace(/ scale\([^)]*\)/,'');P(pill,'transition','transform 80ms ease-out');P(pill,'transform',tr+' scale(1.06)')}
 function stopAll(){anims.forEach(a=>{try{a.cancel()}catch(e){}});anims=[]}
+function pulse(i){busy=true;stopAll();const id=++runId;const done=()=>{if(id!==runId)return;busy=false;stopAll();lastSync='';sync(true)};
+ (lensP&&lensP.i===i?lensP.p:lensMake(i)).then(G=>{lensP=null;if(id!==runId||!G){done();return}
+  // その場の玉（12-11 内藤さん：NewsPicks は札の枠だけでなく、中の絵と周りの帯までガラスでふくらんでゆがむ）
+  // 玉は札より少し大きく（横1.18倍・縦は帯から少しはみ出す）、中は帯の絵（地・枠・緑の札・絵と字）を M 倍に透かし、縁では外へ押して曲げる（glass2 の makeTable）
+  const {w:Lw,h:Lh,x,cy,el,a}=G,ox=-nav.clientLeft,oy=-nav.clientTop,tIn=70,tStay=110,tOut=120,T=tIn+tStay+tOut,KW=[],ts=[];for(let t=0;t<T;t+=1000/60)ts.push(t);ts.push(T);
+  const s0x=a.w/Lw,s0y=a.h/Lh;
+  for(const t of ts){let sx,sy,op=1;if(t<=tIn+tStay){const k=1-Math.pow(1-Math.min(1,t/tIn),3);sx=s0x+(1-s0x)*k;sy=s0y+(1-s0y)*k}else{const k0=(t-tIn-tStay)/tOut,kk=1-Math.pow(1-k0,2);sx=1+(s0x-1)*kk;sy=1+(s0y-1)*kk;op=Math.max(0,1-Math.pow(k0,1.5))}
+   KW.push({offset:t/T,transform:`translate(${(ox+x-Lw/2).toFixed(2)}px,${(oy+cy-Lh/2).toFixed(2)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`,opacity:op.toFixed(3)})}
+  // 帯全体も少しふくらむ（帯の transform は !important で決まっているので、scale で。録画：中心から1.03倍、0.08秒で大きく→0.05秒そのまま→0.13秒で戻る）
+  anims.push(nav.animate([{scale:'1',easing:'cubic-bezier(.2,.7,.3,1)'},{scale:'1.03',offset:80/T},{scale:'1.03',offset:130/T,easing:'cubic-bezier(.4,0,.3,1)'},{scale:'1',offset:260/T},{scale:'1'}],{duration:T}));
+  S(el,'display','block');anims.push(el.animate(KW.filter((k,j)=>j===0||k.offset>KW[j-1].offset+1e-6),{duration:T,fill:'forwards'}));
+  setTimeout(()=>{S(el,'display','none');done()},T+20)})}
+let lensP=null;const lensC=new Map();
+function lensMake(i){const a=box(i),k=key()+'#'+i;if(lensC.has(k))return lensC.get(k);
+ const pr=(async()=>{try{const EDGE=.35,HL=.6,FIT0=1,FIT=window.__ttFit!=null?window.__ttFit:FIT0,Lw=Math.round(FIT?a.w*1.22:a.w*1.18),Lh=Math.round(FIT?a.h*1.22:nav.offsetHeight*1.1),x=a.x+a.w/2,cy=a.y+a.h/2,d=2,MM=1.22,pad=24,sc=d*MM;
+  const nr=nav.getBoundingClientRect(),W=Math.ceil((nr.width+pad*2)*sc),H=Math.ceil((nr.height+pad*2)*sc),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  // 帯の外（ページの地）：帯の左の少し外にある物の地の色
+  let out='#d6e5e1';{let e=document.elementFromPoint(Math.max(1,nr.left-4),nr.top+nr.height/2);while(e&&e!==document.documentElement){const c=getComputedStyle(e).backgroundColor;if(c&&c!=='rgba(0, 0, 0, 0)'&&!/, 0\)$/.test(c)){out=c;break}e=e.parentElement}}
+  g.fillStyle=out;g.fillRect(0,0,W,H);const cs=getComputedStyle(nav),rr=(v,X,Y,w,h,r)=>{g.beginPath();g.roundRect(X,Y,w,h,r)};
+  rr(0,pad*sc,pad*sc,nr.width*sc,nr.height*sc,parseFloat(cs.borderTopLeftRadius)*sc);g.fillStyle='#fbfcfc';g.fill();g.lineWidth=sc;g.strokeStyle=cs.borderTopColor;g.stroke();
+  // 緑の札（N3）
+  const pb={x:a.x+nav.clientLeft,y:a.y+nav.clientTop};rr(0,(pad+pb.x)*sc,(pad+pb.y)*sc,a.w*sc,a.h*sc,Math.min(a.h/2,25)*sc);g.fillStyle='#cfe3dd';g.fill();{const GR=window.__ttGrow||0;if(GR){rr(0,(pad+pb.x-GR)*sc,(pad+pb.y-GR)*sc,(a.w+GR*2)*sc,(a.h+GR*2)*sc,(Math.min(a.h/2,25)+GR)*sc);g.fill()}}g.lineWidth=1.5*sc;g.strokeStyle='#5d8d83';
+  rr(0,(pad+pb.x+.75)*sc,(pad+pb.y+.75)*sc,(a.w-1.5)*sc,(a.h-1.5)*sc,Math.min(a.h/2,25)*sc);g.stroke();
+  // 絵と字（いまのタブは濃い緑、ほかは灰）
+  const t1=await GL.paint(nav,[tabs[i]],{scale:sc,pad,bg:'rgba(0,0,0,0)',color:G1,weight:'800'}),t0=await GL.paint(nav,tabs.filter((_,j)=>j!==i),{scale:sc,pad,bg:'rgba(0,0,0,0)',color:G0,weight:'700'});
+  g.drawImage(t0.cv,0,0);g.drawImage(t1.cv,0,0);
+  const src={cv,data:g.getImageData(0,0,W,H).data,W,H,scale:sc,pad};
+  const t=GL.makeTable(src,{Lw,Lh,cy,X0:x,X1:x,step:2,d,M:MM,tint:[214,234,229],edge:(window.__ttEdge!=null?window.__ttEdge:EDGE),ch:.2*(window.__ttEdge!=null?window.__ttEdge:EDGE),hl:(window.__ttHl!=null?window.__ttHl:HL),tintA:.04}).all();
+  const L2=GL.lensEl(4);L2.w.classList.add('ttLens');nav.querySelectorAll('.ttLens').forEach(e=>e.remove());nav.append(L2.w);S(L2.w,'width',Lw+'px');S(L2.w,'height',Lh+'px');L2.c.append(t.cv);S(t.cv,'width',(t.cv.width/d)+'px');S(t.cv,'height',(t.cv.height/d)+'px');S(t.cv,'display','block');
+  return {w:Lw,h:Lh,x,cy,el:L2.w,a}}catch(e){console.error('topTap lens',e);return null}})();
+ lensC.clear();lensC.set(k,pr);return pr}
 function run(from,to,go){busy=true;stopAll();const id=++runId;
  const a=box(from),b=box(to),d=Math.abs(to-from),cy=a.y+a.h/2,xa=a.x+a.w/2,xb=b.x+b.w/2;
  const tIn=60,tMove=190,tStay=0,tOut=110;
@@ -52781,7 +52813,8 @@ function run(from,to,go){busy=true;stopAll();const id=++runId;
  setTimeout(fin,T+20)}
 // 押されたら：本体より先に受け取り、玉を出してから本体へ渡し直す
 addEventListener('click',ev=>{if(replay)return;const t=ev.target&&ev.target.closest&&ev.target.closest('nav.mode-tabs .mode-tab');if(!t)return;if(!setup())return;
- const to=tabs.indexOf(t),from=cur();if(to<0||from<0||to===from||red())return;
+ const to=tabs.indexOf(t),from=cur();if(to>=0&&to===from){if(!busy&&tab&&tabKey===key()&&!red())pulse(to);if(window.__ttTop)window.__ttTop();return}
+ if(to<0||from<0||red())return;
  if(!tab||tabKey!==key()){if(making)return; // 表ができていない（形が変わった直後）：玉なしで本体へ
   prepare(false);return}
  ev.stopImmediatePropagation();ev.preventDefault();
@@ -53441,6 +53474,110 @@ html.dwPh #v150Sheet .scr.dwMain .rw[data-a="sync"]{display:none!important}`;
   hook();
 })();
 
+// 見本（検討だけ）：☰→「使い方」「参考文献」を NewsPicks の「設定とプライバシー」のように右から押し込んで出す
+// 測った値（内藤さんの録画、60コマ/秒）：入る 0.42秒 cubic-bezier(.2,1,.35,1)／戻る 0.4秒 cubic-bezier(.25,.9,.3,1)
+// 準備中は右へ出さず「透明で正しい位置」に置く：右の画面外に置いたまま開くと、中へ移る focus のせいで画面ごと横へずれる（Chromium のスマホ表示で visualViewport.offsetLeft=216 を確認）
+// NewsPicks のがたつきは真似しない：①出だしのコマ落ち→2コマ待ってから動かす ②下の画面のボタンが上に重なる→ページは最前面（top layer）
+// ③戻るの ‹ が遅れて出る・ぼやける→ ‹ ははじめからページの一部として一緒に動く
+(function(){
+'use strict';
+if(window.__hp)return;window.__hp=1;
+const H=document.documentElement;
+const IN={duration:420,easing:'cubic-bezier(.2,1,.35,1)',fill:'both'};
+const PAR='-30%'; // 下の画面のずれ（iOS の標準と同じく3割）。0 にすると下は動かない
+const css=`
+html.hpPrep #helpDialog{opacity:0}
+html.dwPh #helpDialog::backdrop{background:transparent!important}
+html.dwPh #helpDialog{box-shadow:-1px 0 0 rgba(30,60,55,.10),-10px 0 24px -8px rgba(20,40,45,.22)}
+html.hpNoTr #v150Sheet,html.hpNoTr #v150Dim,html.hpNoTr body{transition:none!important}
+html.dwPh #helpDialog .help-head{display:flex;align-items:center}
+html.dwPh #helpDialog .hpBack{all:unset;flex:none;width:44px;height:44px;display:grid;place-items:center;margin-left:-8px;cursor:pointer;border-radius:22px}
+html.dwPh #helpDialog .hpBack:active{background:rgba(38,65,60,.08)}
+html.dwPh #helpDialog .help-head .help-x{display:none!important}
+`;
+const st=document.createElement('style');st.id='hpCss';st.textContent=css;document.head.appendChild(st);
+const phone=()=>H.classList.contains('dwPh');
+const dlg=()=>document.getElementById('helpDialog');
+const under=()=>[document.body,document.getElementById('v150Sheet'),document.getElementById('v150Dim')].filter(Boolean);
+const BACK='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#26413c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 4.5 7 11l6.5 6.5"/></svg>';
+function addBack(d){const h=d.querySelector('.help-head');if(!h||h.querySelector('.hpBack'))return;const b=document.createElement('button');b.type='button';b.className='hpBack';b.setAttribute('aria-label','戻る');b.innerHTML=BACK;h.prepend(b)}
+let busy=false;
+function push(id){
+  const K=window.__k64,d=dlg();if(!K||!d)return;
+  busy=true;H.classList.add('hpPrep');addBack(d);
+  // 押し出している body の中にあると、body の動きにつられて描かれる（Chromium で確認）→ ☰と同じく html の直下へ移す
+  if(d.parentElement!==H){d.style.fontFamily=getComputedStyle(document.body).fontFamily;H.append(d)}
+  // 本体の開き方をそのまま使う（使い方＝いまのタブの章、参考文献＝その章）
+  const r=K.ITEMS.find(i=>i.id==='read');r.run();
+  // 参考文献：本体の openHelp が次のコマでいまのタブの章に戻すので、そのあとで参考文献の章にする
+  requestAnimationFrame(()=>{if(id==='ref'){try{K.show('help-ch-ref',true)}catch(e){}}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ // さらに2コマ待つ（中身を作った直後に動かさない）
+    H.classList.remove('hpPrep');
+    const a=d.animate([{transform:'translateX(100%)'},{transform:'none'}],IN);
+    under().forEach(e=>e.animate([{translate:'0 0'},{translate:PAR+' 0'}],Object.assign({},IN,{fill:'forwards'})));
+    a.finished.then(()=>{a.cancel();
+      // 覆い終わってから、裏で☰を音も動きもなく閉じる（下の画面は元の位置へ）
+      H.classList.add('hpNoTr');const x=document.querySelector('#v150Sheet [data-a="close"]');if(x)x.click();
+      under().forEach(e=>e.getAnimations().forEach(an=>an.cancel()));
+      setTimeout(()=>{H.classList.remove('hpNoTr');busy=false},360);
+    });
+  }))});
+}
+// 戻る（案E、12-11 内藤さん「おすすめで」）：上の帯はその場に止め、‹ の丸が ☰ の位置へ動きながら絵が ‹→☰ に変わる
+// 押す 0.1秒（丸が明るく 1.12倍）→ページは 0.4秒 cubic-bezier(.25,.9,.3,1) で右へ、下は -30%→0。見出しは0.22秒でぼやけて消え、ロゴ・↶↷は0.06秒後から0.32秒でぼやけから浮かぶ
+// 丸は popover（最前面）で出す：dialog の中に置くと dialog の枠で切れて見えない
+const PRESS=100,DUR=400,END=440;
+const cl=x=>Math.min(Math.max(x,0),1),ez=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+function bz(x1,y1,x2,y2,x){let lo=0,hi=1,s=.5;for(let i=0;i<30;i++){s=(lo+hi)/2;const bx=3*(1-s)**2*s*x1+3*(1-s)*s*s*x2+s**3;if(bx<x)lo=s;else hi=s}return 3*(1-s)**2*s*y1+3*(1-s)*s*s*y2+s**3}
+const IMP=(e,k,v)=>e.style.setProperty(k,v,'important');
+function pop(){
+  const d=dlg();if(!d||!d.open||busy)return;busy=true;
+  const hd=d.querySelector('.help-head'),bk=d.querySelector('.hpBack'),bar=document.querySelector('header.appbar'),mn=bar&&bar.querySelector('button.npRound');
+  const touched=new Set(),S=(e,k,v)=>{if(!e)return;touched.add(e);IMP(e,k,v)};
+  const W=innerWidth,b0=bk.getBoundingClientRect(),m0=mn?mn.getBoundingClientRect():b0;
+  let o=null;
+  if(HTMLElement.prototype.showPopover){o=document.createElement('div');o.id='hpMo';o.setAttribute('popover','manual');
+    o.innerHTML='<svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="#26413c" stroke-width="2" stroke-linecap="round"><line class="a"/><line class="b"/><line class="c"/></svg>';
+    o.style.cssText='position:fixed;inset:auto;margin:0;padding:0;border:0;display:grid;place-items:center;border-radius:50%;pointer-events:none;overflow:visible;background:transparent';
+    H.append(o);o.showPopover()}
+  // ロゴ・↶↷：外の箱に filter を付けると「試作」の札の位置の基準が変わって跳ぶので、中の部品に付ける
+  const others=bar?[...bar.children].filter(c=>!(mn&&c.contains(mn))).flatMap(c=>c.children.length?[...c.children]:[c]):[];
+  const ln=(c,x1,y1,x2,y2,op)=>{const e=o.querySelector('.'+c);e.setAttribute('x1',x1);e.setAttribute('y1',y1);e.setAttribute('x2',x2);e.setAttribute('y2',y2);e.setAttribute('opacity',op)};
+  function frame(t){
+    const q=t>0?bz(.25,.9,.3,1,Math.min(1,t/DUR)):0;
+    S(d,'transform','translateX('+(q*W)+'px)');
+    const bt=-(1-q)*0.30*W;under().forEach(e=>S(e,'translate',(e===document.body?bt:bt)+'px 0'));
+    if(bar)S(bar,'translate',(-bt)+'px 0');
+    S(hd,'transform','translateX('+(-q*W)+'px)');
+    const f=t<=0?0:ez(t/220);S(hd,'background','rgba(255,255,255,'+(1-f)+')');S(hd,'border-color','transparent');
+    [...hd.children].forEach(c=>{if(c===bk)return;S(c,'opacity',String(1-f));S(c,'filter','blur('+(f*8)+'px)')});
+    if(o){S(bk,'opacity','0');
+      const pr=t<=0?ez((t+PRESS)/PRESS):1,m=eio(t/300),fade=t<=300?1:1-ez((t-300)/140);
+      o.style.left=(b0.left+(m0.left-b0.left)*m)+'px';o.style.top=(b0.top+(m0.top-b0.top)*m)+'px';
+      o.style.width=(b0.width+(m0.width-b0.width)*m)+'px';o.style.height=(b0.height+(m0.height-b0.height)*m)+'px';
+      o.style.background='rgba(227,236,234,'+(0.95*pr*fade)+')';o.style.transform='scale('+(1+0.12*pr*(1-m*0.6))+')';
+      const k=eio((t-40)/280),L=(a,b)=>a+(b-a)*k;
+      ln('a',L(13.5,3.5),L(4.5,6.5),L(7,18.5),L(11,6.5),1);ln('b',L(7,3.5),L(11,15.5),L(13.5,18.5),L(17.5,15.5),1);ln('c',L(7,3.5),11,L(7,18.5),11,k);
+      o.firstChild.style.transform='scale('+(1-0.2*k)+')';
+      if(mn)S(mn,'opacity',t>=END?'1':'0');
+    }
+    const g=t<=0?0:ez((t-60)/320);others.forEach(c=>{S(c,'opacity',String(g));S(c,'filter','blur('+((1-g)*8)+'px)');S(c,'transform','scale('+(0.82+0.18*g)+')')});
+  }
+  const KEYS=['transform','translate','opacity','filter','background','border-color'];
+  const t0=performance.now()+PRESS;
+  const step=now=>{const t=now-t0;frame(t);if(t<END+20){requestAnimationFrame(step);return}
+    d.close();if(o){o.hidePopover();o.remove()}touched.forEach(e=>KEYS.forEach(k=>e.style.removeProperty(k)));busy=false};
+  frame(-PRESS);requestAnimationFrame(step);
+}
+// ☰の「使い方」「参考文献」：今の「☰を閉じてから0.32秒後に開く」を止めて、☰の上へ押し込む
+addEventListener('click',e=>{if(!phone())return;const b=e.target.closest&&e.target.closest('#v150Sheet [data-dw]');if(!b)return;
+  const id=b.dataset.dw;if(id!=='read'&&id!=='ref')return;e.stopImmediatePropagation();e.preventDefault();if(!busy)push(id)},true);
+addEventListener('click',e=>{if(!phone())return;if(e.target.closest&&e.target.closest('#helpDialog .hpBack')){e.stopImmediatePropagation();pop()}},true);
+// ☰の並び：「参考文献」を「使い方」の真下へ（内藤さん 12-11）
+function order(){const s=document.getElementById('v150Sheet');if(!s)return;const r=s.querySelector('[data-dw="read"]'),f=s.querySelector('[data-dw="ref"]');if(r&&f&&r.nextElementSibling!==f)r.after(f)}
+new MutationObserver(order).observe(document.documentElement,{childList:true,subtree:true});order();
+})();
+
 // 上のロゴの帯の左右のボタン：案A（丸なし、押している間だけ丸い影）2026-12-10 内藤さん決定（見本75・76）
 // mkL.py では relx.js の後に足す。#undoBtn/#redoBtn の大きさは html.hs-dev-phone #undoBtn（id）で決まっているので :is(#undoBtn,#redoBtn) で上書きする。
 (function(){
@@ -53947,5 +54084,29 @@ dlg.querySelectorAll('.help-card').forEach((c,i)=>{if(c.querySelector('.hlI')||!
 })();
 
 </script>
-</body>
+<script id="eTopTap">
+// 一番上へ戻る：#shell を 0.3 秒で 0 へ（正弦の形）。指で触る・ホイールで止める。
+(function(){
+const DUR=300,BAR=60;let raf=0,run=0;
+const ease=u=>(1-Math.cos(Math.PI*u))/2;
+function stop(){if(raf){cancelAnimationFrame(raf);raf=0}if(window.__ttRun){window.__ttRun=false}}
+window.__ttTop=function(){const sh=document.getElementById('shell');if(!sh)return;stop();const id=++run;
+ const y0=sh.scrollTop;if(y0<=0.5)return;
+ const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ // 慣性で動いている途中なら止める（iPhone。未確認）
+ sh.style.setProperty('overflow-y','hidden','important');void sh.offsetHeight;sh.style.removeProperty('overflow-y');
+ window.__ttRun=true;const b0=window.__ttBo?window.__ttBo():0;
+ const t0=performance.now();
+ const bar=()=>{if(!(b0>0)||!window.__ttBo){window.__ttRun=false;return}const t1=performance.now();
+  const f=()=>{if(id!==run)return;const u=Math.min(1,(performance.now()-t1)/BAR);window.__ttBo(b0*(1-(1-Math.pow(1-u,2))));if(u<1)raf=requestAnimationFrame(f);else{raf=0;window.__ttRun=false}};raf=requestAnimationFrame(f)};
+ if(red){sh.scrollTop=0;window.__ttRun=false;if(window.__ttBo)window.__ttBo(0);return}
+ const step=()=>{if(id!==run)return;const u=Math.min(1,(performance.now()-t0)/DUR);sh.scrollTop=y0*(1-ease(u));
+  if(u<1)raf=requestAnimationFrame(step);else{raf=0;sh.scrollTop=0;bar()}};
+ raf=requestAnimationFrame(step)};
+const cut=e=>{if(!window.__ttRun&&!raf)return;const sh=document.getElementById('shell');if(sh&&e.target&&sh.contains(e.target)){run++;stop()}};
+addEventListener('touchstart',cut,{passive:true,capture:true});addEventListener('wheel',cut,{passive:true,capture:true});
+// ほかのタブへ移ったら止める
+addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('nav.mode-tabs .mode-tab');if(t&&!t.classList.contains('is-current')){run++;stop()}},true);
+})();
+</script></body>
 </html>
