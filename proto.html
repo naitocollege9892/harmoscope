@@ -51589,18 +51589,18 @@ document.addEventListener('click',()=>setTimeout(gate,40),true);
 })();
 
 </script>
-<!-- 試作の目印（proto.html だけに入れる。本体 index.html には入れない） -->
+<!-- 試作の目印（proto.html だけに入れる。本体 index.html には入れない）：ロゴの丸の下に「試作」の札 -->
 <style id="proto-mark-css">
-.proto-mark{position:absolute;left:50%;top:100%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;
- background:#d9480f;color:#fff;font:700 10px/1 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
- letter-spacing:.08em;padding:3px 8px 3px 9px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.25);white-space:nowrap}
-.proto-mark-fixed{position:fixed;top:0;left:50%;transform:translate(-50%,0);border-radius:0 0 8px 8px;z-index:9999}
+.proto-mark{position:fixed;z-index:9999;pointer-events:none;transform:translateX(-50%);
+ background:#d9480f;color:#fff;font:700 9px/1 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+ letter-spacing:.06em;padding:2px 5px 2px 6px;border-radius:999px;box-shadow:0 0 0 1.5px #fff;white-space:nowrap}
 </style>
 <script>
-(function(){function put(){if(document.querySelector('.proto-mark'))return;var m=document.createElement('span');
-m.className='proto-mark';m.textContent='試作E';m.setAttribute('aria-label','試作版');
-var h=document.querySelector('header.appbar');if(h){h.appendChild(m);}else{m.className+=' proto-mark-fixed';document.body.appendChild(m);}}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',put);else put();})();
+(function(){var m;function logo(){var c=document.querySelectorAll('.npLogo img,.brand-mark');for(var i=0;i<c.length;i++){var r=c[i].getBoundingClientRect();if(r.width>8&&r.height>8&&getComputedStyle(c[i]).visibility!=='hidden')return r;}return null;}
+function place(){if(!m){m=document.createElement('span');m.className='proto-mark';m.textContent='試作';m.setAttribute('aria-hidden','true');document.body.appendChild(m);}
+var r=logo();if(!r){m.style.display='none';return;}m.style.display='';m.style.left=(r.left+r.width/2)+'px';m.style.top=(r.bottom-5)+'px';}
+function go(){place();addEventListener('resize',place);addEventListener('orientationchange',place);setInterval(place,800);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
 </script>
 </body>
 </html>
