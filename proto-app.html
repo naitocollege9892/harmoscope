@@ -52332,6 +52332,9 @@ html.myDr #myHero .pCard{margin:0 8px!important;box-shadow:0 14px 30px -8px rgba
 /* 板の取っ手 */
 #eRoot .eGrab{touch-action:none!important;height:30px!important;cursor:grab}
 #eRoot .sheet.eQ .shd{top:30px!important}
+/* 12-10 20時 調の板：見出しを取っ手に近づける（案A、調の板のスレッド） */
+#eRoot .sheet.eQ .eGrab{height:20px!important}
+#eRoot .sheet.eQ .shd{top:20px!important;margin-top:-10px!important;padding-top:0!important}
 #eRoot .sheet .shd{touch-action:none}
 /* 拡大表示：ロゴの帯と再生の帯は残す */
 html.eZF .appbar{transform:none!important}html.eZF .appbar>*{opacity:1!important}
@@ -52637,6 +52640,66 @@ function anim(box,btns,from,to){
   if(u>=1){ov.remove();if(live===ov)live=null;return}
   requestAnimationFrame(fr)}
  requestAnimationFrame(fr)}
+})();
+
+/* 開放弦：「i」の代わりの札「この区画の見方」（案I2）＋決め方の札と図の間6px（案Bの位置）＋くわしくは図のカードの中に箇条書き（案Aの形）
+   12-10 内藤さん決定。試作E（e2・live・fix2 のあと）に入れる。区画は作り直されるので、0.3秒ごとに足りない物を足す。 */
+(function(){
+if(window.__opnInfo)return;window.__opnInfo=1;
+const CSS=`
+html.eOn .eOpen .yI,html.eOn .eOpen .yInfo{display:none!important}
+html.eOn .eOpen .yHowBody>.yMore,html.eOn .eOpen .yMoreBody{display:none!important}
+.eQ2{align-self:flex-start;margin:-8px 0 0 12px;display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 8px 0 5px;border:1px solid #a3b4b1;border-radius:12px;background:#fff;color:#33504a;font-size:11.5px;font-weight:700;position:relative;font-family:inherit;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.eQ2:before{content:'?';display:inline-grid;place-items:center;width:15px;height:15px;border-radius:8px;background:#5d8d83;color:#fff;font-size:10.5px;font-weight:800}
+.eQ2:after{content:'';position:absolute;inset:-10px -4px}
+.eQ2.on{border-color:#5d8d83;background:#e7f1ee;box-shadow:0 0 0 2px #cfe3dd}
+.eTip2{position:relative;background:#fff;border:1px solid #9fbab3;border-radius:10px;padding:10px 12px 9px;margin-top:-2px;color:#26413b;font-size:12.5px;line-height:1.55}
+.eTip2:before{content:'';position:absolute;top:-7px;left:var(--ax,60px);width:12px;height:12px;background:#fff;border-left:1px solid #9fbab3;border-top:1px solid #9fbab3;transform:rotate(45deg)}
+.eTip2 .tt{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px;color:#152a32;margin-bottom:5px}
+.eTip2 .x{font-size:15px;color:#6f817c;width:44px;height:44px;display:grid;place-items:center;margin:-14px -14px -14px 0;cursor:pointer}
+.eTip2 ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.eTip2 li{position:relative;padding-left:12px}
+.eTip2 li:before{content:'';position:absolute;left:2px;top:.62em;width:4px;height:4px;border-radius:2px;background:#5d8d83}
+.eTip2 .lg{display:inline-block;white-space:nowrap;margin-right:10px}
+.eTip2 .c-ok{color:#1f6f62;font-weight:800}.eTip2 .c-bad{color:#a14a2a;font-weight:800}.eTip2 .c-no{color:#7d8c88;font-weight:800}
+.eTip2 .src{margin-top:7px;padding-top:6px;border-top:1px solid #e3ebe9;font-size:10.5px;color:#6f817c}
+html.eOn.eD2 .eOpen .yFlow{margin-top:-6px!important}
+.eMoreRow{display:flex;justify-content:flex-end;margin:6px -2px -2px;border-top:1px solid #dde8e5;padding-top:4px}
+.eMoreBtn{border:0;background:none;color:#0a6f66;font-size:12.5px;font-weight:700;font-family:inherit;height:32px;padding:0 6px;display:flex;align-items:center;gap:4px;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.eMoreBtn:before{content:'';position:absolute;inset:-6px 0}
+.eMoreBtn i{font-style:normal;font-size:10px}
+.eDet{display:flex;flex-direction:column;gap:7px;padding:8px 4px 2px;font-size:12.5px;color:#26413b;line-height:1.55}
+.eDet .p{position:relative;padding-left:12px}
+.eDet .p:before{content:'';position:absolute;left:1px;top:.62em;width:4px;height:4px;border-radius:2px;background:#5d8d83}
+.eDet b{color:#155e56}
+.eDet .hint{margin-top:2px;background:#fff;border:1px solid #c3d3cf;border-radius:8px;padding:7px 9px;font-size:12px;color:#33504a}
+.eDet .hint:before{content:'ヒント';display:inline-block;font-size:10px;font-weight:800;color:#fff;background:#5d8d83;border-radius:4px;padding:1px 5px;margin-right:6px;vertical-align:1px}
+`;
+const st=document.createElement('style');st.id='opnInfoCss';st.textContent=CSS;document.head.appendChild(st);
+const S={i:false,k:false};
+const TIP='<div class="tt">この区画の見方<span class="x" role="button" aria-label="閉じる">✕</span></div><ul><li>開放弦は、純正5度（G–D–A–E）で合わせた高さです。</li><li>それぞれの弦を、この調の音階の同じ音と比べます。<br><span class="lg"><span class="c-ok">緑</span>＝そのまま使える</span><span class="lg"><span class="c-bad">茶</span>＝ずれる（指で取る）</span><span class="lg"><span class="c-no">灰</span>＝音階にない</span></li><li>▶ で開放弦の高さを鳴らせます。</li></ul><div class="src">出典：『弦楽器の音程』2.1節・表26</div>';
+function detHTML(){const ps=[...document.querySelectorAll('#droneHow p')].map(p=>p.textContent.trim()).filter(Boolean);
+ const sent=(ps[0]||'').split('。').map(s=>s.trim()).filter(Boolean);
+ const fmt=s=>s.replace(/(\d+(?:\.\d+)?\s?Hz)/g,'<b>$1</b>').replace(/([−\-+]?\d+(?:\.\d+)?セント)/g,'<b>$1</b>');
+ return sent.map(s=>'<div class="p">'+fmt(s)+'。</div>').join('')+(ps.length>1?'<div class="hint">'+ps.slice(1).join(' ')+'</div>':'')}
+function ensure(){const box=document.querySelector('.eOpen');if(!box)return;const hd=box.querySelector('.yHd');if(!hd)return;
+ let q=box.querySelector('.eQ2');if(!q){q=document.createElement('button');q.type='button';q.className='eQ2';hd.after(q)}
+ const qt='この区画の見方 '+(S.i?'▴':'▾');if(q.textContent!==qt)q.textContent=qt;q.classList.toggle('on',S.i);q.setAttribute('aria-expanded',S.i);
+ let t=box.querySelector('.eTip2');
+ if(S.i&&!t){t=document.createElement('div');t.className='eTip2';t.innerHTML=TIP;q.after(t)}
+ if(!S.i&&t){t.remove();t=null}
+ if(t){const a=q.getBoundingClientRect(),b=t.getBoundingClientRect();if(b.width)t.style.setProperty('--ax',Math.round(a.left+a.width/2-b.left-6)+'px')}
+ const flow=box.querySelector('.yFlow');if(!flow)return;
+ let row=flow.querySelector('.eMoreRow');if(!row){row=document.createElement('div');row.className='eMoreRow';row.innerHTML='<button type="button" class="eMoreBtn"></button>';flow.append(row)}
+ const bt=row.firstChild,bh=S.k?'くわしくを閉じる <i>▴</i>':'くわしく（この置き方の説明） <i>▾</i>';if(bt.innerHTML!==bh)bt.innerHTML=bh;bt.setAttribute('aria-expanded',S.k);
+ let d=flow.querySelector('.eDet');
+ if(S.k){const h=detHTML();if(!d){d=document.createElement('div');d.className='eDet';flow.append(d)}if(d.innerHTML!==h)d.innerHTML=h}
+ else if(d)d.remove()}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+ if(t.closest('.eOpen .eQ2')){e.stopImmediatePropagation();S.i=!S.i;ensure();return}
+ if(t.closest('.eOpen .eTip2 .x')){e.stopImmediatePropagation();S.i=false;ensure();return}
+ if(t.closest('.eOpen .eMoreBtn')){e.stopImmediatePropagation();S.k=!S.k;ensure();return}},true);
+setInterval(ensure,300);ensure();
 })();
 
 </script>
