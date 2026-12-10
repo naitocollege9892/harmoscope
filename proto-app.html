@@ -51255,26 +51255,28 @@ function heroSync(){const hero=document.getElementById('myHero');if(!hero)return
  if(hs[1]){const h3=document.querySelector('#droneHow>h3');const m=h3&&h3.textContent.match(/[：:]\s*(.+)$/);const v='いま：'+(m?m[1].replace(/^ドローン音を/,''):'');if(m&&hs[1].textContent!==v)hs[1].textContent=v}
  const ht=document.querySelector('#droneHow .myHowT');if(ht)ht.style.setProperty('display','none','important');
 }
-let lastY=0,barHid=false,skip=0;
+let lastY=0,barHid=false,skip=0,bo=0;
 function secs(){return [...document.querySelectorAll('#shell .work .panel.card.myon,#shell .work .panel.card.myoff')]}
 function pick(i){const sh=document.getElementById('shell');const tabs=document.getElementById('myTabs');const S=secs();const stuck=H.classList.contains('myStuck');
  S.forEach((s,j)=>{s.classList.toggle('myon',j===i);s.classList.toggle('myoff',j!==i);s.style.setProperty('padding-bottom',j===i?(window.__ePadB?window.__ePadB():sh.clientHeight)+'px':'','important');if(j!==i)s.style.removeProperty('padding-bottom')});
  [...tabs.querySelectorAll('.mySeg b')].forEach((b,j)=>b.classList.toggle('on',j===i));
  const csv=[...document.querySelectorAll('#shell button')].find(b=>/CSV/.test(b.innerText));if(csv){if(i===S.length-1){csv.style.removeProperty('display');S[i].appendChild(csv)}else csv.style.setProperty('display','none','important')}
- if(stuck){const ph=tabsPh();const a=$('.appbar');const hh=H.classList.contains('pBot')?0:document.getElementById('myHero').offsetHeight;const line=a.offsetHeight+hh-(barHid?a.offsetHeight:0);const nat=ph.getBoundingClientRect().top-sh.getBoundingClientRect().top+sh.scrollTop;sh.scrollTop=nat-(line-sh.getBoundingClientRect().top);lastY=sh.scrollTop;acc=0;skip=2;}
+ if(stuck){const ph=tabsPh();const a=$('.appbar');const hh=H.classList.contains('pBot')?0:document.getElementById('myHero').offsetHeight;const line=a.offsetHeight+hh-Math.min(bo,a.offsetHeight);const nat=ph.getBoundingClientRect().top-sh.getBoundingClientRect().top+sh.scrollTop;sh.scrollTop=nat-(line-sh.getBoundingClientRect().top);lastY=sh.scrollTop;acc=0;skip=2;}
  onScroll()}
 // 区画の行：動かない置き場（ph）の位置で貼り付いたかを決め、貼り付いたら画面に固定する（動いている途中の位置では決めない）
 function tabsPh(){let ph=document.getElementById('pTabPh');const tabs=document.getElementById('myTabs');if(!ph&&tabs){ph=document.createElement('div');ph.id='pTabPh';ph.style.cssText='height:0;margin:0;padding:0';tabs.before(ph)}return ph}
 let fixedNow=false,tabsOrig=null;
-function unfix(){const tabs=document.getElementById('myTabs');const ph=document.getElementById('pTabPh');if(!tabs)return;fixedNow=false;tabs.classList.remove('pTabFix');tabs.style.removeProperty('top');if(tabsOrig){tabs.style.setProperty('margin-left',tabsOrig.ml,'important');tabs.style.setProperty('width',tabsOrig.w,'important')}if(ph)ph.style.height='0'}
+function unfix(){const tabs=document.getElementById('myTabs');const ph=document.getElementById('pTabPh');if(!tabs)return;fixedNow=false;tabs.classList.remove('pTabFix');tabs.style.removeProperty('top');if(tabsOrig&&!H.classList.contains('eOn')){tabs.style.setProperty('margin-left',tabsOrig.ml,'important');tabs.style.setProperty('width',tabsOrig.w,'important')}if(ph)ph.style.height='0'}
 function place(){const hero=document.getElementById('myHero');const a=$('.appbar');
  const ah=a.offsetHeight;const bot=H.classList.contains('pBot');if(!bot&&hero.style.top!==ah+'px')hero.style.top=ah+'px';
  tg('pHidB',barHid);
- const hh=bot?0:hero.offsetHeight;const line=ah+hh-(barHid?ah:0);
+ a.style.setProperty('transform','translateY('+(-Math.min(bo,ah))+'px)','important');
+ {const m=document.querySelector('.proto-mark'),lg=document.querySelector('.npLogo img,.brand-mark');if(m&&lg){const r=lg.getBoundingClientRect();if(r.width>8){m.style.left=(r.left+r.width/2)+'px';m.style.top=(r.top+r.height/2)+'px'}}}
+ const hh=bot?0:hero.offsetHeight;const line=ah+hh-Math.min(bo,ah);
  const tabs=document.getElementById('myTabs');const ph=tabsPh();
  const stuck=ph.getBoundingClientRect().top<=line+0.5;
  if(stuck!==fixedNow){fixedNow=stuck;
-  if(stuck){if(!tabsOrig)tabsOrig={ml:tabs.style.getPropertyValue('margin-left'),w:tabs.style.getPropertyValue('width')};tabs.style.setProperty('margin-left','0','important');tabs.style.setProperty('width','100%','important');ph.style.height=tabs.offsetHeight+'px';tabs.style.transition='none';tabs.classList.add('pTabFix');tabs.style.setProperty('top',line+'px','important');void tabs.offsetHeight;requestAnimationFrame(()=>{tabs.style.transition=''})}
+  if(stuck){if(!tabsOrig)tabsOrig={ml:tabs.style.getPropertyValue('margin-left'),w:tabs.style.getPropertyValue('width')};if(!H.classList.contains('eOn')){tabs.style.setProperty('margin-left','0','important');tabs.style.setProperty('width','100%','important')}ph.style.height=tabs.offsetHeight+'px';tabs.style.transition='none';tabs.classList.add('pTabFix');tabs.style.setProperty('top',line+'px','important');void tabs.offsetHeight;requestAnimationFrame(()=>{tabs.style.transition=''})}
   else{fixedNow=true;unfix()}}
  else if(stuck&&tabs.style.getPropertyValue('top')!==line+'px')tabs.style.setProperty('top',line+'px','important');
  tg('myStuck',stuck);
@@ -51283,9 +51285,9 @@ function place(){const hero=document.getElementById('myHero');const a=$('.appbar
 let acc=0;
 function onScroll(){if(!built||!H.classList.contains('myDr'))return;const sh=document.getElementById('shell');const y=sh.scrollTop;
  const max=sh.scrollHeight-sh.clientHeight;const d=y-lastY;
- if(skip>0){skip--}else if(y>=0&&y<=max){if(d>0)acc=Math.max(0,acc)+d;else if(d<0)acc=Math.min(0,acc)+d;
-  if(acc>12&&y>4)barHid=true;else if(acc<-12)barHid=false}
- if(y<=4){barHid=false;acc=0}
+ const ah0=$('.appbar').offsetHeight,cl=v=>Math.min(Math.max(v,0),Math.max(max,0));
+ if(skip>0){skip--}else{bo=Math.min(ah0,Math.max(0,bo+cl(y)-cl(lastY)))}
+ if(y<=0)bo=0;barHid=bo>=ah0-0.5;
  lastY=y;place()}
 function build(){if(built)return;built=true;window.__protoMocks();
  const C=window;
@@ -51314,7 +51316,7 @@ function build(){if(built)return;built=true;window.__protoMocks();
  heroSync();setInterval(heroSync,300);onScroll()}
 function gate(){if(!H.classList.contains('hs-dev-phone'))return;const on=droneOn();
  if(on){if(!built){try{build()}catch(e){console.error('proto',e)}}else{saved.forEach(c=>tg(c,1));saved=[];tg('myDr',1);onScroll()}}
- else if(built&&H.classList.contains('myDr')){saved=MYCLS.filter(c=>H.classList.contains(c));MYCLS.forEach(c=>tg(c,0));barHid=false;tg('pHidB',0);if(window.__fsClose)__fsClose();
+ else if(built&&H.classList.contains('myDr')){saved=MYCLS.filter(c=>H.classList.contains(c));MYCLS.forEach(c=>tg(c,0));barHid=false;bo=0;{const a=$('.appbar');if(a)a.style.removeProperty('transform')}tg('pHidB',0);if(window.__fsClose)__fsClose();
   const hero=document.getElementById('myHero');if(hero)hero.classList.remove('pin')}
  if(on&&built){const hero=document.getElementById('myHero');if(hero&&!hero.classList.contains('pin'))hero.classList.add('pin')}}
 addEventListener('resize',()=>{if(built&&H.classList.contains('myDr')){unfix();place()}});
@@ -52421,6 +52423,8 @@ function pad(){const a=$('.appbar');if(a){const v=a.offsetHeight+'px';if(H.style
  const sh=$('#shell'),ph=$('#pTabPh');let m=__ePadB();
  // 譜面と鍵盤：下の限りは「ドローン音の位置へ」の下端が再生の帯の12px上（12-10 22:08 内藤さん C3）
  if(sh&&on.querySelector('#droneVisualLayout')){const g=$('.eGoK'),pc=$('#myHero .pCard')||$('#myHero');if(g&&pc&&g.offsetParent){const cur=parseFloat(on.style.getPropertyValue('margin-bottom'))||0;const st=sh.scrollTop,sT=sh.getBoundingClientRect().top;const gb=g.getBoundingClientRect().bottom-sT+st;const mx=gb+sT-(pc.getBoundingClientRect().top-12);m=Math.max(0,Math.round(mx+sh.clientHeight-(sh.scrollHeight-cur)))}else{const dp=$('#dronePanel');const tr=sh.scrollHeight-sh.scrollTop+sh.getBoundingClientRect().top-dp.getBoundingClientRect().bottom;m=Math.max(0,Math.round(m-tr))}}
+ // 音階との関係：下の限りは表の下の行（行を押すと…・CSVで保存）の下端が再生の帯の12px上（譜面と鍵盤の C3 にそろえる）
+ else if(sh&&on.querySelector('.eRel .zFoot')&&on.querySelector('.eRel .zFoot').offsetParent){const g=on.querySelector('.eRel .zFoot'),pc=$('#myHero .pCard')||$('#myHero');if(pc){const cur=parseFloat(on.style.getPropertyValue('margin-bottom'))||0;const st=sh.scrollTop,sT=sh.getBoundingClientRect().top;const gb=g.getBoundingClientRect().bottom-sT+st;const mx=gb+sT-(pc.getBoundingClientRect().top-12);m=Math.max(0,Math.round(mx+sh.clientHeight-(sh.scrollHeight-cur)))}}
  else if(sh&&ph){const cur=parseFloat(on.style.getPropertyValue('margin-bottom'))||0;const maxW=sh.scrollHeight-sh.clientHeight-cur;const nat=ph.getBoundingClientRect().top-sh.getBoundingClientRect().top+sh.scrollTop;const ah=($('.appbar')||{}).offsetHeight||40;m=Math.max(m,Math.ceil(nat-ah-maxW)+2)}
  tabSp();
  {const wk=on.closest('main'),pc=$('#myHero .pCard')||$('#myHero');if(wk&&pc&&sh){const sT=sh.getBoundingClientRect().top;const v2=Math.ceil(pc.getBoundingClientRect().top+12-(wk.getBoundingClientRect().top-sT+sh.scrollTop)-sT)+'px';if(wk.style.getPropertyValue('min-height')!==v2)wk.style.setProperty('min-height',v2,'important')}}
@@ -52627,7 +52631,7 @@ function setup(){const n=document.querySelector('nav.mode-tabs');if(!n)return fa
 async function prepare(now){if(!nav||making)return;const k=key();if(tab&&tabKey===k)return;making=true;
  try{const b0=box(0),bl=box(tabs.length-1),Lw=Math.round(b0.w*1.36),Lh=Math.round(Math.min(nav.offsetHeight+2,b0.h*1.26)),cy=b0.y+b0.h/2,d=2;
   const src=await GL.paint(nav,tabs,{scale:d*M,pad:24,bg:BG,color:G1,weight:'800'});
-  const t=GL.makeTable(src,{Lw,Lh,cy,X0:b0.x+b0.w/2-6,X1:bl.x+bl.w/2+6,step:2,d,M,tint:[214,234,229]});
+  const t=GL.makeTable3(src,{Lw,Lh,cy,X0:b0.x+b0.w/2-6,X1:bl.x+bl.w/2+6,step:2,d,M,tint:[214,234,229]});
   if(now)t.all();else await t.run(6);
   if(key()===k){tab=t;tabKey=k;const c=L.c;c.innerHTML='';c.append(t.cv);S(t.cv,'width',(t.cv.width/d)+'px');S(t.cv,'height',(t.cv.height/d)+'px');S(t.cv,'display','block');S(L.w,'width',Lw+'px');S(L.w,'height',Lh+'px')}}
  catch(e){console.error('glass2',e)}finally{making=false}}
@@ -52637,8 +52641,8 @@ function press(t){if(busy||red())return;const i=tabs.indexOf(t),c=cur();if(i<0||
 function stopAll(){anims.forEach(a=>{try{a.cancel()}catch(e){}});anims=[]}
 function run(from,to,go){busy=true;stopAll();const id=++runId;
  const a=box(from),b=box(to),d=Math.abs(to-from),cy=a.y+a.h/2,xa=a.x+a.w/2,xb=b.x+b.w/2;
- const tIn=50,tMove=120+20*(d-1),tStay=100,tOut=80;
- const pl=GL.plan(tab,{xa,xb,cy,w0:a.w,h0:a.h,Lw:tab.Lw,Lh:tab.Lh,tIn,tMove,tStay,tOut,M,ox:-nav.clientLeft,oy:-nav.clientTop});const T=pl.T;
+ const tIn=60,tMove=190,tStay=0,tOut=110;
+ const pl=GL.plan3(tab,{xa,xb,cy,w0:a.w,h0:a.h,Lw:tab.Lw,Lh:tab.Lh,tIn,tMove,tStay,tOut,M,ox:-nav.clientLeft,oy:-nav.clientTop});const T=pl.T;
  S(L.w,'display','block');
  anims.push(L.w.animate(pl.KW,{duration:T,fill:'forwards'}));
  anims.push(L.c.animate(pl.KC,{duration:T,fill:'forwards'}));
@@ -52648,7 +52652,7 @@ function run(from,to,go){busy=true;stopAll();const id=++runId;
  P(pill,'transition','none');S(pill,'top',(b.y-nav.clientTop)+'px');S(pill,'width',b.w+'px');S(pill,'height',b.h+'px');P(pill,'transform',`translateX(${b.x-nav.clientLeft}px)`);P(pill,'opacity','1');
  const o3=(tIn+tMove+tStay)/T;
  anims.push(pill.animate([{opacity:0,offset:0},{opacity:0,offset:o3},{opacity:1,offset:1}],{duration:T,fill:'forwards'}));
- anims.push(nav.animate([{transform:'scale(1)'},{transform:'scale(1.03)',offset:tIn/T},{transform:'scale(1.03)',offset:o3},{transform:'scale(1)'}],{duration:T,easing:'ease-out'}));
+ anims.push(nav.animate([{transform:'scale(1)'},{transform:'scale(1.02)',offset:tIn/T},{transform:'scale(1.02)',offset:o3},{transform:'scale(1)'}],{duration:T,easing:'ease-out'}));
  // 字の色：もとの所はすぐ灰、行き先は玉がしぼむときに選んだ色（玉の中は前もって選んだ色で描いてある）
  tabs.forEach((e,i)=>P(e,'transition',i===to?`color ${tOut}ms ease-out ${tIn+tMove+tStay}ms`:'color 70ms ease-out'));color(to);
  pend=to;pendUntil=performance.now()+T+1500;
@@ -52672,6 +52676,53 @@ setInterval(()=>{if(!document.hidden)sync(false)},400);
 const again=()=>{lastSync='';setTimeout(()=>sync(true),60)};
 addEventListener('resize',again);addEventListener('pageshow',again);document.addEventListener('visibilitychange',()=>{if(!document.hidden)again()});
 if(document.readyState==='complete')boot();else addEventListener('load',boot);
+})();
+
+window.__G3TAU=60;
+// ガラス玉3（検討の見本・12-11）。nav7.js の後に入れて、glass2 の makeTable と plan を置きかえる。
+// ・中身：位置ごとの絵の表（steps で切り替え）をやめ、帯を M 倍に描いた1枚の絵を transform で動かす。
+//   玉の外枠の動きと中身の動きが、どちらも「なめらかな transform」になるので、iPhone でも中身が遅れない（はず）。
+// ・縁の光・細い影は位置によらないので、玉に重ねる1枚の絵にする（縁で中身が曲がる表現と虹はなくなる）。
+// ・動き：NewsPicks の録画に合わせ、ばね（臨界減衰、TAU）で行きすぎなし。とどまる間のゆれなし。
+(function(){
+const GL=window.__GL2;if(!GL)return;
+const TAU=window.__G3TAU||60;
+GL.makeTable3=function(src,{Lw,Lh,cy,X0,X1,d,M,tint}){
+ const cv=src.cv,sp=src.pad;
+ // 中身の絵（src は CSS 1px あたり d*M 点）。表示の大きさは nav7 が width/d で決める＝帯の M 倍
+ return {cv,n:1,d,Lw,Lh,cy,X0:-1e4,X1:1e4,M,sp,tint,done:true,run(){return Promise.resolve(this)},all(){return this},
+  at(X){return {x:+(Lw/2-(X+sp)*M).toFixed(2),y:+(Lh/2-(cy+sp)*M).toFixed(2)}}}};
+function rim(Lw,Lh,d,tint){const W=Math.round(Lw*d),H=Math.round(Lh*d),cv=document.createElement('canvas');cv.width=W;cv.height=H;
+ const x=cv.getContext('2d'),im=x.createImageData(W,H),o=im.data,R=Lh/2,B=Math.min(R*.62,14);
+ for(let fy=0;fy<H;fy++){const py=(fy+.5)/d-Lh/2;for(let fx=0;fx<W;fx++){const px=(fx+.5)/d-Lw/2;
+  const qx=Math.max(Math.abs(px)-(Lw/2-R),0),hq=Math.hypot(qx,py),dist=R-hq;if(dist<=0)continue;
+  const ny=hq>0?py/hq:0,e=dist<B?1-dist/B:0,e2=e*e,up=Math.max(0,-ny),dn=Math.max(0,ny);
+  const hl=e2*e*(.5*up+.12)+(dist<1.1?.55:0),sh=e2*e*.16*dn,rm=dist>1.1&&dist<2.8?.13*(1-Math.abs(dist-1.9)/.9):0;
+  // 白の光、暗い影、うすい色を、上から重ねる1枚にまとめる（だいたい）
+  let a=.06,r=tint[0],g=tint[1],b=tint[2];
+  if(hl>0){r=r*(1-hl)+255*hl;g=g*(1-hl)+255*hl;b=b*(1-hl)+255*hl;a=a+(1-a)*hl}
+  if(sh+rm>0){const k=sh+rm;r=r*(1-k)+50*k;g=g*(1-k)+95*k;b=b*(1-k)+90*k;a=a+(1-a)*k}
+  const j=(fy*W+fx)*4;o[j]=r;o[j+1]=g;o[j+2]=b;o[j+3]=255*a*(dist<.9?dist/.9:1)}}
+ x.putImageData(im,0,0);return cv}
+GL.plan3=function(tab,{xa,xb,cy,w0,h0,Lw,Lh,tIn,tMove,tStay,tOut,ox,oy,M}){
+ // 縁の光を玉に重ねる（1回だけ作る）
+ const lens=document.querySelector('nav.mode-tabs .gl2Lens');
+ if(lens&&!(lens.__rim&&lens.__rim.k===Lw+'x'+Lh)){if(lens.__rim)lens.__rim.remove();const c=rim(Lw,Lh,tab.d,tab.tint||[214,234,229]);c.k=Lw+'x'+Lh;
+  ['position:absolute','left:0','top:0','width:'+Lw+'px','height:'+Lh+'px','pointer-events:none','display:block'].forEach(v=>{const[k,w]=v.split(':');c.style.setProperty(k,w,'important')});lens.append(c);lens.__rim=c}
+ const T=tIn+tMove+tStay+tOut,dt=1000/60,KW=[],KC=[],sgn=Math.sign(xb-xa)||1;
+ const f=t=>1-(1+t/TAU)*Math.exp(-t/TAU); // ばね（行きすぎなし）
+ const ts=[];for(let t=0;t<T;t+=dt)ts.push(t);ts.push(T);
+ const s0x=Math.min(1,w0*1.06/Lw),s0y=Math.min(1,h0*1.06/Lh),tf=tIn+tMove+tStay;
+ for(const tt of ts){let X=xa+(xb-xa)*f(tt),sx,sy,op=1;
+  const vn=Math.min(1,(tt/TAU)*Math.exp(1-tt/TAU)); // 速さ（t=TAU でいちばん速い＝1）
+  const k=1-Math.pow(1-Math.min(1,tt/tIn),3);sx=s0x+(1-s0x)*k;sy=s0y+(1-s0y)*k;op=Math.min(1,k*1.4);
+  sx*=1+.12*vn;sy*=1-.05*vn;X+=sgn*Lw*.04*vn; // 進む向きに少し伸びる
+  {const hw=Lw*sx/2,e0=xa-sgn*w0*.53;X=sgn>0?Math.max(X,e0+hw):Math.min(X,e0-hw)} // 押した札の後ろの端は動かさず、行き先の側へだけ広がる（NewsPicks）
+  if(tt>tf){const k0=(tt-tf)/tOut,kk=1-Math.pow(1-k0,2);const s=1+(1/M-1)*kk;sx=sx*s;sy=sy*s;op=Math.max(0,1-k0*1.6)}
+  const at=tab.at(X);
+  KW.push({offset:tt/T,transform:`translate(${(ox+X-Lw/2).toFixed(2)}px,${(oy+cy-Lh/2).toFixed(2)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`,opacity:op.toFixed(3)});
+  KC.push({offset:tt/T,transform:`translate(${at.x}px,${at.y}px)`})}
+ const uniq=a=>a.filter((k,i)=>i===0||k.offset>a[i-1].offset+1e-6);return {T,KW:uniq(KW),KC:uniq(KC)}};
 })();
 
 // 区画の行・一覧｜五度圏・長調｜短調 のガラス玉 2（glass2.js）。seg5.js の置きかえ。
@@ -53263,7 +53314,7 @@ function place(){const t=$('#myTabs');if(!t)return;const m=t.closest('main');
  // 面：行の角丸の下から下を #eef4f2 に（区画には本体が inline で透明を当てているので、main の地に描く）
  const ph=$('#pTabPh');if(m&&ph){const y=Math.round(ph.getBoundingClientRect().bottom-m.getBoundingClientRect().top)+14+18;
   const v=`linear-gradient(to bottom,transparent ${y}px,#eef4f2 ${y}px) border-box`;if(m.__eBg!==v){m.style.setProperty('background',v,'important');m.__eBg=v}}}
-new MutationObserver(()=>{const hid=H.classList.contains('pHidB');if(hid===wasHid)return;wasHid=hid;
+new MutationObserver(()=>{const hid=H.classList.contains('pHidB');if(hid===wasHid)return;wasHid=hid;return;
  const t=$('#myTabs');if(!t||!on()||!H.classList.contains('myStuck'))return;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const a=$('.appbar'),d=a?a.offsetHeight:40;
@@ -53276,7 +53327,7 @@ let ulKey='';function ul(mv){const t=$('#myTabs');if(!t||!on())return;let u=t.qu
  const x=Math.round(br.left+br.width/2-w/2-tr.left);const k=x+'/'+w;if(k===ulKey)return;ulKey=k;
  u.classList.toggle('mv',!!mv);u.style.width=w+'px';u.style.transform='translateX('+x+'px)'}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#myTabs .mySeg>b'))requestAnimationFrame(()=>requestAnimationFrame(()=>ul(1)))},true);
-new MutationObserver(()=>ul(1)).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+new MutationObserver(r=>ul(r.some(x=>x.target.matches&&x.target.matches('#myTabs .mySeg>b'))?1:0)).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 place();ul(0);setInterval(()=>{place();ul(0)},400);addEventListener('resize',place);
 const sh=$('#shell');sh&&sh.addEventListener('scroll',place,{passive:true});
 })();
@@ -53302,5 +53353,8 @@ var r=logo();if(!r){m.style.display='none';return;}m.style.display='';m.style.le
 function go(){place();addEventListener('resize',place);addEventListener('orientationchange',place);setInterval(place,800);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
 </script>
-</body>
+<style id="eTabNoShadow">html.eOn.myDr.myStuck body #myTabs#myTabs#myTabs#myTabs{box-shadow:none!important}</style><style id="eBarFollow">html.myDr body .appbar.appbar{transition:none!important}
+html.myDr.pHidB body .appbar.appbar>*,html.myDr body .appbar.appbar>*{opacity:1!important;transition:none!important}
+html.myDr body #myTabs#myTabs,html.myDr body #myTabs#myTabs.pTabFix{transition:none!important}
+html.pHidB body .proto-mark.proto-mark,body .proto-mark.proto-mark{opacity:1!important;transition:none!important}</style></body>
 </html>
