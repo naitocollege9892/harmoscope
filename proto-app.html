@@ -52417,7 +52417,7 @@ let tU=0,tS=0;function tabSp(){const t=$('#myTabs');if(!t)return;let sp=$('#eTab
 window.__eFadeNow=()=>fade();function fade(){let d=$('#eFade');if(!d){d=document.createElement('div');d.id='eFade';document.body.appendChild(d)}
  const h=$('#myHero');if(!h)return;const v=Math.round(h.getBoundingClientRect().top)+'px';if(H.style.getPropertyValue('--fT')!==v)H.style.setProperty('--fT',v)}
 function hint(){const sp=$('.eHint span');const v='音符を押すと鳴ります。⤢ で大きく見られます';if(sp&&sp.textContent!==v)sp.textContent=v}
-function pad(){const a=$('.appbar');if(a){const v=a.offsetHeight+'px';if(H.style.getPropertyValue('--eAH')!==v)H.style.setProperty('--eAH',v)}
+window.__ePadNow=()=>pad();function pad(){const a=$('.appbar');if(a){const v=a.offsetHeight+'px';if(H.style.getPropertyValue('--eAH')!==v)H.style.setProperty('--eAH',v)}
  const on=$('#dronePanel>section.panel.card.myon');if(!on||!window.__ePadB)return;
  // 下の余白：区画の終わりが再生の帯の上に来るまで。ただし区画の行が上に貼り付けるだけは送れるようにする
  const sh=$('#shell'),ph=$('#pTabPh');let m=__ePadB();
@@ -52425,6 +52425,9 @@ function pad(){const a=$('.appbar');if(a){const v=a.offsetHeight+'px';if(H.style
  if(sh&&on.querySelector('#droneVisualLayout')){const g=$('.eGoK'),pc=$('#myHero .pCard')||$('#myHero');if(g&&pc&&g.offsetParent){const cur=parseFloat(on.style.getPropertyValue('margin-bottom'))||0;const st=sh.scrollTop,sT=sh.getBoundingClientRect().top;const gb=g.getBoundingClientRect().bottom-sT+st;const mx=gb+sT-(pc.getBoundingClientRect().top-12);m=Math.max(0,Math.round(mx+sh.clientHeight-(sh.scrollHeight-cur)))}else{const dp=$('#dronePanel');const tr=sh.scrollHeight-sh.scrollTop+sh.getBoundingClientRect().top-dp.getBoundingClientRect().bottom;m=Math.max(0,Math.round(m-tr))}}
  // 音階との関係：下の限りは表の下の行（行を押すと…・CSVで保存）の下端が再生の帯の12px上（譜面と鍵盤の C3 にそろえる）
  else if(sh&&on.querySelector('.eRel .zFoot')&&on.querySelector('.eRel .zFoot').offsetParent){const g=on.querySelector('.eRel .zFoot'),pc=$('#myHero .pCard')||$('#myHero');if(pc){const cur=parseFloat(on.style.getPropertyValue('margin-bottom'))||0;const st=sh.scrollTop,sT=sh.getBoundingClientRect().top;const gb=g.getBoundingClientRect().bottom-sT+st;const mx=gb+sT-(pc.getBoundingClientRect().top-12);m=Math.max(0,Math.round(mx+sh.clientHeight-(sh.scrollHeight-cur)))}}
+ // 開放弦：下の限りは「決め方」の図のカード（.yFlow）の下端が再生の帯の12px上。くわしくが閉じていても、開いたときの高さで測る
+ else if(sh&&on.querySelector('.eOpen .yFlow')){const fl=on.querySelector('.eOpen .yFlow'),pc=$('#myHero .pCard')||$('#myHero');if(pc&&fl.offsetParent){let ext=0;if(!fl.querySelector('.eDet')&&window.__eDetHTML){let c=document.getElementById('eDetM');if(!c){c=document.createElement('div');c.id='eDetM';c.className='eDet';c.setAttribute('aria-hidden','true');c.style.cssText='position:fixed;visibility:hidden;pointer-events:none;left:0;top:0;box-sizing:content-box';document.body.append(c)}const yf=fl.querySelector('.yF');c.style.width=(yf?yf.offsetWidth:fl.clientWidth-20)+'px';const hh=window.__eDetHTML();if(c.innerHTML!==hh)c.innerHTML=hh;ext=c.offsetHeight}
+  const cur=parseFloat(on.style.getPropertyValue('margin-bottom'))||0;const st=sh.scrollTop,sT=sh.getBoundingClientRect().top;const gb=fl.getBoundingClientRect().bottom+ext-sT+st;const mx=gb+sT-(pc.getBoundingClientRect().top-12);m=Math.max(0,Math.round(mx+sh.clientHeight-(sh.scrollHeight-cur)))}}
  else if(sh&&ph){const cur=parseFloat(on.style.getPropertyValue('margin-bottom'))||0;const maxW=sh.scrollHeight-sh.clientHeight-cur;const nat=ph.getBoundingClientRect().top-sh.getBoundingClientRect().top+sh.scrollTop;const ah=($('.appbar')||{}).offsetHeight||40;m=Math.max(m,Math.ceil(nat-ah-maxW)+2)}
  tabSp();
  {const wk=on.closest('main'),pc=$('#myHero .pCard')||$('#myHero');if(wk&&pc&&sh){const sT=sh.getBoundingClientRect().top;const v2=Math.ceil(pc.getBoundingClientRect().top+12-(wk.getBoundingClientRect().top-sT+sh.scrollTop)-sT)+'px';if(wk.style.getPropertyValue('min-height')!==v2)wk.style.setProperty('min-height',v2,'important')}}
@@ -52820,6 +52823,8 @@ html.eOn.eD2 .eOpen .yFlow{margin-top:-6px!important}
 .eMoreBtn{border:0;background:none;color:#0a6f66;font-size:12.5px;font-weight:700;font-family:inherit;height:32px;padding:0 6px;display:flex;align-items:center;gap:4px;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .eMoreBtn:before{content:'';position:absolute;inset:-6px 0}
 .eMoreBtn i{font-style:normal;font-size:10px}
+.eOpen .eMoreRow{justify-content:flex-start}
+.eOpen .eMoreBtn{padding-left:2px}
 .eDet{display:flex;flex-direction:column;gap:7px;padding:8px 4px 2px;font-size:12.5px;color:#26413b;line-height:1.55}
 .eDet .p{position:relative;padding-left:12px}
 .eDet .p:before{content:'';position:absolute;left:1px;top:.62em;width:4px;height:4px;border-radius:2px;background:#5d8d83}
@@ -52830,7 +52835,7 @@ html.eOn.eD2 .eOpen .yFlow{margin-top:-6px!important}
 const st=document.createElement('style');st.id='opnInfoCss';st.textContent=CSS;document.head.appendChild(st);
 const S={i:false,k:false};
 const TIP='<div class="tt">この区画の見方<span class="x" role="button" aria-label="閉じる">✕</span></div><ul><li>開放弦は、純正5度（G–D–A–E）で合わせた高さです。</li><li>それぞれの弦を、この調の音階の同じ音と比べます。<br><span class="lg"><span class="c-ok">緑</span>＝そのまま使える</span><span class="lg"><span class="c-bad">茶</span>＝ずれる（指で取る）</span><span class="lg"><span class="c-no">灰</span>＝音階にない</span></li><li>▶ で開放弦の高さを鳴らせます。</li></ul><div class="src">出典：『弦楽器の音程』2.1節・表26</div>';
-function detHTML(){const ps=[...document.querySelectorAll('#droneHow p')].map(p=>p.textContent.trim()).filter(Boolean);
+window.__eDetHTML=()=>detHTML();function detHTML(){const ps=[...document.querySelectorAll('#droneHow p')].map(p=>p.textContent.trim()).filter(Boolean);
  const sent=(ps[0]||'').split('。').map(s=>s.trim()).filter(Boolean);
  const fmt=s=>s.replace(/(\d+(?:\.\d+)?\s?Hz)/g,'<b>$1</b>').replace(/([−\-+]?\d+(?:\.\d+)?セント)/g,'<b>$1</b>');
  return sent.map(s=>'<div class="p">'+fmt(s)+'。</div>').join('')+(ps.length>1?'<div class="hint">'+ps.slice(1).join(' ')+'</div>':'')}
@@ -52850,7 +52855,7 @@ function ensure(){const box=document.querySelector('.eOpen');if(!box)return;cons
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
  if(t.closest('.eOpen .eQ2')){e.stopImmediatePropagation();S.i=!S.i;ensure();return}
  if(t.closest('.eOpen .eTip2 .x')){e.stopImmediatePropagation();S.i=false;ensure();return}
- if(t.closest('.eOpen .eMoreBtn')){e.stopImmediatePropagation();S.k=!S.k;ensure();return}},true);
+ if(t.closest('.eOpen .eMoreBtn')){e.stopImmediatePropagation();const sh=document.getElementById('shell'),y=sh?sh.scrollTop:0;S.k=!S.k;ensure();window.__ePadNow&&window.__ePadNow();if(sh)sh.scrollTop=y;return}},true);
 setInterval(ensure,300);ensure();
 })();
 
@@ -52960,6 +52965,11 @@ new MutationObserver(()=>{const T=$('#zT');if(T)onOpen(T);else if(saved)onClose(
 tidy();
 })();
 
+// 12-11 直し（☰の一覧：右端の余白と開く動き、検討中の案。内藤さんが決めたら全体管理へ）
+// ①開いた印を <html> の class（dwOpen）から data-dwo 属性に：html の class を見ている仕掛け（色の計算 setNavInk など約10個）が開くたびに全部動き、開き始めのコマが落ちていた
+// ②開く動きは2コマ待ってから始める（一覧の中身を作った直後に動かさない）
+// ③開く動き：NewsPicks の録画（60コマ/秒）から測り直した 0.36秒 cubic-bezier(.3,.6,.25,1)。前の 0.5秒 .15,1,.45,1 は30コマ/秒で測って出だしのゆっくりを見落としていた
+// ④右の余白：案B（左右16px、NewsPicks と同じ）。字の大きさは今のまま。A4の＋－は26px（押せる範囲は ::after で縦44px・外側へ9px広げる）、＋－と数字の間6px
 // ☰で左から出る一覧（試作E、12-10 決定）：今の「共通の設定」の一覧（#v150Sheet・v151Render）を左から出す形にする
 // 決まったこと：押し出す形・見出し「設定と使い方」・✕を残す・行を押した先は一覧の中で横に進む（D1）・幅は画面の80%（最大340px）・字は少し小さく
 // 動きは NewsPicks の録画から測った値：開く 0.5秒 cubic-bezier(.15,1,.45,1)／閉じる 0.3秒 cubic-bezier(.2,.2,.3,.1)・暗さ黒50%
@@ -52968,7 +52978,7 @@ tidy();
 'use strict';
 if(window.__dw)return;window.__dw=1;
 const H=document.documentElement;
-const OP='.5s cubic-bezier(.15,1,.45,1)',CL='.3s cubic-bezier(.2,.2,.3,.1)';
+const OP='.36s cubic-bezier(.3,.6,.25,1)',CL='.3s cubic-bezier(.2,.2,.3,.1)';
 const W='min(80vw,340px)';
 const ic={
  inst:'<path d="M9 3v8.5a2.5 2.5 0 1 1-1.6-2.33V3h1.6zM12 4l4 1.2v2L12 6z"/>',
@@ -52988,11 +52998,11 @@ const X='<svg width="18" height="18" viewBox="0 0 18 18" stroke="#26413c" stroke
 const css=`
 html.dwPh #v150Sheet{left:0!important;right:auto!important;top:0!important;bottom:0!important;width:${W}!important;height:100vh!important;height:100dvh!important;max-height:none!important;border-radius:0!important;box-shadow:none!important;
   border-right:1px solid #c3d3cf;background:#f4f8f7!important;transform:translateX(-100%);transition:transform ${CL};z-index:2147483001!important;overflow:hidden;padding-top:env(safe-area-inset-top)}
-html.dwPh.dwOpen #v150Sheet{transform:none;transition:transform ${OP}}
+html.dwPh[data-dwo] #v150Sheet{transform:none;transition:transform ${OP}}
 html.dwPh #v150Dim{background:rgba(0,0,0,.5)!important;opacity:0;transition:opacity ${CL};z-index:2147483000!important}
-html.dwPh.dwOpen #v150Dim{opacity:1;transition:opacity ${OP}}
+html.dwPh[data-dwo] #v150Dim{opacity:1;transition:opacity ${OP}}
 html.dwPh body{transition:transform ${CL}}
-html.dwPh.dwOpen body{transform:translateX(${W});transition:transform ${OP}}
+html.dwPh[data-dwo] body{transform:translateX(${W});transition:transform ${OP}}
 html.dwPh #v150Sheet .grab{display:none}
 html.dwPh #v150Sheet .top{position:relative;background:#f4f8f7;border-bottom:1px solid #dbe5e2;min-height:46px;display:flex;align-items:center}
 html.dwPh #v150Sheet .hd{flex:1;padding:0 2px 0 12px;height:46px}
@@ -53022,6 +53032,17 @@ html.dwPh #v150Sheet .ver{padding:14px 12px 0;font-size:11.5px;flex-wrap:wrap;ga
 html.dwPh #v150Sheet .ver span,html.dwPh #v150Sheet .ver b{white-space:nowrap}
 @media (max-width:359px){html.dwPh #v150Sheet .dwMain .rw{gap:7px;font-size:13.5px;padding-left:10px}html.dwPh #v150Sheet .dwMain .rw .v{font-size:12.5px}
   html.dwPh #v150Sheet .dwMain .a4 .pm{width:28px}html.dwPh #v150Sheet .dwMain .a4 .num{min-width:40px}html.dwPh #v150Sheet .dwMain .rw .lb{letter-spacing:-.02em}}
+html.dwPh #v150Sheet .dwMain .rw{padding-left:16px;padding-right:16px}
+html.dwPh #v150Sheet .band{padding-left:16px;padding-right:16px}
+html.dwPh #v150Sheet .dwSync{margin-left:16px;margin-right:16px;width:calc(100% - 32px)}
+html.dwPh #v150Sheet .ver{padding-left:16px}
+html.dwPh #v150Sheet .hd{padding-left:16px}
+html.dwPh #v150Sheet .top .x{margin-right:4px}
+html.dwPh #v150Sheet .dwMain .a4{gap:6px}
+html.dwPh #v150Sheet .dwMain .a4 .pm{width:26px;height:26px;font-size:13px;position:relative}
+html.dwPh #v150Sheet .dwMain .a4 .pm::after{content:'';position:absolute;top:-9px;bottom:-9px;left:-3px;right:-3px}
+html.dwPh #v150Sheet .dwMain .a4 .pm:first-of-type::after{left:-9px}
+html.dwPh #v150Sheet .dwMain .a4 .pm:last-of-type::after{right:-9px}
 @media (prefers-reduced-motion:reduce){html.dwPh #v150Sheet,html.dwPh #v150Dim,html.dwPh body{transition:none!important}}
 `;
 const st=document.createElement('style');st.id='dwCss';st.textContent=css;document.head.appendChild(st);
@@ -53036,11 +53057,11 @@ function onHidden(){
   if(quiet||!phone())return;
   clearTimeout(tm);
   if(!sh.hidden){ // 開く
-    if(!H.classList.contains('dwOpen')){void sh.offsetWidth;requestAnimationFrame(()=>H.classList.add('dwOpen'))}
+    if(!H.hasAttribute('data-dwo')){void sh.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>H.setAttribute('data-dwo','')))}
   }else{ // 閉じる：いったん見せたまま動かし、終わったら隠す
-    if(!H.classList.contains('dwOpen'))return;
-    setHidden(false);H.classList.remove('dwOpen');
-    tm=setTimeout(()=>{if(!H.classList.contains('dwOpen'))setHidden(true)},320);
+    if(!H.hasAttribute('data-dwo'))return;
+    setHidden(false);H.removeAttribute('data-dwo');
+    tm=setTimeout(()=>{if(!H.hasAttribute('data-dwo'))setHidden(true)},320);
   }
 }
 // 一覧の中身：本体の v151Render のあとに並べ替える
@@ -53337,6 +53358,49 @@ const sh=$('#shell');sh&&sh.addEventListener('scroll',place,{passive:true});
 html.eOn .eRel .zHd h4{font-size:17px!important;font-weight:800!important;color:#152a32!important;position:relative;padding-left:12px!important}
 html.eOn .eRel .zHd h4:before{content:'';position:absolute;left:0;top:3px;bottom:3px;width:4px;border-radius:2px;background:#a5583a}
 html.eOn #droneVisualizer{padding-top:12px!important}`;document.head.appendChild(st)})();
+
+// タブの見出し（12-11 内藤さん決定：案C-15＝絵19px＋15pxの太字、文言は「〇〇タブ」、見出しと板の間10px＝帯との間10pxとそろえる。送ると中身と一緒に流れる）
+(function(){if(window.__tt)return;window.__tt=1;
+const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 11v2M21 12h0"></path></svg>';
+const S='html.eOn #dronePanel';
+const st=document.createElement('style');st.textContent=`
+${S} #tabTtl{margin:10px 12px 0;display:flex;align-items:center;gap:6px;height:23px;color:#2f5f56;pointer-events:none}
+${S} #tabTtl .ic{width:19px;height:19px;display:flex;flex:none}${S} #tabTtl .ic svg{width:19px;height:19px}
+${S} #tabTtl .t{font-size:15px;font-weight:800;letter-spacing:.06em;line-height:23px;white-space:nowrap}
+${S}>section.myTop{margin-top:0!important;padding-top:8px!important}
+html:not(.eOn) #tabTtl{display:none!important}`;
+const addSt=()=>{if(!st.isConnected)(document.head||document.documentElement).appendChild(st)};
+const GAP=10;
+const fit=()=>{const t=document.getElementById('tabTtl'),k=document.querySelector('#dronePanel .eChipK');if(!t||!k||!t.offsetParent)return;
+ const cur=parseFloat(t.style.marginBottom)||0;const g=k.getBoundingClientRect().top-t.getBoundingClientRect().bottom;
+ if(Math.abs(g-GAP)>.5)t.style.setProperty('margin-bottom',(cur+GAP-g)+'px','important')};
+let n=0;const put=()=>{addSt();const top=document.querySelector('#dronePanel>section.myTop');
+ if(!top){if(++n<200)setTimeout(put,50);return}
+ if(!document.getElementById('tabTtl'))top.insertAdjacentHTML('beforebegin','<div id="tabTtl" role="heading" aria-level="1"><span class="ic" aria-hidden="true">'+ICON+'</span><span class="t">ドローン練習タブ</span></div>');
+ fit();setTimeout(fit,300);setTimeout(fit,1500)};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',put);else put();
+addEventListener('resize',()=>setTimeout(fit,60));
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#tabDrone'))setTimeout(fit,400)},true);
+})();
+
+/* 試作E：音階のCSVの保存ボタンを1つにする（12-11 1:48 JST 内藤さん決定）
+   - 本体（PC・タブレット）と同じく「音階との関係」の表のすぐ後の1つだけにする
+   - #dronePanel の下の #csvBtn（.work-foot）は区画の外にあり、どの区画でも出ていた
+     （幅320・375では再生の帯の裏に隠れ、C3 の止まる位置で譜面と鍵盤の下に隠れていた）→ 隠す
+     （#csvBtn 自体は消さない。表の下のボタンの保存の元として残す）
+   - 表の下（.zFoot の button）の文言を「CSVで保存」→ TXT に
+   - 止まる位置は C3 のまま（fix2 の pad() は変えない） */
+(function(){
+ if(window.__eCsvOne)return;window.__eCsvOne=1;
+ const TXT='音階の数値をCSVで保存';
+ const st=document.createElement('style');
+ st.textContent='#dronePanel .work-foot{display:none!important}'
+ +'.zFoot{flex-wrap:wrap;column-gap:10px}.zFoot>button{margin-left:auto;white-space:nowrap}';
+ document.head.appendChild(st);
+ function fix(){document.querySelectorAll('.zFoot>button').forEach(b=>{if(/CSV/.test(b.textContent)&&b.textContent!==TXT)b.textContent=TXT})}
+ fix();
+ new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
 
 </script>
 <style>/* ドローンへ戻る途中：組み替え前の形と下のぼかしを出さない（ガラス玉のスレッド 12-10） */html.hs-dev-phone:not(.eOn) #eFade{display:none!important}html.hs-dev-phone.v2:not(.eOn) #dronePanel{visibility:hidden!important}</style>
