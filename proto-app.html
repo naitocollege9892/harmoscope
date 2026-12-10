@@ -52677,7 +52677,7 @@ if(document.readyState==='complete')boot();else addEventListener('load',boot);
 // 下のタブと同じ順番：札が透けた玉に変わる → 速く横へ → 少しゆれてとどまる → しぼんで札に戻る。
 // 玉の絵は前もって作っておき（見えている切り替えだけ、少しずつ）、動きは画面側。本体の切り替えは玉が動き出してから渡す。
 (function(){
-const SEL='#myTabs .mySeg > b, #eRoot .eView > button, #eRoot .kseg > button, .mlx .xSeg > button, #zF .zSeg > button',BOX='#myTabs .mySeg, #eRoot .eView, #eRoot .kseg, .mlx .xSeg, #zF .zSeg';
+const SEL='#eRoot .eView > button, #eRoot .kseg > button, .mlx .xSeg > button, #zF .zSeg > button',BOX='#eRoot .eView, #eRoot .kseg, .mlx .xSeg, #zF .zSeg';
 // 見た目の強さ（12-10 内藤さん：下のタブ以外はガラスっぽ過ぎる → 控えめ）。glass＝下のタブと同じ強さ／soft＝控えめ／plain＝ガラスなしで札がすべる
 const MODE='soft';
 const K={glass:{M:1.22,ws:1.12,wa:16,hs:1.32,edge:1,ch:.2,hl:1,tintA:.06,wob:1,str:1,sh:null},soft:{M:1.08,ws:1.03,wa:4,hs:1.12,edge:.3,ch:.05,hl:.45,tintA:.03,wob:.35,str:.5,sh:'0 2px 6px rgba(20,60,55,.12), 0 0 0 .5px rgba(20,60,55,.10)'},plain:{M:1,ws:1,wa:0,hs:1,edge:0,ch:0,hl:0,tintA:0,wob:.35,str:.5,sh:null}}[MODE];
@@ -53227,6 +53227,64 @@ addEventListener('touchend',()=>{if(!s)return;const k=s;s=null;if(!k.ax)return;l
 // 拡大の横で見る「譜面｜鍵盤」にもガラス玉（seg7 は .on で今の所を見るので、#zF の data-zv に合わせて .on を付ける）12-10
 (function(){const sync=()=>{const F=document.getElementById('zF');if(!F)return;F.querySelectorAll('.zSeg > button').forEach(b=>b.classList.toggle('on',b.dataset.v===(F.dataset.zv||'s')))};
 new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-zv']});})();
+
+// ===== 区画の行（譜面と鍵盤／開放弦／音階との関係）：案C-2＋貼り付きの直し（12-10 夜、見本1〜6） =====
+// 見た目：下の区画を明るい面（#eef4f2、上の角丸18px）にのせ、その上の端を下線のタブにする。
+//        面に溶ける薄い面（まとめ・決め方の図・関係の表の見出し）には 1px #c3d3cf の枠。
+// 動き：①貼り付いても行の形（高さ・余白）を変えない（玉が21px跳ぶ件）、#eTabSp の埋め合わせもやめる
+//       ②帯の出し入れで top を transition で動かすのをやめ、帯と同じ0.22秒の transform で行を動かす
+//       ③貼り付いても画面の端から端まで（両脇から中身が見える件）
+(function(){
+const H=document.documentElement,$=s=>document.querySelector(s);
+const T='html.eOn.myDr body #myTabs#myTabs#myTabs',F='html.eOn.myDr body #shell #dronePanel#dronePanel>section.myon';
+const st=document.createElement('style');st.textContent=`
+html.eOn #myTabs#myTabs#myTabs::before{display:none!important}
+html.eOn #eTabSp#eTabSp#eTabSp{height:0!important}
+${T}{transition:none!important;padding:4px 12px 0!important;margin-top:14px!important;background:#eef4f2!important;border-radius:18px 18px 0 0!important;border-bottom:1px solid #c3d3cf!important;box-shadow:0 -1px 0 #c3d3cf,0 -6px 12px -8px rgba(20,50,45,.35)!important}
+html.eOn.myDr.myStuck body #myTabs#myTabs#myTabs{padding-top:4px!important;border-radius:0!important;box-shadow:0 6px 10px -8px rgba(20,50,45,.35)!important}
+${T} .mySeg.mySeg{background:transparent!important;padding:0!important;border-radius:0!important;gap:0!important;box-shadow:none!important}
+${T} .mySeg.mySeg>b{height:40px!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;color:#4f6661!important;font-size:14px!important;font-weight:700!important;position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important}
+${T} .mySeg.mySeg>b.on{color:#12332d!important;font-weight:800!important;background:transparent!important}
+${T} .mySeg.mySeg>b::after{display:none!important}
+${T}>.eUl{position:absolute;left:0;bottom:0;height:3px;width:10px;border-radius:2px 2px 0 0;background:#1f6f62;pointer-events:none;transform-origin:0 0;will-change:transform}
+${T}>.eUl.mv{transition:transform .3s cubic-bezier(.3,.8,.25,1),width .3s cubic-bezier(.3,.8,.25,1)}
+@media (prefers-reduced-motion: reduce){${T}>.eUl.mv{transition:none}}
+${F} .y.yV,${F} .y.yFlow,${F} .z.zG.zTh{box-shadow:inset 0 0 0 1px #c3d3cf!important}
+`;document.head.appendChild(st);
+let wasHid=H.classList.contains('pHidB'),anim=null;
+function on(){return H.classList.contains('eOn')&&H.classList.contains('myDr')}
+function place(){const t=$('#myTabs');if(!t)return;const m=t.closest('main');
+ if(!on()){if(m&&m.__eBg){m.style.removeProperty('background');m.__eBg=0}return}
+ const pl=m?parseFloat(getComputedStyle(m).paddingLeft)||0:10;
+ const w=(m?m.clientWidth:innerWidth)+'px',ml=(-pl)+'px';
+ if(t.style.getPropertyValue('margin-left')!==ml)t.style.setProperty('margin-left',ml,'important');
+ if(t.style.getPropertyValue('width')!==w)t.style.setProperty('width',w,'important');
+ // 面：行の角丸の下から下を #eef4f2 に（区画には本体が inline で透明を当てているので、main の地に描く）
+ const ph=$('#pTabPh');if(m&&ph){const y=Math.round(ph.getBoundingClientRect().bottom-m.getBoundingClientRect().top)+14+18;
+  const v=`linear-gradient(to bottom,transparent ${y}px,#eef4f2 ${y}px) border-box`;if(m.__eBg!==v){m.style.setProperty('background',v,'important');m.__eBg=v}}}
+new MutationObserver(()=>{const hid=H.classList.contains('pHidB');if(hid===wasHid)return;wasHid=hid;
+ const t=$('#myTabs');if(!t||!on()||!H.classList.contains('myStuck'))return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const a=$('.appbar'),d=a?a.offsetHeight:40;
+ anim&&anim.cancel();anim=t.animate([{transform:`translateY(${hid?d:-d}px)`},{transform:'translateY(0)',offset:1}],{duration:220,easing:'ease'});
+}).observe(H,{attributes:true,attributeFilter:['class']});
+// 下線：選んだ札の字の幅に合わせ、切り替えると横へすべる（NewsPicks と同じ。区画の行のガラス玉の代わり）
+let ulKey='';function ul(mv){const t=$('#myTabs');if(!t||!on())return;let u=t.querySelector(':scope>.eUl');if(!u){u=document.createElement('i');u.className='eUl';t.appendChild(u)}
+ const b=t.querySelector('.mySeg>b.on');if(!b)return;const tr=t.getBoundingClientRect(),br=b.getBoundingClientRect();
+ const rg=document.createRange();rg.selectNodeContents(b);const xr=rg.getBoundingClientRect();const w=Math.round((xr.width||br.width*.6)+8);
+ const x=Math.round(br.left+br.width/2-w/2-tr.left);const k=x+'/'+w;if(k===ulKey)return;ulKey=k;
+ u.classList.toggle('mv',!!mv);u.style.width=w+'px';u.style.transform='translateX('+x+'px)'}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#myTabs .mySeg>b'))requestAnimationFrame(()=>requestAnimationFrame(()=>ul(1)))},true);
+new MutationObserver(()=>ul(1)).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+place();ul(0);setInterval(()=>{place();ul(0)},400);addEventListener('resize',place);
+const sh=$('#shell');sh&&sh.addEventListener('scroll',place,{passive:true});
+})();
+
+// 見出しをそろえる（12-10 内藤さん：譜面と鍵盤には見出しを付けない。開放弦と音階との関係を同じ H1＝左に茶の棒の形に。譜面と鍵盤は上の余白だけそろえる＝見本82 S1）
+(function(){if(window.__hd)return;window.__hd=1;const st=document.createElement('style');st.textContent=`
+html.eOn .eRel .zHd h4{font-size:17px!important;font-weight:800!important;color:#152a32!important;position:relative;padding-left:12px!important}
+html.eOn .eRel .zHd h4:before{content:'';position:absolute;left:0;top:3px;bottom:3px;width:4px;border-radius:2px;background:#a5583a}
+html.eOn #droneVisualizer{padding-top:12px!important}`;document.head.appendChild(st)})();
 
 </script>
 <style>/* ドローンへ戻る途中：組み替え前の形と下のぼかしを出さない（ガラス玉のスレッド 12-10） */html.hs-dev-phone:not(.eOn) #eFade{display:none!important}html.hs-dev-phone.v2:not(.eOn) #dronePanel{visibility:hidden!important}</style>
