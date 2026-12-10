@@ -51382,6 +51382,19 @@ html.eOn #myHero .eBig::after{content:'';position:absolute;inset:-5px}
 html.eOn #myHero .eBig svg{width:20px;height:20px;fill:#fff;margin-left:3px}
 html.eOn #myHero .eBig i{width:17px;height:17px;background:#fff;border-radius:3px;display:block}
 html.eOn #myHero .eBig.live{background:${DK};box-shadow:0 3px 8px rgba(20,40,40,.3)}
+html.eOn #myHero .pCard{gap:0!important;padding-left:0!important;background:linear-gradient(90deg,#1f6f62 0 58px,#f3f8f6 58px)!important}
+html.eOn #myHero .pCard .tx{padding-left:12px}
+html.eOn.myPC #myHero:after{display:none!important}
+html.eOn #myHero .eSide{display:grid;order:-1;width:58px;align-self:stretch;place-items:center;flex:none}
+.eSide .bars{display:flex;gap:3px;align-items:center;height:26px}
+.eSide .bars i{display:block;width:3px;border-radius:2px;background:#fff;height:var(--h)}
+@keyframes eBar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+html.myPC .eSide .bars i{animation:eBar .9s ease-in-out infinite;animation-delay:var(--d)}
+@media (prefers-reduced-motion:reduce){html.myPC .eSide .bars i{animation:none}}
+html.eOn #myHero .eBig{width:clamp(50px,calc(5.714vw + 31.7px),54px)!important;height:clamp(50px,calc(5.714vw + 31.7px),54px)!important}
+html.eOn #myHero .pCard{background:linear-gradient(90deg,#1f6f62 0 clamp(54px,calc(5.714vw + 35.7px),58px),#f3f8f6 clamp(54px,calc(5.714vw + 35.7px),58px))!important}
+html.eOn #myHero .eSide{width:clamp(54px,calc(5.714vw + 35.7px),58px)}
+html.eOn #myHero .t em{white-space:nowrap}
 #eChip{position:fixed;right:12px;z-index:39;display:none}
 html.eOn #eChip.on{display:block}
 #eChip button{height:40px;border-radius:20px;border:0;background:${DK};color:#fff;padding:0 16px;font:700 13px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.18)}
@@ -51390,10 +51403,10 @@ html.eOn #shell .k112-host.myTop{display:block!important;padding:8px 12px 2px!im
 html.eOn #shell .k112-host.myTop::before,html.eOn #shell .k112-host.myTop::after{display:none!important}
 html.eOn #shell .k112-host.myTop>:not(.eSel),html.eOn #k114Go{display:none!important}
 .eSel{display:flex;flex-direction:column;gap:8px}
-.eChipK{min-height:56px;width:100%;border:1px solid #9fb8b2;background:#fff;border-radius:12px;padding:7px 14px;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;color:#152a32;font-family:inherit;box-shadow:0 1px 3px rgba(20,50,45,.12)}
+.eChipK{min-height:56px;width:100%;border:1.5px solid #5d8d83;background:#eef7f4;border-radius:12px;padding:7px 14px;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;color:#152a32;font-family:inherit;box-shadow:0 2px 6px rgba(20,60,52,.22)}
 .eChipK>span{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}
-.eChipK small{font-size:11px;color:#5d6d6a;font-weight:700}
-.eChipK b{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eChipK small{font-size:11px;color:#3f6a61;font-weight:700}
+.eChipK b{color:#0f4f46;font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eChipK .s{font-size:12px;color:#5d6d6a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eChipK>i{font-style:normal;font-size:22px;color:#5d6d6a}
 .eLab{font-size:12px;font-weight:700;color:#14433c;padding-left:2px;line-height:1.2}
@@ -51401,6 +51414,17 @@ html.eOn #shell .k112-host.myTop>:not(.eSel),html.eOn #k114Go{display:none!impor
 .eDeg{height:44px;border-radius:10px;border:1px solid #9fb8b2;box-shadow:0 1px 2px rgba(20,50,45,.10);background:#fff;color:#152a32;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;font-family:inherit}
 .eDeg b{font-size:16px;font-weight:800;line-height:1.05}.eDeg small{font-size:9.5px;opacity:.8;line-height:1.1}
 .eDeg.on{background:${G};border-color:${G};color:#fff}.eDeg.on small{color:#fff!important;opacity:.85}
+/* 4'. 区画の行：試作Dの塗りの形を4bの色で（12-10 内藤さん決定）。高さは --eSegH */
+html.eOn.myDr body #myTabs#myTabs{background:transparent!important;border:0!important;box-shadow:none!important;padding:var(--eSegTop,24px) 12px 6px!important;height:auto!important;position:relative}
+html.eOn #myTabs::before{content:'';position:absolute;left:12px;right:12px;top:calc(var(--eSegTop,24px)/2 - .5px);height:1px;background:var(--eSegLine,#9fbab4)}
+html.eOn.myDr.myStuck body #myTabs#myTabs{padding-top:6px!important}html.eOn.myStuck #myTabs::before{display:none}
+html.eOn #myTabs .mySeg{display:flex!important;gap:2px!important;background:#c9dbd7!important;border-radius:10px!important;padding:2px!important;overflow:visible!important;width:100%!important;box-sizing:border-box!important;margin:0!important}
+html.eOn #myTabs .mySeg b{flex:1 1 0!important;min-width:0!important;height:var(--eSegH,28px)!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:8px!important;font-size:13px!important;font-weight:700!important;color:#3f5f58!important;background:transparent!important;padding:0 4px!important;white-space:nowrap!important;border:0!important;box-shadow:none!important;margin:0!important;position:relative!important}
+html.eOn #myTabs .mySeg b::before{display:none!important}
+html.eOn #myTabs .mySeg b::after,html.eOn #myTabs .mySeg b.on::after,html.eOn #myTabs .mySeg b.on::before{display:none!important;content:none!important}
+html.eOn.myDr body #myTabs#myTabs .mySeg{background:#b9cfca!important;box-shadow:none!important}
+html.eOn.myDr body #myTabs#myTabs .mySeg b{color:#2c4d46!important}
+html.eOn.myDr body #myTabs#myTabs .mySeg b.on{background:#d0e2dd!important;color:#12332d!important;box-shadow:none!important}
 /* 5. 譜面の上の切り替え：形はいまのまま、小さく */
 html.eOn #droneVisualizer .staff-switches{gap:6px!important;margin:0 0 2px!important;height:auto!important}
 html.eOn #droneVisualizer .staff-switches>div{height:22px!important;min-height:0!important;padding:1px!important;gap:0!important;font-size:11px!important}
@@ -51408,7 +51432,9 @@ html.eOn #droneVisualizer .staff-switches button,html.eOn #droneVisualizer .staf
 /* 6. 譜面の音符は、ふだんは押せない（縦に送るときの押し間違いを防ぐ）。押すと拡大の画面が開き、そこで押せる */
 html.eOn #shell #droneStaffViz svg{pointer-events:none!important}
 html.eOn #shell #droneStaffViz{cursor:zoom-in}
-.eHint{font-size:11px;color:#5d7a74;margin:2px 2px 0;display:flex;align-items:center;gap:4px}
+.eHint{position:absolute;left:10px;top:var(--eHt,8px);margin:0;pointer-events:none;z-index:2;font-size:10.5px;line-height:1.2;color:#6f817c;display:flex;align-items:center;gap:4px}
+html.eOn #shell .staff-wrap{position:relative}
+html.eOn #shell #droneStaffViz,html.eOn #shell #dronePianoViz{box-shadow:0 0 0 1px #c3d3cf!important}
 /* 7. 鍵盤の周り：「ドローン音の位置へ」と色の見方の行は拡大の画面だけに */
 html.eOn #shell #droneVisualizer .keyboard-tools,html.eOn #shell #droneVisualizer .visual-bottom{display:none!important}
 html.eOn #shell #droneVisualLayout{gap:8px!important}
@@ -51473,12 +51499,12 @@ html.eOn #droneOpenCard>:not(.eOpen),html.eOn #shell .table-panel>:not(.eRel){di
 
 let built=false,sel,chipMain,chipSub,degWrap,openList,instCap,relList,moreBox,moreBtn,big,chip,root,sheets={},keyMode=null,exp=-1,lastSig='';
 function on(){return H.classList.contains('myDr')&&H.classList.contains('hs-dev-phone')&&!!$('#myHero .pCard')&&!!$('#shell .k112-host.myTop')}
-function gate(){const o=on();if(o&&!built)build();tg('eOn',o&&built);if(o&&built)sync()}
+function gate(){const o=on();if(o&&!built)build();tg('eOn',o&&built);if(o&&built){sync();const h=$('.eHint'),sv=$('#droneStaffViz');if(h&&sv){const t=(sv.offsetTop+8)+'px';if(h.style.getPropertyValue('--eHt')!==t)h.style.setProperty('--eHt',t)}}}
 
 function build(){built=true;
   const st=document.createElement('style');st.id='eCss';st.textContent=CSS;document.head.appendChild(st);
   // 再生の帯の大きなボタン
-  big=el('button',{class:'eBig','aria-label':'ドローン音を鳴らす',onclick:onBig});$('#myHero .pCard').appendChild(big);
+  big=el('button',{class:'eBig','aria-label':'ドローン音を鳴らす',onclick:onBig});$('#myHero .pCard').appendChild(big);{const cv=$('#dronePanel .panel.card.myVis');if(cv)for(const [a,v] of [['background','transparent'],['box-shadow','none'],['border-radius','0'],['padding-left','0'],['padding-right','0']])cv.style.setProperty(a,v,'important')}const side=el('span',{class:'eSide'});side.innerHTML='<div class="bars">'+[[10,0],[18,-.3],[26,-.6],[18,-.15],[10,-.45]].map(([h,d])=>'<i style="--h:'+h+'px;--d:'+d+'s"></i>').join('')+'</div>';$('#myHero .pCard').prepend(side);
   chip=el('div',{id:'eChip'},[el('button',{onclick:stopNote})]);document.body.appendChild(chip);
   // 選ぶ
   chipMain=el('b');chipSub=el('span',{class:'s'});
@@ -51488,7 +51514,7 @@ function build(){built=true;
   // 譜面：押すと拡大の画面（そこで音符を押せる）
   const sv=$('#droneStaffViz');
   if(sv){sv.addEventListener('click',e=>{if(!H.classList.contains('eOn'))return;if(e.target.closest('.fsB'))return;if(!sv.closest('#shell'))return;const b=sv.parentElement.querySelector('.fsB');if(b){e.preventDefault();e.stopPropagation();b.click()}},true);
-    const sw=$('#droneVisualizer .staff-switches');const hint=el('div',{class:'eHint',text:'音符を押して鳴らすときは、譜面を押して拡大します'});const wrap=sv.parentElement;wrap.insertBefore(hint,sv.nextSibling)}
+    const sw=$('#droneVisualizer .staff-switches');const hint=el('div',{class:'eHint'});hint.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5a2 2 0 0 1 4 0v6"/><path d="M13 9a2 2 0 0 1 4 0v3"/><path d="M17 11a2 2 0 0 1 3 1.7V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L5 15a1.8 1.8 0 0 1 2.9-2L9 14"/></svg><span>押して拡大すると、音符を鳴らせます</span>';const wrap=sv.parentElement;wrap.insertBefore(hint,sv.nextSibling)}
   // 開放弦
   instCap=el('span');openList=el('div',{class:'eList'});const how=el('div',{class:'eHow'});
   const oc=$('#droneOpenCard');oc.appendChild(el('div',{class:'eOpen'},[el('div',{class:'eCap'},[instCap]),openList,how]));
@@ -51541,13 +51567,14 @@ function rowsData(){return $$('#rows tr').map((tr,i)=>{const td=tr.children;cons
   return {i,nm:(tr.querySelector('.note-name')||{}).textContent||'',deg:((tr.querySelector('.degree')||{}).textContent||'').replace(/[◉\s]/g,''),ratio:(td[1]||{}).textContent||'',hz:((tr.querySelector('.num-hz')||td[2]||{}).textContent||'').trim(),et:((td[3]||{}).textContent||'').trim(),dr:((td[4]||{}).textContent||'').trim(),open:((tr.querySelector('.open-rel')||{}).textContent||'').trim(),full:opt?(opt.textContent.match(/（(.+)）/)||[])[1]||'':'',sel,btn:tr.querySelector('.listen'),drone:tr.classList.contains('drone-row')}})}
 const dCol=t=>/^[+＋]/.test(t)?BR:/^[−-]/.test(t)?'#2f6fb0':'#5d6d6a';
 
+window.__eSync=()=>sync();
 function sync(){
   const kg=$('#k114Go');if(kg&&kg.style.getPropertyValue('display')!=='none')kg.style.setProperty('display','none','important');
   const ps=playState(),rows=rowsData();
   const sig=JSON.stringify([ps,rows.map(r=>[r.nm,r.deg,r.ratio,r.hz,r.et,r.dr,r.open,r.full]),($('#droneName')||{}).textContent,($('#keyCaption')||{}).textContent,($('#a4')||{}).value,($('#droneOctave')||{}).value,($('#droneOpenPin')||{}).checked,$$('#degreeRow .degree-btn').map(b=>b.className+b.textContent),$$('.open-s').map(o=>o.className+o.title),openBtns().map(b=>b.title+b.getAttribute('aria-pressed')),exp,($('#k168InstOpen')||{}).textContent,root.classList.contains('on')]);
   // 「この音だけ止める」の札の位置（再生の帯の上）
   const hr=$('#myHero .pCard');if(hr&&chip.classList.contains('on')){const b=innerHeight-hr.getBoundingClientRect().top+8+'px';if(chip.style.bottom!==b)chip.style.bottom=b}
-  if(sig===lastSig)return;lastSig=sig;
+  if(sig===lastSig)return;lastSig=sig;setTimeout(()=>window.__ePost&&window.__ePost(),0);
   const kc=(($('#keyCaption')||{}).textContent||'').split('/');const keyName=(kc[0]||'').trim(),tun=(kc[1]||'').trim();
   const pin=!!($('#droneOpenPin')||{}).checked,a4=($('#a4')||{}).value||'442';
   chipMain.textContent=keyName;chipSub.textContent='A4 '+a4+' Hz ・ '+(pin?'開放弦に合わせる':'12平均律の高さ')+' ・ '+tun;
@@ -51588,6 +51615,662 @@ setInterval(gate,250);
 document.addEventListener('click',()=>setTimeout(gate,40),true);
 })();
 
+</script>
+<script>
+(function(){'use strict';
+
+const P={evaluate:(f,a)=>f(a)};const MOD={};
+{const CSS=`
+.eOpen>*:not(.y){display:none!important}
+.eOpen{gap:14px!important;padding:14px 12px 12px!important}
+.y *{box-sizing:border-box}
+.yHd{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.yHd h4{margin:0;font-size:17px;font-weight:800;color:#152a32;line-height:1.3}
+.yHd h4 small{display:block;font-size:11.5px;font-weight:600;color:#6a7d78;margin-top:2px}
+.yInst{flex:none;height:28px;padding:0 9px;border:1px solid #d9c3b6;border-radius:14px;background:#fbf6f3;color:#8a4b2f;font-size:12px;font-weight:700;font-family:inherit;white-space:nowrap;margin-top:1px}
+.yV{display:flex;gap:12px;align-items:flex-start;border-radius:14px;padding:12px 14px}
+.yV.warn{background:#fbf1ec}.yV.ok{background:#e9f4f0}
+.yV i{flex:none;width:30px;height:30px;border-radius:15px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:16px;color:#fff}
+.yV.warn i{background:#b0603f}.yV.ok i{background:#1f6f62}
+.yV .yT{font-size:15px;font-weight:800;color:#152a32;line-height:1.4}
+.yV.warn .yT{color:#8a3f22}
+.yV .yS{font-size:13px;color:#3d4d49;line-height:1.6;margin-top:3px}
+.yL{border-radius:14px;background:#fff;box-shadow:0 0 0 1px #dfe8e5;overflow:hidden}
+.yR{display:flex;align-items:center;gap:12px;min-height:58px;padding:6px 8px 6px 14px;border-top:1px solid #edf2f0;position:relative}
+.yR:first-child{border-top:0}
+.yR .n{width:30px;font-size:19px;font-weight:800;color:#152a32}
+.yR .m{flex:1;min-width:0}
+.yR .m b{display:block;font-size:15px;font-weight:800;color:#1f6f62}
+.yR.bad .m b{color:#a14a2a}.yR.no .m b{color:#8a9894}
+.yR .m small{display:block;font-size:12px;color:#6a7d78}
+.yR .pb{flex:none;width:44px;height:44px;border-radius:22px;border:1px solid #b9c9c5;background:#fff;display:grid;place-items:center}
+.yR .pb:after{content:'';border-left:12px solid #152a32;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.yR.bad{box-shadow:inset 4px 0 0 #c98a6e}
+.yGap{position:relative;height:22px;background:#fdf7f4;border-top:1px solid #edf2f0}
+.yGap:before{content:'';position:absolute;left:0;right:0;top:10px;border-top:2px dashed #d7a58e}
+.yGap em{position:absolute;left:10px;top:2px;font-style:normal;font-size:11px;font-weight:800;color:#a14a2a;background:#fff;padding:0 6px;border-radius:9px;border:1px solid #e3c3b4;line-height:18px}
+.ySep{height:1px;background:#d6e1df;margin:2px -12px}
+.yH2{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.yH2 h4{margin:0;font-size:16px;font-weight:800;color:#152a32}
+.yNow{font-size:12px;font-weight:700;color:#1f6f62;background:#e3efeb;border-radius:12px;padding:4px 10px;white-space:nowrap}
+.yFlow{display:flex;flex-direction:column;gap:0;padding-left:4px}
+.yF{display:flex;align-items:baseline;gap:10px;padding:7px 12px;border-radius:10px;background:#fff;box-shadow:0 0 0 1px #dfe8e5}
+.yF.main{background:#e6f1ee;box-shadow:0 0 0 1px #bcd6cf}
+.yF b{font-size:14.5px;color:#152a32;white-space:nowrap}.yF.main b{color:#155e56}
+.yF small{font-size:11.5px;color:#6a7d78}
+.yA{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#4f6b65;padding:3px 0 3px 18px}
+.yA:before{content:'↓';font-size:14px;color:#1f6f62}
+.yMore{align-self:flex-start;border:0;background:none;color:#0a6f66;font-size:13px;font-weight:700;padding:2px;font-family:inherit}
+.ySrc{font-size:11px;color:#7c8c88;border-top:1px solid #edf2f0;padding-top:8px}
+.yHd h4 small{display:none}
+.yI{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:11px;border:1.5px solid #8fa7a1;color:#4f6b65;font-size:12px;font-weight:800;font-style:normal;vertical-align:2px;margin-left:6px}
+.yInfo{display:none;background:#f3f7f6;border-radius:10px;padding:8px 10px;font-size:12px;color:#4f625d;line-height:1.6}
+.y.oi .yInfo,.oi .yInfo{display:block}
+.yV .yS{display:none}
+.yV.open .yS{display:block}
+.yV .yT:after{content:' ▾';font-size:12px;color:#a7735d}
+.yV.open .yT:after{content:' ▴'}
+.yV.ok .yT:after{content:''}
+.yR .m small{display:none}
+.yR.open .m small{display:block}
+.yR .m b:after{content:' ▾';font-size:10px;color:#a3b2ae;font-weight:700}
+.yR.open .m b:after{content:' ▴'}
+.yR{min-height:52px}
+.yHowBody{display:none;flex-direction:column;gap:10px}
+.yHowOpen .yHowBody{display:flex}
+.yNowRow{display:flex;align-items:center;justify-content:space-between}
+.yNowRow .t{font-size:12px;color:#0a6f66;font-weight:700}
+.ySrc{display:none}
+.w3 .yGap{height:24px;background:#fdf7f4;display:flex;align-items:center}
+.w3 .yGap:before{display:none}
+.w3 .yGap em{position:static;display:flex;align-items:center;gap:8px;margin-left:14px;border:0;background:none;padding:0;font-size:11.5px;color:#a14a2a}
+.w3 .yGap em:before,.w3 .yGap em:after{content:'';width:32px;height:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8' viewBox='0 0 16 8'%3E%3Cpath d='M0 4 Q4 0 8 4 T16 4' fill='none' stroke='%23c0704f' stroke-width='1.8'/%3E%3C/svg%3E") repeat-x left center;flex:none}
+.w3 .yR.bad{box-shadow:none}
+.w3 .yR.bad:before{content:'';position:absolute;left:5px;top:12px;bottom:12px;width:3px;border-radius:2px;background:#c98a6e}
+
+.w1 .yGap,.w2 .yGap{height:24px;background:#fdf7f4}
+.w1 .yGap:before,.w2 .yGap:before{border:0;height:8px;top:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8' viewBox='0 0 16 8'%3E%3Cpath d='M0 4 Q4 0 8 4 T16 4' fill='none' stroke='%23c0704f' stroke-width='1.8'/%3E%3C/svg%3E") repeat-x left center}
+.w1 .yGap:before{left:0;right:0}
+.w1 .yGap em{left:auto;right:10px;top:3px;border:0;background:#fdf7f4;color:#a14a2a}
+.w2 .yGap:before{left:14px;width:32px;right:auto}
+.w2 .yGap em{left:54px;top:3px;border:0;background:none;padding:0}
+.w1 .yGap em,.w2 .yGap em{font-size:11.5px}
+
+.yI{width:16px!important;height:16px!important;border-width:1.2px!important;font-size:10px!important;vertical-align:3px!important;margin-left:5px!important}
+.yAct{font-size:13.5px;font-weight:700;color:#5b3a2c;margin-top:4px}
+.yAct:before{content:'→ ';color:#b0603f}
+/* V1 */ .v1 .yHd h4{font-size:15.5px!important;white-space:nowrap} .v1 .yAct{font-size:13px}
+.v1 .ySec{background:#f2f7f5;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:12px;box-shadow:0 0 0 1px #dbe6e3}
+.v1 .ySep{display:none}
+.v1 .yL{box-shadow:0 0 0 1px #cfdcd8}
+/* V2: heading bands */
+.v2 .ySec{display:flex;flex-direction:column;gap:12px}
+.v2 .ySec>.yHd,.v2 .ySec>.yH2{margin:0 -12px;padding:10px 12px;background:#e6efec;border-top:1px solid #d2dfdb;border-bottom:1px solid #d2dfdb}
+.v2 .ySec:first-child>.yHd{margin-top:-14px}
+.v2 .ySep{display:none}
+.v2 .yL{box-shadow:0 0 0 1px #cfdcd8}
+.v2 .ySec+.ySec{margin-top:10px}
+
+
+`;
+async function mock(p){await p.evaluate(CSS=>{let st=document.getElementById('yy');if(!st){st=document.createElement('style');st.id='yy';document.head.appendChild(st)}st.textContent=CSS;
+ const box=document.querySelector('.eOpen');box.querySelectorAll('.y').forEach(e=>e.remove());
+ const body=document.getElementById('droneOpenCardBody');const inst=(box.querySelector('.eCap').textContent.match(/^(.+?)の開放弦/)||[])[1]||'';
+ const h=(t,c,html)=>{const e=document.createElement(t);e.className='y '+(c||'');if(html!=null)e.innerHTML=html;return e};
+ const HD=h('div','yHd','<h4>開放弦はこの調で使えるか<i class="yI">i</i><small>純正5度で調弦した開放弦が、この調の音階でそのまま使えるか</small></h4><button class="yInst">'+inst+' ▾</button>');box.append(HD);box.append(h('div','yInfo','純正5度で調弦した開放弦が、この調の音階でそのまま使えるか。<br>出典：『弦楽器の音程』2.1節・表26'));
+ const p=body.querySelector('p');const warn=!!body.querySelector('.open-gap');
+ let head='',rest='';if(p){const bb=p.querySelector('b');head=bb?bb.innerHTML:p.innerHTML;rest=bb?p.innerHTML.replace(bb.outerHTML,''):''}
+ box.append(h('div','yV '+(warn?'warn':'ok'),'<i>'+(warn?'!':'✓')+'</i><div><div class="yT">'+head+'</div>'+(function(){const m=(p?p.textContent:'').match(/この調で\s*(.+?)\s*を弾くときは、開放弦を使わずに指で少し(高く|低く)取ります/);return m?'<div class="yAct">'+m[1].replace(/\s/g,'')+' は開放弦を使わず、指で少し'+m[2]+'取る</div>':''})()+(rest?'<div class="yS">'+rest+'</div>':'')+'</div>'));
+ const L=h('div','yL');const kids=[...body.querySelector('.open-strs').children];const gi=kids.findIndex(k=>k.classList.contains('open-gap'));
+ const rows=[...box.querySelectorAll('.eOrow')];
+ rows.forEach((r,i)=>{const n=r.querySelector('b').textContent.replace('線','');const rel=r.querySelector('span').textContent;const sm=r.querySelector('small').textContent;
+   const cls=/低い|高い/.test(rel)?'bad':/ない/.test(rel)?'no':'';
+   const short=rel.replace('音階の音より','').replace('セント','¢').replace('音階にない音','音階にない');
+   L.append(h('div','yR '+cls,'<span class="n">'+n+'</span><div class="m"><b>'+short+'</b><small>'+n+'線・'+sm+'</small></div><span class="pb"></span>'));
+   if(gi>0&&i===gi-1){const m=(p.textContent.match(/^(.+?)のあいだで/)||[])[1]||'';L.append(h('div','yGap','<em>'+m.replace(/ /g,'').replace('と',' と ')+' の間でコンマ1つ</em>'))}});
+ box.append(L);
+ box.append(h('div','ySep'));
+ const h3=document.querySelector('#droneHow>h3');const now=(h3.textContent.split('：')[1]||'').trim();
+ box.append(h('div','yH2','<h4>ドローン音の高さの決め方</h4>'));
+ box.append(h('div','yNowRow','<span class="yNow">いま：'+now+'</span><span class="t">しくみ ▾</span>'));const HB=h('div','yHowBody');
+ const chips=[...document.querySelectorAll('#droneHow .how-chip')],arrows=[...document.querySelectorAll('#droneHow .how-arrow')];
+ const F=h('div','yFlow');chips.forEach((c,i)=>{const b=c.querySelector('b').innerHTML;F.append(h('div','yF'+(c.classList.contains('is-main')?' main':''),'<b>'+b+'</b><small>'+c.querySelector('small').innerHTML+'</small>'));if(arrows[i])F.append(h('div','yA',arrows[i].innerHTML))});
+ HB.append(F);HB.append(h('button','yMore','くわしく（この置き方の説明） ▾'));box.append(HB);
+ box.append(h('div','ySrc','出典：『弦楽器の音程』2.1節・表26'));
+ const all=[...box.querySelectorAll(':scope>.y')];const si=all.findIndex(e=>e.classList.contains('ySep'));
+ const S1=h('div','ySec'),S2=h('div','ySec');all.slice(0,si).forEach(e=>S1.append(e));all.slice(si+1).forEach(e=>S2.append(e));box.append(S1,all[si],S2);
+},CSS)}
+async function openAll(p,w){await p.evaluate(w=>{const box=document.querySelector('.eOpen');box.classList.remove('v1','v2');if(w.includes('1'))box.classList.add('v1');if(w.includes('2'))box.classList.add('v2');box.classList.remove('w1','w2');if(w.includes('a'))box.classList.add('w1');if(w.includes('b'))box.classList.add('w2');if(w.includes('c'))box.classList.add('w3');if(w.includes('i'))box.querySelector('.yInfo').style.display='block';if(w.includes('v'))box.querySelector('.yV').classList.add('open');if(w.includes('r'))box.querySelector('.yR').classList.add('open');if(w.includes('h')){box.classList.add('yHowOpen');box.querySelector('.yNowRow .t').textContent='しくみ ▴'}},w)}
+MOD.opn=()=>mock(P);}
+{const CSS=`
+.eRel>*:not(.z){display:none!important}
+.eRel{gap:10px!important;padding:14px 12px 12px!important}
+.z *{box-sizing:border-box}
+.zHd h4{margin:0;font-size:15.5px;font-weight:800;color:#152a32;white-space:nowrap}
+.zSub{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:6px}
+.zPill{font-size:12px;font-weight:700;color:#2f5b53;background:#e3efeb;border-radius:12px;padding:4px 10px;white-space:nowrap}
+.zSub span.t{font-size:12.5px;color:#4f625d;white-space:nowrap}
+.zMl{display:flex;align-items:center;gap:10px;min-height:46px;border:1px solid #c9d8d5;border-radius:12px;background:#fff;padding:0 12px;font-family:inherit;text-align:left;width:100%}
+.zMl b{font-size:14px;color:#0f4f46;flex:1}
+.zMl em{font-style:normal;font-size:16px;color:#5d8d83}
+.zMl svg{flex:none}
+.zL{border-radius:14px;background:#fff;box-shadow:0 0 0 1px #cfdcd8;overflow:hidden}
+.zG{display:grid;grid-template-columns:var(--c1,54px) var(--c2,46px) minmax(0,1fr) minmax(0,1fr) 44px;align-items:center;column-gap:4px}
+.zTh{background:#f1f6f4;border-bottom:1px solid #d6e1df;padding:6px 6px 6px 10px;font-size:11px;font-weight:700;color:#5a6e69;line-height:1.25}
+.zTh .grp{grid-column:3/5;text-align:center;border-bottom:1px solid #d6e1df;padding-bottom:3px;margin-bottom:3px;color:#2f4b45}
+.zTh .sub{text-align:right;padding-right:4px}
+.zTh .c1{grid-column:1;grid-row:1/3}.zTh .c2{grid-column:2;grid-row:1/3;text-align:center}.zTh .grp{grid-row:1}.zTh .c5{grid-column:5;grid-row:1/3}.zTh .s3{grid-column:3;grid-row:2}.zTh .s4{grid-column:4;grid-row:2}
+.zI{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:8px;border:1.2px solid #8fa7a1;color:#4f6b65;font-size:10px;font-weight:800;font-style:normal;margin-left:4px;vertical-align:1px}
+.zR{border-top:1px solid #edf2f0;position:relative}
+.zR:first-of-type{border-top:0}
+.zR .zG{min-height:54px;padding:4px 6px 4px 10px}
+.zR .nm{display:flex;align-items:baseline;gap:3px}
+.zR .nm b{font-size:17px;font-weight:800;color:#152a32}
+.zR .nm small{font-size:11px;color:#6a7d78}
+.zR .ra{text-align:center;font-size:14px;font-weight:800;color:#26413c}
+.zR .d{text-align:right;padding-right:4px;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.zR .d.p{color:#1b7a5f}.zR .d.m{color:#a24b2b}.zR .d.z0{color:#7d8c88}
+.zR .d.base{color:#8a6a1e;font-size:13px}
+.zR .ch{font-size:9px;color:#a3b2ae;margin-left:2px}
+.zR .pb{width:44px;height:44px;border-radius:22px;border:1px solid #b9c9c5;background:#fff;display:grid;place-items:center}
+.zR .pb:after{content:'';border-left:12px solid #152a32;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.zR.dr{background:#f8f0dc}
+.zR.dr .nm b{color:#6b4e12}
+.zR.dr:before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:#d9b35c}
+.zDr{display:inline-block;font-size:9px;font-weight:800;color:#7a5a17;background:#efdcb0;border-radius:7px;padding:1px 5px;margin-top:1px;white-space:nowrap}
+.zR .nmw{display:flex;flex-direction:column;align-items:flex-start}
+.zDet{display:none;padding:2px 12px 12px 14px;gap:8px;flex-direction:column}
+.zR.open{background:#f6faf9}.zR.dr.open{background:#f8f0dc}
+.zR.open .zDet{display:flex}
+.zKV{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center}
+.zKV span{font-size:11.5px;color:#6a7d78}
+.zKV b{font-size:14px;color:#152a32}
+.zStep{display:flex;align-items:center;gap:8px}
+.zStep button{width:44px;height:40px;border-radius:12px;border:1px solid #a3b4b1;background:#fff;font-size:18px;color:#152a32;font-family:inherit}
+.zStep b{min-width:64px;text-align:center}
+.zInfo{display:none;background:#f3f7f6;border-bottom:1px solid #d6e1df;padding:10px 12px;font-size:12.5px;color:#3d4d49;line-height:1.65}
+.zInfo b{color:#152a32}
+.zL.oi .zInfo{display:block}
+.zFoot{display:flex;justify-content:space-between;align-items:center;padding:0 2px}
+.zFoot button{border:0;background:none;color:#0a6f66;font-size:13px;font-weight:700;font-family:inherit;padding:8px 2px}
+.zFoot span{font-size:11.5px;color:#7c8c88}.zFoot button,.zFoot span{white-space:nowrap}.zTh .c2{white-space:nowrap}
+@media (max-width:340px){.zTh .c2{font-size:10px}.zFoot span{font-size:10.5px}.zR .d{font-size:13px}.zR .nm b{font-size:16px}.zG{--c1:50px;--c2:42px}}
+`;
+async function mock(p){await p.evaluate(CSS=>{let st=document.getElementById('zz');if(!st){st=document.createElement('style');st.id='zz';document.head.appendChild(st)}st.textContent=CSS;
+ const box=document.querySelector('.eRel');box.querySelectorAll('.z').forEach(e=>e.remove());
+ const h=(t,c,html)=>{const e=document.createElement(t);e.className='z '+(c||'');if(html!=null)e.innerHTML=html;return e};
+ const tag=(document.getElementById('temperamentTag')||{}).textContent||'';const note=(document.getElementById('mlTableNote')||{}).textContent||'';
+ const H=h('div','zHd','<h4>音階音とドローン音の関係</h4><div class="zSub"><span class="zPill">'+tag+'</span><span class="t">'+note+'</span></div>');box.append(H);
+ box.append(h('button','zMl','<svg width="22" height="16" viewBox="0 0 22 16"><path d="M1 3h20M1 8h20M1 13h20" stroke="#5d8d83" stroke-width="1.6" fill="none"/><circle cx="6" cy="3" r="2" fill="#1f6f62"/><circle cx="12" cy="8" r="2" fill="#1f6f62"/><circle cx="16" cy="13" r="2" fill="#b0603f"/></svg><b>旋律的と比べる</b><em>›</em>'));
+ const L=h('div','zL');
+ L.append(h('div','zG zTh','<span class="c1">音階音</span><span class="c2">周波数比</span><span class="grp">12平均律との差<i class="zI">i</i></span><span class="c5"></span><span class="sub s3">音階音</span><span class="sub s4">ドローン<br>音から</span>'));
+ L.append(h('div','zInfo','<b>音階音</b>：その音が12平均律（ピアノ）より何セント高いか低いか。<br><b>ドローン音から</b>：ドローン音からその音までの幅が、ピアノの同じ幅より何セント広いか狭いか（＝左の値 − ドローン音の値）。<br>＋は高い（緑）、−は低い（茶）。'));
+ const cls=t=>/^[+＋]/.test(t)?'p':/^[−-]/.test(t)&&!/^[−-]?0\.00/.test(t)?'m':'z0';
+ [...document.querySelectorAll('#rows tr')].forEach((tr,i)=>{const td=tr.children;const nm=(tr.querySelector('.note-name')||{}).textContent||'';const deg=((tr.querySelector('.degree')||{}).textContent||'').replace(/[◉\s]/g,'');
+  const dr=tr.classList.contains('drone-row');const et=td[3].textContent.trim(),d2=td[4].textContent.trim();const open=td[5].textContent.trim();const sel=tr.querySelector('select');const full=sel?(sel.selectedOptions[0].textContent.match(/（(.+)）/)||[])[1]:'';
+  const f=s=>s.replace('¢','<span class="ch">¢</span>');
+  const R=h('div','zR'+(dr?' dr':''),'<div class="zG"><div class="nmw"><span class="nm"><b>'+nm+'</b><small>'+deg+(dr?' ◉':'')+'</small></span>'+(dr?'<span class="zDr">ドローン</span>':'')+'</div><span class="ra">'+td[1].textContent.trim()+'</span><span class="d '+cls(et)+'">'+f(et)+'</span><span class="d '+(d2==='基準'?'base':cls(d2))+'">'+f(d2)+'</span><span class="pb"></span></div><div class="zDet"><div class="zKV"><span>周波数</span><b>'+td[2].textContent.trim()+'</b><span>開放弦</span><b>'+(open==='—'?'開放弦にない音':open)+'</b><span>鳴らす高さ</span><div class="zStep"><button>−</button><b>'+full+'</b><button>＋</button></div></div></div>');
+  L.append(R)});
+ box.append(L);
+ box.append(h('div','zFoot','<span>行を押すと 周波数・開放弦・高さ</span><button>CSVで保存</button>'));
+},CSS)}
+async function st(p,o){await p.evaluate(o=>{const L=document.querySelector('.zL');L.classList.toggle('oi',!!o.i);document.querySelectorAll('.zR').forEach((r,i)=>r.classList.toggle('open',o.ex===i))},o)}
+MOD.rel=()=>mock(P);}
+{const CSS=`
+#eRoot .sheet.on .mlx{display:flex;flex-direction:column;gap:12px;padding:4px 2px 16px}
+.mlHide>*:not(.mlx){display:none!important}
+.mlx *{box-sizing:border-box}
+.xRule{display:flex;flex-direction:column;gap:6px}
+.xRule div{display:flex;gap:8px;align-items:flex-start}
+.xRule span.k{flex:none;font-size:12px;font-weight:800;border-radius:10px;padding:3px 9px;line-height:1.3}
+.xRule .up{background:#dcefe9;color:#155e56}.xRule .dn{background:#e3e8f3;color:#3b4f7a}
+.xRule b{font-size:14px;color:#152a32;line-height:1.5}
+.xNote{font-size:12px;color:#5d6d6a;line-height:1.55}
+.xI{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:8px;border:1.2px solid #8fa7a1;color:#4f6b65;font-size:10px;font-weight:800;font-style:normal;margin-left:4px;vertical-align:1px}
+.xInfo{background:#f3f7f6;border-radius:10px;padding:9px 11px;font-size:12px;color:#3d4d49;line-height:1.6;display:none}
+.mlx.oi .xInfo{display:block}
+.xFig{background:#fff;border-radius:14px;box-shadow:0 0 0 1px #cfdcd8;padding:10px 8px 12px}
+.xOpt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 8px;border-bottom:1px solid #edf2f0;margin-bottom:8px}
+.xOpt label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#152a32;min-height:36px}
+.xSw{width:40px;height:24px;border-radius:12px;background:#1f6f62;position:relative;flex:none}
+.xSw:after{content:'';position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:9px;background:#fff}
+.xFs{flex:none;display:flex;align-items:center;gap:5px;height:36px;padding:0 11px;border-radius:18px;border:1px solid #a3b4b1;background:#fff;color:#155e56;font-size:12.5px;font-weight:700;font-family:inherit;white-space:nowrap;box-shadow:0 1px 3px rgba(20,50,45,.12)}
+.xOpt label{min-width:0}
+.xHint{font-size:11px;color:#6f817c;padding:0 4px 6px}
+.xCols{display:grid;grid-template-columns:34px repeat(3,minmax(0,1fr));gap:0}
+.xCh{display:flex;flex-direction:column;align-items:center;gap:4px;padding-bottom:6px;text-align:center}
+.xCh b{font-size:12.5px;color:#152a32;line-height:1.2;white-space:nowrap}
+.xCh small{font-size:10px;color:#6a7d78;line-height:1.2;min-height:24px;white-space:nowrap}@media (max-width:340px){.xOpt label{font-size:12px;gap:6px}.xFs{padding:0 9px;font-size:12px}.xCh b{font-size:11.5px}.xCh small{font-size:9.5px}}
+.xPb{width:44px;height:44px;border-radius:22px;border:1px solid #b9c9c5;background:#fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(20,50,45,.12)}
+.xPb:after{content:'';border-left:12px solid #152a32;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.xPlot{position:relative}
+.xAx{position:absolute;left:0;font-size:9.5px;color:#8a9a96;font-variant-numeric:tabular-nums;transform:translateY(-50%);width:32px;text-align:right}
+.xGl{position:absolute;left:34px;right:0;height:1px;background:#eef3f1}
+.xLn{position:absolute;width:2px;background:#d3dedb}
+.xDot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:13px;border:1.6px solid #1f6f62;background:#eef7f4;display:grid;place-items:center;font-size:10.5px;font-weight:800;color:#155e56;z-index:2}
+.xDot.nf{border-color:#8fb0a8;background:#fff;color:#2f4b45}
+.xDot.mv{border-color:#d29a3e;background:#fbe6bd;color:#7a4b0c}
+.xGap{position:absolute;font-size:10px;color:#7d8c88;transform:translateY(-50%);font-variant-numeric:tabular-nums;white-space:nowrap}
+.xGap.s{font-weight:800;color:#26413c}
+.xOff{position:absolute;font-size:10px;font-weight:800;color:#7a4b0c;background:#fbeed2;border:1px solid #ecd29d;border-radius:6px;padding:0 3px;transform:translateY(-50%);white-space:nowrap;line-height:15px;z-index:3}
+.xLeg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11px;color:#4f625d;padding:10px 4px 0;border-top:1px solid #edf2f0;margin-top:8px}
+.xLeg span{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.xLeg i{width:12px;height:12px;border-radius:6px;border:1.5px solid #1f6f62;background:#eef7f4}
+.xLeg i.mv{border-color:#d29a3e;background:#fbe6bd}
+/* horizontal */
+.xH .xScr{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.xH .xRowH{display:flex;align-items:center;gap:8px;padding:6px 4px 0}
+.xH .xRowH b{font-size:13px;color:#152a32}.xH .xRowH small{font-size:10.5px;color:#6a7d78}
+/* adj */
+.xAdj{border-radius:14px;background:#fff;box-shadow:0 0 0 1px #e3d3ae;overflow:hidden}
+.xAdjH{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#fbf3e0}
+.xAdjH b{font-size:14.5px;color:#6b4a12}.xAdjH small{font-size:11.5px;color:#8a6a2e}
+.xGrp{font-size:12px;font-weight:800;padding:5px 14px}
+.xGrp.up{background:#dcefe9;color:#155e56}.xGrp.dn{background:#e3e8f3;color:#3b4f7a}
+.xA{border-top:1px solid #f1e8d4;padding:8px 10px 8px 14px}
+.xA .r1{display:flex;align-items:center;gap:8px}
+.xA .nm{flex:1;min-width:0}
+.xA .nm b{display:block;font-size:14px;color:#152a32}
+.xA .nm small{display:block;font-size:11.5px;color:#7d8c88;font-variant-numeric:tabular-nums}
+.xA .nm small em{font-style:normal;font-weight:800;color:#26413c}
+.xSt{display:flex;align-items:center;gap:4px}
+.xSt button{width:40px;height:40px;border-radius:12px;border:1px solid #d9c38f;background:#fff;color:#7a4b0c;font-size:18px;font-family:inherit}
+.xSt span{min-width:62px;text-align:center;font-size:14px;font-weight:800;color:#7a4b0c;font-variant-numeric:tabular-nums}
+.xA .why{font-size:12px;color:#5d6d6a;margin-top:2px}
+.xA .why:before{content:'▸ ';color:#b0904f}
+.xA .d2{display:none;font-size:12px;color:#3d4d49;line-height:1.6;background:#fbf8f0;border-radius:8px;padding:6px 9px;margin-top:6px}
+.xA.open .d2{display:block}.xA.open .why:before{content:'▾ '}
+.xFootA{display:flex;align-items:center;gap:10px;padding:10px 14px 12px;border-top:1px solid #f1e8d4}
+.xFootA button{flex:none;height:40px;padding:0 14px;border-radius:12px;border:1px solid #c9d8d5;background:#fff;color:#0a6f66;font-weight:700;font-size:13px;font-family:inherit}
+.xFootA span{font-size:11px;color:#7d8c88;line-height:1.5}
+.xSub{display:block;font-size:10.5px;color:#a14a2a;font-weight:700}
+.xTag{font-size:10px;background:#eef1f0;color:#5d6d6a;border-radius:5px;padding:0 4px;margin-left:4px}
+`;
+async function mock(p,mode){await p.evaluate(([CSS,mode])=>{let st=document.getElementById('xx');if(!st){st=document.createElement('style');st.id='xx';document.head.appendChild(st)}st.textContent=CSS;
+ const sheet=document.querySelector('#eRoot .sheet.on');[...sheet.children].forEach(c=>{if(!c.classList.contains('shd'))c.classList.add('mlHide')});
+ const host=sheet.querySelector('.mlHide');host.querySelectorAll('.mlx').forEach(e=>e.remove());
+ const h=(t,c,html)=>{const e=document.createElement(t);e.className=c||'';if(html!=null)e.innerHTML=html;return e};
+ const X=h('div','mlx');host.prepend(X);
+ const dts=[...document.querySelectorAll('#mlCmp dt')];X.append(h('div','xRule',dts.map(dt=>{const t=dt.textContent.trim();const c=t==='下行'?'dn':'up';return '<div><span class="k '+c+'">'+t+'</span><b>'+dt.nextElementSibling.textContent.trim()+'</b></div>'}).join('')));
+ X.append(h('div','xNote','和音とは合わなくなるので、比べて学ぶための取り方です。表の値は変わりません。<i class="xI">i</i>'));
+ X.append(h('div','xInfo','主音・属音は動かさず、半音を狭くして次の音へ寄せる取り方。<br>出典：『弦楽器の音程』4.13節'));
+ // data
+ const rows=[[],[],[]];const lab=['和声的（いま）','旋律的・上行 ↗','旋律的・下行 ↘'];
+ document.querySelectorAll('#mlCmp .ml-dot').forEach(d=>{const a=d.getAttribute('aria-label');const ri=lab.findIndex(l=>a.startsWith(l));const m=a.match(/ ([A-G][♯♭]?)\d .*?([\d.]+) Hz/);const dv=d.nextElementSibling&&d.nextElementSibling.classList.contains('ml-dv')?d.nextElementSibling.textContent.trim():'';rows[ri].push({n:m[1],hz:+m[2],fx:d.classList.contains('fx'),mv:d.classList.contains('mv'),dv})});
+ const c=hz=>1200*Math.log2(hz/rows[0][0].hz);
+ const F=h('div','xFig'+(mode==='h'?' xH':''));X.append(F);
+ F.append(h('div','xOpt','<label><span class="xSw"></span>ドローン音も一緒に鳴らす</label><button class="xFs"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>横で見る</button>'));
+ F.append(h('div','xHint',mode==='h'?'▶ その行を順に（1音0.6秒）・ 点を押すと その音だけ':'▶ その列を下から順に（1音0.6秒）・ 点を押すと その音だけ'));
+ const subs=[...document.querySelectorAll('#mlCmp .ml-rp')].map(b=>{const sm=b.parentElement.querySelector('small');return sm?sm.textContent.trim():''});const names=[['和声的（いま）',subs[0]||''],['上行 ↗',(subs[1]||'').replace('・','・<br>')],['下行 ↘',subs[2]||'純正律から<br>2音をずらす']];
+ if(mode!=='h'){
+  const C=h('div','xCols');C.append(h('div',''));names.forEach(n=>C.append(h('div','xCh','<b>'+n[0]+'</b><small>'+n[1]+'</small><span class="xPb"></span>')));F.append(C);
+  const K=+getComputedStyle(document.documentElement).getPropertyValue('--xk')||0.45;const top=14,Hh=1200*K+top*2;const P=h('div','xPlot');P.style.height=Hh+'px';F.append(P);
+  const W=F.clientWidth-16;const cw=(W-34)/3;const y=ct=>top+(1200-ct)*K;
+  for(let ct=0;ct<=1200;ct+=200){P.append(Object.assign(h('div','xGl'),{style:'top:'+y(ct)+'px'}));P.append(Object.assign(h('div','xAx',ct+'¢'),{style:'top:'+y(ct)+'px'}))}
+  rows.forEach((r,ri)=>{const x=34+cw*ri+cw*0.5;P.append(Object.assign(h('div','xLn'),{style:`left:${x-1}px;top:${y(1200)}px;height:${1200*K}px`}));
+   r.forEach((d,i)=>{const ct=c(d.hz);P.append(Object.assign(h('div','xDot'+(d.mv?' mv':d.fx?'':' nf'),d.n),{style:`left:${x}px;top:${y(ct)}px`}));
+    if(d.mv){const off=ct-c(rows[0][i].hz);P.append(Object.assign(h('div','xOff',d.dv||((off>0?'+':'−')+Math.abs(off).toFixed(1)+'¢')),{style:`left:${x+15}px;top:${y(ct)}px`}))}
+    if(i<r.length-1){const g=c(r[i+1].hz)-ct;P.append(Object.assign(h('div','xGap'+(g<120?' s':''),g.toFixed(1)+'¢'),{style:`left:${x-45}px;top:${y(ct+g/2)}px;width:38px;text-align:right`}))}})});
+ }else{
+  const S=h('div','xScr');F.append(S);const K=0.5,L=24,Wd=1200*K+L*2;
+  rows.forEach((r,ri)=>{const R=h('div','');R.style.cssText='position:relative;width:'+Wd+'px;height:106px';
+   R.append(Object.assign(h('div','xRowH','<span class="xPb"></span><b>'+names[ri][0]+'</b><small>'+names[ri][1]+'</small>'),{style:'position:absolute;left:0;top:0'}));
+   const yy=72,xx=ct=>L+ct*K;R.append(Object.assign(h('div','xLn'),{style:`left:${L}px;top:${yy-1}px;height:2px;width:${1200*K}px`}));
+   r.forEach((d,i)=>{const ct=c(d.hz);R.append(Object.assign(h('div','xDot'+(d.mv?' mv':d.fx?'':' nf'),d.n),{style:`left:${xx(ct)}px;top:${yy}px`}));
+    if(d.mv){const off=ct-c(rows[0][i].hz);R.append(Object.assign(h('div','xOff',(off>0?'+':'−')+Math.abs(off).toFixed(1)+'¢'),{style:`left:${xx(ct)-20}px;top:${yy-24}px`}))}
+    if(i<r.length-1){const g=c(r[i+1].hz)-ct;R.append(Object.assign(h('div','xGap'+(g<120?' s':''),g.toFixed(1)+'¢'),{style:`left:${xx(ct+g/2)-18}px;top:${yy+22}px`}))}});
+   S.append(R)});
+  S.scrollLeft=0;
+ }
+ F.append(h('div','xLeg','<span><i></i>動かさない音（主音・属音）</span><span><i class="mv"></i>動かした音</span><span><b class="xOff" style="position:static;transform:none">+21.5¢</b>和声的からのずれ</span><span><b style="font-size:10px;color:#26413c">90.2¢</b>となりの音までの幅（太字は半音）</span>'));
+ // adj
+ const A=h('div','xAdj');X.append(A);A.append(h('div','xAdjH','<b>ずらし方と根拠</b><small>1音ずつ高さを調整できます</small>'));
+ A.append(h('div','xNote','<div style="padding:8px 14px 2px;font-size:12px;line-height:1.6;color:#5d6d6a">主音と属音から全音（9:8）を積むと半音が狭く（90.22¢）なり、次の音へ寄ります。和声的との差がシントニック・コンマ（21.51¢）。</div>'));
+ let g='';document.querySelectorAll('#mlCmp #mlAdjB tr').forEach((tr,i)=>{const gc=tr.querySelector('.gc');if(gc){g=gc.classList.contains('up')?'up':'dn';A.append(h('div','xGrp '+g,g==='up'?'上行 ↗':'下行 ↘'))}
+  const n=tr.querySelector('.n');const sub=n.querySelector('small.sub');const sm=n.querySelector('small:not(.sub)');const nm=[...n.childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent).join('').trim();const hR=tr.querySelector('.rat .h').textContent,mR=tr.querySelector('.rat .mel').textContent;const v=tr.querySelector('input').value;
+  const how=tr.querySelector('.how');const tag=how.querySelector('*');const howT=how.firstChild.textContent.trim();const to=tr.querySelector('.to').textContent.trim();
+  A.append(h('div','xA'+(i===0?' open':''),'<div class="r1"><div class="nm"><b>'+(sub?'<span class="xSub">'+sub.textContent+'</span>':'')+nm+(sm?'<span class="xTag">'+sm.textContent+'</span>':'')+'</b><small>'+hR+' → <em>'+mR+'</em></small></div><div class="xSt"><button>−</button><span>'+v+'¢</span><button>＋</button></div></div><div class="why">決め方・寄る先</div><div class="d2">決め方：'+howT+(tag?'<span class="xTag">'+tag.textContent+'</span>':'')+'<br>寄る先：'+to+'</div>'))});
+ A.append(h('div','xFootA','<button>本の値に戻す</button><span>調整した値は長調・短調ごとにこのブラウザに残ります。表の値は変わりません。</span>'));
+},[CSS,mode])}
+MOD.ml=()=>mock(P,'v');}
+{const CSS=`
+#eRoot .sheet.eQ{background:#eef4f2;gap:10px}
+#eRoot .sheet.eQ .shd{background:#eef4f2}
+#eRoot .eQh{font-size:12px;font-weight:700;color:#4f6b65;margin:4px 4px -4px}
+#eRoot .eQc{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(20,50,45,.10);padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+#eRoot .eQc.rows{padding:0 12px;gap:0}
+#eRoot .eQc.rows>*{min-height:58px;border-bottom:1px solid #e3ebe9}
+#eRoot .eQc.rows>*:last-child{border-bottom:0}
+#eRoot .sheet.eQ .eStep>span{display:flex;flex-direction:column;gap:1px}
+#eRoot .sheet.eQ .eStep>span em{font-style:normal;font-size:11px;font-weight:500;color:#6a7f7a}
+#eRoot .sheet.eQ .eStep b{display:flex;flex-direction:column;align-items:center;line-height:1.15;min-width:84px}
+#eRoot .sheet.eQ .eStep b small{font-size:10.5px;font-weight:500;color:#5d6d6a}
+#eRoot .sheet.eQ .sw{border:0;border-radius:0;padding:8px 0;background:transparent}
+#eRoot .sheet.eQ .kseg{background:#e6eeec}
+#eRoot .sheet.eQ .keys button{border-color:#c3d2ce}
+#eRoot .eQlink{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;background:#fff;border:0;border-radius:14px;box-shadow:0 1px 2px rgba(20,50,45,.10);padding:0 14px;font-size:14px;font-weight:700;font-family:inherit;color:#0a6f66;cursor:pointer}
+#eRoot .sheet.eR .keys{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#eRoot .sheet.eR .keys button{height:46px;font-size:13.5px}
+#eRoot .sheet.eR .keys button small{font-size:9px}
+#eRoot .sheet.eQ .eStep>span{flex:1;min-width:0}
+#eRoot .sheet.eQ .eStep button{flex:none}
+@media (max-width:359px){#eRoot .sheet.eQ .eStep b{min-width:66px}#eRoot .sheet.eQ .eStep>span{white-space:normal!important}#eRoot .sheet.eR .keys{grid-template-columns:repeat(4,minmax(0,1fr))}#eRoot .sheet.eR .keys button{height:44px}}
+`;
+async function apply(p,mode){await p.evaluate(([mode,CSS])=>{
+ let st=document.getElementById('sq');if(!st){st=document.createElement('style');st.id='sq';document.head.appendChild(st);st.textContent=CSS}
+ const sh=document.querySelector('#eRoot .sheet.on');if(mode==='0')return;
+ sh.classList.add('eQ');if(mode==='R')sh.classList.add('eR');
+ const ord={ma:['C','G','D','A','E','B','F♯','D♭','A♭','E♭','B♭','F'],mi:['A','E','B','F♯','C♯','G♯','D♯','B♭','F','C','G','D']};
+ const g=sh.querySelector('.keys');const bs=[...g.children];const m=sh.querySelector('.kseg button.on').dataset.m;
+ bs.sort((a,b)=>ord[m].indexOf(a.firstChild.textContent)-ord[m].indexOf(b.firstChild.textContent)).forEach(b=>g.appendChild(b));
+ const kids=[...sh.children];const keyDiv=kids[1],s1=kids[2],s2=kids[3],sw=kids[4],link=kids[5];
+ // 調 card
+ const lab=keyDiv.querySelector('small');lab.remove();
+ const h1=document.createElement('div');h1.className='eQh';h1.textContent='調';
+ const c1=document.createElement('div');c1.className='eQc';c1.append(...keyDiv.children);keyDiv.replaceWith(c1);sh.insertBefore(h1,c1);
+ // 高さ card
+ const h2=document.createElement('div');h2.className='eQh';h2.textContent='高さ';
+ const c2=document.createElement('div');c2.className='eQc rows';sh.insertBefore(h2,s1);sh.insertBefore(c2,s1);c2.append(s1,s2,sw);
+ s1.firstChild.innerHTML='A4 の高さ<em>共通の設定・全タブに効く</em>';
+ const o=document.getElementById('droneOctave').selectedOptions[0].textContent;const mm=o.match(/^(\S+?)（([^・]+)・(.+)）/);
+ const ob=s2.querySelector('b');ob.innerHTML=mm[1]+'<small>'+mm[2]+'</small>';
+ s2.firstChild.innerHTML='ドローン音の高さ<em>'+mm[3]+'</em>';
+ const ab=s1.querySelector('b');ab.innerHTML=ab.textContent;
+ const nl=document.createElement('button');nl.className='eQlink';nl.innerHTML='<span>指板タブ「調から」で見る</span><span>›</span>';link.replaceWith(nl);
+},[mode,CSS])}
+MOD.sheetApply=()=>apply(P,'Q');}
+{const st=document.createElement('style');st.textContent="\n#eRoot .sheet.eQ{padding-top:0}\n#eRoot .eGrab{position:sticky;top:0;z-index:3;background:#eef4f2;height:16px;display:flex;justify-content:center;align-items:center;margin:0 -16px;flex:none}\n#eRoot .eGrab:after{content:'';width:36px;height:5px;border-radius:3px;background:#b7c6c2}\n#eRoot .sheet.eQ .shd{top:16px}\n#eRoot .sheet.eQ .kseg{padding:2px;border-radius:9px}\n#eRoot .sheet.eQ .kseg button{height:30px;font-size:13px;border-radius:7px}\n#eRoot .eQhr{display:flex;align-items:center;justify-content:space-between;margin:4px 4px -4px}\n#eRoot .eQhr .eQh{margin:0}\n#eRoot .eView{display:flex;background:#dfe8e5;border-radius:8px;padding:2px;gap:2px}\n#eRoot .eView button{height:26px;padding:0 12px;border:0;border-radius:6px;background:transparent;font-size:12px;font-weight:700;color:#3f5c56;font-family:inherit}\n#eRoot .eView button.on{background:#fff;color:#12332d;box-shadow:0 1px 2px rgba(0,0,0,.08)}\n#eRoot .eFif{display:flex;flex-direction:column;align-items:center;gap:4px}\n#eRoot .eFif svg{width:100%;height:auto;max-width:360px}\n#eRoot .eFif p{margin:0;font-size:11px;color:#5d6d6a}\n"+".xPb{width:36px!important;height:36px!important;border-radius:18px!important;position:relative}.xPb:after{border-left-width:10px!important;border-top-width:6px!important;border-bottom-width:6px!important}.xPb:before{content:\"\";position:absolute;inset:-4px}.xFs{height:28px!important;padding:0 9px!important;font-size:11.5px!important;border-radius:14px!important;gap:4px!important;position:relative}.xFs svg{width:12px;height:12px}.xFs:before{content:\"\";position:absolute;inset:-8px 0}";document.head.appendChild(st);}
+{const CSS=`
+#zF{position:fixed;inset:0;z-index:9999;background:#eef4f2;display:flex;flex-direction:column}
+#zF *{box-sizing:border-box}
+#zF .bar{height:52px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px 0 6px;background:#fff;box-shadow:0 1px 0 #d3dcda}
+#zF .bar .x{width:44px;height:44px;border-radius:22px;border:0;background:transparent;font-size:20px;color:#152a32}
+#zF .bar b{flex:1;font-size:16px;color:#152a32}
+#zF .fs{display:flex;align-items:center;gap:4px;height:28px;padding:0 9px;border-radius:14px;border:1px solid #a3b4b1;background:#fff;color:#155e56;font-size:11.5px;font-weight:700;font-family:inherit;white-space:nowrap;box-shadow:0 1px 3px rgba(20,50,45,.12)}
+#zF .body{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:10px}
+#zF .pn{background:#fff;border-radius:12px;box-shadow:0 0 0 1px #c3d3cf;position:relative;overflow:hidden;flex:none}
+#zF .pn .h{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 0;font-size:12px;color:#5d6d6a}
+#zF .pn .h b{font-size:13px;color:#152a32}
+#zF .sc{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+#zF .sc>div{transform-origin:0 0}
+#zF .go{position:absolute;right:10px;top:6px;display:flex;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:14px;border:1px solid #d9c3b6;background:#fbf6f3;color:#8a4b2f;font-size:11.5px;font-weight:700;font-family:inherit;white-space:nowrap}
+#zF .tip{font-size:10.5px;color:#6f817c;padding:0 12px 8px}
+#zF .play{flex:none;height:64px;margin:0 10px 12px;border-radius:16px;background:#fff;box-shadow:0 2px 10px rgba(20,50,45,.15);display:flex;align-items:center;gap:12px;padding:0 10px 0 0;overflow:hidden}
+#zF .play .side{width:54px;height:100%;background:linear-gradient(#1f6f62,#155e56)}
+#zF .play b{font-size:20px;color:#152a32}#zF .play small{font-size:12px;color:#5d6d6a;flex:1}
+#zF .play i{width:50px;height:50px;border-radius:25px;background:#a5583a;display:grid;place-items:center}
+#zF .play i:after{content:'';border-left:15px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:4px}
+`;
+
+const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);}
+{const CSS=`
+#xL{position:fixed;inset:0;z-index:9999;background:#f4f8f7;display:flex;flex-direction:column;font-family:inherit}
+#xL *{box-sizing:border-box}
+#xL .bar{height:48px;flex:none;display:flex;align-items:center;gap:12px;padding:0 12px 0 calc(14px + env(safe-area-inset-left));background:#fff;box-shadow:0 1px 0 #d3dcda}
+#xL .bar b{font-size:15px;color:#152a32;white-space:nowrap}
+#xL .bar .sw{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#152a32;margin-left:8px;white-space:nowrap}
+#xL .bar .sw i{width:36px;height:22px;border-radius:11px;background:#1f6f62;position:relative}
+#xL .bar .sw i:after{content:'';position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:8px;background:#fff}
+#xL .bar .hint{font-size:11px;color:#6f817c;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#xL .bar .x{width:44px;height:44px;border-radius:22px;border:0;background:#eef3f1;font-size:18px;color:#152a32}
+#xL .body{flex:1;position:relative;margin:8px 10px 6px;background:#fff;border-radius:14px;box-shadow:0 0 0 1px #cfdcd8;overflow:hidden}
+#xL .lab{position:absolute;left:8px;display:flex;align-items:center;gap:8px;transform:translateY(-50%)}
+#xL .lab div{display:flex;flex-direction:column}
+#xL .lab b{font-size:12.5px;color:#152a32;white-space:nowrap}#xL .lab small{font-size:10px;color:#6a7d78;white-space:nowrap}
+#xL .pb{width:40px;height:40px;border-radius:20px;border:1px solid #b9c9c5;background:#fff;display:grid;place-items:center;flex:none}
+#xL .pb:after{content:'';border-left:11px solid #152a32;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px}
+#xL .gl{position:absolute;top:6px;bottom:18px;width:1px;background:#eef3f1}
+#xL .ax{position:absolute;bottom:3px;font-size:9.5px;color:#8a9a96;transform:translateX(-50%)}
+#xL .ln{position:absolute;height:2px;background:#d3dedb}
+#xL .dot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:13px;border:1.6px solid #1f6f62;background:#eef7f4;display:grid;place-items:center;font-size:10.5px;font-weight:800;color:#155e56;z-index:2}
+#xL .dot.nf{border-color:#8fb0a8;background:#fff;color:#2f4b45}
+#xL .dot.mv{border-color:#d29a3e;background:#fbe6bd;color:#7a4b0c}
+#xL .gap{position:absolute;font-size:10px;color:#7d8c88;transform:translateX(-50%);white-space:nowrap}
+#xL .gap.s{font-weight:800;color:#26413c}
+#xL .off{position:absolute;font-size:10px;font-weight:800;color:#7a4b0c;background:#fbeed2;border:1px solid #ecd29d;border-radius:6px;padding:0 3px;transform:translateX(-50%);white-space:nowrap;line-height:15px;z-index:3}
+#xL .leg{flex:none;display:flex;gap:14px;align-items:center;font-size:10.5px;color:#4f625d;padding:0 16px 6px;white-space:nowrap}
+#xL .leg i{display:inline-block;width:11px;height:11px;border-radius:6px;border:1.5px solid #1f6f62;background:#eef7f4;vertical-align:-1px;margin-right:3px}
+#xL .leg i.mv{border-color:#d29a3e;background:#fbe6bd}
+#xL.rot{inset:auto;left:0;top:0;width:100vh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}
+`;
+
+const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);}
+const FIFTHS="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-199 -199 398 398\" role=\"group\" aria-label=\"\u4e94\u5ea6\u570f\uff08\u5916\u306e\u8f2a\u304c\u9577\u8abf\u3001\u5185\u306e\u8f2a\u304c\u77ed\u8abf\uff09\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><g data-k=\"Cma\" tabindex=\"0\" role=\"button\" aria-label=\"\u30cf\u9577\u8abf\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M-32.00,-126.00A130,130 0 0 1 32.00,-126.00L43.32,-170.58A176,176 0 0 0 -43.32,-170.58Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M-32.37,-123.84A128,128 0 0 1 32.37,-123.84L45.02,-172.21A178,178 0 0 0 -45.02,-172.21Z\" style=\"fill: rgb(255, 255, 255); stroke: rgb(163, 180, 177); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"0.00\" y=\"-154\" font-size=\"16\" style=\"fill: rgb(34, 64, 59); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">C</text><text x=\"0.00\" y=\"-141\" font-size=\"10\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u30cf\u9577\u8abf</text></g><g data-k=\"Gma\" tabindex=\"0\" role=\"button\" aria-label=\"\u30c8\u9577\u8abf\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M35.29,-125.12A130,130 0 0 1 90.71,-93.12L122.81,-126.07A176,176 0 0 0 47.77,-169.39Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M33.88,-123.43A128,128 0 0 1 89.96,-91.06L125.09,-126.63A178,178 0 0 0 47.12,-171.65Z\" style=\"fill: rgb(255, 255, 255); stroke: rgb(163, 180, 177); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"76.50\" y=\"-133.5\" font-size=\"16\" style=\"fill: rgb(34, 64, 59); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">G</text><text x=\"76.50\" y=\"-120.5\" font-size=\"10\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u30c8\u9577\u8abf</text></g><g data-k=\"Dma\" tabindex=\"0\" role=\"button\" aria-label=\"\u30cb\u9577\u8abf\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M93.12,-90.71A130,130 0 0 1 125.12,-35.29L169.39,-47.77A176,176 0 0 0 126.07,-122.81Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M91.06,-89.96A128,128 0 0 1 123.43,-33.88L171.65,-47.12A178,178 0 0 0 126.63,-125.09Z\" style=\"fill: rgb(255, 255, 255); stroke: rgb(163, 180, 177); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"132.50\" y=\"-77.5\" font-size=\"16\" style=\"fill: rgb(34, 64, 59); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">D</text><text x=\"132.50\" y=\"-64.5\" font-size=\"10\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u30cb\u9577\u8abf</text></g><g data-k=\"Ama\" tabindex=\"0\" role=\"button\" aria-label=\"\u30a4\u9577\u8abf\uff08\u3044\u307e\u9078\u3093\u3067\u3044\u308b\u8abf\uff09\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M126.00,-32.00A130,130 0 0 1 126.00,32.00L170.58,43.32A176,176 0 0 0 170.58,-43.32Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M123.84,-32.37A128,128 0 0 1 123.84,32.37L172.21,45.02A178,178 0 0 0 172.21,-45.02Z\" style=\"fill: rgb(7, 95, 88); stroke: rgb(7, 95, 88); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"153.00\" y=\"-1\" font-size=\"16\" style=\"fill: rgb(255, 255, 255); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">A</text><text x=\"153.00\" y=\"12\" font-size=\"10\" style=\"fill: rgb(216, 240, 234); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u30a4\u9577\u8abf</text></g><g data-k=\"Ema\" tabindex=\"0\" role=\"button\" aria-label=\"\u30db\u9577\u8abf\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M125.12,35.29A130,130 0 0 1 93.12,90.71L126.07,122.81A176,176 0 0 0 169.39,47.77Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M123.43,33.88A128,128 0 0 1 91.06,89.96L126.63,125.09A178,178 0 0 0 171.65,47.12Z\" style=\"fill: rgb(255, 255, 255); stroke: rgb(163, 180, 177); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"132.50\" y=\"75.5\" font-size=\"16\" style=\"fill: rgb(34, 64, 59); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">E</text><text x=\"132.50\" y=\"88.5\" font-size=\"10\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u30db\u9577\u8abf</text></g><g data-k=\"Bma\" tabindex=\"0\" role=\"button\" aria-label=\"\u30ed\u9577\u8abf\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M90.71,93.12A130,130 0 0 1 35.29,125.12L47.77,169.39A176,176 0 0 0 122.81,126.07Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M89.96,91.06A128,128 0 0 1 33.88,123.43L47.12,171.65A178,178 0 0 0 125.09,126.63Z\" style=\"fill: rgb(255, 255, 255); stroke: rgb(163, 180, 177); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"76.50\" y=\"131.5\" font-size=\"16\" style=\"fill: rgb(34, 64, 59); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">B</text><text x=\"76.50\" y=\"144.5\" font-size=\"10\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u30ed\u9577\u8abf</text></g><g data-k=\"Fsma\" tabindex=\"0\" role=\"button\" aria-label=\"\u5b30\u30d8\u9577\u8abf\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M32.00,126.00A130,130 0 0 1 -32.00,126.00L-43.32,170.58A176,176 0 0 0 43.32,170.58Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M32.37,123.84A128,128 0 0 1 -32.37,123.84L-45.02,172.21A178,178 0 0 0 45.02,172.21Z\" style=\"fill: rgb(255, 255, 255); stroke: rgb(163, 180, 177); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"0.00\" y=\"152\" font-size=\"16\" style=\"fill: rgb(34, 64, 59); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">F\u266f</text><text x=\"0.00\" y=\"165\" font-size=\"10\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u5b30\u30d8\u9577\u8abf</text></g><g data-k=\"Dbma\" tabindex=\"0\" role=\"button\" aria-label=\"\u5909\u30cb\u9577\u8abf\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M-35.29,125.12A130,130 0 0 1 -90.71,93.12L-122.81,126.07A176,176 0 0 0 -47.77,169.39Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M-33.88,123.43A128,128 0 0 1 -89.96,91.06L-125.09,126.63A178,178 0 0 0 -47.12,171.65Z\" style=\"fill: rgb(255, 255, 255); stroke: rgb(163, 180, 177); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"-76.50\" y=\"131.5\" font-size=\"16\" style=\"fill: rgb(34, 64, 59); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">D\u266d</text><text x=\"-76.50\" y=\"144.5\" font-size=\"10\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u5909\u30cb\u9577\u8abf</text></g><g data-k=\"Abma\" tabindex=\"0\" role=\"button\" aria-label=\"\u5909\u30a4\u9577\u8abf\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M-93.12,90.71A130,130 0 0 1 -125.12,35.29L-169.39,47.77A176,176 0 0 0 -126.07,122.81Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M-91.06,89.96A128,128 0 0 1 -123.43,33.88L-171.65,47.12A178,178 0 0 0 -126.63,125.09Z\" style=\"fill: rgb(255, 255, 255); stroke: rgb(163, 180, 177); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"-132.50\" y=\"75.5\" font-size=\"16\" style=\"fill: rgb(34, 64, 59); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">A\u266d</text><text x=\"-132.50\" y=\"88.5\" font-size=\"10\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u5909\u30a4\u9577\u8abf</text></g><g data-k=\"Ebma\" tabindex=\"0\" role=\"button\" aria-label=\"\u5909\u30db\u9577\u8abf\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M-126.00,32.00A130,130 0 0 1 -126.00,-32.00L-170.58,-43.32A176,176 0 0 0 -170.58,43.32Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M-123.84,32.37A128,128 0 0 1 -123.84,-32.37L-172.21,-45.02A178,178 0 0 0 -172.21,45.02Z\" style=\"fill: rgb(255, 255, 255); stroke: rgb(163, 180, 177); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"-153.00\" y=\"-1\" font-size=\"16\" style=\"fill: rgb(34, 64, 59); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">E\u266d</text><text x=\"-153.00\" y=\"12\" font-size=\"10\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u5909\u30db\u9577\u8abf</text></g><g data-k=\"Bbma\" tabindex=\"0\" role=\"button\" aria-label=\"\u5909\u30ed\u9577\u8abf\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M-125.12,-35.29A130,130 0 0 1 -93.12,-90.71L-126.07,-122.81A176,176 0 0 0 -169.39,-47.77Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M-123.43,-33.88A128,128 0 0 1 -91.06,-89.96L-126.63,-125.09A178,178 0 0 0 -171.65,-47.12Z\" style=\"fill: rgb(255, 255, 255); stroke: rgb(163, 180, 177); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"-132.50\" y=\"-77.5\" font-size=\"16\" style=\"fill: rgb(34, 64, 59); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">B\u266d</text><text x=\"-132.50\" y=\"-64.5\" font-size=\"10\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u5909\u30ed\u9577\u8abf</text></g><g data-k=\"Fma\" tabindex=\"0\" role=\"button\" aria-label=\"\u30d8\u9577\u8abf\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M-90.71,-93.12A130,130 0 0 1 -35.29,-125.12L-47.77,-169.39A176,176 0 0 0 -122.81,-126.07Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M-89.96,-91.06A128,128 0 0 1 -33.88,-123.43L-47.12,-171.65A178,178 0 0 0 -125.09,-126.63Z\" style=\"fill: rgb(255, 255, 255); stroke: rgb(163, 180, 177); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"-76.50\" y=\"-133.5\" font-size=\"16\" style=\"fill: rgb(34, 64, 59); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">F</text><text x=\"-76.50\" y=\"-120.5\" font-size=\"10\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u30d8\u9577\u8abf</text></g><g data-k=\"Ami\" tabindex=\"0\" role=\"button\" aria-label=\"\u30a4\u77ed\u8abf\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M-20.18,-79.48A82,82 0 0 1 20.18,-79.48L31.02,-122.12A126,126 0 0 0 -31.02,-122.12Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M-20.23,-77.40A80,80 0 0 1 20.23,-77.40L32.37,-123.84A128,128 0 0 0 -32.37,-123.84Z\" style=\"fill: rgb(247, 250, 249); stroke: rgb(163, 180, 177); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"0.00\" y=\"-105\" font-size=\"13\" style=\"fill: rgb(34, 64, 59); stroke: none; stroke-width: 1px; font-size: 13px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">A</text><text x=\"0.00\" y=\"-92\" font-size=\"9\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 9px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u30a4\u77ed\u8abf</text></g><g data-k=\"Emi\" tabindex=\"0\" role=\"button\" aria-label=\"\u30db\u77ed\u8abf\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M22.26,-78.92A82,82 0 0 1 57.22,-58.74L87.92,-90.25A126,126 0 0 0 34.20,-121.27Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M21.18,-77.15A80,80 0 0 1 56.22,-56.91L89.96,-91.06A128,128 0 0 0 33.88,-123.43Z\" style=\"fill: rgb(247, 250, 249); stroke: rgb(163, 180, 177); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"52.00\" y=\"-91.07\" font-size=\"13\" style=\"fill: rgb(34, 64, 59); stroke: none; stroke-width: 1px; font-size: 13px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">E</text><text x=\"52.00\" y=\"-78.07\" font-size=\"9\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 9px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u30db\u77ed\u8abf</text></g><g data-k=\"Bmi\" tabindex=\"0\" role=\"button\" aria-label=\"\u30ed\u77ed\u8abf\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M58.74,-57.22A82,82 0 0 1 78.92,-22.26L121.27,-34.20A126,126 0 0 0 90.25,-87.92Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M56.91,-56.22A80,80 0 0 1 77.15,-21.18L123.43,-33.88A128,128 0 0 0 91.06,-89.96Z\" style=\"fill: rgb(247, 250, 249); stroke: rgb(163, 180, 177); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"90.07\" y=\"-53\" font-size=\"13\" style=\"fill: rgb(34, 64, 59); stroke: none; stroke-width: 1px; font-size: 13px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">B</text><text x=\"90.07\" y=\"-40\" font-size=\"9\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 9px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u30ed\u77ed\u8abf</text></g><g data-k=\"Fsmi\" tabindex=\"0\" role=\"button\" aria-label=\"\u5b30\u30d8\u77ed\u8abf\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M79.48,-20.18A82,82 0 0 1 79.48,20.18L122.12,31.02A126,126 0 0 0 122.12,-31.02Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M77.40,-20.23A80,80 0 0 1 77.40,20.23L123.84,32.37A128,128 0 0 0 123.84,-32.37Z\" style=\"fill: rgb(247, 250, 249); stroke: rgb(163, 180, 177); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"104.00\" y=\"-1\" font-size=\"13\" style=\"fill: rgb(34, 64, 59); stroke: none; stroke-width: 1px; font-size: 13px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">F\u266f</text><text x=\"104.00\" y=\"12\" font-size=\"9\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 9px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u5b30\u30d8\u77ed\u8abf</text></g><g data-k=\"Csmi\" tabindex=\"0\" role=\"button\" aria-label=\"\u5b30\u30cf\u77ed\u8abf\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M78.92,22.26A82,82 0 0 1 58.74,57.22L90.25,87.92A126,126 0 0 0 121.27,34.20Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M77.15,21.18A80,80 0 0 1 56.91,56.22L91.06,89.96A128,128 0 0 0 123.43,33.88Z\" style=\"fill: rgb(247, 250, 249); stroke: rgb(163, 180, 177); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"90.07\" y=\"51\" font-size=\"13\" style=\"fill: rgb(34, 64, 59); stroke: none; stroke-width: 1px; font-size: 13px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">C\u266f</text><text x=\"90.07\" y=\"64\" font-size=\"9\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 9px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u5b30\u30cf\u77ed\u8abf</text></g><g data-k=\"Gsmi\" tabindex=\"0\" role=\"button\" aria-label=\"\u5b30\u30c8\u77ed\u8abf\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M57.22,58.74A82,82 0 0 1 22.26,78.92L34.20,121.27A126,126 0 0 0 87.92,90.25Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M56.22,56.91A80,80 0 0 1 21.18,77.15L33.88,123.43A128,128 0 0 0 89.96,91.06Z\" style=\"fill: rgb(247, 250, 249); stroke: rgb(163, 180, 177); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"52.00\" y=\"89.07\" font-size=\"13\" style=\"fill: rgb(34, 64, 59); stroke: none; stroke-width: 1px; font-size: 13px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">G\u266f</text><text x=\"52.00\" y=\"102.07\" font-size=\"9\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 9px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u5b30\u30c8\u77ed\u8abf</text></g><g data-k=\"Dsmi\" tabindex=\"0\" role=\"button\" aria-label=\"\u5b30\u30cb\u77ed\u8abf\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M20.18,79.48A82,82 0 0 1 -20.18,79.48L-31.02,122.12A126,126 0 0 0 31.02,122.12Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M20.23,77.40A80,80 0 0 1 -20.23,77.40L-32.37,123.84A128,128 0 0 0 32.37,123.84Z\" style=\"fill: rgb(247, 250, 249); stroke: rgb(163, 180, 177); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"0.00\" y=\"103\" font-size=\"13\" style=\"fill: rgb(34, 64, 59); stroke: none; stroke-width: 1px; font-size: 13px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">D\u266f</text><text x=\"0.00\" y=\"116\" font-size=\"9\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 9px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u5b30\u30cb\u77ed\u8abf</text></g><g data-k=\"Bbmi\" tabindex=\"0\" role=\"button\" aria-label=\"\u5909\u30ed\u77ed\u8abf\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M-22.26,78.92A82,82 0 0 1 -57.22,58.74L-87.92,90.25A126,126 0 0 0 -34.20,121.27Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M-21.18,77.15A80,80 0 0 1 -56.22,56.91L-89.96,91.06A128,128 0 0 0 -33.88,123.43Z\" style=\"fill: rgb(247, 250, 249); stroke: rgb(163, 180, 177); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"-52.00\" y=\"89.07\" font-size=\"13\" style=\"fill: rgb(34, 64, 59); stroke: none; stroke-width: 1px; font-size: 13px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">B\u266d</text><text x=\"-52.00\" y=\"102.07\" font-size=\"9\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 9px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u5909\u30ed\u77ed\u8abf</text></g><g data-k=\"Fmi\" tabindex=\"0\" role=\"button\" aria-label=\"\u30d8\u77ed\u8abf\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M-58.74,57.22A82,82 0 0 1 -78.92,22.26L-121.27,34.20A126,126 0 0 0 -90.25,87.92Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M-56.91,56.22A80,80 0 0 1 -77.15,21.18L-123.43,33.88A128,128 0 0 0 -91.06,89.96Z\" style=\"fill: rgb(247, 250, 249); stroke: rgb(163, 180, 177); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"-90.07\" y=\"51\" font-size=\"13\" style=\"fill: rgb(34, 64, 59); stroke: none; stroke-width: 1px; font-size: 13px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">F</text><text x=\"-90.07\" y=\"64\" font-size=\"9\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 9px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u30d8\u77ed\u8abf</text></g><g data-k=\"Cmi\" tabindex=\"0\" role=\"button\" aria-label=\"\u30cf\u77ed\u8abf\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M-79.48,20.18A82,82 0 0 1 -79.48,-20.18L-122.12,-31.02A126,126 0 0 0 -122.12,31.02Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M-77.40,20.23A80,80 0 0 1 -77.40,-20.23L-123.84,-32.37A128,128 0 0 0 -123.84,32.37Z\" style=\"fill: rgb(247, 250, 249); stroke: rgb(163, 180, 177); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"-104.00\" y=\"-1\" font-size=\"13\" style=\"fill: rgb(34, 64, 59); stroke: none; stroke-width: 1px; font-size: 13px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">C</text><text x=\"-104.00\" y=\"12\" font-size=\"9\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 9px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u30cf\u77ed\u8abf</text></g><g data-k=\"Gmi\" tabindex=\"0\" role=\"button\" aria-label=\"\u30c8\u77ed\u8abf\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M-78.92,-22.26A82,82 0 0 1 -58.74,-57.22L-90.25,-87.92A126,126 0 0 0 -121.27,-34.20Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M-77.15,-21.18A80,80 0 0 1 -56.91,-56.22L-91.06,-89.96A128,128 0 0 0 -123.43,-33.88Z\" style=\"fill: rgb(247, 250, 249); stroke: rgb(163, 180, 177); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"-90.07\" y=\"-53\" font-size=\"13\" style=\"fill: rgb(34, 64, 59); stroke: none; stroke-width: 1px; font-size: 13px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">G</text><text x=\"-90.07\" y=\"-40\" font-size=\"9\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 9px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u30c8\u77ed\u8abf</text></g><g data-k=\"Dmi\" tabindex=\"0\" role=\"button\" aria-label=\"\u30cb\u77ed\u8abf\" style=\"fill: rgb(0, 0, 0); stroke: none; stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"><path d=\"M-57.22,-58.74A82,82 0 0 1 -22.26,-78.92L-34.20,-121.27A126,126 0 0 0 -87.92,-90.25Z\" style=\"fill: none; stroke: rgba(0, 0, 0, 0); stroke-width: 7px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><path d=\"M-56.22,-56.91A80,80 0 0 1 -21.18,-77.15L-33.88,-123.43A128,128 0 0 0 -89.96,-91.06Z\" style=\"fill: rgb(247, 250, 249); stroke: rgb(163, 180, 177); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></path><text x=\"-52.00\" y=\"-91.07\" font-size=\"13\" style=\"fill: rgb(34, 64, 59); stroke: none; stroke-width: 1px; font-size: 13px; font-weight: 700; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">D</text><text x=\"-52.00\" y=\"-78.07\" font-size=\"9\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 9px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u30cb\u77ed\u8abf</text></g><text x=\"0.00\" y=\"-184\" font-size=\"10\" style=\"fill: rgb(123, 141, 137); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u306a\u3057</text><text x=\"94.00\" y=\"-158.81\" font-size=\"10\" style=\"fill: rgb(123, 141, 137); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u266f1</text><text x=\"162.81\" y=\"-90\" font-size=\"10\" style=\"fill: rgb(123, 141, 137); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u266f2</text><text x=\"188.00\" y=\"4\" font-size=\"10\" style=\"fill: rgb(123, 141, 137); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u266f3</text><text x=\"162.81\" y=\"98\" font-size=\"10\" style=\"fill: rgb(123, 141, 137); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u266f4</text><text x=\"94.00\" y=\"166.81\" font-size=\"10\" style=\"fill: rgb(123, 141, 137); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u266f5</text><text x=\"0.00\" y=\"192\" font-size=\"10\" style=\"fill: rgb(123, 141, 137); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u266f6</text><text x=\"-94.00\" y=\"166.81\" font-size=\"10\" style=\"fill: rgb(123, 141, 137); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u266d5</text><text x=\"-162.81\" y=\"98\" font-size=\"10\" style=\"fill: rgb(123, 141, 137); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u266d4</text><text x=\"-188.00\" y=\"4\" font-size=\"10\" style=\"fill: rgb(123, 141, 137); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u266d3</text><text x=\"-162.81\" y=\"-90\" font-size=\"10\" style=\"fill: rgb(123, 141, 137); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u266d2</text><text x=\"-94.00\" y=\"-158.81\" font-size=\"10\" style=\"fill: rgb(123, 141, 137); stroke: none; stroke-width: 1px; font-size: 10px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u266d1</text><circle r=\"76\" style=\"fill: rgb(255, 255, 255); stroke: rgb(225, 232, 230); stroke-width: 1px; font-size: 16px; font-weight: 400; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: start; dominant-baseline: auto; letter-spacing: normal;\"></circle><text y=\"-11\" font-size=\"14\" style=\"fill: rgb(7, 95, 88); stroke: none; stroke-width: 1px; font-size: 14px; font-weight: 800; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">A major</text><text y=\"4\" font-size=\"11\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 11px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u30a4\u9577\u8abf</text><text y=\"19\" font-size=\"11\" style=\"fill: rgb(93, 113, 109); stroke: none; stroke-width: 1px; font-size: 11px; font-weight: 600; font-family: HSSym, Inter, -apple-system, BlinkMacSystemFont, &quot;Noto Sans JP&quot;, &quot;Hiragino Kaku Gothic ProN&quot;, Meiryo, sans-serif; opacity: 1; text-anchor: middle; dominant-baseline: auto; letter-spacing: normal;\">\u266f3\u3064</text></svg>";
+// ===== 試作E（12-10 決定を全部入れた形）：見本の台本の形をそのまま本物の画面で動かす層 =====
+const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const fire=(e,t)=>e&&e.dispatchEvent(new Event(t,{bubbles:true}));
+function setSel(s,v){if(!s||s.value===String(v))return;s.value=String(v);fire(s,'input');fire(s,'change')}
+const later=fn=>setTimeout(fn,60);
+const S={oOpen:new Set(),oInfo:false,oV:false,oHow:false,rOpen:-1,rInfo:false,mlOpen:new Set([0]),mlInfo:false,view:'list',h:'half'};
+const add=css=>{const s=document.createElement('style');s.textContent=css;document.head.appendChild(s)};
+add(`
+.yR .pb.on,.zR .pb.on,#xL .pb.on,.xPb.on{background:#f6ede9!important;border-color:#e3c6b7!important}
+.yR .pb.on:after,.zR .pb.on:after,#xL .pb.on:after,.xPb.on:after{border:0!important;width:12px;height:12px;background:#a5583a;border-radius:2px;margin:0!important}
+.yR .pb,.zR .pb,#xL .pb,.xPb,.yInst,.zMl,.zFoot button,.xFs,.xOpt label,.xSt button,.xFootA button,#xL .dot,.xDot{cursor:pointer}
+.xSw.off,#xL .bar .sw i.off{background:#b9c9c5!important}.xSw.off:after,#xL .bar .sw i.off:after{right:auto!important;left:3px}
+.xDot.on,#xL .dot.on{box-shadow:0 0 0 3px rgba(165,88,58,.45)}
+#eChip{display:none!important}
+/* 「この音だけ止める」札（P1・見本53） */
+#eCap{position:fixed;z-index:61;height:32px;display:flex;align-items:center;gap:4px;padding:0 4px;background:#fbf1ec;border:1px solid #e3c6b7;border-radius:16px;box-shadow:0 3px 8px rgba(90,40,20,.18);transform-origin:100% 100%;opacity:0;transform:translateY(14px) scale(.85);pointer-events:none;transition:opacity 240ms cubic-bezier(.33,1,.68,1),transform 240ms cubic-bezier(.33,1,.68,1),clip-path 240ms}
+#eCap.on{opacity:1;transform:none;pointer-events:auto}
+#eCap.bye{opacity:0;transform:translateY(12px) scale(.9);transition:opacity 200ms cubic-bezier(.32,0,.67,0),transform 200ms cubic-bezier(.32,0,.67,0);clip-path:inset(0 0 6px 0)}
+#eCap .zc{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 3px 0 9px;border-radius:12px;background:#fff;border:1px solid #e6cbbd;color:#7a3a1f;font:11.5px/1 inherit;font-family:inherit;white-space:nowrap;overflow:hidden;transform-origin:100% 50%;max-width:96px;transition:max-width 200ms cubic-bezier(.33,1,.68,1),opacity 200ms,transform 200ms,padding 200ms,margin 200ms}
+#eCap .zc b{font-weight:800}#eCap .zc i{flex:none;width:18px;height:18px;border-radius:9px;background:#a5583a;display:grid;place-items:center}#eCap .zc i:after{content:'';width:6px;height:6px;background:#fff;border-radius:1px}
+#eCap .zc.s{max-width:56px}
+#eCap .zc.in{max-width:0!important;opacity:0;transform:scale(.6);padding-left:0;margin-left:-4px}
+#eCap .zc.out{max-width:0!important;opacity:0;transform:scale(.6);padding-left:0;margin-left:-4px;transition-timing-function:cubic-bezier(.32,0,.67,0);transition-duration:180ms}
+@media (prefers-reduced-motion:reduce){#eCap,#eCap *{transition:none!important}}
+/* 試作の目印 */
+.eProtoMark{position:absolute;z-index:5;pointer-events:none;background:#d9480f;color:#fff;font:800 9px/1 sans-serif;padding:2px 3px;border-radius:4px;box-shadow:0 0 0 1.5px #fff;transform:translate(-50%,-50%);white-space:nowrap}
+`);
+
+// ---------- 試作の目印 ----------
+function marks(){if(!/^【試作E】/.test(document.title))document.title='【試作E】'+document.title;
+}
+
+// ---------- 開放弦・音階との関係 ----------
+async function post(){
+ const ob=$('.eOpen');if(ob){await MOD.opn();wireOpn()}
+ const rb=$('.eRel');if(rb){await MOD.rel();wireRel()}
+ keyFix();capsule()}
+function wireOpn(){const box=$('.eOpen');const old=$$('.eOrow .ePb',box);
+ $$('.yR',box).forEach((r,i)=>{r.dataset.i=i;const pb=r.querySelector('.pb');if(pb){pb.dataset.i=i;pb.classList.toggle('on',!!(old[i]&&old[i].classList.contains('on')));if(!old[i]||old[i].disabled)pb.style.opacity=.35}if(S.oOpen.has(i))r.classList.add('open')});
+ if(S.oInfo){const x=$('.yInfo',box);x&&(x.style.display='block')}
+ if(S.oV){const x=$('.yV',box);x&&x.classList.add('open')}
+ if(S.oHow){box.classList.add('yHowOpen');const t=$('.yNowRow .t',box);t&&(t.textContent='しくみ ▴')}
+ const yi=$('.yInst',box),src=$('#droneInstrument');if(yi&&src){const s=src.cloneNode(true);s.removeAttribute('id');s.value=src.value;s.style.cssText='position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px';yi.style.position='relative';yi.append(s);s.addEventListener('change',()=>{setSel(src,s.value);later(()=>window.__eSync&&window.__eSync())})}}
+function rowMap(){const m=[];let k=0;$$('#rows tr').forEach((tr,i)=>{const nm=((tr.querySelector('.note-name')||{}).textContent||'');m[i]=nm?k++:-1});return m}
+function wireRel(){const box=$('.eRel');const old=$$('.eRrow .ePb',box);const map=rowMap();
+ $$('.zR',box).forEach((r,i)=>{r.dataset.i=i;const pb=r.querySelector('.pb');const o=old[map[i]];if(pb){pb.dataset.i=i;pb.classList.toggle('on',!!(o&&o.classList.contains('on')))}if(S.rOpen===i)r.classList.add('open');
+  const tr=$$('#rows tr')[i];const s=tr&&tr.querySelector('.octave-select');const bs=$$('.zStep button',r);if(s&&bs.length===2){const vals=[...s.options].map(o=>+o.value),v=+s.value;bs[0].disabled=!vals.includes(v-1);bs[1].disabled=!vals.includes(v+1)}});
+ if(S.rInfo){const L=$('.zL',box);L&&L.classList.add('oi')}}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+ // 開放弦
+ if(t.closest('.eOpen')){
+  const pb=t.closest('.yR .pb');if(pb){const o=$$('.eOpen .eOrow .ePb')[+pb.dataset.i];o&&!o.disabled&&o.click();return}
+  if(t.closest('.yI')){S.oInfo=!S.oInfo;const x=$('.eOpen .yInfo');x&&(x.style.display=S.oInfo?'block':'');return}
+  const yr=t.closest('.yR');if(yr){const i=+yr.dataset.i;yr.classList.toggle('open');yr.classList.contains('open')?S.oOpen.add(i):S.oOpen.delete(i);return}
+  if(t.closest('.yV')){const v=t.closest('.yV');v.classList.toggle('open');S.oV=v.classList.contains('open');return}
+  if(t.closest('.yNowRow')){const box=$('.eOpen');S.oHow=!S.oHow;box.classList.toggle('yHowOpen',S.oHow);$('.yNowRow .t',box).textContent=S.oHow?'しくみ ▴':'しくみ ▾';return}
+  if(t.closest('.yMore')){const d=$('#droneHow details,#droneHow .how-more');return}
+ }
+ // 音階との関係
+ if(t.closest('.eRel')){
+  const pb=t.closest('.zR .pb');if(pb){const o=$$('.eRel .eRrow .ePb')[rowMap()[+pb.dataset.i]];o&&o.click();return}
+  if(t.closest('.zI')){S.rInfo=!S.rInfo;const L=$('.eRel .zL');L&&L.classList.toggle('oi',S.rInfo);return}
+  const st=t.closest('.zStep button');if(st){const i=+t.closest('.zR').dataset.i;const tr=$$('#rows tr')[i];const s=tr&&tr.querySelector('.octave-select');if(s){const k=st===st.parentElement.firstElementChild?-1:1;setSel(s,+s.value+k);later(()=>window.__eSync&&window.__eSync())}return}
+  const zr=t.closest('.zR');if(zr){if(t.closest('.zDet'))return;const i=+zr.dataset.i;S.rOpen=S.rOpen===i?-1:i;$$('.eRel .zR').forEach((r,k)=>r.classList.toggle('open',k===S.rOpen));return}
+  if(t.closest('.zMl')){const b=$$('.eMoreBox button').find(b=>/旋律/.test(b.textContent));b&&b.click();return}
+  if(t.closest('.zFoot button')){const b=$('#csvBtn');b&&b.click();return}
+ }
+ // 旋律的と比べる（板）
+ if(t.closest('.mlx')){
+  const pb=t.closest('.xPb');if(pb){const k=$$('.mlx .xPb').indexOf(pb);const o=$$('#mlCmp .ml-rp')[k];o&&o.click();return}
+  const d=t.closest('.xDot');if(d){const k=$$('.mlx .xDot').indexOf(d);const o=$$('#mlCmp .ml-dot')[k];o&&o.click();return}
+  if(t.closest('.xOpt label')){e.preventDefault();const c=$('#mlDrone');c&&c.click();later(()=>mlRender(true));return}
+  if(t.closest('.xFs')){openLand();return}
+  if(t.closest('.xI')){S.mlInfo=!S.mlInfo;const x=$('.mlx .xInfo');x&&x.classList.toggle('on',S.mlInfo);x&&(x.style.display=S.mlInfo?'block':'');return}
+  const sb=t.closest('.xSt button');if(sb){const a=t.closest('.xA');const k=$$('.mlx .xA').indexOf(a);const tr=$$('#mlAdjB tr')[k];const bs=tr?$$('.ml-step button',tr):[];const o=sb===sb.parentElement.firstElementChild?bs[0]:bs[1];o&&o.click();return}
+  if(t.closest('.xFootA button')){const r=$('#mlReset');r&&r.click();return}
+  const a=t.closest('.xA');if(a&&t.closest('.why,.r1 .nm')){const k=$$('.mlx .xA').indexOf(a);a.classList.toggle('open');a.classList.contains('open')?S.mlOpen.add(k):S.mlOpen.delete(k);return}
+ }
+ // 横で見る
+ if(t.closest('#xL')){
+  if(t.closest('.x')){closeLand();return}
+  const pb=t.closest('.pb');if(pb){const k=$$('#xL .pb').indexOf(pb);const o=$$('#mlCmp .ml-rp')[k];o&&o.click();return}
+  const d=t.closest('.dot');if(d){const k=$$('#xL .body .dot').indexOf(d);const o=$$('#mlCmp .ml-dot')[k];o&&o.click();return}
+  if(t.closest('.sw')){const c=$('#mlDrone');c&&c.click();later(landRender);return}
+ }
+ // 拡大表示
+ if(t.closest('#zF')){
+  if(t.closest('.bar .x')){closeBig();return}
+  if(t.closest('.bar .fs')){const id=S.bigFrom;closeBig();const b=$$('.fsB').find(b=>(b.getAttribute('aria-label')||b.title||'').includes(id==='p'?'鍵盤':'譜面'));b&&setTimeout(()=>b.click(),30);return}
+  if(t.closest('.go')){goDrone();return}
+  if(t.closest('.play i')){const b=$('#myHero .eBig');b&&b.click();later(bigPlay);return}
+ }
+});
+
+// ---------- 旋律的と比べる：本体の変化に合わせて描き直す ----------
+function mlSheet(){const m=$('#mlCmp');const s=m&&m.closest('.sheet');return s&&s.classList.contains('on')?s:null}
+let mlSig='';
+function mlRender(force){const sh=mlSheet();if(!sh){mlSig='';return}
+ const m=$('#mlCmp');const sig=$$('.ml-dot',m).map(d=>d.className+d.getAttribute('aria-label')).join()+$$('.ml-dv',m).map(d=>d.textContent).join()+$$('input',m).map(i=>i.value+i.checked).join()+$$('.ml-rp',m).map(b=>b.className).join()+$$('dt,dd,small',m).map(x=>x.textContent).join();
+ if(!force&&sig===mlSig)return;mlSig=sig;
+ const sc=sh.scrollTop;MOD.ml().then(()=>{
+  const X=$('.mlx');if(!X)return;
+  $$('.xA',X).forEach((a,k)=>a.classList.toggle('open',S.mlOpen.has(k)));
+  if(S.mlInfo){const x=$('.xInfo',X);x&&(x.style.display='block')}
+  const dr=$('#mlDrone');const sw=$('.xSw',X);sw&&sw.classList.toggle('off',!(dr&&dr.checked));
+  const rps=$$('#mlCmp .ml-rp');$$('.xPb',X).forEach((p,k)=>p.classList.toggle('on',!!(rps[k]&&rps[k].classList.contains('on'))));
+  const dots=$$('#mlCmp .ml-dot');$$('.xDot',X).forEach((p,k)=>p.classList.toggle('on',!!(dots[k]&&/\bon\b|is-on|playing/.test(dots[k].className))));
+  sh.scrollTop=sc;if($('#xL'))landRender()})}
+// ---------- 横で見る（スコアの案B：縦持ちなら90度回す、横ならそのまま） ----------
+function mlRows(){const rows=[[],[],[]];const lab=['和声的（いま）','旋律的・上行 ↗','旋律的・下行 ↘'];
+ $$('#mlCmp .ml-dot').forEach(d=>{const a=d.getAttribute('aria-label');const ri=lab.findIndex(l=>a.startsWith(l));const m=a.match(/ ([A-G][♯♭]?)\d .*?([\d.]+) Hz/);const dv=d.nextElementSibling&&d.nextElementSibling.classList.contains('ml-dv')?d.nextElementSibling.textContent.trim():'';if(ri>=0&&m)rows[ri].push({n:m[1],hz:+m[2],fx:d.classList.contains('fx'),mv:d.classList.contains('mv'),dv,on:/\bon\b|is-on|playing/.test(d.className)})});return rows}
+function openLand(){if($('#xL'))return;const L=document.createElement('div');L.id='xL';document.body.append(L);landRender()}
+function closeLand(){const L=$('#xL');L&&L.remove()}
+function landRender(){const L=$('#xL');if(!L)return;const rot=innerHeight>innerWidth;L.classList.toggle('rot',rot);L.innerHTML='';
+ const h=(t,c,html)=>{const e=document.createElement(t);e.className=c||'';if(html!=null)e.innerHTML=html;return e};
+ const rows=mlRows();if(!rows[0].length)return;const c=hz=>1200*Math.log2(hz/rows[0][0].hz);const dr=$('#mlDrone');
+ L.append(h('div','bar','<b>旋律的と比べる</b><span class="sw"><i class="'+(dr&&dr.checked?'':'off')+'"></i>ドローン音も</span><span class="hint">▶ その行を順に・点を押すと その音だけ</span><button class="x" aria-label="閉じる">✕</button>'));
+ const B=h('div','body');L.append(B);
+ L.append(h('div','leg','<span><i></i>動かさない音</span><span><i class="mv"></i>動かした音</span><span><b class="off" style="position:static;transform:none">+21.5¢</b> 和声的からのずれ</span><span><b style="color:#26413c">90.2¢</b> となりまでの幅（太字は半音）</span>'));
+ const W=B.clientWidth,H=B.clientHeight;const x0=178,x1=W-28,K=(x1-x0)/1200,X=ct=>x0+ct*K;
+ for(let ct=0;ct<=1200;ct+=100){B.append(Object.assign(h('div','gl'),{style:'left:'+X(ct)+'px'}));if(ct%200===0)B.append(Object.assign(h('div','ax',ct+'¢'),{style:'left:'+X(ct)+'px'}))}
+ const subs=$$('#mlCmp .ml-rp').map(b=>{const sm=b.parentElement.querySelector('small');return sm?sm.textContent.trim():''});
+ const names=[['和声的（いま）',subs[0]||''],['上行 ↗',subs[1]||''],['下行 ↘',subs[2]||'純正律から<br>2音をずらす']];const rh=(H-20)/3;
+ const rps=$$('#mlCmp .ml-rp');
+ rows.forEach((r,ri)=>{const y=rh*ri+rh*0.55;B.append(Object.assign(h('div','lab','<span class="pb'+(rps[ri]&&rps[ri].classList.contains('on')?' on':'')+'"></span><div><b>'+names[ri][0]+'</b><small>'+names[ri][1]+'</small></div>'),{style:'top:'+y+'px'}));
+  B.append(Object.assign(h('div','ln'),{style:`left:${x0}px;width:${1200*K}px;top:${y-1}px`}));
+  r.forEach((d,i)=>{const ct=c(d.hz);B.append(Object.assign(h('div','dot'+(d.mv?' mv':d.fx?'':' nf')+(d.on?' on':''),d.n),{style:`left:${X(ct)}px;top:${y}px`}));
+   if(d.mv){const off=ct-c(rows[0][i].hz);B.append(Object.assign(h('div','off',d.dv||((off>0?'+':'−')+Math.abs(off).toFixed(1)+'¢')),{style:`left:${X(ct)}px;top:${y-33}px`}))}
+   if(i<r.length-1){const g=c(r[i+1].hz)-ct;B.append(Object.assign(h('div','gap'+(g<120?' s':''),g.toFixed(1)+'¢'),{style:`left:${X(ct+g/2)}px;top:${y+15}px`}))}})})}
+addEventListener('resize',()=>{if($('#xL'))landRender()});
+
+// ---------- 拡大表示（縦のまま、見本49・案A） ----------
+const BIG={s:1.6,p:1.7};
+function openBig(which){if($('#zF'))return;S.bigFrom=which;
+ const h=(t,c,html)=>{const e=document.createElement(t);e.className=c||'';if(html!=null)e.innerHTML=html;return e};
+ const F=h('div','');F.id='zF';document.body.append(F);
+ F.append(h('div','bar','<button class="x" aria-label="閉じる">✕</button><b>譜面と鍵盤</b><button class="fs"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>横で見る</button>'));
+ const B=h('div','body');F.append(B);S.bigMoved=[];
+ const mk=(id,title,sc,tip,go)=>{const src=document.getElementById(id);const svg=src.querySelector('svg');const r=svg.getBoundingClientRect();
+  const P=h('div','pn');P.append(h('div','h','<b>'+title+'</b>'));if(go)P.append(h('button','go','◎ ドローン音の位置へ'));
+  const Sc=h('div','sc');const In=h('div','');In.style.width=r.width*sc+'px';In.style.height=r.height*sc+'px';
+  S.bigMoved.push([src,src.parentElement,src.nextSibling,src.getAttribute('style')]);
+  src.style.cssText+=';width:'+r.width*sc+'px!important;max-width:none!important;height:auto!important;overflow:visible!important;margin:0!important;zoom:1';
+  svg.dataset.w0=svg.getAttribute('width')||'';svg.style.width=r.width*sc+'px';svg.style.height=r.height*sc+'px';
+  In.append(src);Sc.append(In);P.append(Sc);P.append(h('div','tip',tip));B.append(P);return Sc};
+ mk('droneStaffViz','譜面',BIG.s,'音符を押すと鳴ります・左右に送れます',false);
+ S.bigKey=mk('dronePianoViz','鍵盤',BIG.p,'鍵を押すと鳴ります・開いたときはドローン音の位置を出します',true);
+ F.append(h('div','play','<span class="side"></span><b></b><small></small><i></i>'));bigPlay();
+ requestAnimationFrame(goDrone)}
+function goDrone(){const Sc=S.bigKey;if(!Sc)return;const svg=Sc.querySelector('svg');const pc=$('#myHero .pCard');const m=(((pc||{}).innerText||'').match(/([A-G])[♯♭]?(\d)/));if(!svg||!m)return;
+ const cs=$$('text',svg).filter(t=>/^C\d$/.test(t.textContent.trim()));if(cs.length<2)return;const xs=cs.map(t=>t.getBoundingClientRect().left);const wk=(xs[1]-xs[0])/7;
+ const c=cs.find(t=>t.textContent.trim()==='C'+m[2])||cs[0];const k='CDEFGAB'.indexOf(m[1]);const q=Sc.getBoundingClientRect();
+ const x=Sc.scrollLeft+c.getBoundingClientRect().left-q.left+k*wk-q.width/2+wk/2;Sc.scrollTo({left:Math.max(0,x),behavior:'smooth'})}
+function bigPlay(){const F=$('#zF');if(!F)return;const pc=$('#myHero .pCard');const tx=((pc||{}).innerText||'').replace(/\s+/g,' ');const m=tx.match(/([A-G][♯♭]?\d)\s*([\d.]+ ?Hz)\s*(再生中|停止中)?/);
+ $('.play b',F).textContent=m?m[1]:'';$('.play small',F).textContent=m?m[2]+(m[3]?'・'+m[3]:''):'';
+ const live=!!($('#myHero .eBig.live'));$('.play i',F).classList.toggle('live',live)}
+function closeBig(){const F=$('#zF');if(!F)return;
+ for(const [src,par,nx,st] of S.bigMoved){if(st==null)src.removeAttribute('style');else src.setAttribute('style',st);const svg=src.querySelector('svg');if(svg){svg.style.width='';svg.style.height=''}par.insertBefore(src,nx)}
+ S.bigMoved=[];S.bigKey=null;F.remove();fire(window,'resize')}
+add(`#zF .play i.live{background:#26393f}#zF .play i.live:after{border:0;width:16px;height:16px;background:#fff;border-radius:2px;margin:0}#zF .play i{cursor:pointer}#zF .bar button,#zF .go{cursor:pointer}`);
+// 譜面・鍵盤の ⤢ を縦の拡大に（「横で見る」は拡大の中のボタンから本体の横の全画面へ）
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.fsB');if(!b||S.passFs)return;if(!document.documentElement.classList.contains('eOn'))return;
+ const l=b.getAttribute('aria-label')||b.title||'';e.stopImmediatePropagation();e.preventDefault();openBig(/鍵盤/.test(l)?'p':'s')},true);
+
+// ---------- 「この音だけ止める」札（P1） ----------
+let capKeys=[];
+function capItems(){const out=[];const rows=$$('#rows tr');
+ $$('#rows .listen').forEach((b,i)=>{if(b.getAttribute('aria-pressed')==='true'){const tr=rows[i];const sel=tr&&tr.querySelector('.octave-select');const o=sel&&sel.selectedOptions[0];const nm=o?((o.textContent.match(/（(.+)）/)||[])[1]||''):((tr&&tr.querySelector('.note-name')||{}).textContent||'');out.push({k:'r'+i,t:nm,stop:()=>b.click()})}});
+ $$('.open-string[title][aria-pressed="true"]').forEach(b=>{const n=(b.title||'').replace(/\d.*$/,'');if(!out.some(o=>o.k==='o'+n))out.push({k:'o'+n,t:'開放'+n+'線',stop:()=>b.click()})});
+ return out}
+function capsule(){let T=$('#eCap');if(!T){T=document.createElement('div');T.id='eCap';document.body.append(T)}
+ const items=capItems();const keys=items.map(i=>i.k);
+ const pc=$('#myHero .pCard'),bt=$('#myHero .eBig');if(pc&&bt){const r=pc.getBoundingClientRect(),b=bt.getBoundingClientRect();T.style.top=(r.top-26)+'px';T.style.right=(innerWidth-b.left+6)+'px'}
+ if(keys.join()===capKeys.join())return;
+ const prev=capKeys;capKeys=keys;
+ // 消える札
+ $$('.zc',T).forEach(c=>{if(!keys.includes(c.dataset.k)){c.classList.add('out');setTimeout(()=>c.remove(),190)}});
+ items.forEach((it,ix)=>{let c=$$('.zc',T).find(x=>x.dataset.k===it.k&&!x.classList.contains('out'));
+  if(!c){c=document.createElement('button');c.className='zc'+(it.t.length>3?'':' s')+(prev.length?' in':'');c.dataset.k=it.k;c.innerHTML='<b></b><i></i>';c.setAttribute('aria-label',it.t+' を止める');T.append(c);if(prev.length)requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.remove('in')))}
+  c.querySelector('b').textContent=it.t;c.onclick=()=>{it.stop();later(()=>{window.__eSync&&window.__eSync();capsule()})}});
+ if(items.length){T.classList.remove('bye');T.classList.add('on')}else if(T.classList.contains('on')){T.classList.remove('on');T.classList.add('bye')}}
+setInterval(()=>{capsule();if($('#zF'))bigPlay()},250);
+
+// ---------- 調の板（案Q＋一覧｜五度圏＋取っ手） ----------
+function keySheet(){const s=$$('#eRoot .sheet').find(x=>x.querySelector('.keys'));return s}
+function keyFix(){const sh=keySheet();if(!sh||!sh.classList.contains('on'))return;
+ if(!sh.dataset.q){sh.classList.add('on');MOD.sheetApply();sh.dataset.q=1;sheetExtras(sh)}
+ const ord={ma:['C','G','D','A','E','B','F♯','D♭','A♭','E♭','B♭','F'],mi:['A','E','B','F♯','C♯','G♯','D♯','B♭','F','C','G','D']};
+ const g=sh.querySelector('.keys');const on=sh.querySelector('.kseg button.on');if(g&&on){const m=on.dataset.m;const bs=[...g.children];const srt=[...bs].sort((a,b)=>ord[m].indexOf(a.firstChild.textContent)-ord[m].indexOf(b.firstChild.textContent));if(srt.some((b,i)=>b!==bs[i]))srt.forEach(b=>g.appendChild(b))}
+ const so=$('#droneOctave');const o=so&&so.selectedOptions[0];const mm=o&&o.textContent.match(/^(\S+?)（([^・]+)・(.+)）/);const rows=sh.querySelector('.eQc.rows');
+ if(mm&&rows){const s2=rows.children[1];const ob=s2&&s2.querySelector('b');const want=mm[1]+'<small>'+mm[2]+'</small>';if(ob&&ob.innerHTML!==want)ob.innerHTML=want;const lb=s2&&s2.firstChild;const wl='ドローン音の高さ<em>'+mm[3]+'</em>';if(lb&&lb.innerHTML!==wl)lb.innerHTML=wl}
+ const a4=rows&&rows.children[0]&&rows.children[0].querySelector('b');if(a4&&a4.children.length)a4.innerHTML=a4.textContent;
+ fifthHi(sh)}
+function sheetExtras(sh){
+ const g=document.createElement('div');g.className='eGrab';sh.insertBefore(g,sh.firstChild);size(sh);
+ const h1=sh.querySelector('.eQh');const row=document.createElement('div');row.className='eQhr';h1.replaceWith(row);row.append(h1);
+ const v=document.createElement('div');v.className='eView';v.innerHTML='<button data-v="list">一覧</button><button data-v="fifth">五度圏</button>';row.append(v);
+ const f=document.createElement('div');f.className='eFif';f.innerHTML='<p>外の輪＝長調　内の輪＝短調　外の数字は調号</p>'+FIFTHS;row.nextElementSibling.append(f);
+ v.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.view=b.dataset.v;view(sh)});view(sh);
+ f.addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(!k)return;setSel($('#keySelect'),k.dataset.k);later(()=>{window.__eSync&&window.__eSync();keyFix()})});
+ // 取っ手：上へ引くと9割、下へ払うと6割→閉じる
+ let y0=null,h0=0;const st=e=>{y0=(e.touches?e.touches[0]:e).clientY;h0=sh.getBoundingClientRect().height;sh.style.transition='none'};
+ const mv=e=>{if(y0==null)return;const y=(e.touches?e.touches[0]:e).clientY;sh.style.height=Math.max(120,Math.min(innerHeight*.92,h0-(y-y0)))+'px';e.cancelable&&e.preventDefault()};
+ const en=e=>{if(y0==null)return;const y=(e.changedTouches?e.changedTouches[0]:e).clientY;const dy=y-y0;y0=null;sh.style.transition='';
+  if(dy<-30)S.h='full';else if(dy>60){if(S.h==='full')S.h='half';else{S.h='half';size(sh);const c=$$('.shd button',sh).find(b=>/閉じる/.test(b.textContent))||$('.shd button',sh);c&&c.click();return}}size(sh)};
+ g.addEventListener('touchstart',st,{passive:true});g.addEventListener('touchmove',mv,{passive:false});g.addEventListener('touchend',en);
+ g.addEventListener('mousedown',e=>{st(e);const u=ev=>{en(ev);removeEventListener('mousemove',mv);removeEventListener('mouseup',u)};addEventListener('mousemove',mv);addEventListener('mouseup',u)});
+ g.addEventListener('click',()=>{S.h=S.h==='full'?'half':'full';size(sh)})}
+function size(sh){sh.style.maxHeight='92%';sh.style.height=S.h==='half'?'58%':'92%'}
+function view(sh){$$('.eView button',sh).forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));const c1=sh.querySelector('.eQhr').nextElementSibling;
+ [...c1.children].forEach(x=>{if(x.classList.contains('eFif'))x.style.display=S.view==='fifth'?'':'none';else x.style.display=S.view==='fifth'?'none':''});if(S.view==='fifth')fifthHi(sh)}
+const SIG=['なし','♯1つ','♯2つ','♯3つ','♯4つ','♯5つ','♯6つ','♭5つ','♭4つ','♭3つ','♭2つ','♭1つ'];
+const ORD={ma:['C','G','D','A','E','B','F♯','D♭','A♭','E♭','B♭','F'],mi:['A','E','B','F♯','C♯','G♯','D♯','B♭','F','C','G','D']};
+let FHI=null;
+function fifthHi(sh){const svg=sh.querySelector('.eFif svg');if(!svg)return;const cur=($('#keySelect')||{}).value;
+ const gs=$$('g[data-k]',svg);const vis=g=>{const ps=g.querySelectorAll('path');return ps[ps.length-1]};
+ if(!FHI){const pick=g=>{const p=vis(g);const ts=$$('text',g);return {pf:p.style.fill,ps:p.style.stroke,tf:ts.map(t=>t.style.fill)}};
+  const mi=gs.find(g=>g.dataset.k==='Fsmi')||gs.find(g=>g.dataset.k.endsWith('mi')&&g.dataset.k!=='Ami');FHI={b:pick(gs.find(g=>g.dataset.k==='Cma')),s:pick(gs.find(g=>g.dataset.k==='Ama')),bm:pick(mi)}}
+ let curG=null;gs.forEach(g=>{const on=g.dataset.k===cur;if(on)curG=g;const st=on?FHI.s:(g.dataset.k.endsWith('mi')?FHI.bm:FHI.b);const p=vis(g);if(p){p.style.fill=st.pf;p.style.stroke=st.ps}
+  $$('text',g).forEach((t,i)=>{const f=st.tf[i]||st.tf[0];if(f)t.style.fill=f});g.style.cursor='pointer'});
+ const ct=$$('text',svg).filter(t=>!t.closest('g[data-k]')).slice(-3);
+ if(curG&&ct.length===3){const ts=$$('text',curG);const nm=ts[0].textContent.trim();const mi=cur.endsWith('mi');ct[0].textContent=nm+(mi?' minor':' major');ct[1].textContent=(ts[1]||{}).textContent||'';const ix=ORD[mi?'mi':'ma'].indexOf(nm);if(ix>=0)ct[2].textContent=SIG[ix]}}
+
+// ---------- 見張り ----------
+function watch(){
+ const R=$('#eRoot');if(R){let last='';new MutationObserver(()=>{const k=$$('.sheet',R).map(s=>s.classList.contains('on')?1:0).join();if(k!==last){last=k;keyFix();if(mlSheet())mlRender(true);else mlSig=''}}).observe(R,{attributes:true,subtree:true,attributeFilter:['class']})}
+ const m=$('#mlCmp');if(m){let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(()=>mlRender(false),40)}).observe(m,{subtree:true,childList:true,attributes:true,characterData:true})}
+ const k=document.querySelector('#eRoot .keys');if(k)new MutationObserver(()=>keyFix()).observe(k,{childList:true});
+ const sg=$('#eRoot .kseg');if(sg)sg.addEventListener('click',()=>later(keyFix));
+}
+window.__ePost=()=>{post().catch(e=>console.error(e))};
+const boot=()=>{if(!$('.eOpen')||!$('#eRoot')){setTimeout(boot,200);return}marks();watch();window.__ePost()};
+boot();
+
+})();
 </script>
 <!-- 試作の目印（proto.html だけに入れる。本体 index.html には入れない）：ロゴの丸の真ん中に「試作」の札 -->
 <style id="proto-mark-css">
