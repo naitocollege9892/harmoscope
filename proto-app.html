@@ -51870,7 +51870,7 @@ MOD.rel=()=>mock(P);}
 .xTag{font-size:10px;background:#eef1f0;color:#5d6d6a;border-radius:5px;padding:0 4px;margin-left:4px}
 `;
 async function mock(p,mode){await p.evaluate(([CSS,mode])=>{let st=document.getElementById('xx');if(!st){st=document.createElement('style');st.id='xx';document.head.appendChild(st)}st.textContent=CSS;
- const sheet=document.querySelector('#eRoot .sheet.on');[...sheet.children].forEach(c=>{if(!c.classList.contains('shd'))c.classList.add('mlHide')});
+ const sheet=document.querySelector('#eRoot .sheet.on');[...sheet.children].forEach(c=>{if(!c.classList.contains('shd')&&!c.classList.contains('eGrab'))c.classList.add('mlHide')});
  const host=sheet.querySelector('.mlHide');host.querySelectorAll('.mlx').forEach(e=>e.remove());
  const h=(t,c,html)=>{const e=document.createElement(t);e.className=c||'';if(html!=null)e.innerHTML=html;return e};
  const X=h('div','mlx');host.prepend(X);
@@ -52037,9 +52037,9 @@ add(`
 #eCap{position:fixed;z-index:61;height:32px;display:flex;align-items:center;gap:4px;padding:0 4px;background:#fbf1ec;border:1px solid #e3c6b7;border-radius:16px;box-shadow:0 3px 8px rgba(90,40,20,.18);transform-origin:100% 100%;opacity:0;transform:translateY(14px) scale(.85);pointer-events:none;transition:opacity 240ms cubic-bezier(.33,1,.68,1),transform 240ms cubic-bezier(.33,1,.68,1),clip-path 240ms}
 #eCap.on{opacity:1;transform:none;pointer-events:auto}
 #eCap.bye{opacity:0;transform:translateY(12px) scale(.9);transition:opacity 200ms cubic-bezier(.32,0,.67,0),transform 200ms cubic-bezier(.32,0,.67,0);clip-path:inset(0 0 6px 0)}
-#eCap .zc{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 3px 0 9px;border-radius:12px;background:#fff;border:1px solid #e6cbbd;color:#7a3a1f;font:11.5px/1 inherit;font-family:inherit;white-space:nowrap;overflow:hidden;transform-origin:100% 50%;max-width:96px;transition:max-width 200ms cubic-bezier(.33,1,.68,1),opacity 200ms,transform 200ms,padding 200ms,margin 200ms}
+#eCap .zc{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 3px 0 9px;border-radius:12px;background:#fff;border:1px solid #e6cbbd;color:#7a3a1f;font:11.5px/1 inherit;font-family:inherit;white-space:nowrap;overflow:hidden;transform-origin:100% 50%;max-width:240px;transition:max-width 200ms cubic-bezier(.33,1,.68,1),opacity 200ms,transform 200ms,padding 200ms,margin 200ms}
 #eCap .zc b{font-weight:800}#eCap .zc i{flex:none;width:18px;height:18px;border-radius:9px;background:#a5583a;display:grid;place-items:center}#eCap .zc i:after{content:'';width:6px;height:6px;background:#fff;border-radius:1px}
-#eCap .zc.s{max-width:56px}
+#eCap .zc.s{max-width:240px}
 #eCap .zc.in{max-width:0!important;opacity:0;transform:scale(.6);padding-left:0;margin-left:-4px}
 #eCap .zc.out{max-width:0!important;opacity:0;transform:scale(.6);padding-left:0;margin-left:-4px;transition-timing-function:cubic-bezier(.32,0,.67,0);transition-duration:180ms}
 @media (prefers-reduced-motion:reduce){#eCap,#eCap *{transition:none!important}}
@@ -52224,7 +52224,10 @@ function sheetExtras(sh){
  const mv=e=>{if(y0==null)return;const y=(e.touches?e.touches[0]:e).clientY;sh.style.height=Math.max(120,Math.min(innerHeight*.92,h0-(y-y0)))+'px';e.cancelable&&e.preventDefault()};
  const en=e=>{if(y0==null)return;const y=(e.changedTouches?e.changedTouches[0]:e).clientY;const dy=y-y0;y0=null;sh.style.transition='';sh.__dragT=Math.abs(dy)>6?Date.now():0;
   if(dy<-30)S.h='full';else if(dy>60){if(S.h==='full')S.h='half';else{S.h='half';size(sh);const c=$$('.shd button',sh).find(b=>/閉じる/.test(b.textContent))||$('.shd button',sh);c&&c.click();return}}size(sh)};
- g.addEventListener('touchstart',st,{passive:true});g.addEventListener('touchmove',mv,{passive:false});g.addEventListener('touchend',en);
+ // 当たり範囲：取っ手だけでなく、見出しの行（題名・閉じる）と「調」の見出しの行も引ける（ボタンの上は除く）
+ [g,sh.querySelector('.shd'),row].filter(Boolean).forEach(z=>{z.addEventListener('touchstart',e=>{if(z!==g&&e.target.closest('button'))return;st(e)},{passive:true});z.addEventListener('touchmove',mv,{passive:false});z.addEventListener('touchend',en)});
+ // 出し直したら、いつも最初の高さ（6割）から
+ new MutationObserver(()=>{const o=sh.classList.contains('on');if(o&&!sh.__wasOn){S.h='half';sh.style.transition='none';size(sh);requestAnimationFrame(()=>sh.style.transition='')}sh.__wasOn=o}).observe(sh,{attributes:true,attributeFilter:['class']});sh.__wasOn=sh.classList.contains('on');
  g.addEventListener('mousedown',e=>{st(e);const u=ev=>{en(ev);removeEventListener('mousemove',mv);removeEventListener('mouseup',u)};addEventListener('mousemove',mv);addEventListener('mouseup',u)});
  g.addEventListener('click',()=>{if(sh.__dragT&&Date.now()-sh.__dragT<400)return;S.h=S.h==='full'?'half':'full';size(sh)})}
 function size(sh){sh.style.maxHeight='92%';sh.style.height=S.h==='half'?'58%':'92%'}
@@ -52277,7 +52280,14 @@ html.myDr body #shell#shell>main.work:first-of-type{border-top:var(--eAH,40px) s
 html.pHidB .proto-mark{opacity:0!important;transition:opacity .15s}
 .proto-mark{transition:opacity .15s}
 /* 譜面：右の余白・幅を枠に合わせる */
-html.eOn #shell #droneVisualLayout .staff-wrap{padding:0 10px!important;box-sizing:border-box}
+html.eOn #shell #droneVisualLayout .staff-wrap{padding:0!important;box-sizing:border-box}
+/* 列の幅を中身で広げない（区画の行が貼り付く前後で幅が変わらないように） */
+html.eOn #shell #dronePanel{grid-template-columns:minmax(0,1fr)!important}
+/* 説明の手の絵はなし */
+html.eOn .eHint svg,html.eOn .eHint img,html.eOn .eHint i{display:none!important}
+/* 開放弦：低い音を下に（上から E A D G） */
+html.eOn .eOpen .yL{display:flex!important;flex-direction:column-reverse!important}
+.yMoreBody{display:none;font-size:12.5px;line-height:1.6;color:#33504a;padding:2px 4px 0}.yMoreBody.on{display:block}
 html.eOn #shell #droneStaffViz{width:auto!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important;overflow:hidden!important}
 html.eOn #shell #droneStaffViz svg{width:100%!important;max-width:100%!important;height:auto!important}
 /* 譜面：ふだんは縦に送れる・▲▼は出さない（拡大の中だけ） */
@@ -52320,12 +52330,29 @@ html.eOn.eD2 .eOpen .yFlow{background:#f4f8f7;border-radius:12px;box-shadow:0 0 
 html:not(.myDr) #eFade,html.eZF #eFade,html.eZT #eFade{display:none}
 html.myDr #myHero .pCard{margin:0 8px!important;box-shadow:0 14px 30px -8px rgba(20,50,45,.45),0 2px 6px rgba(20,50,45,.12),0 0 0 1px rgba(255,255,255,.6) inset!important;transform:translateY(-6px)}
 /* 板の取っ手 */
-#eRoot .eGrab{touch-action:none!important;height:26px!important;cursor:grab}
+#eRoot .eGrab{touch-action:none!important;height:30px!important;cursor:grab}
+#eRoot .sheet.eQ .shd{top:30px!important}
 #eRoot .sheet .shd{touch-action:none}
 /* 拡大表示：ロゴの帯と再生の帯は残す */
 html.eZF .appbar{transform:none!important}html.eZF .appbar>*{opacity:1!important}
 #zF{top:var(--zfT,40px)!important;bottom:var(--zfB,140px)!important;height:auto!important;border-radius:0 0 14px 14px;box-shadow:0 2px 0 #d3dcda}
+/* 12-10 18:4x 決定：開放弦の結論＝面に「まとめ」の小さな字・印なし・字13.5px（見本65 E1） */
+html.eOn .eOpen .yV>i{display:none!important}html.eOn .eOpen .yV{padding:10px 14px!important}
+html.eOn .eOpen .yV>div:before{content:'まとめ';display:block;font-size:10.5px;font-weight:700;color:#5d7a74;letter-spacing:.08em;margin-bottom:3px}html.eOn .eOpen .yV.warn>div:before{color:#9a5a3c}
+html.eOn .eOpen .yV .yT{font-size:13.5px!important;font-weight:700!important;line-height:1.5!important}html.eOn .eOpen .yV .yAct{font-size:12.5px!important}
+html.eOn .eOpen .yV .yT:after{content:''!important}html.eOn .eOpen .yV.warn>div:after{content:'なぜ？ ▾';display:block;text-align:left;font-size:11.5px;font-weight:700;color:#9a5a3c;margin-top:4px}html.eOn .eOpen .yV.warn.open>div:after{content:'なぜ？ ▴'}
+/* 開放弦：ずれる弦の線（行の内側の短い線、12-10 見本40 の決定）*/
+html.eOn .eOpen.w3 .yR.bad{position:relative}
+/* 関係の表：左の余白18px（枠はそのまま） */
+html body .eRel .zL .zG{padding-left:18px!important}
+/* 決め方の図：札の間を等間隔に */
+html.eOn .eOpen .yF.main{margin-top:0!important}html.eOn .eOpen .yA{padding-top:5px!important;padding-bottom:5px!important}
+/* 拡大の「ドローン音の位置へ」：ふだんと同じ白い札で、鍵盤の左下 */
+#zF .go.eGo2{position:relative!important;right:auto!important;top:auto!important;display:inline-flex!important;align-self:flex-start;margin:4px 0 2px 12px!important;height:28px!important;padding:0 10px!important;border-radius:10px!important;border:1px solid #9db5b0!important;background:#fff!important;color:#264b53!important;font-size:11px!important;font-weight:700!important;box-shadow:none!important}
 #zF .play{display:none!important}
+/* 拡大の譜面・鍵盤：絵を枠いっぱいに描く（Safari で絵が小さく描かれ、右と下に空きが出るのを防ぐ） */
+#zF .sc svg{display:block!important}
+#zF .sc{overscroll-behavior-x:contain}
 #zF .bar{height:46px!important}
 #zF .body{position:relative}
 #zF #droneStaffViz{touch-action:pan-x!important}#zF #dronePianoViz{touch-action:pan-x pan-y!important}
@@ -52345,6 +52372,13 @@ html.eZF .appbar{transform:none!important}html.eZF .appbar>*{opacity:1!important
 #zT .body{flex:1;overflow:auto;padding:10px;-webkit-overflow-scrolling:touch}
 #zT .table-scroll{display:block!important;overflow:visible!important;max-height:none!important;background:#fff;border-radius:12px;box-shadow:0 0 0 1px #c3d3cf}
 #zT table{font-size:13px}
+/* 横で見る：字が境界線にかからないよう左右の余白を取る・表の白い地を右端まで・右端に余白 */
+#zT .body{display:flex;flex-direction:column;align-items:flex-start}
+#zT .table-scroll{width:max-content!important;min-width:100%;flex:none}
+html body #zT#zT tbody :is(td,th){padding-left:10px!important;padding-right:10px!important;white-space:nowrap}
+html body #zT#zT table{width:900px!important;min-width:900px!important;max-width:none!important}
+html body #zT#zT thead th{padding-left:8px!important;padding-right:8px!important}
+html body #zT#zT tr>*:last-child{padding-right:12px!important}
 /* 縦固定：端末を横にしても中身は縦のまま（画面ごと回す） */
 html.eLock body{position:fixed!important;left:0!important;top:0!important;width:100vh!important;height:100vw!important;overflow:hidden!important;transform-origin:0 0!important}
 html.eLock.eLockL body{transform:translateY(100vh) rotate(-90deg)!important}
@@ -52377,7 +52411,9 @@ function pad(){const a=$('.appbar');if(a){const v=a.offsetHeight+'px';if(H.style
  const on=$('#dronePanel>section.panel.card.myon');if(!on||!window.__ePadB)return;
  // 下の余白：区画の終わりが再生の帯の上に来るまで。ただし区画の行が上に貼り付けるだけは送れるようにする
  const sh=$('#shell'),ph=$('#pTabPh');let m=__ePadB();
- if(sh&&ph){const cur=parseFloat(on.style.getPropertyValue('margin-bottom'))||0;const maxW=sh.scrollHeight-sh.clientHeight-cur;const nat=ph.getBoundingClientRect().top-sh.getBoundingClientRect().top+sh.scrollTop;m=Math.max(m,Math.ceil(nat-maxW)+12)}
+ // 譜面と鍵盤：下の限りは「ドローン音の位置へ」が再生の帯のすぐ上に来るところまで（12-10 iPhone の指摘）
+ if(sh&&on.querySelector('#droneVisualLayout')){const dp=$('#dronePanel');const tr=sh.scrollHeight-sh.scrollTop+sh.getBoundingClientRect().top-dp.getBoundingClientRect().bottom;m=Math.max(0,Math.round(m-tr))}
+ else if(sh&&ph){const cur=parseFloat(on.style.getPropertyValue('margin-bottom'))||0;const maxW=sh.scrollHeight-sh.clientHeight-cur;const nat=ph.getBoundingClientRect().top-sh.getBoundingClientRect().top+sh.scrollTop;const ah=($('.appbar')||{}).offsetHeight||40;m=Math.max(m,Math.ceil(nat-ah-maxW)+2)}
  tabSp();
  const v=m+'px';if(on.style.getPropertyValue('margin-bottom')!==v)on.style.setProperty('margin-bottom',v,'important')}
 
@@ -52388,16 +52424,18 @@ function goKey(){const pv=$('#dronePianoViz');if(!pv||pv.closest('#zF'))return;l
  if(g.previousElementSibling!==pv)pv.after(g)}
 
 // ---------- 拡大表示：ロゴの帯と再生の帯を残す・「横で見る」は中身を90度回す ----------
-function zfPlace(){const F=$('#zF');if(!F)return;const a=$('.appbar'),pc=$('#myHero .pCard')||$('#myHero');
+function zfClamp(sc){const svg=sc.querySelector('svg');if(!svg)return;const r=svg.getBoundingClientRect(),cr=sc.getBoundingClientRect();const mx=Math.max(0,Math.round(r.right-cr.left+sc.scrollLeft-sc.clientWidth));if(sc.scrollLeft>mx)sc.scrollLeft=mx}
+function zfPlace(){const F=$('#zF');if(!F)return;$$('.sc',F).forEach(sc=>{if(!sc.__cl){sc.__cl=1;sc.addEventListener('scroll',()=>zfClamp(sc),{passive:true})}});const a=$('.appbar'),pc=$('#myHero .pCard')||$('#myHero');
  const t=a?Math.round(a.getBoundingClientRect().bottom):40,b=pc?Math.round(innerHeight-pc.getBoundingClientRect().top+8):140;
  F.style.setProperty('--zfT',t+'px');F.style.setProperty('--zfB',b+'px');
  if(F.classList.contains('rot')){const W=F.clientWidth,Hh=F.clientHeight-46;F.style.setProperty('--zrW',Hh+'px');F.style.setProperty('--zrH',W+'px');F.style.setProperty('--zrX',W+'px')}}
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+ const mo=t.closest('.yMore');if(mo){e.stopImmediatePropagation();let d=mo.nextElementSibling;if(!d||!d.classList.contains('yMoreBody')){d=document.createElement('div');d.className='yMoreBody';d.innerHTML=$$('#droneHow p').map(p=>p.innerHTML).join('<br>')||'（説明はありません）';mo.after(d)}const on=!d.classList.contains('on');d.classList.toggle('on',on);mo.textContent=mo.textContent.replace(/[▾▴]/,on?'▴':'▾');return}
  const fs=t.closest('#zF .bar .fs');if(fs){e.stopImmediatePropagation();const F=$('#zF');const on=!F.classList.contains('rot');F.classList.toggle('rot',on);fs.lastChild.textContent=on?'縦に戻す':'横で見る';zfPlace();return}
  const go=t.closest('#zF .go');if(go){e.stopImmediatePropagation();const f=$('#droneKeyboardFit');if(f)f.click();return}
 },true);
 // 拡大の開け閉めを見張って、帯の扱いを切り替える
-new MutationObserver(()=>{const F=$('#zF');H.classList.toggle('eZF',!!F);if(F){const pn=$$('.pn',F)[1];const go=pn&&$('.go',pn),h=pn&&$('.h',pn);if(go&&h&&go.parentElement!==h)h.appendChild(go);zfPlace()}}).observe(document.body,{childList:true});
+new MutationObserver(()=>{const F=$('#zF');H.classList.toggle('eZF',!!F);if(F){const pn=$$('.pn',F)[1];const go=pn&&$('.go',pn),h=pn&&$('.h',pn);const sc=pn&&$('.sc',pn);if(go&&sc&&go.previousElementSibling!==sc){sc.after(go);go.classList.add('eGo2');go.textContent='ドローン音の位置へ'}zfPlace()}}).observe(document.body,{childList:true});
 
 // ---------- 板：取っ手で上へ引き出す（調の板・旋律的と比べる） ----------
 function sheetsOf(){return $$('#eRoot .sheet')}
@@ -52459,7 +52497,9 @@ addEventListener('orientationchange',()=>setTimeout(lock,50));addEventListener('
 })();
 
 // ---------- 見張り ----------
-function tick(){fade();staffGuard();hint();pad();goKey();relFs();zfPlace()}
+function whyCut(){const y=$('.eOpen .yV .yS');if(!y||y.dataset.cut===y.textContent)return;const t=y.textContent.trim();const i=t.indexOf('。');if(i>0&&i<t.length-1){y.textContent=t.slice(0,i+1)}y.dataset.cut=y.textContent}
+function w3(){const b=$('.eOpen');if(b&&!b.classList.contains('w3'))b.classList.add('w3')}
+function tick(){w3();whyCut();fade();staffGuard();hint();pad();goKey();relFs();zfPlace()}
 window.__ePadB=()=>{const pc=$('#myHero .pCard')||$('#myHero');return pc?Math.round(innerHeight-pc.getBoundingClientRect().top+12):160};
 setInterval(()=>{if(!document.hidden)tick()},400);tick();
 })();

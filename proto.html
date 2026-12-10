@@ -18,9 +18,13 @@
  var phone=function(){return matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<600};
  var fit=function(){var W=innerWidth,H=innerHeight;
   if(W<=H||!phone()){f.style.width=W+'px';f.style.height=H+'px';f.style.transform='none';post(false);return}
-  var a=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(window.orientation||0);
+  // 向きは window.orientation を先に使う（90＝端末を左へ回した、-90＝右へ回した）。iPhone の screen.orientation.angle はこれと逆の数を返す（WebKit bug 254863・255388）
+  var wo=(typeof window.orientation==='number')?window.orientation:null;
+  var left=(wo!=null)?(wo===90):(screen.orientation&&screen.orientation.angle===270);
   f.style.width=H+'px';f.style.height=W+'px';
-  post(true);f.style.transform=(a===90)?'translate(0px,'+H+'px) rotate(-90deg)':'translate('+W+'px,0px) rotate(90deg)'};
+  post(true);
+  // 端末を左へ回した（上が画面の左）→中身を左へ90度回す。右へ回した→右へ90度
+  f.style.transform=left?'translate(0px,'+H+'px) rotate(-90deg)':'translate('+W+'px,0px) rotate(90deg)'};
  fit();addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,60);setTimeout(fit,400)});
  if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',function(){setTimeout(fit,60)});
  d.title=d.title;
