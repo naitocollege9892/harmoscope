@@ -16470,7 +16470,11 @@ document.head.appendChild(st);
 #k168InstPanel button.tn-row{display:block;width:100%;text-align:left}
 #k168InstPanel button.tn-row b{display:block;white-space:nowrap}
 #k168InstPanel button.tn-row small{display:block;font-size:11.5px;margin-top:1px}
-#k168InstPanel .k168-pn{margin:8px 10px 4px;font-size:11.5px;line-height:1.55;color:hsl(var(--th) calc(6% * var(--tk)) 42%)}
+#k168InstPanel .k168-in{margin:10px 10px 4px;padding-top:9px;border-top:1px solid hsl(var(--th) calc(10% * var(--tk)) 88%);font-size:12px;line-height:1.5}
+#k168InstPanel .k168-in h6{all:unset;display:block;font-size:11.5px;font-weight:700;color:hsl(var(--th) calc(14% * var(--tk)) 36%);margin-bottom:4px}
+#k168InstPanel .k168-in dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0}
+#k168InstPanel .k168-in dt{font-weight:700;color:hsl(var(--th) calc(10% * var(--tk)) 24%)}
+#k168InstPanel .k168-in dd{margin:0;color:hsl(var(--th) calc(6% * var(--tk)) 40%)}
 .appbar .pick-theme{flex:0 0 auto!important}
 .appbar .pick-theme .pick-open{width:auto!important;font-size:0!important;gap:8px;padding-right:8px}
 @media(max-width:1699px){.appbar .pick-theme>label{display:none!important}}
@@ -16489,7 +16493,7 @@ document.head.appendChild(st);
     function renderPanel(){
       const cur=k168Inst();let h='<h4 class="tn-h">弾く楽器</h4>';
       for(const id of Object.keys(V147X.DRONE_INSTS))h+=`<button type="button" class="tn-row${id===cur?' is-current':''}" data-v="${id}"><b>${k168Name(id)}</b><small>${K168_SUB[id]||''}</small></button>`;
-      h+='<p class="k168-pn">ドローン練習と和音の調整の開放弦、ドローン練習の譜面の音部記号が、この楽器になります。指板タブも、この楽器の指板になります。</p>';
+      h+='<div class="k168-in"><h6>この楽器に合わせて変わるもの</h6><dl><dt>開放弦</dt><dd>ドローン練習・和音の調整</dd><dt>譜面の音部記号</dt><dd>ドローン練習</dd><dt>指板の絵</dt><dd>指板</dd></dl></div>'; // v150.43
       panel.innerHTML=h;
       for(const b of panel.querySelectorAll('button.tn-row'))b.addEventListener('click',()=>{set(b.dataset.v);close()});
     }
@@ -18730,7 +18734,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v150.42';
+var HARMOSCOPE_VERSION='v150.43';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
