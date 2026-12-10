@@ -25,7 +25,7 @@
 <!-- 改223：ホーム画面から全画面で開くとき用（iPad）。PCで開くときは何もしない。 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="HarmoScope">
+<meta name="apple-mobile-web-app-title" content="HS試作">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="color-scheme" content="light">
   <title>【試作E 軽い版】HarmoScope（ハモスコープ） | String Intonation Lab</title>
@@ -18415,7 +18415,7 @@ var K217={};
     const web=location.protocol==='https:'||(location.protocol==='http:'&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
     if(!web)return;
     const head=document.head;
-    const man=document.createElement('link');man.rel='manifest';man.href='manifest.webmanifest';head.appendChild(man);
+    const man=document.createElement('link');man.rel='manifest';man.href='proto.webmanifest';head.appendChild(man);
     const ati=head.querySelector('link[rel="apple-touch-icon"]');if(ati)ati.href='icon.png';
     if(!('serviceWorker' in navigator)||!window.caches)return;
     const css=document.createElement('style');css.textContent=`
