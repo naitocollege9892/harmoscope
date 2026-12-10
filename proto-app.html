@@ -52326,8 +52326,8 @@ html.eOn.eD2 .eOpen .pb:before,html.eOn.eD2 .eRel .pb:before{content:'';position
 /* 決め方の図だけ、うすい面に載せて区切る */
 html.eOn.eD2 .eOpen .yFlow{background:#f4f8f7;border-radius:12px;box-shadow:0 0 0 1px #c3d3cf;padding:10px 10px 8px!important;margin-top:8px}
 /* 再生の帯：浮かせる＋下をぼかす（案C、12-10 決定） */
-#eFade{position:fixed;left:0;right:0;bottom:0;height:calc(100vh - var(--fT,520px) + 42px);z-index:29;pointer-events:none;background:linear-gradient(to bottom,rgba(176,201,195,0) 0,rgba(176,201,195,.88) 54px,rgba(172,198,192,.97) 100%)}
-#eFade::after{content:'';position:absolute;left:0;right:0;top:36px;bottom:0;pointer-events:auto}
+#eFade{position:fixed;left:0;right:0;bottom:0;height:calc(100vh - var(--fT,520px) + 18px);z-index:29;pointer-events:none;background:linear-gradient(to bottom,rgba(176,201,195,0) 0,rgba(176,201,195,.88) 18px,rgba(172,198,192,.97) 100%)}
+#eFade::after{content:'';position:absolute;left:0;right:0;top:12px;bottom:0;pointer-events:auto}
 html:not(.myDr) #eFade,html.eZF #eFade,html.eZT #eFade{display:none}
 html.myDr #myHero .pCard{margin:0 8px!important;box-shadow:0 14px 30px -8px rgba(20,50,45,.45),0 2px 6px rgba(20,50,45,.12),0 0 0 1px rgba(255,255,255,.6) inset!important;transform:translateY(-6px)}
 /* 板の取っ手 */
