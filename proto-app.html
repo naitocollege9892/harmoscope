@@ -52706,6 +52706,112 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
 setInterval(ensure,300);ensure();
 })();
 
+// ---------- 音階との関係（12-10 音階との関係のスレッド）：7 横の表＝案T、8 横で見る＝丸だけを表の見出しの角に（案Q1）、9 旋律的と比べる＝案M2、横の表の ✕・送り ----------
+(function(){
+const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const css=document.createElement('style');css.textContent=`
+/* 7 横の表：横667×375 に8行と全部の列が入る形（案T） */
+#zT .bar{height:40px!important}
+#zT .bar .x{width:36px!important;height:36px!important;position:relative}
+#zT .bar .x::after{content:"";position:absolute;inset:-4px}
+#zT .body{padding:6px 8px 8px!important;overflow:auto!important;overscroll-behavior:contain}
+#zT .table-scroll{width:100%!important;min-width:0!important}
+html body #zT#zT table{width:100%!important;min-width:560px!important;font-size:12.5px!important}
+html body #zT#zT :is(td,th){padding:2px 5px!important;border-width:0 0 1px 0!important;border-left:1px solid #e3eae8!important;border-right:0!important}
+html body #zT#zT#zT tbody td{height:32px!important;vertical-align:middle!important;line-height:1.15!important}
+html body #zT#zT tbody td *{vertical-align:middle}
+html body #zT#zT tbody tr>td:last-child{background:transparent!important}
+html body #zT#zT td.mono{text-align:right!important;padding-right:8px!important}
+html body #zT#zT tbody td:nth-child(2){text-align:center!important}
+html body #zT#zT thead th{font-size:11.5px!important;line-height:1.25;padding:3px 4px!important}
+html body #zT#zT :is(td,th).grp{border-left:1px solid #c3d3cf!important}
+html body #zT#zT tr>*:first-child{border-left:0!important}
+html body #zT#zT#zT td .num,html body #zT#zT#zT td .num *{width:auto!important;min-width:0!important;margin:0!important;transform:none!important;position:static!important}
+html body #zT#zT#zT td.et-offset,html body #zT#zT#zT td.mono:nth-child(5){text-align:right!important;padding-right:10px!important}
+html body #zT#zT#zT td:nth-child(6){text-align:left!important;padding-left:8px!important;font-size:12px!important}
+html body #zT#zT td.hz{text-align:right!important}
+html body #zT#zT .note-name{width:24px!important;height:24px!important;line-height:24px!important;font-size:12px!important}
+#zT .k11-edge{display:none!important}
+/* 幅320の端末（横568×320）：字を一回り小さく、長い所は折り返す */
+@media (max-width:340px){html body #zT#zT table{font-size:11.5px!important}
+ html body #zT#zT thead th{font-size:10.5px!important;white-space:normal!important}
+ html body #zT#zT#zT td:nth-child(6){white-space:normal!important;font-size:11px!important;line-height:1.2!important}
+ html body #zT#zT#zT#zT td select{width:74px!important;padding:0 14px 0 4px!important}}
+/* 8 横で見る：丸い絵だけを表の見出しの空いた角に（案Q1）。押せる範囲は44px */
+.zTop .eRelFs{display:none!important}
+.zTh{position:relative}
+.zFsB{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:16px;border:1px solid #c3d3cf;background:#fff;color:#2f6f62;display:flex;align-items:center;justify-content:center;padding:0}
+.zFsB::after{content:"";position:absolute;inset:-6px}
+/* 9 旋律的と比べる（案M2） */
+.mlx .xTopP{background:#fff;border:1px solid #c3d3cf;border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.mlx .xTopP .xRule{margin:0!important}
+.mlx .xTopP .xNote{margin:6px 0 0!important;font-size:12px!important}
+.mlx .xI,.mlx .xInfo,.mlx .xHint,.mlx .xLeg{display:none!important}
+.mlx .xFig{background:#fff!important;border-color:#c3d3cf!important}
+.mlx .xGap:not(.s){display:none!important}
+.mlx .xFs{border:0!important;background:none!important;box-shadow:none!important;font-size:12px!important;padding:6px 0!important;color:#2f6f62!important}
+.mlx .xLeg2{font-size:11.5px;color:#4a5b58;line-height:1.7;padding:8px 2px 2px;border-top:1px solid #e3eae8;margin-top:6px}
+.mlx .xLeg2 span{white-space:nowrap}
+.mlx .xLeg2 i{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid #6d8f88;vertical-align:-1px;margin-right:3px}
+.mlx .xLeg2 i.mv{background:#fbe3b5;border-color:#d39a3a}
+.mlx .xLeg2 b.o{font-weight:700;color:#7a4b12;background:#fdf0d8;border:1px solid #efd3a0;border-radius:6px;padding:0 4px;font-size:11px}
+.mlx .xLeg2 b.w{font-weight:700;color:#152a32}
+.mlx .xAdj{background:#fff!important;box-shadow:0 0 0 1px #c3d3cf!important}
+.mlx .xAdjH{background:#f4f8f7!important;border-color:#e3eae8!important}
+.mlx .xAdjH b{color:#152a32!important}
+.mlx .xSeg{display:flex;background:#dfe9e6;border-radius:10px;padding:3px;margin:0 0 12px;height:38px}
+.mlx .xSeg button{flex:1;border:0;border-radius:8px;background:none;font-size:13.5px;font-weight:700;color:#4a5b58;min-height:32px}
+.mlx .xSeg button.on{background:#fff;color:#155e56;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.mlx.xS1 .xAdj{display:none!important}.mlx.xS2 .xFig{display:none!important}
+`;document.head.append(css);
+
+const FS='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+let seg=1;
+function tidy(){
+ // 8：表の見出しの角に丸（元の「横で見る」を押す）
+ const th=$('.eRel .zTh');if(th&&!$('.zFsB',th)){const n=document.createElement('button');n.type='button';n.className='zFsB';n.setAttribute('aria-label','横で見る');n.innerHTML=FS;
+  n.addEventListener('click',e=>{e.stopPropagation();const o=$('.eRelFs');o&&o.click()});th.append(n)}
+ // 9：旋律的と比べる
+ $$('.mlx').forEach(m=>{
+  const r=$('.xRule',m);if(r&&!r.parentElement.classList.contains('xTopP')){const w=document.createElement('div');w.className='xTopP';const n=r.nextElementSibling&&r.nextElementSibling.classList.contains('xNote')?r.nextElementSibling:null;r.before(w);w.append(r);
+   if(n){w.append(n);n.textContent='和音とは合わなくなるので、比べて学ぶための取り方です（表の値は変わりません）。'}}
+  const lg=$('.xLeg',m);if(lg&&!$('.xLeg2',m)){const L=document.createElement('div');L.className='xLeg2';
+   L.innerHTML='<span><i></i>動かさない音（主音・属音）</span>　<span><i class="mv"></i>動かした音</span><br><span><b class="o">+21.5¢</b> 和声的からのずれ</span>　<span><b class="w">90.2¢</b> 半音の幅</span><br><span>▶ その列を下から順に・点を押すと その音だけ</span>';lg.after(L)}
+  const tp=$('.xTopP',m);if(tp&&!$('.xSeg',m)){const g=document.createElement('div');g.className='xSeg';g.innerHTML='<button type="button" data-s="1">3つを比べる</button><button type="button" data-s="2">ずらし方を調整</button>';tp.after(g);
+   g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;seg=+b.dataset.s;paint(m)})}
+  paint(m)})}
+function paint(m){m.classList.toggle('xS1',seg===1);m.classList.toggle('xS2',seg===2);$$('.xSeg button',m).forEach(b=>b.classList.toggle('on',+b.dataset.s===seg))}
+
+// 7：横の表を開いたとき、見出しを縦の表と同じ言葉に・Hz を見出しへ・欄と▶を小さく。閉じたら元へ
+let saved=null;
+function onOpen(T){if(T.dataset.rel7)return;T.dataset.rel7=1;saved=[];
+ const keep=(e,h)=>{saved.push([e,e.innerHTML]);e.innerHTML=h};
+ const s2=$$('thead tr:nth-child(2) th',T);if(s2[0])keep(s2[0],'音階音');if(s2[1])keep(s2[1],'ドローン音から');
+ const hz=$$('thead th',T).find(x=>x.textContent.trim()==='周波数');if(hz)keep(hz,'周波数<br><small style="font-weight:500">Hz</small>');
+ $$('td.hz .num-hz',T).forEach(e=>keep(e,e.textContent.replace(/\s*Hz$/,'')));
+ const cg=$$('colgroup col',T);['11%','7.5%','10%','12%','14%','19.5%','16.5%','9.5%'].forEach((w,i)=>{if(cg[i]){saved.push([cg[i],null,cg[i].style.width]);cg[i].style.width=w}});
+ const imp=(e,k,v)=>{saved.push([e,null,null,k,e.style.getPropertyValue(k),e.style.getPropertyPriority(k)]);e.style.setProperty(k,v,'important')};
+ $$('td select',T).forEach(e=>{imp(e,'height','24px');imp(e,'width',innerWidth<=340?'74px':'92px');imp(e,'font-size','12px')});
+ $$('td button',T).forEach(e=>{imp(e,'height','24px');imp(e,'min-height','0');imp(e,'width','40px');imp(e,'box-shadow','none');imp(e,'border','1px solid #9db5b0');imp(e,'background','#fff');imp(e,'border-radius','8px')});
+ $$('tbody td',T).forEach(e=>{imp(e,'padding-top','2px');imp(e,'padding-bottom','2px')});
+ // ✕：iPhone で押しても閉じなかった（原因は未確認）ので、指を離した所で直に閉じる
+ const x=$('.x',T);if(x)x.addEventListener('touchend',e=>{const t=e.changedTouches[0];const r=x.getBoundingClientRect();if(t.clientX>=r.left-6&&t.clientX<=r.right+6&&t.clientY>=r.top-6&&t.clientY<=r.bottom+6){e.preventDefault();x.click()}},{passive:false});
+ rotScroll(T)}
+function onClose(){if(!saved)return;for(const [e,h,w,k,v,pr] of saved.reverse()){if(k){if(v)e.style.setProperty(k,v,pr);else e.style.removeProperty(k)}else if(h!=null)e.innerHTML=h;else e.style.width=w||''}saved=null}
+
+// 7：回した表は指で上下・左右に送れない（Chromium でも 0px のまま）。回した向きに合わせて自前で送る
+function rotScroll(T){const bd=$('.body',T);if(!bd)return;let s=null,raf=0;
+ T.addEventListener('touchstart',e=>{if(!T.classList.contains('rot')||e.touches.length!==1||e.target.closest('select,button'))return;cancelAnimationFrame(raf);const t=e.touches[0];s={x:t.clientX,y:t.clientY,t:performance.now(),vx:0,vy:0}},{passive:true});
+ T.addEventListener('touchmove',e=>{if(!s)return;const t=e.touches[0];const dx=t.clientX-s.x,dy=t.clientY-s.y,now=performance.now(),dt=Math.max(1,now-s.t);
+  // 右へ90度回している：画面の下＝表の右、画面の左＝表の下
+  bd.scrollLeft-=dy;bd.scrollTop+=dx;s.vx=dx/dt;s.vy=dy/dt;s.x=t.clientX;s.y=t.clientY;s.t=now;e.preventDefault()},{passive:false});
+ T.addEventListener('touchend',()=>{if(!s)return;let vx=s.vx,vy=s.vy,last=performance.now();s=null;
+  const step=now=>{const dt=now-last;last=now;bd.scrollLeft-=vy*dt;bd.scrollTop+=vx*dt;vx*=Math.pow(.95,dt/16);vy*=Math.pow(.95,dt/16);if(Math.abs(vx)+Math.abs(vy)>.02)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)})}
+
+new MutationObserver(()=>{const T=$('#zT');if(T)onOpen(T);else if(saved)onClose();tidy()}).observe(document.body,{childList:true,subtree:true});
+tidy();
+})();
+
 </script>
 <!-- 試作の目印（proto.html だけに入れる。本体 index.html には入れない）：ロゴの丸の真ん中に「試作」の札 -->
 <style id="proto-mark-css">
