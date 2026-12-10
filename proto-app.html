@@ -53359,7 +53359,7 @@ html.eOn .eRel .zHd h4{font-size:17px!important;font-weight:800!important;color:
 html.eOn .eRel .zHd h4:before{content:'';position:absolute;left:0;top:3px;bottom:3px;width:4px;border-radius:2px;background:#a5583a}
 html.eOn #droneVisualizer{padding-top:12px!important}`;document.head.appendChild(st)})();
 
-// タブの見出し（12-11 内藤さん決定：案C-15＝絵19px＋15pxの太字、文言は「〇〇タブ」、見出しと板の間10px＝帯との間10pxとそろえる。送ると中身と一緒に流れる）
+// タブの見出し（12-11 内藤さん決定：案C-15＝絵19px＋15pxの太字、文言は「〇〇」（タブを付けない、12-11 内藤さん戻し：ドローン練習・和音の調整・スコア分析・指板）、見出しと板の間10px＝帯との間10pxとそろえる。送ると中身と一緒に流れる）
 (function(){if(window.__tt)return;window.__tt=1;
 const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 11v2M21 12h0"></path></svg>';
 const S='html.eOn #dronePanel';
@@ -53376,7 +53376,7 @@ const fit=()=>{const t=document.getElementById('tabTtl'),k=document.querySelecto
  if(Math.abs(g-GAP)>.5)t.style.setProperty('margin-bottom',(cur+GAP-g)+'px','important')};
 let n=0;const put=()=>{addSt();const top=document.querySelector('#dronePanel>section.myTop');
  if(!top){if(++n<200)setTimeout(put,50);return}
- if(!document.getElementById('tabTtl'))top.insertAdjacentHTML('beforebegin','<div id="tabTtl" role="heading" aria-level="1"><span class="ic" aria-hidden="true">'+ICON+'</span><span class="t">ドローン練習タブ</span></div>');
+ if(!document.getElementById('tabTtl'))top.insertAdjacentHTML('beforebegin','<div id="tabTtl" role="heading" aria-level="1"><span class="ic" aria-hidden="true">'+ICON+'</span><span class="t">ドローン練習</span></div>');
  fit();setTimeout(fit,300);setTimeout(fit,1500)};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',put);else put();
 addEventListener('resize',()=>setTimeout(fit,60));
@@ -53420,5 +53420,55 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <style id="eTabNoShadow">html.eOn.myDr.myStuck body #myTabs#myTabs#myTabs#myTabs{box-shadow:none!important}</style><style id="eBarFollow">html.myDr body .appbar.appbar{transition:none!important}
 html.myDr.pHidB body .appbar.appbar>*,html.myDr body .appbar.appbar>*{opacity:1!important;transition:none!important}
 html.myDr body #myTabs#myTabs,html.myDr body #myTabs#myTabs.pTabFix{transition:none!important}
-html.pHidB body .proto-mark.proto-mark,body .proto-mark.proto-mark{opacity:1!important;transition:none!important}</style></body>
+html.pHidB body .proto-mark.proto-mark,body .proto-mark.proto-mark{opacity:1!important;transition:none!important}</style><script>
+// ---------- 鍵盤：はじめからドローン音の位置に（12-11、案A） ----------
+// 起動の組み立て（__myVis の scrollLeft=0 と鍵盤の幅の変更）のあと・拡大を閉じたあと・ドローンタブに戻ったときに、
+// 「ドローン音の位置へ」と同じ位置（ドローン音が左から1/3）に送る。手で送ったあとは、区画の行き来では動かさない。
+(function(){const q=s=>document.querySelector(s);let hand=false;
+ const fit=()=>{const pv=q('#dronePianoViz'),f=q('#droneKeyboardFit');if(!pv||!f||!pv.clientWidth||pv.closest('#zF'))return;f.click()};
+ const mark=e=>{if(e.target.closest&&e.target.closest('#dronePianoViz'))hand=true};
+ for(const t of ['pointerdown','touchstart','wheel'])document.addEventListener(t,mark,{capture:true,passive:true});
+ const ro=new ResizeObserver(()=>{if(!hand)fit()});
+ let svg=null;const watch=()=>{const pv=q('#dronePianoViz');if(!pv)return;ro.observe(pv);const s=pv.querySelector('svg');if(s&&s!==svg){if(svg)ro.unobserve(svg);svg=s;ro.observe(s)}};
+ let zf=false,tab='',anc=null;
+ // 調・ドローン音・高さが変わったら、描き直しと大きさの直し（keyP2）が済んでから合わせ直す（手で送ったあとでも）
+ const anchor=()=>{const m=((q('#myHero .pCard')||{}).innerText||'').match(/[A-G][♯♭]?\d/);return [(q('#keySelect')||{}).value,(q('#droneOctave')||{}).value,m&&m[0]].join('|')};
+ new MutationObserver(()=>{watch();
+  const a=anchor();if(anc!==null&&a!==anc){requestAnimationFrame(()=>requestAnimationFrame(fit))}anc=a;
+  const z=!!q('#zF');if(zf&&!z){hand=false;requestAnimationFrame(fit)}zf=z;
+  const t=(q('#shell')||{}).dataset&&q('#shell').dataset.tab||'';if(t!==tab){if(t==='drone'&&tab){hand=false;requestAnimationFrame(fit)}tab=t}
+ }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-tab']});
+ watch();})();
+
+</script>
+<script>
+// ---------- 鍵盤（スマホ・ドローン）：PC・タブレットと同じ絵＋音名を鍵の中へ（12-11 案P2） ----------
+// v150.3（V153）は白鍵だけ30pxに広げ字と◇はそのまま → PC と違って見えた。ドローンの鍵盤だけ横の広げを戻し（白鍵22px）、
+// 音名 C2〜C7 を白鍵の下の端の中へ、◇と弦の名前を12px上げ、絵の高さを14px詰める（192→178）。
+// __myVis の0.75倍（起動直後だけ効き、描き直しで消えていた）もここで上書きする。拡大（#zF）の中では大きさに触らない。
+(function(){const K=30/22,R=v=>String(Math.round(v*100)/100);
+ function unwiden(s){if(s.dataset.v153!=='1')return;
+  s.querySelectorAll('rect').forEach(r=>{if(r.closest('defs'))return;for(const a of ['x','width']){const v=r.getAttribute(a);if(v!==null&&!isNaN(+v)&&!/%/.test(v))r.setAttribute(a,R(+v/K))}});
+  s.querySelectorAll('text').forEach(t=>{const x=t.getAttribute('x');if(x!==null&&!isNaN(+x))t.setAttribute('x',R(+x/K))});
+  s.querySelectorAll('line').forEach(l=>{for(const a of ['x1','x2']){const v=l.getAttribute(a);if(v!==null&&!isNaN(+v))l.setAttribute(a,R(+v/K))}});
+  s.querySelectorAll('path').forEach(p=>{const d=p.getAttribute('d');if(!d)return;let dx=0;
+   p.setAttribute('d',d.replace(/([MLml])\s*(-?[\d.]+)[ ,]+(-?[\d.]+)/g,(m,c,x,y)=>{if(c==='M'){const o=+x/K;dx=o-(+x);return 'M'+R(o)+' '+y}if(c==='L')return 'L'+R(+x+dx)+' '+y;return m}))});
+  const W=Math.round(+s.getAttribute('width')/K*100)/100;s.setAttribute('width',W);s.dataset.v153='p2'}
+ function tight(s){if(s.dataset.p2)return;const H=+s.getAttribute('height')||192,nh=H-14;
+  s.querySelectorAll('text').forEach(e=>{const y=+e.getAttribute('y');if(/^C\d$/.test(e.textContent.trim())){e.setAttribute('y',124);e.setAttribute('font-size',10);e.setAttribute('fill','#7d8c90')}else if(y>160)e.setAttribute('y',y-12)});
+  s.querySelectorAll('path').forEach(e=>{const d=e.getAttribute('d')||'';if(/^M[\d.]+ 15[5-9]/.test(d))e.setAttribute('transform','translate(0,-12)')});
+  s.querySelectorAll('rect').forEach(r=>{if(+r.getAttribute('height')===H)r.setAttribute('height',nh)});
+  s.setAttribute('height',nh);s.setAttribute('viewBox',`0 0 ${s.getAttribute('width')} ${nh}`);s.dataset.p2='1'}
+ function fix(){const pv=document.getElementById('dronePianoViz');if(!pv)return;const s=pv.querySelector(':scope>svg');if(!s)return;
+  if(!document.documentElement.classList.contains('eOn'))return;
+  if(s.dataset.v153==='1')unwiden(s);if(s.dataset.v153!=='p2')return;tight(s);
+  if(pv.closest('#zF'))return;const w=s.getAttribute('width')+'px',h=s.getAttribute('height')+'px';
+  if(s.style.getPropertyValue('width')!==w)s.style.setProperty('width',w,'important');if(s.style.getPropertyValue('height')!==h)s.style.setProperty('height',h,'important');
+  s.style.setProperty('max-width','none','important')}
+ let q=0;const soon=()=>{fix();if(q)return;q=requestAnimationFrame(()=>{q=0;fix()})};
+ new MutationObserver(soon).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','data-v153']});
+ fix()})();
+
+</script>
+</body>
 </html>
