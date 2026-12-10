@@ -30697,7 +30697,82 @@ html.hs-kbd #v150Sheet button:focus-visible,html.hs-kbd #v150Sheet select:focus-
     return {dlg,secs};
   }
   function v151BootSum(s){const n=s.rows.filter(r=>r.sel.value==='last').length;return n===0?'全部 決めた値':n===s.rows.length?'全部 前回のまま':'前回のまま '+n}
-  function v151Render(){
+  // ☰の一覧・音律のページ（試作E 12-11 案B）：PC・iPad の一覧と同じ組・札・一言＋選んでいる音律の説明カード
+// 一言は v147 改6 の SHORT と同じ。説明はアプリ内の説明（一覧のカーソルの説明・用語集・音階の聴き比べ）を組み合わせ、本『弦楽器の音程』1.15節などで数値を確かめた。
+const V151_TN={
+  name:{hjust:'和声に従う純正律',just:'5-limit純正律',equal:'12平均律',pyth:'ピタゴラス音律',meantone:'1/4コンマ中全音律',werck:'ヴェルクマイスター第III法'},
+  short:{hjust:'調と度数に従って取る',just:'主音を固定した純正音階',equal:'半音がすべて100¢',pyth:'純正5度を積み重ねる',meantone:'長3度を純正に。G♯–E♭がウルフ',werck:'4つの5度を狭める不等分律'},
+  tag:{hjust:['おすすめ','rec'],just:['比べる用','']},
+  groups:[['純正律',['hjust','just']],['そのほかの音律',['equal','pyth','meantone','werck']]],
+  rows:{hjust:[['ドローン練習','<span class="nw">5-limit純正律</span>と同じ高さ'],['和音の調整','和音の読み方（調と度数）に従い、本の表13・14の比で取る'],['スコア分析','和声の印（自動・手書き）から調と和音を読み、和音ごとに取る（印のない所は<span class="nw">5-limit純正律</span>）']]},
+  desc:{
+    just:'2・3・5 の比だけで音階を作る音律。主音を固定し、長調／自然短調の純正音階で取ります。主音に対してはすべて純正ですが、大全音と小全音があり、暗五度などが出ます。調整する前の音を聴き比べるときに使います。',
+    equal:'オクターヴを12等分した音律。どの半音も100¢で、異名同音が同じ高さになります。どの調でも同じ形で、どの3度もやや広め（長3度は純正より約14¢広い）です。A4を固定します。',
+    pyth:'純正5度（3:2）だけを積み重ねる音律。音名の綴りに従って積み、調の主音を固定します。5度は澄みますが、長3度は81:64（約408¢）と広く、旋律では導音が主音に近く聞こえます。',
+    meantone:'5度をシントニック・コンマの1/4ずつ狭め、長3度を純正にする音律。12鍵を固定（A4を固定）するので、残る G♯–E♭ の5度がウルフ（約738¢）になります。',
+    werck:'C–G・G–D・D–A・B–F♯ の4つの5度をピタゴラス・コンマの1/4ずつ狭め、ほかは純正5度にする不等分律。A4を固定した12鍵の配置で、調によって3度の広さが変わります（調の性格）。'},
+  // 「用語集で見る」の先（用語集の項の id）。和声に従う純正律は用語集に項がないので使い方の項へ
+  go:{hjust:['help','和声に従う純正律と読み方'],just:['term','just'],equal:['term','et'],pyth:['term','pyth'],meantone:['term','meantone'],werck:['term','werck']}
+};
+function v151TuneBody(tune){
+  if(!tune)return '';
+  const T=V151_TN,cur=tune.value,has=new Set([...tune.options].map(o=>o.value));
+  const row=id=>{const tg=T.tag[id]?'<span class="tnTag '+T.tag[id][1]+'">'+T.tag[id][0]+'</span>':'';
+    return '<button type="button" class="opt tnRow'+(id===cur?' on':'')+'" data-tune="'+v151Esc(id)+'"><span><span class="tnNm">'+v151Esc(T.name[id])+tg+'</span><small>'+v151Esc(T.short[id])+'</small></span></button>'};
+  let h='<div class="band first">音律</div>';
+  for(const [g,ids] of T.groups){const ok=ids.filter(id=>has.has(id));if(!ok.length)continue;h+='<div class="tnGrp">'+g+'</div>'+ok.map(row).join('')}
+  // 組にない音律（いまはない）も出す
+  for(const o of tune.options)if(!T.groups.some(([,ids])=>ids.includes(o.value)))h+='<button type="button" class="opt'+(o.value===cur?' on':'')+'" data-tune="'+v151Esc(o.value)+'"><span>'+v151Esc(o.textContent)+'</span></button>';
+  if(T.name[cur]){
+    const body=T.rows[cur]?'<dl class="tnDl">'+T.rows[cur].map(r=>'<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>').join('')+'</dl>':'<p>'+v151Esc(T.desc[cur])+'</p>';
+    const g=T.go[cur];
+    h+='<div class="tnCard"><b class="tnH">'+v151Esc(T.name[cur])+'とは</b>'+body+'<button type="button" class="tnGo" data-tngo="'+g[0]+'" data-tnid="'+v151Esc(g[1])+'">'+(g[0]==='term'?'用語集で見る':'使い方で見る')+' ›</button></div>';
+  }
+  return h+'<div style="height:8px"></div>';
+}
+(function(){
+  const st=document.createElement('style');st.id='v151TuneCss';
+  st.textContent=`#v150Sheet .tnGrp{font-size:11px;font-weight:700;color:#6b7a76;padding:12px 16px 0;letter-spacing:.04em}
+#v150Sheet .opt.tnRow{position:relative;padding-right:40px}
+#v150Sheet .opt.tnRow.on::after{position:absolute;right:14px;top:50%;transform:translateY(-50%);margin:0;padding:0}
+#v150Sheet .opt.tnRow .tnNm{display:flex;flex-direction:row;align-items:center;white-space:nowrap}
+#v150Sheet .opt.tnRow small{display:block;font-size:11.5px;font-weight:400;color:#6b7a76;margin-top:1px}
+#v150Sheet .tnTag{display:inline-block;flex:none;font-size:10px;font-weight:700;padding:0 6px;border-radius:7px;background:#e7ecef;color:#46575f;margin-left:6px;line-height:16px}
+#v150Sheet .tnTag.rec{background:#d9efe9;color:#0b4f48}
+#v150Sheet .tnCard{margin:14px 12px 0;padding:11px 13px 4px;background:#fff;border:1px solid #c3d3cf;border-radius:10px;font-size:12.5px;line-height:1.65;color:#2f3f3b}
+#v150Sheet .tnCard .tnH{display:block;font-size:12px;color:#0a6f66;margin-bottom:3px}
+#v150Sheet .tnCard p{margin:0}
+#v150Sheet .tnCard .nw{white-space:nowrap}
+#v150Sheet .tnDl{margin:2px 0 0}
+#v150Sheet .tnDl dt{font-size:11px;font-weight:700;color:#5c7771;margin:0;padding-top:4px;border-top:1px dashed #dbe5e2}
+#v150Sheet .tnDl dt:first-child{border-top:0;padding-top:0}
+#v150Sheet .tnDl dd{margin:0 0 4px}
+#v150Sheet .tnGo{all:unset;display:flex;align-items:center;justify-content:flex-end;margin:2px -4px 0 auto;padding:0 4px;min-height:44px;font-size:12px;font-weight:700;color:#0a6f66;cursor:pointer;-webkit-tap-highlight-color:transparent}`;
+  document.head.append(st);
+  // 「用語集で見る」「使い方で見る」：☰の一覧を閉じて、使い方の該当の項へ送る
+  document.addEventListener('click',e=>{
+    const b=e.target.closest&&e.target.closest('#v150Sheet .tnGo');if(!b)return;
+    e.preventDefault();e.stopPropagation();
+    const kind=b.dataset.tngo,id=b.dataset.tnid;
+    const x=document.querySelector('#v150Sheet [data-a="close"]');if(x)x.click();
+    const K=window.__k64;const r=K&&K.ITEMS&&K.ITEMS.find(i=>i.id==='read');if(!r)return;
+    setTimeout(()=>{
+      r.run();
+      setTimeout(()=>{
+        let t=null;
+        if(kind==='term')t=document.getElementById('term-'+id);
+        else t=[...document.querySelectorAll('#helpMain .help-item>h4')].find(h=>h.textContent.includes(id));
+        if(!t)return;
+        const item=kind==='term'?t:(t.closest('.help-item')||t),ch=t.closest('.help-ch');
+        try{if(ch&&K.show)K.show(ch.id,true)}catch(err){}
+        requestAnimationFrame(()=>{const m=item.closest('.help-main');if(!m)return;
+          m.scrollTop+=item.getBoundingClientRect().top-m.getBoundingClientRect().top-8;
+          document.querySelectorAll('.help-flash').forEach(x=>x.classList.remove('help-flash'));void item.offsetWidth;item.classList.add('help-flash')});
+      },120);
+    },320);
+  },true);
+})();
+function v151Render(){
     const sh=V151.sh;if(!sh)return;
     const pg=V151.pg,back=t=>'<button type="button" class="back" data-go="'+(t==='起動時の設定'?'boot':'main')+'">‹ '+t+'</button>';
     let top='',body='';
@@ -30722,7 +30797,7 @@ html.hs-kbd #v150Sheet button:focus-visible,html.hs-kbd #v150Sheet select:focus-
         +'<div class="inote"><h6>この楽器に合わせて変わるもの</h6><dl><dt>開放弦</dt><dd>ドローン練習・和音の調整</dd><dt>譜面の音部記号</dt><dd>ドローン練習</dd><dt>指板の絵</dt><dd>指板</dd></dl></div>';
     }else if(pg==='tune'){
       top='<div class="grab"></div>'+back('共通の設定');
-      body='<div class="band first">音律</div>'+(tune?[...tune.options].map(o=>{const m=o.textContent.match(/^(.*?)（(.*)）$/);return '<button type="button" class="opt'+(o.value===tune.value?' on':'')+'" data-tune="'+v151Esc(o.value)+'"><span>'+v151Esc(m?m[1]:o.textContent)+(m?'<small>'+v151Esc(m[2])+'</small>':'')+'</span></button>'}).join(''):'')+'<div style="height:8px"></div>';
+      body=v151TuneBody(tune);
     }else if(pg==='a4'){
       const it=(window.__k16Items||[]).find(i=>i.id==='a4');let L=[];try{L=it?it.opts().map(x=>+x[0]).filter(v=>isFinite(v)):[]}catch(e){}
       if(!L.length)L=[415,430,432,435,436,437,438,439,440,441,442,443,444,445,446,466];
