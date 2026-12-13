@@ -54108,5 +54108,12 @@ addEventListener('touchstart',cut,{passive:true,capture:true});addEventListener(
 // ほかのタブへ移ったら止める
 addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('nav.mode-tabs .mode-tab');if(t&&!t.classList.contains('is-current')){run++;stop()}},true);
 })();
-</script></body>
+</script><style id="dwColor1213">/* ☰の一覧の色（12-13 決定）：地 案B・見出しと同期の欄 W2 */
+html.dwPh #v150Sheet .scr.dwMain{background:#e1f0ea!important}
+html.dwPh #v150Sheet .dwMain .band{border-bottom-color:#c9ded6!important}
+html.dwPh #v150Sheet .dwMain .rw:has(+ .band)::after,html.dwPh #v150Sheet .dwMain .rw:has(+ .ver)::after{background:#c9ded6!important}
+html.dwPh #v150Sheet .top{background:#f1f8f5!important;border-bottom:0!important}
+html.dwPh #v150Sheet .dwFix{background:#f1f8f5!important;border-bottom:1px solid #c9ded6!important}
+</style>
+</body>
 </html>
