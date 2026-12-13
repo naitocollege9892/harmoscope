@@ -53474,6 +53474,22 @@ html.dwPh #v150Sheet .scr.dwMain .rw[data-a="sync"]{display:none!important}`;
   hook();
 })();
 
+/* ☰の一覧：元のメニューへ戻るとき、固定した同期カード（.dwFix）も見出し・一覧と同じ動きで左から出す（案A、12-13 内藤さん「案Aで」）。
+   fixTop.js の後に入れる。一覧（.scr）に動きが付いていたら、同じ動き・同じ進み具合を .dwFix にも付ける。 */
+(function(){
+  if(window.__dwFixAn)return;window.__dwFixAn=1;
+  function sync(sh){
+    const fx=sh.querySelector(':scope > .dwFix'),scr=sh.querySelector(':scope > .scr');if(!fx||!scr||!fx.getAnimations)return;
+    const an=scr.getAnimations().find(a=>a.playState!=='finished');if(!an||fx.__an===an)return;
+    fx.__an=an;const ef=an.effect;
+    const a2=fx.animate(ef.getKeyframes(),ef.getTiming());a2.currentTime=an.currentTime;if(an.playState==='paused')a2.pause();
+  }
+  function hook(){const sh=document.getElementById('v150Sheet');if(!sh)return setTimeout(hook,300);if(sh.__dwFixAn)return;sh.__dwFixAn=1;
+    new MutationObserver(()=>{sync(sh);requestAnimationFrame(()=>sync(sh))}).observe(sh,{childList:true});}
+  hook();
+})();
+
+
 // 見本（検討だけ）：☰→「使い方」「参考文献」を NewsPicks の「設定とプライバシー」のように右から押し込んで出す
 // 測った値（内藤さんの録画、60コマ/秒）：入る 0.42秒 cubic-bezier(.2,1,.35,1)／戻る 0.4秒 cubic-bezier(.25,.9,.3,1)
 // 準備中は右へ出さず「透明で正しい位置」に置く：右の画面外に置いたまま開くと、中へ移る focus のせいで画面ごと横へずれる（Chromium のスマホ表示で visualViewport.offsetLeft=216 を確認）
