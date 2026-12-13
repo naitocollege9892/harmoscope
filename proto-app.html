@@ -54115,5 +54115,152 @@ html.dwPh #v150Sheet .dwMain .rw:has(+ .band)::after,html.dwPh #v150Sheet .dwMai
 html.dwPh #v150Sheet .top{background:#f1f8f5!important;border-bottom:0!important}
 html.dwPh #v150Sheet .dwFix{background:#f1f8f5!important;border-bottom:1px solid #c9ded6!important}
 </style>
+<script id="spSplit1213">/* 試作：スマホ縦を上下2つの箱に（見本15の形、12-13） */
+(function(){
+if(window.__SPLIT)return;window.__SPLIT=1;
+const S=(e,o)=>{if(!e)return;for(const k in o)e.style.setProperty(k,o[k],'important')};
+const G='#eef7f4',BAR=80,TABH=48,LOGO=40;
+const TH={rel:{hue:'#d9e6f5',ink:'#1d4670',rim:'#6f9ccd'},how:{hue:'#f8e3d2',ink:'#6b3a12',rim:'#dc9a62'}};
+let busy=false;
+function phone(){return matchMedia('(orientation: portrait)').matches&&Math.min(innerWidth,innerHeight)<600;}
+function ready(){return document.getElementById('myHero')&&document.querySelector('.eChipK')&&document.querySelector('#myTabs .mySeg')&&document.querySelector('#dronePanel > section.myVis');}
+function buildSheet(cb){
+ const st=document.createElement('style');st.id='spHide';st.textContent='.sheet,.scrim,[class*=scrim],[class*=Scrim]{visibility:hidden!important;transition:none!important}';document.head.appendChild(st);
+ document.querySelector('.eChipK').click();
+ setTimeout(()=>{const b=[...document.querySelectorAll('.sheet button')].find(b=>b.textContent.trim()=='閉じる');if(b)b.click();setTimeout(()=>{st.remove();cb();},500);},500);
+}
+function rowsEl(){return document.querySelector('.eQc.rows');}
+function readVal(i){const r=rowsEl();if(!r||!r.children[i])return['',''];const v=r.children[i].querySelector(':scope > b'),em=r.children[i].querySelector('em');return [v?v.textContent.trim():'',em?em.textContent.trim():''];}
+function step(i,dir){const r=rowsEl();if(!r)return;const bs=[...r.children[i].querySelectorAll('button')];(dir<0?bs[0]:bs[bs.length-1]).click();setTimeout(syncHc,120);}
+function toggleSw(){const r=rowsEl();if(!r)return;const sw=r.querySelector('.sw');if(sw)sw.click();setTimeout(syncHc,120);}
+function syncHc(){const hc=document.getElementById('spHc');if(!hc)return;
+ const a=readVal(0),d=readVal(1);hc.querySelector('[data-v=a]').textContent=a[0];
+ const ht=document.querySelector('#myHero .t');const dv=ht&&ht.firstChild&&ht.firstChild.nodeType==3?ht.firstChild.textContent.trim():d[0];const m=(document.querySelector('#myHero .t small')||{}).textContent||'';hc.querySelector('[data-v=d]').textContent=dv;hc.querySelector('[data-v=dz]').textContent=m;
+ hc.querySelector('[data-v=ds]').textContent=d[1];
+ const sw=rowsEl()&&rowsEl().querySelector('.sw');const on=!sw||sw.classList.contains('on');const t=hc.querySelector('[data-v=sw]');t.style.background=on?'#1f6f62':'#b9c6c3';t.firstElementChild.style.left=on?'23px':'3px';}
+function buildTop(){
+ const tt=document.getElementById('tabTtl');S(tt,{display:'flex','align-items':'center','justify-content':'space-between',background:G,margin:'0 -10px',padding:'8px 10px 2px','box-sizing':'content-box','border-bottom':'0'});
+ if(!document.getElementById('spLk')){const lk=document.createElement('button');lk.id='spLk';lk.textContent='指板で見る ↗';tt.appendChild(lk);
+  S(lk,{'font-size':'12.5px','font-weight':'700',color:'#0f5a50',background:'#fff',border:'1px solid #a3b4b1','border-radius':'14px',padding:'0 12px',height:'28px','box-shadow':'0 1px 2px rgba(20,50,45,.12)',flex:'0 0 auto','font-family':'inherit',cursor:'pointer'});
+  lk.addEventListener('click',()=>{const a=[...document.querySelectorAll('.sheet button, .sheet a, .sheet [role=button]')].find(e=>/指板タブ/.test(e.textContent));if(a)a.click();});}
+ const k=document.querySelector('.eChipK');const sm=k.querySelector('small');if(sm)sm.textContent='調';S(k.querySelector('.s'),{display:'none'});S(k,{'padding-top':'7px','padding-bottom':'7px',background:'#fff',border:'1px solid #a3b4b1','box-shadow':'0 1px 2px rgba(20,50,45,.10)'});
+ const top=document.querySelector('#dronePanel > section.myTop');
+ S(top,{background:G,'background-image':'none',border:'0','box-shadow':'0 12px 0 '+G,'border-radius':'0',margin:'0 -10px',padding:'4px 10px 14px',height:'auto','max-height':'none',overflow:'visible'});
+ if(!document.getElementById('spHc')){
+  const lab=document.createElement('div');lab.id='spHl';lab.textContent='高さ';S(lab,{display:'block','font-size':'13px','font-weight':'700',color:'#1f3b36',margin:'10px 0 4px'});
+  const hc=document.createElement('div');hc.id='spHc';
+  const btn=(i,d,t)=>`<button data-i="${i}" data-d="${d}" style="width:38px;height:36px;border-radius:10px;border:1px solid #a3b4b1;background:#fff;font-size:18px;color:#1f3b36;box-shadow:0 1px 2px rgba(20,50,45,.12);cursor:pointer;touch-action:manipulation">${t}</button>`;
+  const row=(a,b,v,last)=>`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;${last?'':'border-bottom:1px solid #e3e9e7'}"><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700;color:#1f2d2a">${a}</div><div style="font-size:11px;color:#5f706c" ${b}</div></div>${v}</div>`;
+  hc.innerHTML=row('A4 の高さ','>全タブ共通',btn(0,-1,'−')+'<div style="width:64px;text-align:center;font-size:15px;font-weight:800;color:#1f2d2a" data-v="a"></div>'+btn(0,1,'＋'))
+   +row('ドローン音の高さ','data-v="ds">',btn(1,-1,'−')+'<div style="width:64px;text-align:center"><div style="font-size:15px;font-weight:800;color:#1f2d2a" data-v="d"></div><div style="font-size:10.5px;color:#5f706c" data-v="dz"></div></div>'+btn(1,1,'＋'))
+   +row('開放弦に合わせる','>主音を開放弦から純正5度で','<span data-v="sw" role="switch" style="width:48px;height:28px;border-radius:14px;background:#1f6f62;position:relative;display:inline-block;cursor:pointer;transition:background .15s"><i style="position:absolute;left:23px;top:3px;width:22px;height:22px;border-radius:11px;background:#fff;transition:left .15s"></i></span>',1);
+  S(hc,{display:'block',background:'#fff','border-radius':'12px',border:'1px solid #c9d6d3',padding:'0 12px'});
+  hc.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){step(+b.dataset.i,+b.dataset.d);return;}if(e.target.closest('[data-v=sw]'))toggleSw();});
+  top.append(lab,hc);}
+ syncHc();
+ const dp=document.getElementById('dronePanel');S(dp,{gap:'0','row-gap':'0'});
+ let a=dp;while(a&&a!==document.body){S(a,{background:'#fff','background-image':'none'});a=a.parentElement;}
+}
+function seg(){return document.querySelector('#myTabs .mySeg');}
+function fixSeg(){
+ const sg=seg();const bs=[...sg.children];
+ const bVis=bs.find(b=>b.textContent=='譜面と鍵盤'),bRel=bs.find(b=>b.textContent=='音階との関係'),bOpen=bs.find(b=>b.dataset.sp=='how'||b.textContent=='開放弦');
+ if(bVis)S(bVis,{display:'none'});
+ if(bOpen&&!bOpen.dataset.sp){bOpen.dataset.sp='how';bOpen.textContent='高さの決め方';}
+ S(sg,{display:'flex',background:'transparent','box-shadow':'none'});if(bRel)S(bRel,{order:'-1'});
+ S(document.querySelector('#myTabs .eUl'),{display:'none'});
+ let on=bs.find(b=>b.classList.contains('on'));
+ if(!on||on===bVis){bRel&&bRel.click();on=bRel;}
+ const T=on===bOpen?TH.how:TH.rel;
+ const pRel=document.querySelector('#dronePanel > section.table-panel'),pHow=document.getElementById('droneOpenCard');
+ const show=on===bOpen?pHow:pRel,hide=on===bOpen?pRel:pHow;
+ if(show){if(show.classList.contains('myoff'))show.classList.remove('myoff');if(!show.classList.contains('myon'))show.classList.add('myon');S(show,{display:'block'});}
+ if(hide){if(!hide.classList.contains('myoff'))hide.classList.add('myoff');hide.classList.remove('myon');S(hide,{display:'none'});}
+ const mt=document.getElementById('myTabs');S(mt,{'margin-top':'12px','border-top':'0',background:T.hue,'border-bottom':'1px solid '+T.rim,'border-radius':'0','box-shadow':'0 2px 6px -3px rgba(20,50,45,.25)','min-height':'0'});
+ for(const e of mt.querySelectorAll('*'))S(e,{'border-radius':'0'});
+ for(const b of bs){const isOn=b===on;S(b,{height:'30px','min-height':'0','line-height':'30px','padding-top':'0','padding-bottom':'0','font-size':'14.5px',background:'transparent',color:isOn?T.ink:'#5f706c','font-weight':isOn?'800':'600','box-shadow':isOn?'inset 0 -3px 0 '+T.rim:'none'});}
+ for(const p of document.querySelectorAll('#dronePanel > section.panel:not(.myTop):not(.myVis)'))S(p,{background:'#fff','box-shadow':'none',border:'0','border-radius':'0',margin:'0'});
+ for(const e of document.querySelectorAll('.eRel,.eOpen'))S(e,{background:'#fff'});
+}
+function fixRel(){
+ const er=document.querySelector('.eRel');if(!er)return;
+ const kk=(document.querySelector('.eChipK b')||{}).textContent+'|'+((document.querySelector('#droneOpenCard .yL')||{}).textContent||'');const old=er.querySelector('.spStrip');if(old&&old.dataset.k!==kk){old.remove();for(const l of er.querySelectorAll('.spLine'))l.remove();}
+ if(!er.querySelector('.spStrip')){
+  const oc=document.getElementById('droneOpenCard');const rows=oc?[...oc.querySelectorAll('.yR')]:[];
+  const ss=rows.map(r=>{const n=((r.querySelector('.n')||{}).textContent||'').trim();const no=r.classList.contains('no');const t=((r.querySelector('.m b')||{}).textContent||'').trim();return [n,no?'音階にない':t.replace(/の[A-G][♯♭]?と/,'と'),!no];}).filter(x=>x[0]);
+  ss.sort((a,b)=>'GDAE'.indexOf(a[0])-'GDAE'.indexOf(b[0]));
+  const sum=oc&&oc.querySelector('.yV');
+  const strip=document.createElement('div');strip.className='spStrip';strip.dataset.k=kk;
+  const inst=(document.querySelector('.yHd')||{}).innerText||'';const im=inst.match(/(ヴァイオリン|ヴィオラ|チェロ|コントラバス)/);
+  strip.innerHTML=`<div style="font-size:12px;font-weight:700;color:#5f706c;margin-bottom:5px">開放弦（${im?im[1]:'ヴァイオリン'}）</div><div style="display:flex;gap:5px">${ss.map(([n,t,ok])=>`<div style="flex:1;border-radius:9px;padding:4px 0;text-align:center;background:${ok?'#eef6f3':'#f4f1ec'};border:1px solid ${ok?'#b9d3cc':'#ddd3c4'}"><b style="font-size:15px;color:${ok?'#1f5a50':'#8a7a66'}">${n}</b><div style="font-size:10px;color:${ok?'#2f6a60':'#8a7a66'}">${t}</div></div>`).join('')}</div><div style="font-size:12.5px;font-weight:700;color:#1f2d2a;margin-top:6px">${sum?sum.textContent.trim().replace(/^[✓✔]\s*/,''):''}</div>`;
+  S(strip,{display:'block',background:'#fff','border-radius':'12px',border:'1px solid #c9d6d3',padding:'8px 10px',margin:'0 0 10px'});
+  const hd=er.querySelector('.zHd');if(hd)hd.after(strip);else er.prepend(strip);
+  window.__spOpen=new Set(ss.filter(x=>x[2]).map(x=>x[0]));
+ }
+ {const st=er.querySelector('.spStrip'),hd=er.querySelector('.zHd');if(st&&hd&&hd.nextElementSibling!==st)hd.after(st);}
+ const zL=er.querySelector('.zL'),zTop=er.querySelector('.zTop');if(zL&&zTop&&zL.nextElementSibling!==zTop){zL.after(zTop);S(zTop,{'margin-top':'10px'});}
+ const op=window.__spOpen||new Set();
+ for(const r of er.querySelectorAll('.zR')){if(r.querySelector('.spLine'))continue;const f=r.firstElementChild;if(!f)continue;const b=f.querySelector('b');const n=(b||f).textContent.trim().split(/\s/)[0];if(op.has(n)){const t=document.createElement('em');t.className='spLine';t.textContent=n+'線';S(t,{'font-style':'normal','font-size':'10px','font-weight':'700',color:'#7a4a12',background:'#f6e7cf',border:'1px solid #e2c79c','border-radius':'8px',padding:'0 5px','margin-top':'2px',display:'block',width:'max-content','white-space':'nowrap','line-height':'15px'});f.appendChild(t);}}
+ for(const h of er.querySelectorAll('.zHd *'))if(h.children.length==0&&/関係/.test(h.textContent)&&h.textContent.length>6)S(h,{color:TH.rel.ink});
+}
+function fixHow(){
+ const oc=document.getElementById('droneOpenCard');if(!oc)return;const secs=oc.querySelectorAll('.eOpen > .ySec');if(secs.length>1)S(secs[0],{display:'none'});
+ for(const h of oc.querySelectorAll('.yH2, .yH2 *'))if(/決め方/.test(h.textContent))S(h,{color:TH.how.ink});
+ const kw=[...oc.querySelectorAll('button,summary,div,span')].find(e=>/^くわしく/.test(e.textContent.trim())&&e.getBoundingClientRect().height<40&&e.getBoundingClientRect().height>10);if(kw&&!kw.dataset.spk){kw.dataset.spk=1;kw.click();}
+}
+let bb,grip,tb,botH=BAR;
+function buildBottom(){
+ const hero=document.getElementById('myHero'),vis=document.querySelector('#dronePanel > section.myVis');
+ const nav=document.querySelector('nav.v150-tabs');S(nav,{display:'none'});
+ tb=document.createElement('div');tb.id='spTB';document.body.appendChild(tb);
+ S(tb,{position:'fixed',left:'0',right:'0',bottom:'0',height:TABH+'px','padding-bottom':'env(safe-area-inset-bottom)',display:'flex',background:'#fff','border-top':'1px solid #d3dfdc','z-index':'60','font-family':'inherit'});
+ const navBs=nav?[...nav.querySelectorAll('button,a,[role=tab]')]:[];
+ ['ドローン練習','和音の調整','スコア分析','指板'].forEach((n,i)=>{const d=document.createElement('div');d.textContent=n;S(d,{flex:'1',display:'flex','align-items':'center','justify-content':'center','font-size':'13px','font-weight':i==0?'800':'600',color:i==0?'#1f4f78':'#3a4a47',background:i==0?'#eef2f1':'#fff','border-top':i==0?'3px solid #1f4f78':'3px solid transparent',cursor:'pointer'});
+  d.addEventListener('click',()=>{if(i==0){document.getElementById('shell').scrollTo({top:0,behavior:'smooth'});return;}const t=navBs.find(b=>b.textContent.includes(n.slice(0,2)));if(t)t.click();});tb.appendChild(d);});
+ bb=document.createElement('div');bb.id='spBB';document.body.appendChild(bb);
+ grip=document.createElement('div');grip.id='spGrip';grip.innerHTML='<i style="display:block;width:30px;height:3px;border-radius:2px;background:#6f8a84"></i>';
+ S(grip,{height:'7px','border-bottom':'1px solid #a3b4b1',display:'flex','align-items':'center','justify-content':'center',position:'sticky',top:'0','z-index':'3',background:'#cfdcd8',cursor:'ns-resize','touch-action':'none'});
+ const hit=document.createElement('div');S(hit,{position:'absolute',left:'0',right:'0',top:'-12px',height:'32px'});grip.appendChild(hit);
+ bb.appendChild(grip);bb.appendChild(hero);
+ S(hero,{position:'sticky',top:'8px',left:'auto',right:'auto',bottom:'auto',transform:'none','z-index':'2',margin:'0',padding:'8px 10px 8px',background:'#a9c3bd',width:'auto',display:'block'});
+ const pc=hero.querySelector('.pCard');S(pc,{margin:'0',width:'auto',transform:'none','min-height':'50px',background:'linear-gradient(90deg,#1f6f62 0,#1f6f62 46px,#f3f8f6 46px)'});
+ const q=x=>hero.querySelector(x);S(q('.eSide'),{width:'46px','min-width':'46px',transform:'scale(.8)'});S(q('.tx'),{'padding-left':'10px'});
+ S(q('.t'),{'font-size':'18px'});S(q('.t small'),{'font-size':'12px'});S(q('.t em'),{'font-size':'10px',padding:'0 6px'});S(q('.s'),{'font-size':'11px','margin-top':'0'});
+ S(q('.eBig'),{width:'40px',height:'40px','margin-right':'5px'});S(q('.eBig svg'),{width:'16px',height:'16px'});
+ bb.appendChild(vis);
+ const fd=document.createElement('div');fd.id='spFd';document.body.appendChild(fd);
+ for(const id of ['eFade','eCap'])S(document.getElementById(id),{display:'none'});
+ // つまみ：引く・押すと開け閉め
+ let y0=null,h0=0,moved=false;
+ grip.addEventListener('pointerdown',e=>{y0=e.clientY;h0=botH;moved=false;grip.setPointerCapture(e.pointerId);S(bb,{transition:'none'});});
+ grip.addEventListener('pointermove',e=>{if(y0==null)return;const dy=y0-e.clientY;if(Math.abs(dy)>4)moved=true;setBot(h0+dy,false);});
+ const end=e=>{if(y0==null)return;y0=null;if(!moved){setBot(botH<=BAR+4?half():BAR,true);return;}const mx=maxBot();let h=botH;if(h<BAR+40)h=BAR;else if(h>mx-30)h=mx;setBot(h,true);};
+ grip.addEventListener('pointerup',end);grip.addEventListener('pointercancel',end);
+}
+function avail(){return innerHeight-TABH-LOGO;}
+function maxBot(){return Math.max(BAR,avail()-120);}
+function half(){return Math.round(avail()/2);}
+function setBot(h,anim){botH=Math.max(BAR,Math.min(maxBot(),Math.round(h)));layout(anim);}
+function layout(anim){
+ if(!bb)return;const shell=document.getElementById('shell');const nt=innerHeight-TABH;
+ const tr=anim?'top .26s cubic-bezier(.2,.8,.2,1)':'none';
+ S(bb,{position:'fixed',left:'0',right:'0',top:(nt-botH)+'px',bottom:TABH+'px','overflow-y':'auto','overscroll-behavior':'contain',background:'#a9c3bd','z-index':'30','border-top':'1px solid #8fb0a9','padding-bottom':(botH>BAR?'28px':'0'),transition:tr});
+ S(shell,{height:(nt-botH)+'px','max-height':(nt-botH)+'px','overflow-y':'auto'});
+ const vis=bb.querySelector('section.myVis');if(vis){vis.classList.remove('myoff');S(vis,{display:'block',border:'0','box-shadow':'none',background:'transparent',padding:'0',margin:'2px 10px 12px',opacity:'1',visibility:'visible',transform:'none'});}
+ const sv=document.getElementById('droneStaffViz');if(sv){S(sv,{height:'130px','min-height':'0'});for(const g of sv.querySelectorAll('svg'))S(g,{height:'100%','max-height':'100%',width:'100%'});}
+ const fd=document.getElementById('spFd');S(fd,{position:'fixed',left:'0',right:'0',top:(nt-28)+'px',height:'28px',background:'linear-gradient(to bottom, rgba(169,195,189,0), rgba(169,195,189,1) 90%)','pointer-events':'none','z-index':'55',display:botH>BAR?'block':'none'});
+}
+function apply(){if(busy)return;busy=true;try{buildTop();fixSeg();fixRel();fixHow();layout(false);}catch(e){console.warn('split',e);}busy=false;}
+function start(){
+ buildSheet(()=>{buildBottom();apply();
+  let tmr=0;const mo=new MutationObserver(()=>{if(busy)return;clearTimeout(tmr);tmr=setTimeout(apply,60);});
+  mo.observe(document.getElementById('dronePanel'),{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  addEventListener('resize',()=>setBot(botH,false));
+  seg().addEventListener('click',()=>setTimeout(apply,30),true);
+ });
+}
+let n=0;const w=setInterval(()=>{if(ready()){clearInterval(w);setTimeout(start,800);}else if(++n>100)clearInterval(w);},100);
+})();
+</script>
 </body>
 </html>
