@@ -3695,6 +3695,20 @@ html body #zT#zT#zT#zT td button.listen::after{content:'';position:absolute;inse
 @media (max-width:340px){html body #zT#zT table{font-size:11.5px!important}html body #zT#zT thead th{font-size:10.5px!important;white-space:normal!important}
  html body #zT#zT#zT td:nth-child(6){white-space:normal!important;font-size:11px!important;line-height:1.2!important}
  html body #zT#zT#zT#zT#zT td select{width:74px!important;padding:0 14px 0 4px!important}}
+
+/* ===== v151.11：下の箱の境目を固定・引いて読み込み直すの見た目 ===== */
+/* ① 境目（#v1Grip）を下の箱の外に出して固定する（下の箱がはね返っても中身だけが下がる）。
+   箱は境目の下（9px 下）から始め、箱の上の線は境目が持つ。中の貼り付く帯（再生の帯など）は箱の上端（0）に貼り付く。並ぶ位置は前と同じ */
+html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB{top:calc(var(--v1bt,calc(100vh - 128px)) + 9px);border-top:0}
+html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB>#v1Grip{position:fixed;left:0;right:0;top:var(--v1bt,calc(100vh - 128px));border-top:1px solid #8fb0a9}
+html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB.anim>#v1Grip{transition:top .26s cubic-bezier(.2,.8,.2,1),background-color .15s,border-color .15s}
+html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB>#v1Hero,html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB>#v1FgBand,html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB>#v1ScK1,html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB>#v1ChBand{top:0}
+/* ② スマホ縦の上の箱：引いて開いた所をすぐ下の帯と同じ色に（ふだんは上の帯の下に隠れている色の板） */
+#rlCurtain{display:none}
+html.v151p:not(#v1a):not(#v1b) body #shell>#rlCurtain{display:block;position:absolute;left:0;right:0;top:-600px;height:640px;background:var(--rlGap,#eef7f4);z-index:5;pointer-events:none}
+/* ③ 引いたときの灰色の輪（字なし） */
+#rlGray{position:fixed;z-index:59;width:22px;height:22px;margin-left:-11px;box-sizing:border-box;border-radius:50%;border:2.5px solid rgba(110,125,122,.22);border-top-color:#6e7d7a;animation:svspin .8s linear infinite;pointer-events:none}
+#rlGray[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -19731,7 +19745,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.10';
+var HARMOSCOPE_VERSION='v151.11';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -35953,7 +35967,11 @@ function syncBand(){if(!isC()||!band)return;
 V1.syncs.push(syncTop,syncBand);
 V1.__chN=0;V1.syncs.push(()=>{if(isC())V1.__chN++});
 })();
-/* ===================== v151.4：読み込み直す（リロード）を全端末に =====================
+/* ===================== v151.4：読み込み直す（リロード）を全端末に（v151.11 で引く操作を直した） =====================
+   v151.11（2026-12-16）：引いて読み込み直すのは、スマホ縦は上の箱（#shell）だけ（下の箱 #v1BB は数えない）。指の移動が 110px に届いたまま 0.8 秒保ったら読み込み直す（途中で 100px より戻す・離すと取り消し）。
+     届くまで・保っている間は何も出さない。0.8 秒たったら、引いて開いた所（上の帯のすぐ下）に灰色の輪だけを出して回す（字・白い札なし）。
+     輪が出たあとに指を離しても中身は上へ戻らず、輪の高さ（44px）で止まる（v149.88「はね返りは端末任せ」の例外、12-16 内藤さん了承）。
+     スマホ縦の上の箱で開く所は、すぐ下の帯と同じ色にする（#shell の上に色の板・main.work の上の余白も同じ色）。
    決定事項の記録 8節「読み込み直す（リロード）を全端末に付ける」（2026-12-15）。
    ①読み込み直すときは、ネットに置いた版で新しい版があれば取り込んでから読み込み直す（v148 改223 と同じ取り方）。なければ同じ版で読み込み直す。
    ②指の端末：いちばん上で止まっている箱をさらに下へ引き、指の移動が 110px に届いたら、離さなくても緑の輪が出て回り、読み込み直す。
@@ -35967,7 +35985,7 @@ V1.__chN=0;V1.syncs.push(()=>{if(isC())V1.__chN++});
 (function(){
 'use strict';
 const H=document.documentElement,$=s=>document.querySelector(s);
-const TH=110;
+const TH=110,HOLD_MS=800,HOLD=44;
 const R={busy:false};
 const web=location.protocol==='https:'||(location.protocol==='http:'&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 
@@ -35977,6 +35995,11 @@ function ringEl(){if(!ring){ring=document.createElement('div');ring.id='rlRing';
 function place(top,box){const r=ringEl();r.style.top=Math.round(Math.max(6,top))+'px';let x=innerWidth/2;if(box){const b=box.getBoundingClientRect();if(b.width)x=b.left+b.width/2}r.style.left=Math.round(x)+'px'}
 function topOf(box){const hb=$('header.appbar');let t=box?box.getBoundingClientRect().top:0;if(hb){const r=hb.getBoundingClientRect();if(r.height&&r.bottom>t)t=r.bottom}return t+10}
 function showSpin(box){const r=ringEl();clearTimeout(ringT);r.className='';r.innerHTML='<i></i><span>読み込み直しています…</span>';place(topOf(box),box);r.hidden=false}
+// v151.11：引いたときの灰色の輪（字なし）。上の帯のすぐ下、44px の所の真ん中
+let gr=null;
+function grayRing(box){if(!gr){gr=document.createElement('div');gr.id='rlGray';gr.setAttribute('role','status');gr.setAttribute('aria-label','読み込み直しています');document.body.appendChild(gr)}
+  const t=topOf(box)-10;gr.style.top=Math.round(t+HOLD/2-11)+'px';let x=innerWidth/2;if(box){const b=box.getBoundingClientRect();if(b.width)x=b.left+b.width/2}gr.style.left=Math.round(x)+'px';gr.hidden=false}
+function hideGray(){if(gr)gr.hidden=true}
 function showBlock(msg,box){const r=ringEl();clearTimeout(ringT);r.className='blk';r.textContent=msg;place(topOf(box),box);r.hidden=false;ringT=setTimeout(()=>{r.hidden=true},3200)}
 function hideRing(){if(ring){clearTimeout(ringT);ring.hidden=true}}
 
@@ -36012,11 +36035,11 @@ async function reload(box,fromBtn){
   const why=blocked();if(why){showBlock(why,box);return}
   R.busy=true;
   const btn=document.getElementById('rlBtn');if(btn)btn.classList.add('rl-go');
-  if(!fromBtn)showSpin(box);
+  if(!fromBtn)grayRing(box);
   saveNow();
   let nw=null;try{nw=await newer()}catch(e){nw=null}
   if(nw){
-    hideRing();note('新しい版を読み込んでいます…（約19MB）');
+    hideRing();hideGray();note('新しい版を読み込んでいます…（約19MB）');
     try{const r=await fetch(nw.url,{cache:'no-store'});if(!r.ok)throw 0;await (await caches.open(nw.name)).put(nw.url,r)}
     catch(e){note('新しい版を読み込めませんでした。いまの版で読み込み直します。');await new Promise(f=>setTimeout(f,1800))}
   }
@@ -36067,7 +36090,7 @@ function soon(){if(fq)return;fq=requestAnimationFrame(()=>{fq=0;fit()})}
 // ---------- 引いて読み込み直す（指の端末） ----------
 let S=null;
 const SKIP='input[type=range],#v1Grip,.k223-note,.hd102-os,.hd124-b,dialog';
-function boxSel(){return H.classList.contains('v151p')?['#shell','#v1BB']:H.classList.contains('hs-dev-phone')?['#shell']:['main.work']}
+function boxSel(){return H.classList.contains('v151p')?['#shell']:H.classList.contains('hs-dev-phone')?['#shell']:['main.work']}
 function scrollY(e){const o=getComputedStyle(e).overflowY;return o==='auto'||o==='scroll'}
 function findBox(t){
   const sel=boxSel();
@@ -36081,24 +36104,44 @@ function findBox(t){
   return null;
 }
 function touchDev(){const D=window.__hsDev;return !!(D&&D.realTouch)||H.classList.contains('hs-touch')}
+// v151.11：届いたまま 0.8 秒保ったら読み込み直す。輪が出たら、離しても輪の高さで止める
+let holdT=0,kept=null;
+function gapColor(box){ // 引いて開いた所の色：上の帯のすぐ下にある物の地の色
+  try{const y=topOf(box)-10+2,x=innerWidth/2;let e=document.elementFromPoint(x,y);
+    while(e&&e!==document.documentElement){const c=getComputedStyle(e).backgroundColor;if(c&&!/rgba\(0, 0, 0, 0\)|transparent/.test(c))return c;e=e.parentElement}}catch(x){}
+  return ''}
+function setGap(box){if(!H.classList.contains('v151p')||!box||box.id!=='shell')return;
+  // 色の板（ふだんは上の帯の下に隠れている）。中身と一緒に動くよう #shell の子にする
+  if(!document.getElementById('rlCurtain')){const k=document.createElement('div');k.id='rlCurtain';k.setAttribute('aria-hidden','true');box.appendChild(k)}
+  const c=gapColor(box);if(c)H.style.setProperty('--rlGap',c)}
+function cancelHold(){clearTimeout(holdT);holdT=0}
+function commit(){holdT=0;if(!S)return;const box=S.box;const why=blocked();if(why){S=null;showBlock(why,box);return}S.done=true;reload(box,false)}
+// 指を離したあと：端末のはね返りが戻るのに合わせて、中身を自前で下げ、輪の高さ（44px）で止める
+function keep(box){
+  if(kept)return;kept={box,raf:0};const kids=[...box.children];
+  const step=()=>{if(!kept)return;const st=box.scrollTop;const t=Math.max(0,HOLD+Math.min(0,st));
+    for(const c of kids)c.style.setProperty('transform',t?'translateY('+t.toFixed(1)+'px)':'none','important');
+    kept.raf=requestAnimationFrame(step)};step()}
+function unkeep(){if(!kept)return;cancelAnimationFrame(kept.raf);for(const c of kept.box.children)c.style.removeProperty('transform');kept=null}
 document.addEventListener('touchstart',e=>{
-  S=null;
+  S=null;cancelHold();
   if(R.busy||!touchDev()||e.touches.length!==1)return;
   const t=e.target;if(!t||!t.closest||t.closest(SKIP))return;
   if(document.querySelector('dialog[open]'))return;
   const box=findBox(t);if(!box||box.scrollTop>0)return;
-  const p=e.touches[0];S={box,x0:p.clientX,y0:p.clientY,t0:performance.now(),mv:false};
+  const p=e.touches[0];S={box,x0:p.clientX,y0:p.clientY,t0:performance.now(),mv:false,done:false};setGap(box);
 },{capture:true,passive:true});
 document.addEventListener('touchmove',e=>{
-  if(!S)return;
-  if(e.touches.length!==1){S=null;return}
+  if(!S||S.done)return;
+  if(e.touches.length!==1){S=null;cancelHold();return}
   const p=e.touches[0],dy=p.clientY-S.y0,dx=p.clientX-S.x0;
-  if(dy<-8||S.box.scrollTop>2||(Math.abs(dx)>14&&Math.abs(dx)>dy)){S=null;return}
+  if(dy<-8||S.box.scrollTop>2||(Math.abs(dx)>14&&Math.abs(dx)>dy)){S=null;cancelHold();return}
   // 長押ししてから動かす操作（譜面の段をつかむ・範囲を選ぶ・長押しの名札など）は数えない：動き始めが置いてから 0.35 秒より後なら外す
-  if(!S.mv&&Math.hypot(dx,dy)>8){if(performance.now()-S.t0>350){S=null;return}S.mv=true}
-  if(dy>=TH){const box=S.box;S=null;reload(box,false)}
+  if(!S.mv&&Math.hypot(dx,dy)>8){if(performance.now()-S.t0>350){S=null;cancelHold();return}S.mv=true}
+  if(dy>=TH){if(!holdT)holdT=setTimeout(commit,HOLD_MS)}
+  else if(dy<TH-10)cancelHold();
 },{capture:true,passive:true});
-const end=()=>{S=null};
+const end=()=>{if(S&&S.done)keep(S.box);S=null;cancelHold()};
 document.addEventListener('touchend',end,{capture:true,passive:true});
 document.addEventListener('touchcancel',end,{capture:true,passive:true});
 
@@ -36112,7 +36155,7 @@ function start(){
   if(hd&&typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(()=>{if(!fitting)soon()});ro.observe(hd);const g=hd.querySelector('.global');if(g)ro.observe(g)}
   if(hd){mo=new MutationObserver(()=>{if(!fitting)soon()});mo.observe(hd,{subtree:true,childList:true,characterData:true})}
   // 戻った（bfcache）ときは輪を消す
-  addEventListener('pageshow',ev=>{if(ev.persisted){R.busy=false;hideRing();const b=document.getElementById('rlBtn');if(b)b.classList.remove('rl-go')}});
+  addEventListener('pageshow',ev=>{if(ev.persisted){R.busy=false;hideRing();hideGray();unkeep();const b=document.getElementById('rlBtn');if(b)b.classList.remove('rl-go')}});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else setTimeout(start,0);
 })();
