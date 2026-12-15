@@ -2708,7 +2708,461 @@ header.appbar .button.button:not(:disabled):not(.pb-play):not(.is-on):active,hea
 #fingerPanel#fingerPanel #fgB .zq-n.on b,#fingerPanel#fingerPanel #fgB .zq-n.on small{color:#fff}
 #fingerPanel#fingerPanel #fgB .zq-n.on i{color:#cfe0ff}
 #fingerPanel#fingerPanel #fgB .zq-hint{font-size:11.5px;color:#7d8c8f;margin:4px 0 0 1px;white-space:nowrap;line-height:1.3}
-</style><style id="k116">/* 改116: room between [12平均律|開放弦] and the chip line (見本11 案B) */#fingerPanel#fingerPanel#fingerPanel#fingerPanel #fgA .fg-glob{margin-top:10px!important}#fingerPanel#fingerPanel#fingerPanel#fingerPanel #fgA .fg-glob-s{margin-top:9px!important}</style><style id="k119">#fingerPanel #fgTable .fg-pp{padding-left:9px;padding-right:9px;justify-content:center}#fingerPanel #fgTable tbody tr:nth-child(even):not(.on):not(:where(.hs-hov *):hover) td{background:#f6f3ec}#fingerPanel #fgTable td.ps .fg-pp{min-width:58px}</style><style id="k122">#fingerPanel #fgTable td.ps{padding-left:6px;padding-right:6px}#fingerPanel #fgTable .fg-psw{display:flex;flex-direction:column;align-items:center;gap:4px}#fingerPanel #fgTable td.ps .fg-psw .fg-pp{margin:0}</style><style id="k126">#fingerPanel #fgTable tbody tr:is([data-key],[data-nm]):not(.on):where(.hs-hov *):hover td{background:#eef6f3}#fingerPanel #fgTable tbody tr:is([data-key],[data-nm]):not(.on):where(.hs-hov *):hover td:first-child{box-shadow:inset 3px 0 0 #a9d2c8}#fingerPanel #fgTable tbody tr.on:where(.hs-hov *):hover td{background:#fce9b8}</style></head>
+</style><style id="k116">/* 改116: room between [12平均律|開放弦] and the chip line (見本11 案B) */#fingerPanel#fingerPanel#fingerPanel#fingerPanel #fgA .fg-glob{margin-top:10px!important}#fingerPanel#fingerPanel#fingerPanel#fingerPanel #fgA .fg-glob-s{margin-top:9px!important}</style><style id="k119">#fingerPanel #fgTable .fg-pp{padding-left:9px;padding-right:9px;justify-content:center}#fingerPanel #fgTable tbody tr:nth-child(even):not(.on):not(:where(.hs-hov *):hover) td{background:#f6f3ec}#fingerPanel #fgTable td.ps .fg-pp{min-width:58px}</style><style id="k122">#fingerPanel #fgTable td.ps{padding-left:6px;padding-right:6px}#fingerPanel #fgTable .fg-psw{display:flex;flex-direction:column;align-items:center;gap:4px}#fingerPanel #fgTable td.ps .fg-psw .fg-pp{margin:0}</style><style id="k126">#fingerPanel #fgTable tbody tr:is([data-key],[data-nm]):not(.on):where(.hs-hov *):hover td{background:#eef6f3}#fingerPanel #fgTable tbody tr:is([data-key],[data-nm]):not(.on):where(.hs-hov *):hover td:first-child{box-shadow:inset 3px 0 0 #a9d2c8}#fingerPanel #fgTable tbody tr.on:where(.hs-hov *):hover td{background:#fce9b8}</style><style id="v151Css">
+/* ===== v151.0 スマホの縦（html.v151p:not(#v1a):not(#v1b)）だけ：枠（上の帯・下のタブ・下の箱・タブ名の行） ===== */
+html.v151p:not(#v1a):not(#v1b),html.v151p:not(#v1a):not(#v1b) body{overflow:hidden!important;height:100%!important}
+/* 上の帯：☰・ロゴ（まん中）・↶↷。送った量と同じだけ上へ隠れる（--v1bo） */
+html.v151p:not(#v1a):not(#v1b) body .appbar{position:fixed!important;left:0!important;right:0!important;top:0!important;height:40px!important;min-height:0!important;margin:0!important;padding:0 8px 0 10px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;background:#fff!important;border:0!important;box-shadow:0 1px 0 rgba(20,50,45,.12)!important;z-index:60!important;transform:translateY(calc(-1px * var(--v1bo,0)))!important;transition:none!important}
+html.v151p:not(#v1a):not(#v1b) body .appbar>.brand{position:absolute!important;left:50%!important;top:8px!important;transform:translateX(-50%)!important;display:flex!important;align-items:center!important;gap:6px!important;margin:0!important;padding:0!important;pointer-events:none}
+html.v151p:not(#v1a):not(#v1b) body .appbar .brand-mark{width:24px!important;height:24px!important;display:block!important;margin:0!important}
+html.v151p:not(#v1a):not(#v1b) body .appbar .brand-text{display:block!important;margin:0!important;padding:0!important}
+html.v151p:not(#v1a):not(#v1b) body .appbar .brand-text>:not(h1){display:none!important}
+html.v151p:not(#v1a):not(#v1b) body .appbar .brand-text h1{margin:0!important;padding:0!important;line-height:0!important;font-size:0!important}
+html.v151p:not(#v1a):not(#v1b) body .appbar .brand-word{height:17px!important;width:auto!important;display:block!important;max-width:none!important}
+html.v151p:not(#v1a):not(#v1b) body .appbar>.global{display:flex!important;align-items:center!important;gap:0!important;margin:0 0 0 auto!important;padding:0!important;width:auto!important;height:40px!important;flex:0 0 auto!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html.v151p:not(#v1a):not(#v1b) body .appbar>.global>:not(.history-tools){display:none!important}
+html.v151p:not(#v1a):not(#v1b) body .appbar .history-tools{display:flex!important;gap:0!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html.v151p:not(#v1a):not(#v1b) body .appbar .history-btn{width:42px!important;height:40px!important;min-width:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:#26413c!important;display:flex!important;align-items:center!important;justify-content:center!important}
+html.v151p:not(#v1a):not(#v1b) body .appbar .history-btn svg{width:22px!important;height:22px!important;display:block!important}
+html.v151p:not(#v1a):not(#v1b) body .appbar .history-btn:disabled{opacity:.38!important}
+#v1Menu{display:none}
+html.v151p:not(#v1a):not(#v1b) #v1Menu{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:44px;height:40px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:#26413c;cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:inherit}
+html.v151p:not(#v1a):not(#v1b) #v1Menu:active,html.v151p:not(#v1a):not(#v1b) body .appbar .history-btn:active{background:rgba(20,50,45,.08)!important}
+
+/* 下のタブ：本体のタブ（nav.v150-tabs）の形を変える */
+html.v151p:not(#v1a):not(#v1b) body nav.mode-tabs.v150-tabs{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;height:calc(48px + env(safe-area-inset-bottom,0px))!important;padding:0 0 env(safe-area-inset-bottom,0px)!important;margin:0!important;display:flex!important;gap:0!important;background:#fff!important;border:0!important;border-top:1px solid #d3dfdc!important;border-radius:0!important;box-shadow:none!important;z-index:60!important;transform:none!important}
+html.v151p:not(#v1a):not(#v1b) body nav.v150-tabs>.mode-tab{flex:1 1 0!important;min-width:0!important;height:47px!important;margin:0!important;padding:0!important;border:0!important;border-top:3px solid transparent!important;border-radius:0!important;background:#fff!important;box-shadow:none!important;color:#3a4a47!important;font-size:13px!important;font-weight:600!important;display:flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;font-family:inherit!important}
+html.v151p:not(#v1a):not(#v1b) body nav.v150-tabs>.mode-tab::before,html.v151p:not(#v1a):not(#v1b) body nav.v150-tabs>.mode-tab::after{display:none!important}
+html.v151p:not(#v1a):not(#v1b) body nav.v150-tabs>.mode-tab.is-current{background:#eef2f1!important;color:#1f4f78!important;font-weight:800!important;border-top-color:#1f4f78!important}
+
+/* 送る枠：上の帯の下まで（帯が隠れると中身がそこまで見える）。下はタブと下の箱の上まで */
+html.v151p:not(#v1a):not(#v1b) body #shell{position:fixed!important;left:0!important;right:0!important;top:0!important;bottom:auto!important;width:auto!important;height:var(--v1sh,calc(100vh - 48px))!important;max-height:none!important;margin:0!important;padding:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+html.v151p:not(#v1a):not(#v1b) body #shell>main.work{padding-top:40px!important;border-top:0!important}
+
+/* ===== ドローン（html.v151p.v1dr:not(#v1a):not(#v1b)） ===== */
+html.v151p.v1dr:not(#v1a):not(#v1b) body #shell{display:block!important}
+html.v151p.v1dr:not(#v1a):not(#v1b) body #shell>aside.stage,html.v151p.v1dr:not(#v1a):not(#v1b) body #shell>#stageResizer{display:none!important}
+html.v151p.v1dr:not(#v1a):not(#v1b) body #shell>main.work{display:block!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:40px 10px 18px!important;background:#fff!important}
+html.v151p.v1dr:not(#v1a):not(#v1b) body #dronePanel{display:block!important;margin:0!important;padding:0!important;background:#fff!important}
+html.v151p.v1dr:not(#v1a):not(#v1b) body #dronePanel>:not(.v1){display:none!important}
+html.v151p.v1dr:not(#v1a):not(#v1b) body #shell>main.work>:not(#dronePanel){display:none!important}
+
+/* タブ名の行 */
+#v1Ttl{display:none}
+html.v151p:not(#v1a):not(#v1b) #v1Ttl{display:flex;align-items:center;gap:6px;margin:0 -10px;padding:10px 10px 8px;background:#eef7f4;color:#2f5f56}
+#v1Ttl .ic{flex:0 0 auto;width:19px;height:19px;display:flex}
+#v1Ttl .ic svg{width:19px;height:19px}
+#v1Ttl .t{flex:0 0 auto;font-size:15px;font-weight:800;line-height:23px;letter-spacing:.9px;white-space:nowrap}
+#v1Ttl .lk{flex:0 0 auto;margin-left:auto;height:24px;padding:0 10px;font-size:12px;font-weight:700;line-height:21px;font-family:inherit;color:#0b4f48;background:rgba(255,255,255,.6);border:1.5px dashed #4fa797;border-radius:12px;box-shadow:none;cursor:pointer;white-space:nowrap}
+
+/* 下の箱：つまみ・再生の帯・譜面と鍵盤 */
+#v1BB,#v1Fd{display:none}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1BB{display:block;position:fixed;left:0;right:0;top:var(--v1bt,calc(100vh - 128px));bottom:calc(48px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;background:#a9c3bd;border-top:1px solid #8fb0a9;z-index:30}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1BB.anim{transition:top .26s cubic-bezier(.2,.8,.2,1)}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1BB.open{padding-bottom:28px}
+#v1Grip{position:sticky;top:0;z-index:3;height:7px;display:flex;align-items:center;justify-content:center;background:#cfdcd8;border-bottom:1px solid #a3b4b1;cursor:ns-resize;touch-action:none}
+#v1Grip>i{display:block;width:30px;height:3px;border-radius:2px;background:#6f8a84}
+#v1Grip>b{position:absolute;left:0;right:0;top:-12px;height:32px}
+#v1Hero{position:sticky;top:8px;z-index:2;margin:0;padding:8px 10px;background:#a9c3bd}
+#v1Play{display:flex;align-items:center;gap:0;height:50px;box-sizing:border-box;padding:0 10px 0 0;border:1px solid #6f9d92;border-radius:12px;overflow:hidden;background:linear-gradient(90deg,#1f6f62 0,#1f6f62 46px,#f3f8f6 46px);box-shadow:0 6px 18px -4px rgba(20,50,45,.35),0 0 0 1px rgba(20,50,45,.06);cursor:default}
+#v1Play .side{flex:0 0 auto;width:46px;height:48px;display:grid;place-items:center}
+#v1Play .bars{display:flex;gap:2.4px;align-items:center;height:21px}
+#v1Play .bars i{display:block;width:2.4px;border-radius:2px;background:#fff;height:var(--h)}
+@keyframes v1Bar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+#v1Play.live .bars i{animation:v1Bar .9s ease-in-out infinite;animation-delay:var(--d)}
+@media (prefers-reduced-motion:reduce){#v1Play.live .bars i{animation:none}}
+#v1Play .tx{flex:1 1 auto;min-width:0;padding-left:10px}
+#v1Play .t{font-size:18px;font-weight:800;line-height:19.8px;color:#152a32;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v1Play .t small{margin-left:8px;font-size:12px;font-weight:800;color:#0a4f49}
+#v1Play .t em{margin-left:6px;padding:0 6px;font-style:normal;font-size:10px;font-weight:700;line-height:11px;border-radius:9px;background:#c9ddd7;color:#2a4a45;white-space:nowrap;display:inline-block;vertical-align:2px}
+#v1Play.live .t em{background:#1f6f62;color:#fff}
+#v1Play.live .t em::before{content:'';display:inline-block;width:12px;height:9px;margin-right:4px;vertical-align:-1px;background:linear-gradient(#fff,#fff) 0 3px/2px 6px no-repeat,linear-gradient(#fff,#fff) 5px 0/2px 9px no-repeat,linear-gradient(#fff,#fff) 10px 2px/2px 7px no-repeat}
+#v1Play .s{font-size:11px;color:#34494f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v1Play .big{flex:0 0 auto;position:relative;width:40px;height:40px;margin:0 5px 0 0;padding:0;border:0;border-radius:50%;background:#a56249;box-shadow:0 3px 8px rgba(165,98,73,.35);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#v1Play .big::after{content:'';position:absolute;inset:-5px}
+#v1Play .big svg{width:16px;height:16px;fill:#fff;margin-left:3px;display:block}
+#v1Play .big i{display:block;width:14px;height:14px;border-radius:3px;background:#fff}
+#v1Play.live .big{background:#26393f;box-shadow:0 3px 8px rgba(20,40,40,.3)}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1Fd.on{display:block;position:fixed;left:0;right:0;bottom:calc(48px + env(safe-area-inset-bottom,0px));height:28px;background:linear-gradient(to bottom,rgba(169,195,189,0),rgba(169,195,189,1) 90%);pointer-events:none;z-index:55}
+/* 下の箱の中の譜面と鍵盤（本体の #droneVisualizer をここへ動かす） */
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1BB #droneVisualizer{display:block!important;margin:2px 10px 12px!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;height:auto!important;min-height:0!important}
+
+/* ドローン以外のタブ（和音・スコア・指板）：v151.0 では中身は v150.44 のまま。上の帯は隠さず、送る枠を帯の下から始める
+   （本体の和音タブなどは枠の上端に貼り付く欄があるため、帯の下に重ならないように） */
+html.v151p:not(.v1dr):not(#v1a):not(#v1b) body #shell{top:40px!important;height:calc(var(--v1sh,calc(100vh - 48px)) - 40px)!important}
+html.v151p:not(.v1dr):not(#v1a):not(#v1b) body #shell>main.work{padding-top:0!important}
+/* 幅360px未満：ロゴを少し小さく（↶↷ に重ならないように） */
+@media (max-width:359px){html.v151p:not(#v1a):not(#v1b) body .appbar .brand-mark{width:21px!important;height:21px!important}html.v151p:not(#v1a):not(#v1b) body .appbar .brand-word{height:15px!important}html.v151p:not(#v1a):not(#v1b) body .appbar>.brand{top:9.5px!important;gap:5px!important}}
+
+/* ===== v151.0 ドローン：上の箱（調・ドローン音・高さ）・区画の行・音階との関係・高さの決め方 ===== */
+#v1Top,#v1Sec,#v1Rel,#v1How,#v1Kp,#v1Dim,#v1Sheet{display:none}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1Top{display:block;margin:0 -10px;padding:2px 10px 10px;background:#eef7f4;box-shadow:0 12px 0 #eef7f4;position:relative}
+#v1Top .lab{display:block;font-size:12.5px;font-weight:700;color:#1f3b36;margin:6px 0 3px;line-height:17px}
+/* 調の札 */
+#v1Key{display:flex;align-items:center;gap:12px;width:100%;height:40px;box-sizing:border-box;margin:4px 0 0;padding:0 12px;background:#fff;border:1px solid #a3b4b1;border-radius:10px;box-shadow:0 1px 2px rgba(20,50,45,.10);font-family:inherit;color:#152a32;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#v1Key small{font-size:13px;font-weight:700;color:#3d5a55;line-height:1}
+#v1Key b{flex:1 1 auto;min-width:0;font-size:17px;font-weight:800;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v1Key i{font-style:normal;font-size:15px;color:#3d5a55;flex:0 0 auto}
+#v1Key.on{border:1.5px solid #4fa797;box-shadow:0 0 0 3px #d6eee8}
+/* ドローン音（度数） */
+#v1Deg{display:flex;gap:3px}
+#v1Deg button{flex:1 1 0;min-width:0;height:40px;padding:0;margin:0;border:1px solid #a3b4b1;border-radius:9px;background:#fff;box-shadow:0 1px 2px rgba(20,50,45,.10);font-family:inherit;color:#152a32;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#v1Deg button b{font-size:16px;font-weight:800;line-height:18px}
+#v1Deg button small{font-size:9.5px;color:#6a7d78;line-height:11px}
+#v1Deg button.on{background:#1f6f62;border-color:#1f6f62;color:#fff}
+#v1Deg button.on small{color:#d8efe9}
+/* 高さのカード */
+#v1Hc{background:#fff;border-radius:12px;border:1px solid #c9d6d3;padding:0 12px}
+#v1Hc .r{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #e3e9e7}
+#v1Hc .r:last-child{border-bottom:0}
+#v1Hc .r>div:first-child{flex:1;min-width:0}
+#v1Hc .r .a{font-size:13.5px;font-weight:700;color:#1f2d2a;line-height:1.25}
+#v1Hc .r .b{font-size:11px;color:#5f706c;line-height:15px}
+#v1Hc .pm{flex:0 0 auto;width:34px;height:30px;padding:0;margin:0;border-radius:9px;border:1px solid #a3b4b1;background:#fff;font-size:18px;line-height:1;color:#1f3b36;box-shadow:0 1px 2px rgba(20,50,45,.12);cursor:pointer;touch-action:manipulation;font-family:inherit}
+#v1Hc .pm:disabled{opacity:.4}
+#v1Hc .v{width:64px;text-align:center;font-size:14px;font-weight:800;color:#1f2d2a;line-height:1.1}
+#v1Hc .v small{display:block;font-size:10.5px;font-weight:400;color:#5f706c;line-height:13px}
+#v1Hc .sw{flex:0 0 auto;width:44px;height:26px;border-radius:13px;background:#b9c6c3;position:relative;display:inline-block;cursor:pointer;transition:background .15s;border:0;padding:0;margin:0}
+#v1Hc .sw i{position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:10px;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+#v1Hc .sw[aria-checked=true]{background:#1f6f62}
+#v1Hc .sw[aria-checked=true] i{left:21px}
+/* 調の一覧（札の真下に開く） */
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1Kp.on{display:block;position:absolute;left:10px;right:10px;z-index:8;background:#fff;border:1px solid #c9d6d3;border-radius:12px;box-shadow:0 10px 28px -6px rgba(20,50,45,.35);overflow:hidden}
+#v1Kp .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#e4eeeb}
+#v1Kp .seg{display:inline-flex;border:1px solid #a3b4b1;border-radius:8px;overflow:hidden;background:#fff}
+#v1Kp .seg button{height:30px;padding:0 12px;margin:0;border:0;border-radius:0;background:#fff;font-family:inherit;font-size:13.5px;font-weight:700;color:#1f3b36;cursor:pointer}
+#v1Kp .seg button+button{border-left:1px solid #a3b4b1}
+#v1Kp .seg button.on{background:#1f6f63;color:#fff}
+#v1Kp .note{font-size:11.5px;color:#5f706c}
+#v1Kp .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px}
+#v1Kp .grid button{position:relative;height:44px;margin:0;padding:0;border:1px solid #a3b4b1;border-radius:9px;background:#fff;font-family:inherit;color:#152a32;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+#v1Kp .grid button b{font-size:15px;font-weight:800;line-height:18px}
+#v1Kp .grid button small{font-size:9.5px;color:#6a7d78;line-height:12px}
+#v1Kp .grid button.on{border:1.5px solid #1f6f63;box-shadow:0 0 0 2px #d6eee8}
+#v1Kp .grid button.on::after{content:'✓';position:absolute;right:5px;top:2px;font-size:11px;font-weight:800;color:#1f6f63}
+#v1Kp .fifths{padding:4px 6px 8px}
+#v1Kp .fifths svg{display:block;width:100%;height:auto;max-height:52vh;margin:0 auto}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1Dim.on{display:block;position:fixed;inset:0;background:rgba(20,40,38,.28);z-index:7}
+/* 区画の行（音階との関係｜高さの決め方）：上に貼り付く */
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1Sec{display:flex;position:sticky;top:calc(40px - 1px * var(--v1bo,0));z-index:6;margin:12px -10px 0;padding:0 12px;background:#d9e6f5;border-bottom:1px solid #6f9ccd;box-shadow:0 2px 6px -3px rgba(20,50,45,.25)}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1Sec.how{background:#f8e3d2;border-bottom-color:#dc9a62}
+#v1Sec button{flex:1 1 0;height:30px;margin:0;padding:0;border:0;border-radius:0;background:transparent;font-family:inherit;font-size:14.5px;font-weight:600;line-height:30px;color:#5f706c;cursor:pointer;box-shadow:none}
+#v1Sec button.on{font-weight:800;color:#1d4670;box-shadow:inset 0 -3px 0 #6f9ccd}
+#v1Sec.how button.on{color:#6b3a12;box-shadow:inset 0 -3px 0 #dc9a62}
+/* 中身（左右12px） */
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1Rel.on,html.v151p.v1dr:not(#v1a):not(#v1b) #v1How.on{display:flex;flex-direction:column;gap:10px;padding:12px 2px 4px}
+.v1H{position:relative;margin:0;padding:0 0 0 12px;font-size:17px;font-weight:800;line-height:23px;color:#1d4670}
+.v1H::before{content:'';position:absolute;left:0;top:3px;bottom:3px;width:4px;border-radius:2px;background:#a56249}
+#v1How .v1H{color:#6b3a12}
+.v1Sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.v1Pill{display:inline-block;padding:3px 10px;border-radius:13px;background:#e3efeb;color:#1f4a43;font-size:12.5px;font-weight:700;line-height:19px}
+#v1How .v1Pill{background:#fdf1dc;border:1px solid #ecc98f;color:#6b3a12}
+.v1Sub .t{font-size:12.5px;color:#4f625e}
+.v1Card{background:#fff;border-radius:12px;border:1px solid #c9d6d3;padding:8px 10px}
+/* 開放弦の札 */
+#v1Strip .cap{font-size:12px;font-weight:700;color:#5f706c;margin-bottom:5px}
+#v1Strip .row{display:flex;gap:5px}
+#v1Strip .row>div{flex:1;min-width:0;border-radius:9px;padding:4px 0;text-align:center;background:#eef6f3;border:1px solid #b9d3cc}
+#v1Strip .row>div b{font-size:15px;color:#1f5a50}
+#v1Strip .row>div span{display:block;font-size:10px;color:#2f6a60;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v1Strip .row>div.no{background:#f4f1ec;border-color:#ddd3c4}
+#v1Strip .row>div.no b,#v1Strip .row>div.no span{color:#8a7a66}
+#v1Strip .sum{font-size:12.5px;font-weight:700;color:#1f2d2a;margin-top:6px;line-height:17px}
+/* 表 */
+#v1Tbl{padding:0;overflow:hidden}
+#v1Tbl .th{position:relative;display:grid;grid-template-columns:var(--v1cols);align-items:end;padding:6px 44px 6px 0;background:#f1f6f4;border-bottom:1px solid #dfe7e5;font-size:11px;font-weight:700;color:#4f625e;text-align:center;line-height:14px}
+#v1Tbl .th .g{grid-column:3/5;font-size:12px;color:#1f3b36;padding-bottom:3px;border-bottom:1px solid #cfdcd8;margin:0 4px 3px}
+#v1Tbl .th .c1{grid-row:1/3;grid-column:1;align-self:center}
+#v1Tbl .th .c2{grid-row:1/3;grid-column:2;align-self:center}
+#v1Tbl .th .s3{grid-row:2;grid-column:3}
+#v1Tbl .th .s4{grid-row:2;grid-column:4}
+#v1Tbl .fs{position:absolute;right:8px;top:50%;margin-top:-16px;width:32px;height:32px;padding:0;border:1px solid #a3b4b1;border-radius:9px;background:#fff;box-shadow:0 1px 2px rgba(20,50,45,.12);display:grid;place-items:center;cursor:pointer}
+#v1Tbl .fs svg{width:16px;height:16px}
+#v1Tbl .tr{border-bottom:1px solid #edf2f0}
+#v1Tbl .tr:last-child{border-bottom:0}
+#v1Tbl .tr .m{display:grid;grid-template-columns:var(--v1cols) 44px;align-items:center;min-height:52px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#v1Tbl .tr.dr{background:#fbf3e6;box-shadow:inset 4px 0 0 #e0b86e}
+#v1Tbl .nm{padding:6px 0 6px 14px}
+#v1Tbl .nm b{font-size:18px;font-weight:800;color:#152a32}
+#v1Tbl .nm small{margin-left:3px;font-size:10.5px;color:#6a7d78}
+#v1Tbl .nm em{display:block;width:max-content;margin-top:2px;padding:0 5px;font-style:normal;font-size:10px;font-weight:700;line-height:15px;border-radius:8px;white-space:nowrap;color:#7a4a12;background:#f6e7cf;border:1px solid #e2c79c}
+#v1Tbl .nm em.d{color:#7a4a12;background:#f2dfc0;border-color:#d9b98a}
+#v1Tbl .q{text-align:center;font-size:15px;font-weight:800;color:#1f2d2a;font-variant-numeric:tabular-nums}
+#v1Tbl .c{text-align:center;font-size:14.5px;font-weight:800;color:#8a9894;font-variant-numeric:tabular-nums;white-space:nowrap}
+#v1Tbl .c small{font-size:9px;font-weight:700;margin-left:1px}
+#v1Tbl .c.up{color:#1f7a52}
+#v1Tbl .c.down{color:#a14a2a}
+#v1Tbl .c.base{color:#8a6a2a;font-size:13px}
+#v1Tbl .pl{width:40px;height:34px;margin:0 4px 0 0;padding:0;border:1px solid #a3b4b1;border-radius:9px;background:#e9f2ef;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 2px rgba(20,50,45,.12)}
+#v1Tbl .pl::before{content:'';border-left:10px solid #152a32;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:2px}
+#v1Tbl .pl[aria-pressed=true]{background:#1f6f62;border-color:#1f6f62}
+#v1Tbl .pl[aria-pressed=true]::before{border:0;width:10px;height:10px;border-radius:2px;background:#fff;margin:0}
+#v1Tbl .x{display:none;padding:2px 14px 10px;font-size:12.5px;color:#34494f}
+#v1Tbl .tr.open .x{display:block}
+#v1Tbl .x>div{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px;border-top:1px dashed #e3e9e7}
+#v1Tbl .x>div>span:first-child{color:#5f706c;flex:0 0 auto;white-space:nowrap}
+#v1Tbl .x>div>b{font-weight:700;color:#1f2d2a;text-align:right}
+#v1Tbl .x select{height:30px;font-size:13px;font-family:inherit;border:1px solid #a3b4b1;border-radius:8px;background:#fff;color:#1f2d2a;padding:0 6px;max-width:60%}
+.v1Hint{font-size:11.5px;color:#6a7d78;text-align:center;margin:-2px 0 0}
+.v1Row{display:flex;align-items:center;gap:10px;width:100%;height:46px;box-sizing:border-box;margin:0;padding:0 14px;background:#fff;border:1px solid #c9d6d3;border-radius:12px;font-family:inherit;font-size:15px;font-weight:700;color:#1f2d2a;text-align:left;cursor:pointer;box-shadow:0 1px 2px rgba(20,50,45,.06)}
+.v1Row svg{flex:0 0 auto;width:22px;height:22px}
+.v1Row span{flex:1}
+.v1Row i{font-style:normal;color:#8a9894;font-size:18px}
+/* 高さの決め方：本体の #droneHow をここへ動かす */
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1How #droneHow{display:block!important;margin:0!important;padding:8px!important;border:1px solid #c9d6d3!important;border-radius:12px!important;background:#f2f7f5!important;box-shadow:none!important;width:auto!important;max-width:none!important}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1How #droneHow>h3{display:none!important}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1How #droneHow .how-flow{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1How #droneHow .how-chip{display:flex!important;align-items:baseline!important;gap:8px!important;margin:0!important;padding:7px 12px!important;border-radius:10px!important;border:1px solid #d5e0dd!important;background:#fff!important;box-shadow:none!important;text-align:left!important}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1How #droneHow .how-chip b{font-size:15px!important;font-weight:800!important;color:#152a32!important}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1How #droneHow .how-chip small{font-size:11px!important;color:#5f706c!important}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1How #droneHow .how-chip.is-main{background:#e3f1ec!important;border-color:#a9cfc4!important}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1How #droneHow .how-chip.is-main b{color:#1f6f62!important}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1How #droneHow .how-arrow{display:flex!important;align-items:center!important;gap:4px!important;margin:0!important;padding:4px 0 4px 16px!important;font-size:12px!important;color:#34494f!important;background:none!important;border:0!important;transform:none!important}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1How #droneHow .how-arrow::before{content:'↓'!important;display:inline!important;position:static!important;border:0!important;width:auto!important;height:auto!important;background:none!important;margin-right:4px;color:#4f625e;transform:none!important}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1How #droneHow .how-arrow::after{display:none!important}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1How #droneHow>p{display:none!important;font-size:12px!important;line-height:1.6!important;margin:8px 4px 0!important;color:#34494f!important}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1How.more #droneHow>p{display:block!important}
+#v1How .more{display:flex;align-items:center;gap:4px;margin:0;padding:10px 4px 2px;border:0;border-top:1px solid #dfe7e5;background:none;font-family:inherit;font-size:13px;font-weight:700;color:#0b6f60;cursor:pointer;width:100%;text-align:left}
+#v1How .more i{font-style:normal;font-size:10px}
+/* 下から出る窓（旋律的と比べる・表を大きく） */
+html.v151p:not(#v1a):not(#v1b) #v1Sheet.on{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:0;top:max(48px,8vh);z-index:80;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgba(20,40,38,.28)}
+#v1Sheet .sh{display:flex;align-items:center;gap:8px;height:48px;flex:0 0 auto;padding:0 6px 0 16px;border-bottom:1px solid #dfe7e5}
+#v1Sheet .sh b{flex:1;font-size:16px;font-weight:800;color:#152a32}
+#v1Sheet .sh button{width:44px;height:44px;border:0;background:none;font-size:22px;color:#3d5a55;cursor:pointer}
+#v1Sheet .sb{flex:1 1 auto;overflow:auto;overscroll-behavior:contain;padding:10px 12px calc(16px + env(safe-area-inset-bottom,0px))}
+html.v151p:not(#v1a):not(#v1b) #v1SheetDim.on{display:block;position:fixed;inset:0;z-index:79;background:rgba(20,40,38,.32)}
+#v1SheetDim{display:none}
+html.v151p:not(#v1a):not(#v1b) #v1Sheet #mlCmp{display:block!important;margin:0!important;border:0!important;box-shadow:none!important;background:none!important;padding:0!important}
+html.v151p:not(#v1a):not(#v1b) #v1Sheet #mlCmp>summary{display:none!important}
+html.v151p:not(#v1a):not(#v1b) #v1Sheet #mlCmp .ml-body{display:block!important;padding:0!important;margin:0!important;border:0!important}
+html.v151p:not(#v1a):not(#v1b) #v1Sheet .table-scroll{overflow:auto!important;max-height:none!important}
+/* ===== v151.0 ☰で左から出る一覧（設定と使い方）：本体の「共通の設定」の一覧（#v150Sheet）をスマホの縦だけ左から押し出す形に。試作で決めた見た目をそのまま ===== */
+
+html.v151p #v150Sheet{left:0!important;right:auto!important;top:0!important;bottom:0!important;width:min(80vw,340px)!important;height:100vh!important;height:100dvh!important;max-height:none!important;border-radius:0!important;box-shadow:none!important;
+  border-right:1px solid #c3d3cf;background:#f4f8f7!important;transform:translateX(-100%);transition:transform .3s cubic-bezier(.2,.2,.3,.1);z-index:2147483001!important;overflow:hidden;padding-top:env(safe-area-inset-top)}
+html.v151p[data-dwo] #v150Sheet{transform:none;transition:transform .36s cubic-bezier(.3,.6,.25,1)}
+html.v151p #v150Dim{background:rgba(0,0,0,.5)!important;opacity:0;transition:opacity .3s cubic-bezier(.2,.2,.3,.1);z-index:2147483000!important}
+html.v151p[data-dwo] #v150Dim{opacity:1;transition:opacity .36s cubic-bezier(.3,.6,.25,1)}
+html.v151p body{transition:transform .3s cubic-bezier(.2,.2,.3,.1)}
+html.v151p[data-dwo] body{transform:translateX(min(80vw,340px));transition:transform .36s cubic-bezier(.3,.6,.25,1)}
+html.v151p #v150Sheet .grab{display:none}
+html.v151p #v150Sheet .top{position:relative;background:#f4f8f7;border-bottom:1px solid #dbe5e2;min-height:46px;display:flex;align-items:center}
+html.v151p #v150Sheet .hd{flex:1;padding:0 2px 0 12px;height:46px}
+html.v151p #v150Sheet .hd b{font-size:15px;letter-spacing:.02em}
+html.v151p #v150Sheet .x,html.v151p #v150Sheet .dwX{all:unset;margin-left:auto;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;flex:none}
+html.v151p #v150Sheet .top .back{flex:1}
+html.v151p #v150Sheet{display:flex;flex-direction:column}
+html.v151p #v150Sheet[hidden]{display:none}
+html.v151p #v150Sheet .scr{background:#f4f8f7;min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+html.v151p #v150Sheet .band{background:none;color:#4f6c66;font-size:11.5px;font-weight:700;letter-spacing:.04em;padding:14px 12px 5px;margin-top:0;border-bottom:1px solid #c9d8d4}
+html.v151p #v150Sheet .dwMain .rw{min-height:44px;gap:9px;padding:0 4px 0 12px;font-size:14px;border-bottom:1px solid #dfe8e5}
+html.v151p #v150Sheet .dwMain .rw:has(+ .band),html.v151p #v150Sheet .dwMain .rw:has(+ .ver){border-bottom:1px solid #c9d8d4}
+html.v151p #v150Sheet .dwMain .rw .v{font-size:13px}
+html.v151p #v150Sheet .dwMain .rw .ch{font-size:16px;width:14px;text-align:center}
+html.v151p #v150Sheet .dwI{flex:none;width:18px;height:18px;color:#3d6a62}
+html.v151p #v150Sheet .dwMain .a4{gap:3px}
+html.v151p #v150Sheet .dwMain .a4 .pm{width:30px;height:30px;font-size:15px}
+html.v151p #v150Sheet .dwMain .a4 .num{min-width:44px;font-size:14px}
+html.v151p #v150Sheet .dwSync{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;margin:10px 10px 2px;width:calc(100% - 20px);border:1px solid #c3d3cf;border-radius:12px;background:#fff;padding:8px 4px 8px 10px;min-height:50px;cursor:pointer}
+html.v151p #v150Sheet .dwSync i{flex:none;width:10px;height:10px;border-radius:5px;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 20%,transparent)}
+html.v151p #v150Sheet .dwSync .t{min-width:0;flex:1}
+html.v151p #v150Sheet .dwSync .t b{display:block;font-size:13.5px}
+html.v151p #v150Sheet .dwSync .t span{display:block;font-size:11px;color:#5d6f6b;margin-top:2px;line-height:1.35}
+html.v151p #v150Sheet .dwSync .ch{flex:none;color:#8a9794;font-size:16px;width:14px;text-align:center}
+html.v151p #v150Sheet .dwSync:active{background:#f1f6f5}
+html.v151p #v150Sheet .ver{padding:14px 12px 0;font-size:11.5px;flex-wrap:wrap;gap:2px 8px}
+html.v151p #v150Sheet .ver span,html.v151p #v150Sheet .ver b{white-space:nowrap}
+@media (max-width:359px){html.v151p #v150Sheet .dwMain .rw{gap:7px;font-size:13.5px;padding-left:10px}html.v151p #v150Sheet .dwMain .rw .v{font-size:12.5px}
+  html.v151p #v150Sheet .dwMain .a4 .pm{width:28px}html.v151p #v150Sheet .dwMain .a4 .num{min-width:40px}html.v151p #v150Sheet .dwMain .rw .lb{letter-spacing:-.02em}}
+html.v151p #v150Sheet .dwMain .rw{padding-left:16px;padding-right:16px}
+html.v151p #v150Sheet .band{padding-left:16px;padding-right:16px}
+html.v151p #v150Sheet .dwSync{margin-left:16px;margin-right:16px;width:calc(100% - 32px)}
+html.v151p #v150Sheet .ver{padding-left:16px}
+html.v151p #v150Sheet .hd{padding-left:16px}
+html.v151p #v150Sheet .top .x{margin-right:4px}
+html.v151p #v150Sheet .dwMain .a4{gap:6px}
+html.v151p #v150Sheet .dwMain .a4 .pm{width:26px;height:26px;font-size:13px;position:relative}
+html.v151p #v150Sheet .dwMain .a4 .pm::after{content:'';position:absolute;top:-9px;bottom:-9px;left:-3px;right:-3px}
+html.v151p #v150Sheet .dwMain .a4 .pm:first-of-type::after{left:-9px}
+html.v151p #v150Sheet .dwMain .a4 .pm:last-of-type::after{right:-9px}
+@media (prefers-reduced-motion:reduce){html.v151p #v150Sheet,html.v151p #v150Dim,html.v151p body{transition:none!important}}
+
+
+html.dwSyP:not(#v1a):not(#v1b) body #scoreStoredDialog[open]{display:none!important}
+html.v151p #v150Sheet .sPg .rw{display:flex;align-items:center;gap:9px;width:100%;min-height:48px;padding:6px 16px;border:0;border-bottom:1px solid #dfe8e5;box-sizing:border-box;background:none;font:inherit;text-align:left;cursor:pointer;color:#1d2b2f}
+html.v151p #v150Sheet .sPg .rw:active{background:#e8f0ee}
+html.v151p #v150Sheet .sPg .rw:disabled{cursor:default}
+html.v151p #v150Sheet .sPg .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+html.v151p #v150Sheet .sPg .t b{font-size:14px;font-weight:700;color:#1d2b2f}
+html.v151p #v150Sheet .sPg .t.a b{color:#155e56}
+html.v151p #v150Sheet .sPg .t small{font-size:11px;color:#5d6f6b;line-height:1.4;overflow-wrap:anywhere}
+html.v151p #v150Sheet .sPg .ch{flex:none;color:#8a9794;font-size:16px;width:14px;text-align:center}
+html.v151p #v150Sheet .sPg .sw{flex:none;width:44px;height:26px;border-radius:13px;background:#cfd8d6;position:relative;transition:background .15s}
+html.v151p #v150Sheet .sPg .sw:after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+html.v151p #v150Sheet .sPg .sw.on{background:#2f7a68}html.v151p #v150Sheet .sPg .sw.on:after{left:21px}
+html.v151p #v150Sheet .sPg .rw:disabled .sw{opacity:.5}
+html.v151p #v150Sheet .sPg .card{display:flex;align-items:center;gap:8px;margin:10px 16px 2px;border:1px solid #c3d3cf;border-radius:12px;background:#fff;padding:9px 10px;min-height:50px;box-sizing:border-box}
+html.v151p #v150Sheet .sPg .card i{flex:none;width:10px;height:10px;border-radius:5px;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 20%,transparent);margin:0 4px}
+html.v151p #v150Sheet .sPg .card .t b{font-size:13.5px}
+html.v151p #v150Sheet .sPg .btn{flex:none;height:32px;padding:0 10px;border:1px solid #a3b4b1;border-radius:9px;background:#fff;font:inherit;font-size:12.5px;font-weight:700;color:#1f4f47;box-shadow:0 1px 2px rgba(0,0,0,.06);white-space:nowrap;cursor:pointer}
+html.v151p #v150Sheet .sPg .btn:active{background:#eef4f2}
+html.v151p #v150Sheet .sPg .btn:disabled{opacity:.55;cursor:default}
+html.v151p #v150Sheet .sPg .ex{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid #dfe8e5;font-size:11.5px;color:#5d6f6b;line-height:1.4}
+html.v151p #v150Sheet .sPg .ex span{flex:1;min-width:0}
+html.v151p #v150Sheet .sPg .ft{font-size:11px;line-height:1.6;color:#5d6f6b;padding:8px 16px 4px}
+/* スコアタブの「曲」の一覧：引けない取っ手は付けない（上の角の分だけ余白） */
+html.hs-dev-phone .v157 .grab{display:none!important}
+html.hs-dev-phone .v157 .hd{margin-top:6px}
+
+
+html.hpPrep #helpDialog{opacity:0}
+html.v151p #helpDialog::backdrop{background:transparent!important}
+html.v151p #helpDialog{box-shadow:-1px 0 0 rgba(30,60,55,.10),-10px 0 24px -8px rgba(20,40,45,.22)}
+html.hpNoTr #v150Sheet,html.hpNoTr #v150Dim,html.hpNoTr body{transition:none!important}
+html.v151p #helpDialog .help-head{display:flex;align-items:center}
+html.v151p #helpDialog .hpBack{all:unset;flex:none;width:44px;height:44px;display:grid;place-items:center;margin-left:-8px;cursor:pointer;border-radius:22px}
+html.v151p #helpDialog .hpBack:active{background:rgba(38,65,60,.08)}
+html.v151p #helpDialog .help-head .help-x{display:none!important}
+
+
+
+
+html.v151p #v150Sheet .scr.dwMain{background:#eaf0ee}
+html.v151p #v150Sheet .dwMain .dwSync{margin-top:14px}
+html.v151p #v150Sheet .dwMain .band{padding-top:22px;padding-bottom:7px;border-bottom:1px solid #d3dfdb}
+html.v151p #v150Sheet .dwMain .rw{background:#fff;border-bottom:0!important;position:relative}
+html.v151p #v150Sheet .dwMain .rw::after{content:'';position:absolute;left:43px;right:0;bottom:0;height:1px;background:#e3eae8;pointer-events:none}
+html.v151p #v150Sheet .dwMain .rw:has(+ .band)::after,html.v151p #v150Sheet .dwMain .rw:has(+ .ver)::after{left:0;background:#d3dfdb}
+html.v151p #v150Sheet .dwMain .rw:active{background:#f1f6f5}
+
+html.v151p #v150Sheet .dwFix{flex:0 0 auto;background:#eaf0ee;padding:14px 16px 12px;border-bottom:1px solid #d3dfdb}
+html.v151p #v150Sheet .dwFix .dwSync{margin:0!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;display:flex!important}
+html.v151p #v150Sheet .scr.dwMain .band.first{padding-top:16px!important}
+html.v151p #v150Sheet .scr.dwMain .rw[data-a="sync"]{display:none!important}
+html.v151p #v150Sheet .top:has(.seg3){flex-wrap:wrap;align-items:center;padding-bottom:10px}
+html.v151p #v150Sheet .top:has(.seg3) .back{flex:1 1 0;min-width:0;white-space:nowrap}
+html.v151p #v150Sheet .top:has(.seg3) .dwX{order:1}
+html.v151p #v150Sheet .top:has(.seg3) .band.first{order:2;flex:0 0 100%;box-sizing:border-box}
+html.v151p #v150Sheet .top:has(.seg3) .seg3{order:3;flex:0 0 auto;box-sizing:border-box;width:calc(100% - 32px);margin:10px 16px 0}
+@media (max-width:359px){html.v151p #v150Sheet .top:has(.seg3) .seg3 button{font-size:12.5px;letter-spacing:-.02em}}
+html.v151p[data-dwo] dialog.k16-dlg{display:none!important}
+
+
+html.v151p #v150Sheet .scr:has(.bootA){background:#eaf0ee}
+html.v151p #v150Sheet .bootA .lead{background:#eaf0ee;padding:12px 16px 2px}
+html.v151p #v150Sheet .bootA .lead.sm{padding:6px 16px 8px;font-size:12px}
+html.v151p #v150Sheet .bootA .band{background:none;margin-top:0;padding:22px 16px 7px;border-bottom:1px solid #d3dfdb}
+html.v151p #v150Sheet .bootA .band.first{padding-top:12px;border-bottom:0;padding-bottom:0}
+html.v151p #v150Sheet .bootA .band:empty{padding:0;height:22px}
+html.v151p #v150Sheet .bootA .rw{background:#fff;border-bottom:0!important;position:relative;min-height:46px}
+html.v151p #v150Sheet .bootA .rw::after{content:'';position:absolute;left:16px;right:0;bottom:0;height:1px;background:#e3eae8;pointer-events:none}
+html.v151p #v150Sheet .bootA .rw:has(+ .band)::after,html.v151p #v150Sheet .bootA .rw:has(+ .tail)::after{left:0;background:#d3dfdb}
+html.v151p #v150Sheet .bootA .rw:active{background:#f1f6f5}
+html.v151p #v150Sheet .bootA .rw.k2 .v{text-align:right}
+html.v151p #v150Sheet .bootA .nt{background:#fff;margin:0;padding:0 16px 9px;border-bottom:0;position:relative}
+html.v151p #v150Sheet .bootA .nt::after{content:'';position:absolute;left:16px;right:0;bottom:0;height:1px;background:#e3eae8}
+html.v151p #v150Sheet .bootA .nt:has(+ .band)::after{left:0;background:#d3dfdb}
+html.v151p #v150Sheet .bootA .bulk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 12px 4px}
+html.v151p #v150Sheet .bootA .bulk button{all:unset;box-sizing:border-box;border:1px solid #a3b4b1;border-radius:9px;background:#fff;min-height:44px;padding:4px;text-align:center;font-size:12px;font-weight:700;color:#1f4f47;line-height:1.3;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(0,0,0,.06);cursor:pointer}
+html.v151p #v150Sheet .bootA .bulk button:active{background:#f1f6f5}
+html.v151p #v150Sheet .bootA .msg{margin:8px 12px 0}
+html.v151p #v150Sheet .bootA .tail{height:24px}
+@media (max-width:359px){html.v151p #v150Sheet .bootA .bulk{gap:5px;padding:0 10px 4px}html.v151p #v150Sheet .bootA .bulk button{font-size:11px;letter-spacing:-.03em;padding:4px 2px}}
+
+/* 楽器のページ（試作で決めた2行の説明と「この楽器に合わせて変わるもの」） */
+html.v151p:not(#v1a):not(#v1b) #v150Sheet .opt[data-v]{position:relative;padding-right:44px;min-height:62px}
+html.v151p:not(#v1a):not(#v1b) #v150Sheet .opt.on[data-v]::after{position:absolute;right:12px;top:50%;margin-top:-11px}
+html.v151p:not(#v1a):not(#v1b) #v150Sheet .opt[data-v] small .k{display:block}
+#v150Sheet .inote{margin:14px 16px 0;padding-top:10px;border-top:1px solid #dfe8e5;font-size:12px;color:#55625f;line-height:1.5}
+#v150Sheet .inote h6{all:unset;display:block;font-size:11.5px;font-weight:700;color:#4f6c66;margin-bottom:4px}
+#v150Sheet .inote dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0}
+#v150Sheet .inote dt{font-weight:700;color:#2f4844}
+#v150Sheet .inote dd{margin:0;color:#5d6f6b}
+/* ===== v151.0 ドローン：下の箱の譜面と鍵盤（試作の形）・横の全画面 ===== */
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1BB #droneStaffViz{height:130px!important;min-height:0!important;max-height:130px!important;overflow:hidden!important;position:relative}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1BB .staff-wrap,html.v151p.v1dr:not(#v1a):not(#v1b) #v1BB #droneVisualLayout{position:relative!important}
+.v1Hint2{display:none}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1BB .v1Hint2{display:block;position:absolute;left:10px;z-index:4;font-size:10.5px;line-height:13px;color:#5f706c;pointer-events:none;white-space:nowrap}
+.v1Fs{display:none}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1BB .v1Fs,html.v151p.v1dr:not(#v1a):not(#v1b) #v1BB+.v1Fs{display:grid}
+.v1Fs{position:absolute;z-index:6;width:32px;height:32px;padding:0;margin:0;border-radius:9px;background:rgba(255,255,255,.94);border:1px solid #a3b4b1;place-items:center;box-shadow:0 1px 3px rgba(20,50,45,.15);cursor:pointer}
+.v1Fs::after{content:'';position:absolute;inset:-6px}
+.v1Fs svg{width:16px;height:16px}
+/* 横の全画面（縦に持っているときは中身を90度回す） */
+#v1Land{display:none}
+html.v151p:not(#v1a):not(#v1b) #v1Land.on{display:flex;flex-direction:column;position:fixed;left:0;top:0;z-index:90;background:#a9c3bd;transform-origin:0 0;font-family:inherit}
+#v1Land .bar{flex:0 0 auto;height:40px;display:flex;align-items:center;gap:10px;padding:0 12px 0 4px;background:#fff;border-bottom:1px solid #c9d6d3}
+#v1Land .bar .x{width:40px;height:40px;border:0;background:none;font-size:18px;color:#26413c;cursor:pointer;padding:0}
+#v1Land .bar b{font-size:15px;font-weight:800;color:#2f5f56;white-space:nowrap}
+#v1Land .seg{display:inline-flex;margin-left:auto;border:1px solid #a3b4b1;border-radius:16px;overflow:hidden;background:#eef3f1}
+#v1Land .seg button{height:30px;padding:0 14px;border:0;background:none;font-family:inherit;font-size:13px;font-weight:700;line-height:1;color:#3d5a55;cursor:pointer}
+#v1Land .seg button.on{background:#fff;color:#0b4f48;box-shadow:inset 0 0 0 1.5px #4fa797;border-radius:16px}
+#v1Land .body{flex:1 1 auto;min-height:0;position:relative;padding:14px 12px 0}
+#v1Land .pn{position:relative;background:#fff;border:1px solid #c9d6d3;border-radius:12px;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#v1Land .pn>*{margin:0!important;max-width:none!important;box-shadow:none!important;border-radius:0!important}
+#v1Land #droneStaffViz{height:100%!important;max-height:none!important;overflow:visible!important}
+#v1Land #dronePianoViz{overflow:visible!important;height:auto!important;padding:4px!important}
+#v1Land .go{position:absolute;left:12px;margin-top:4px;height:32px;padding:0 12px;border:1px solid #a3b4b1;border-radius:16px;background:#fff;font-family:inherit;font-size:12.5px;font-weight:700;color:#1f3b36;cursor:pointer}
+#v1Land .tip{position:absolute;left:24px;font-size:11px;color:#34494f}
+#v1Land .hero{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));bottom:10px}
+/* ===== v151.0 使い方の中身の見た目（試作 12-11 案B2）：スマホの縦だけ ===== */
+.hlAll,#helpDialog .help-card .hlI{display:none}
+
+html.v151p #helpDialog #helpMain{background:#eaf0ee!important;padding:0 0 64px!important;color:#2b3633!important}
+html.v151p #helpDialog .help-ch{max-width:none!important;margin:0!important;padding:0!important;min-height:0!important}
+html.v151p #helpDialog .k73-eye{margin:0!important;padding:20px 16px 2px!important;font-size:11.5px!important;color:#4f6c66!important;letter-spacing:.04em}
+html.v151p #helpDialog .help-ch>h3{background:none!important;padding:2px 16px 14px!important;margin:0!important;font-size:22px!important;line-height:1.35!important;font-weight:800!important;color:#1d2b2f!important;display:flex!important;align-items:baseline!important;gap:8px!important;border:0!important;border-radius:0!important}
+html.v151p #helpDialog #help-ch0>h3{padding-top:20px!important}
+html.v151p #helpDialog .help-ch>h3>span{background:none!important;color:#6f8a84!important;font-size:16px!important;font-weight:700!important;width:auto!important;height:auto!important;display:inline!important;box-shadow:none!important;border:0!important}
+html.v151p #helpDialog .help-ch>.help-lead{background:#fff;margin:0 0 10px!important;padding:14px 16px!important;border-top:1px solid #d3dfdb;border-bottom:1px solid #d3dfdb;font-size:15px!important;line-height:1.8!important;color:#2b3633!important}
+html.v151p #helpDialog .help-item{background:#fff!important;margin:0 0 10px!important;padding:16px!important;border-top:1px solid #d3dfdb!important;border-bottom:1px solid #d3dfdb!important;border-radius:0!important}
+html.v151p #helpDialog .help-item h4{text-align:left!important;border:0!important;padding:0!important;margin:0 0 6px!important;font-size:17px!important;line-height:1.45!important;font-weight:800!important;color:#1d2b2f!important;display:block!important;background:none!important}
+html.v151p #helpDialog .help-item h4 .help-num{display:block!important;text-align:left!important;width:auto!important;background:none!important;padding:0!important;margin:0 0 1px!important;font-size:12px!important;line-height:1.4!important;color:#6f8a84!important;font-weight:700!important;letter-spacing:.03em;white-space:nowrap}
+html.v151p #helpDialog .help-item h4 .k90-all{display:none!important}
+html.v151p #helpDialog .help-item p,html.v151p #helpDialog .help-item li{font-size:15px!important;line-height:1.8!important;color:#2b3633!important}
+html.v151p #helpDialog .help-item p+p{margin-top:.6em!important}
+html.v151p #helpDialog .k90-tab{margin:12px -16px 0!important;border-top:1px solid #e1e9e6!important;border-bottom:0!important}
+html.v151p #helpDialog .k90-row{display:block!important;position:relative;padding:11px 44px 11px 16px!important;border-bottom:1px solid #e1e9e6!important;border-top:0!important;background:none!important}
+html.v151p #helpDialog .k90-k{display:block!important;padding:0!important;font-size:15px!important;line-height:1.45!important;color:#1d2b2f!important;font-weight:700!important}
+html.v151p #helpDialog .k90-k::before{display:none!important}
+html.v151p #helpDialog .k90-row::after{content:'';position:absolute;right:20px;top:17px;width:8px;height:8px;border-right:1.8px solid #8a9794;border-bottom:1.8px solid #8a9794;transform:rotate(45deg);pointer-events:none}
+html.v151p #helpDialog .k90-row.hlOpen::after{transform:rotate(-135deg);top:21px}
+html.v151p #helpDialog .k90-v{padding:2px 0 0!important;font-size:13px!important;line-height:1.6!important;color:#5d6f6b!important;margin:0!important}
+html.v151p #helpDialog .k90-d{margin:10px -44px -11px -16px!important;padding:10px 16px 12px!important;background:#f4f8f7!important;border-top:1px solid #e1e9e6!important;border-radius:0!important}
+html.v151p #helpDialog .k90-d li{font-size:14px!important;line-height:1.7!important}
+html.v151p #helpDialog .hlAll{display:flex;align-items:center;justify-content:center;width:calc(100% + 32px);height:44px;margin:0 -16px -16px;border:0;background:none;border-top:0;color:#155e56;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+html.v151p #helpDialog .help-cards{display:block!important;margin:0 0 10px!important;background:#fff;border-top:1px solid #d3dfdb;border-bottom:1px solid #d3dfdb;gap:0!important}
+html.v151p #helpDialog .help-card{display:grid!important;grid-template-columns:30px 1fr;column-gap:10px;background:none!important;border:0!important;border-bottom:1px solid #e1e9e6!important;border-radius:0!important;margin:0 0 0 16px!important;padding:12px 16px 12px 0!important;box-shadow:none!important}
+html.v151p #helpDialog .help-card:last-child{border-bottom:0!important}
+html.v151p #helpDialog .help-card .hlI{grid-row:1/3;width:30px;height:30px;border-radius:8px;background:#e3edeb;color:#155e56;display:grid;place-items:center;margin-top:2px}
+html.v151p #helpDialog .help-card .hlI svg{width:19px;height:19px}
+html.v151p #helpDialog .help-card h4{margin:0!important;font-size:15.5px!important;font-weight:800!important;color:#1d2b2f!important}
+html.v151p #helpDialog .help-card p{margin:2px 0 0!important;font-size:13.5px!important;line-height:1.65!important;color:#4d5c59!important}
+html.v151p #helpDialog .v152-nav{display:flex!important;height:48px!important;padding:0!important;background:#f4f8f7!important;border-top:1px solid #dbe5e2!important;gap:0!important;box-sizing:border-box}
+html.v151p #helpDialog .v152-nav button{flex:1 1 0!important;height:48px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:4px!important;padding:0 14px!important;min-width:0}
+html.v151p #helpDialog .v152-nav button small{display:none!important}
+html.v151p #helpDialog .v152-nav button span{font-size:13.5px!important;font-weight:700!important;color:#155e56!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v151p #helpDialog .v152-nav .pv{justify-content:flex-start!important}
+html.v151p #helpDialog .v152-nav .pv::before{content:'‹';font-size:20px;color:#155e56;margin-top:-3px}
+html.v151p #helpDialog .v152-nav .nx{justify-content:flex-end!important;border-left:1px solid #dbe5e2!important}
+html.v151p #helpDialog .v152-nav .nx::after{content:'›';font-size:20px;color:#155e56;margin-top:-3px}
+html.v151p #helpDialog .v152-drw{background:#eaf0ee!important}
+html.v151p #helpDialog .v152-drw .hd{height:48px!important;background:#f4f8f7!important;border-bottom:1px solid #dbe5e2!important;font-size:15px!important;font-weight:700!important;padding:0 6px 0 16px!important;box-sizing:border-box}
+html.v151p #helpDialog .v152-drw .ls{padding:0 0 20px!important;background:#eaf0ee!important}
+html.v151p #helpDialog .v152-drw .gp{padding:22px 16px 7px!important;font-size:11.5px!important;font-weight:700!important;color:#4f6c66!important;border-bottom:1px solid #d3dfdb!important;margin:0!important;background:none!important}
+html.v151p #helpDialog .v152-drw .it{display:flex!important;align-items:center!important;gap:10px!important;min-height:44px!important;padding:0 16px!important;background:#fff!important;border:0!important;border-bottom:1px solid #e1e9e6!important;border-radius:0!important;font-size:14.5px!important;color:#26332f!important;box-shadow:none!important;width:100%!important;margin:0!important;font-weight:500!important}
+html.v151p #helpDialog .v152-drw .it:first-child{margin-top:14px!important;border-top:1px solid #d3dfdb!important}
+html.v151p #helpDialog .v152-drw .it .v152-n{background:none!important;color:#6f8a84!important;width:20px!important;font-size:13px!important;font-weight:700!important;box-shadow:none!important;border:0!important}
+html.v151p #helpDialog .v152-drw .it.cur{background:#e3f0ec!important;border-left:4px solid #1f6f62!important;padding-left:12px!important;color:#10302b!important;font-weight:700!important}
+html.v151p #helpDialog .v152-drw .it.cur .v152-n{background:#1f6f62!important;color:#fff!important;width:22px!important;height:22px!important;border-radius:6px!important;display:grid!important;place-items:center!important;font-size:12.5px!important}
+
+/* 縦に送る所の細いバー（試作 12-11 案A） */
+.sbBar{position:absolute;z-index:2147483000;width:3px;border-radius:2px;background:rgba(0,0,0,.36);pointer-events:none;opacity:0;transition:opacity 200ms ease;will-change:transform}
+.sbBar.on{opacity:1;transition:opacity 60ms}
+html.v151p .sbNoNative{scrollbar-width:none}html.v151p .sbNoNative::-webkit-scrollbar{display:none}
+
+</style>
+</head>
 <body>
 <!-- v149 改40：起動画面。ページを読み込むたびに、アプリの準備ができるまで出す（本体のプログラムが動く前の作りかけの画面を隠す）。
      本体のプログラムより前に描かれる必要があるので、ここ（body の先頭）に置く。消す処理もここにあり、本体のプログラムが止まっても残らない。 -->
@@ -2803,6 +3257,14 @@ header.appbar .button.button:not(:disabled):not(.pb-play):not(.is-on):active,hea
     window.__k116run=function(fn){g++;try{return fn()}finally{g--}};
   })();
   window.__hsDev=D;
+  /* v151.0：スマホの縦だけ、新しいスマホの形（html.v151p）。PC・タブレット・スマホの横は今まで（v150.44）のまま。
+     ここ（端末の判定のすぐ後）で付けるので、CSS は最初の1コマから効く。組み立ては Undo の行の前の v151.0 の所。 */
+  (function(){
+    var on=function(){return DE.classList.contains('hs-dev-phone')&&(window.innerHeight||0)>=(window.innerWidth||0)};
+    var set=function(){var v=on();if(DE.classList.contains('v151p')!==v){DE.classList.toggle('v151p',v);try{window.dispatchEvent(new CustomEvent('v151p-change',{detail:v}))}catch(e){}}};
+    set();window.addEventListener('hs-dev-change',set);window.addEventListener('resize',set);window.addEventListener('orientationchange',function(){setTimeout(set,0)});
+    D.v151p=on;
+  })();
 
 })();
 </script>
@@ -18734,7 +19196,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v150.44';
+var HARMOSCOPE_VERSION='v151.0';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -30671,6 +31133,7 @@ html.hs-kbd #v150Sheet button:focus-visible,html.hs-kbd #v150Sheet select:focus-
   const v151$=id=>document.getElementById(id);
   const v151Esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const V151_INST=[['vn','ヴァイオリン','G D A E・ト音記号'],['va','ヴィオラ','C G D A・ハ音記号（アルト記号）'],['vc','チェロ','C G D A・ヘ音記号（高い所はテノール記号）'],['cb','コントラバス','E A D G・ヘ音記号（実音の1オクターヴ上に書く）']];
+  const V151_INST2={vn:['G D A E','ト音記号'],va:['C G D A','ハ音記号（アルト記号）'],vc:['C G D A','ヘ音記号・高い所はテノール記号'],cb:['E A D G','ヘ音記号・実音の1オクターヴ上に書く']};
   // 音色の分け方は PC・iPad の音色の一覧（波形／楽器の合成／楽器の録音）と同じ並び
   const V151_WAVE=[['sine','基音のみ。音高差の比較に向きます。'],['triangle','高次倍音が弱い、柔らかな電子音。'],['square','奇数次倍音が目立つ、硬質な電子音。'],['saw','豊かな高次倍音を含む明るい電子音。']];
   const V151_SYN=[['弦楽器',['i:vn','i:va','i:vc','i:cb']],['木管楽器',['i:fl','i:picc','i:ob','i:cl','i:bn']],['金管楽器',['i:hn','i:tp','i:tb','i:tu']],['鍵盤',['organ','piano','i:cemb','i:cel']],['声',['v:a','v:o','v:u','v:ch']]];
@@ -30709,6 +31172,81 @@ html.hs-kbd #v150Sheet button:focus-visible,html.hs-kbd #v150Sheet select:focus-
     return {dlg,secs};
   }
   function v151BootSum(s){const n=s.rows.filter(r=>r.sel.value==='last').length;return n===0?'全部 決めた値':n===s.rows.length?'全部 前回のまま':'前回のまま '+n}
+  // ☰の一覧・音律のページ（試作E 12-11 案B）：PC・iPad の一覧と同じ組・札・一言＋選んでいる音律の説明カード
+// 一言は v147 改6 の SHORT と同じ。説明はアプリ内の説明（一覧のカーソルの説明・用語集・音階の聴き比べ）を組み合わせ、本『弦楽器の音程』1.15節などで数値を確かめた。
+const V151_TN={
+  name:{hjust:'和声に従う純正律',just:'5-limit純正律',equal:'12平均律',pyth:'ピタゴラス音律',meantone:'1/4コンマ中全音律',werck:'ヴェルクマイスター第III法'},
+  short:{hjust:'調と度数に従って取る',just:'主音を固定した純正音階',equal:'半音がすべて100¢',pyth:'純正5度を積み重ねる',meantone:'長3度を純正に。G♯–E♭がウルフ',werck:'4つの5度を狭める不等分律'},
+  tag:{hjust:['おすすめ','rec'],just:['比べる用','']},
+  groups:[['純正律',['hjust','just']],['そのほかの音律',['equal','pyth','meantone','werck']]],
+  rows:{hjust:[['ドローン練習','<span class="nw">5-limit純正律</span>と同じ高さ'],['和音の調整','和音の読み方（調と度数）に従い、本の表13・14の比で取る'],['スコア分析','和声の印（自動・手書き）から調と和音を読み、和音ごとに取る（印のない所は<span class="nw">5-limit純正律</span>）']]},
+  desc:{
+    just:'2・3・5 の比だけで音階を作る音律。主音を固定し、長調／自然短調の純正音階で取ります。主音に対してはすべて純正ですが、大全音と小全音があり、暗五度などが出ます。調整する前の音を聴き比べるときに使います。',
+    equal:'オクターヴを12等分した音律。どの半音も100¢で、異名同音が同じ高さになります。どの調でも同じ形で、どの3度もやや広め（長3度は純正より約14¢広い）です。A4を固定します。',
+    pyth:'純正5度（3:2）だけを積み重ねる音律。音名の綴りに従って積み、調の主音を固定します。5度は澄みますが、長3度は81:64（約408¢）と広く、旋律では導音が主音に近く聞こえます。',
+    meantone:'5度をシントニック・コンマの1/4ずつ狭め、長3度を純正にする音律。12鍵を固定（A4を固定）するので、残る G♯–E♭ の5度がウルフ（約738¢）になります。',
+    werck:'C–G・G–D・D–A・B–F♯ の4つの5度をピタゴラス・コンマの1/4ずつ狭め、ほかは純正5度にする不等分律。A4を固定した12鍵の配置で、調によって3度の広さが変わります（調の性格）。'},
+  // 「用語集で見る」の先（用語集の項の id）。和声に従う純正律は用語集に項がないので使い方の項へ
+  go:{hjust:['help','和声に従う純正律と読み方'],just:['term','just'],equal:['term','et'],pyth:['term','pyth'],meantone:['term','meantone'],werck:['term','werck']}
+};
+function v151TuneBody(tune){
+  if(!tune)return '';
+  const T=V151_TN,cur=tune.value,has=new Set([...tune.options].map(o=>o.value));
+  const row=id=>{const tg=T.tag[id]?'<span class="tnTag '+T.tag[id][1]+'">'+T.tag[id][0]+'</span>':'';
+    return '<button type="button" class="opt tnRow'+(id===cur?' on':'')+'" data-tune="'+v151Esc(id)+'"><span><span class="tnNm">'+v151Esc(T.name[id])+tg+'</span><small>'+v151Esc(T.short[id])+'</small></span></button>'};
+  let h='<div class="band first">音律</div>';
+  for(const [g,ids] of T.groups){const ok=ids.filter(id=>has.has(id));if(!ok.length)continue;h+='<div class="tnGrp">'+g+'</div>'+ok.map(row).join('')}
+  // 組にない音律（いまはない）も出す
+  for(const o of tune.options)if(!T.groups.some(([,ids])=>ids.includes(o.value)))h+='<button type="button" class="opt'+(o.value===cur?' on':'')+'" data-tune="'+v151Esc(o.value)+'"><span>'+v151Esc(o.textContent)+'</span></button>';
+  if(T.name[cur]){
+    const body=T.rows[cur]?'<dl class="tnDl">'+T.rows[cur].map(r=>'<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>').join('')+'</dl>':'<p>'+v151Esc(T.desc[cur])+'</p>';
+    const g=T.go[cur];
+    h+='<div class="tnCard"><b class="tnH">'+v151Esc(T.name[cur])+'とは</b>'+body+'<button type="button" class="tnGo" data-tngo="'+g[0]+'" data-tnid="'+v151Esc(g[1])+'">'+(g[0]==='term'?'用語集で見る':'使い方で見る')+' ›</button></div>';
+  }
+  return h+'<div style="height:8px"></div>';
+}
+(function(){
+  const st=document.createElement('style');st.id='v151TuneCss';
+  st.textContent=`#v150Sheet .tnGrp{font-size:11px;font-weight:700;color:#6b7a76;padding:12px 16px 0;letter-spacing:.04em}
+#v150Sheet .opt.tnRow{position:relative;padding-right:40px}
+#v150Sheet .opt.tnRow.on::after{position:absolute;right:14px;top:50%;transform:translateY(-50%);margin:0;padding:0}
+#v150Sheet .opt.tnRow .tnNm{display:flex;flex-direction:row;align-items:center;white-space:nowrap}
+#v150Sheet .opt.tnRow small{display:block;font-size:11.5px;font-weight:400;color:#6b7a76;margin-top:1px}
+#v150Sheet .tnTag{display:inline-block;flex:none;font-size:10px;font-weight:700;padding:0 6px;border-radius:7px;background:#e7ecef;color:#46575f;margin-left:6px;line-height:16px}
+#v150Sheet .tnTag.rec{background:#d9efe9;color:#0b4f48}
+#v150Sheet .tnCard{margin:14px 12px 0;padding:11px 13px 4px;background:#fff;border:1px solid #c3d3cf;border-radius:10px;font-size:12.5px;line-height:1.65;color:#2f3f3b}
+#v150Sheet .tnCard .tnH{display:block;font-size:12px;color:#0a6f66;margin-bottom:3px}
+#v150Sheet .tnCard p{margin:0}
+#v150Sheet .tnCard .nw{white-space:nowrap}
+#v150Sheet .tnDl{margin:2px 0 0}
+#v150Sheet .tnDl dt{font-size:11px;font-weight:700;color:#5c7771;margin:0;padding-top:4px;border-top:1px dashed #dbe5e2}
+#v150Sheet .tnDl dt:first-child{border-top:0;padding-top:0}
+#v150Sheet .tnDl dd{margin:0 0 4px}
+#v150Sheet .tnGo{all:unset;display:flex;align-items:center;justify-content:flex-end;margin:2px -4px 0 auto;padding:0 4px;min-height:44px;font-size:12px;font-weight:700;color:#0a6f66;cursor:pointer;-webkit-tap-highlight-color:transparent}`;
+  document.head.append(st);
+  // 「用語集で見る」「使い方で見る」：☰の一覧を閉じて、使い方の該当の項へ送る
+  document.addEventListener('click',e=>{
+    const b=e.target.closest&&e.target.closest('#v150Sheet .tnGo');if(!b)return;
+    e.preventDefault();e.stopPropagation();
+    const kind=b.dataset.tngo,id=b.dataset.tnid;
+    const x=document.querySelector('#v150Sheet [data-a="close"]');if(x)x.click();
+    const K=window.__k64;const r=K&&K.ITEMS&&K.ITEMS.find(i=>i.id==='read');if(!r)return;
+    setTimeout(()=>{
+      r.run();
+      setTimeout(()=>{
+        let t=null;
+        if(kind==='term')t=document.getElementById('term-'+id);
+        else t=[...document.querySelectorAll('#helpMain .help-item>h4')].find(h=>h.textContent.includes(id));
+        if(!t)return;
+        const item=kind==='term'?t:(t.closest('.help-item')||t),ch=t.closest('.help-ch');
+        try{if(ch&&K.show)K.show(ch.id,true)}catch(err){}
+        requestAnimationFrame(()=>{const m=item.closest('.help-main');if(!m)return;
+          m.scrollTop+=item.getBoundingClientRect().top-m.getBoundingClientRect().top-8;
+          document.querySelectorAll('.help-flash').forEach(x=>x.classList.remove('help-flash'));void item.offsetWidth;item.classList.add('help-flash')});
+      },120);
+    },320);
+  },true);
+})();
   function v151Render(){
     const sh=V151.sh;if(!sh)return;
     const pg=V151.pg,back=t=>'<button type="button" class="back" data-go="'+(t==='起動時の設定'?'boot':'main')+'">‹ '+t+'</button>';
@@ -30730,11 +31268,13 @@ html.hs-kbd #v150Sheet button:focus-visible,html.hs-kbd #v150Sheet select:focus-
         +'<div class="ver"><span>この端末で動いている版</span><b>HarmoScope '+v151Esc(typeof HARMOSCOPE_VERSION!=='undefined'?HARMOSCOPE_VERSION:'')+'</b></div>';
     }else if(pg==='inst'){
       top='<div class="grab"></div>'+back('共通の設定');
+      if(document.documentElement.classList.contains('v151p')){body='<div class="band first">楽器</div>'+V151_INST.map(i=>'<button type="button" class="opt'+(i[0]===inst?' on':'')+'" data-v="'+i[0]+'" data-inst="'+i[0]+'"><span>'+i[1]+'<small>'+(V151_INST2[i[0]]?'<span class="k">'+V151_INST2[i[0]][0]+'</span><span class="k">'+V151_INST2[i[0]][1]+'</span>':i[2])+'</small></span></button>').join('')
+        +'<div class="inote"><h6>この楽器に合わせて変わるもの</h6><dl><dt>開放弦</dt><dd>ドローン練習・和音の調整</dd><dt>譜面の音部記号</dt><dd>ドローン練習</dd><dt>指板の絵</dt><dd>指板</dd></dl></div>';}else{
       body='<div class="band first">楽器</div>'+V151_INST.map(i=>'<button type="button" class="opt'+(i[0]===inst?' on':'')+'" data-v="'+i[0]+'" data-inst="'+i[0]+'"><span>'+i[1]+'<small>'+i[2]+'</small></span></button>').join('')
-        +'<div class="lead" style="padding-top:12px">ドローン練習と和音の調整の開放弦、ドローン練習の譜面の音部記号、指板タブの指板が、この楽器になります。</div>';
+        +'<div class="lead" style="padding-top:12px">ドローン練習と和音の調整の開放弦、ドローン練習の譜面の音部記号、指板タブの指板が、この楽器になります。</div>';}
     }else if(pg==='tune'){
       top='<div class="grab"></div>'+back('共通の設定');
-      body='<div class="band first">音律</div>'+(tune?[...tune.options].map(o=>{const m=o.textContent.match(/^(.*?)（(.*)）$/);return '<button type="button" class="opt'+(o.value===tune.value?' on':'')+'" data-tune="'+v151Esc(o.value)+'"><span>'+v151Esc(m?m[1]:o.textContent)+(m?'<small>'+v151Esc(m[2])+'</small>':'')+'</span></button>'}).join(''):'')+'<div style="height:8px"></div>';
+      body=document.documentElement.classList.contains('v151p')?v151TuneBody(tune):('<div class="band first">音律</div>'+(tune?[...tune.options].map(o=>{const m=o.textContent.match(/^(.*?)（(.*)）$/);return '<button type="button" class="opt'+(o.value===tune.value?' on':'')+'" data-tune="'+v151Esc(o.value)+'"><span>'+v151Esc(m?m[1]:o.textContent)+(m?'<small>'+v151Esc(m[2])+'</small>':'')+'</span></button>'}).join(''):'')+'<div style="height:8px"></div>');
     }else if(pg==='a4'){
       const it=(window.__k16Items||[]).find(i=>i.id==='a4');let L=[];try{L=it?it.opts().map(x=>+x[0]).filter(v=>isFinite(v)):[]}catch(e){}
       if(!L.length)L=[415,430,432,435,436,437,438,439,440,441,442,443,444,445,446,466];
@@ -30765,18 +31305,36 @@ html.hs-kbd #v150Sheet button:focus-visible,html.hs-kbd #v150Sheet select:focus-
     }else if(pg==='boot'){
       const B=v151Boot();V151.boot=B;
       top='<div class="grab"></div>'+back('共通の設定');
+      if(document.documentElement.classList.contains('v151p')){
+      const n=B.secs.reduce((a,s)=>a+s.rows.length,0);
+      body='<div class="bootA"><div class="band first">アプリ起動時の設定</div><div class="lead">アプリを開いたとき、どの値で始めるかを決めます。灰色の<b>前回のまま</b>は、前に閉じたときの続きから始めます。この端末だけに保存します。</div>'
+        +B.secs.map((s,i)=>'<div class="band">'+v151Esc(s.name)+'</div>'+s.rows.map((r,ri)=>{const o=r.sel.options[r.sel.selectedIndex];
+          return '<button type="button" class="rw k2" data-ps="'+i+'" data-pick="'+ri+'"><span class="lb">'+v151Esc(r.lb)+'</span><span class="v'+(r.sel.value==='last'?' last':'')+'">'+v151Esc(o?o.textContent:'')+'</span><span class="ch">›</span></button>'
+            +(r.nt?'<div class="nt">'+v151Esc(r.nt.replace(/^↑/,''))+'</div>':'')}).join('')).join('')
+        +'<div class="band">まとめて変える</div><div class="lead sm">上の'+n+'項目に一度に入れます。そのあと1つずつ変えられます。</div><div class="bulk">'
+        +[['last','全部<br>前回のまま'],['now','全部<br>いまの値'],['std','全部<br>アプリの標準']].map(([k,t])=>'<button type="button" data-all="'+k+'">'+t+'</button>').join('')+'</div>'
+        +(V151.msg?'<div class="msg" role="status">'+v151Esc(V151.msg)+'</div>':'')
+        +'<div class="band"></div><button type="button" class="rw danger" data-a="reset"><span class="lb">アプリの初期化…</span></button><div class="tail"></div></div>';
+      }else{
       body='<div class="band first">アプリ起動時の設定</div><div class="lead">起動したときの値を、タブごとに決めます。この端末だけに保存します。</div>'
         +B.secs.map((s,i)=>'<button type="button" class="rw sec" data-sec="'+i+'"><span class="lb">'+v151Esc(s.name)+'<small>'+s.rows.length+'項目</small></span><span class="v">'+v151BootSum(s)+'</span><span class="ch">›</span></button>').join('')
         +'<div class="gap"></div><button type="button" class="rw" data-go="bootAll"><span class="lb">まとめて入れる</span><span class="v off" style="font-size:13px">全部を一度に</span><span class="ch">›</span></button>'
         +'<div class="gap"></div><button type="button" class="rw danger" data-a="reset"><span class="lb">アプリの初期化…</span></button>';
+      }
     }else if(pg==='bootSec'){
       const B=v151Boot();V151.boot=B;const s=B.secs[V151.sec]||{name:'',rows:[]};
       top='<div class="grab"></div>'+back('起動時の設定');
       body='<div class="band first">'+v151Esc(s.name)+'</div>'+s.rows.map((r,ri)=>{const o=r.sel.options[r.sel.selectedIndex];
-        return '<label class="rw k2"><span class="lb">'+v151Esc(r.lb)+'</span><span class="v'+(r.sel.value==='last'?' last':'')+'">'+v151Esc(o?o.textContent:'')+'</span><span class="ch">›</span>'
+        if(document.documentElement.classList.contains('v151p'))return '<button type="button" class="rw k2" data-pick="'+ri+'"><span class="lb">'+v151Esc(r.lb)+'</span><span class="v'+(r.sel.value==='last'?' last':'')+'">'+v151Esc(o?o.textContent:'')+'</span><span class="ch">›</span></button>'
+        else return '<label class="rw k2"><span class="lb">'+v151Esc(r.lb)+'</span><span class="v'+(r.sel.value==='last'?' last':'')+'">'+v151Esc(o?o.textContent:'')+'</span><span class="ch">›</span>'
           +'<select data-boot="'+ri+'" aria-label="'+v151Esc(r.lb)+'">'+[...r.sel.options].map(x=>'<option value="'+v151Esc(x.value)+'"'+(x.value===r.sel.value?' selected':'')+'>'+v151Esc(x.textContent)+'</option>').join('')+'</select></label>'
           +(r.nt?'<div class="nt">'+v151Esc(r.nt.replace(/^↑/,''))+'</div>':'')}).join('')
         +'<div class="lead" style="padding-top:10px">灰色の「前回のまま」は、前に閉じたときの状態で始まります。</div>';
+    }else if(pg==='bootPick'){
+      const B=V151.boot||v151Boot();V151.boot=B;const s=B.secs[V151.sec]||{name:'',rows:[]},r=s.rows[V151.row];
+      top='<div class="grab"></div><button type="button" class="back" data-go="boot">‹ 起動時の設定</button>';
+      body=r?'<div class="band first">'+v151Esc(r.lb)+'</div>'+[...r.sel.options].map(o=>'<button type="button" class="opt'+(o.value===r.sel.value?' on':'')+'" data-pv="'+v151Esc(o.value)+'"><span>'+(o.value==='last'?'前回のまま<small>前に閉じたときの続きから始めます</small>':v151Esc(o.textContent))+'</span></button>').join('')
+        +(r.nt?'<div class="lead" style="padding-top:12px">'+v151Esc(r.nt.replace(/^↑/,''))+'</div>':'')+'<div style="height:8px"></div>':'';
     }else if(pg==='bootAll'){
       top='<div class="grab"></div>'+back('起動時の設定');
       const n=(V151.boot||v151Boot()).secs.reduce((a,s)=>a+s.rows.length,0);
@@ -30818,6 +31376,8 @@ html.hs-kbd #v150Sheet button:focus-visible,html.hs-kbd #v150Sheet select:focus-
     if(d.a==='close'){v151Close();return}
     if(d.go){V151.pg=d.go;V151.tg=null;V151.msg='';v151Render();return}
     if(d.sec!=null){V151.sec=+d.sec;V151.pg='bootSec';v151Render();return}
+    if(d.pick!=null){if(d.ps!=null)V151.sec=+d.ps;V151.row=+d.pick;V151.pg='bootPick';v151Render();return}
+    if(d.pv!=null){const B=V151.boot,sec=B&&B.secs[V151.sec],r=sec&&sec.rows[V151.row];if(r&&r.sel.value!==d.pv){r.sel.value=d.pv;r.sel.dispatchEvent(new Event('change',{bubbles:true}))}v151Render();return}
     if(d.a==='sync'){v151Close();try{hd122OpenSync()}catch(x){}return}
     if(d.a==='reset'){v151Close();const B=V151.boot||v151Boot();const ib=B.dlg&&B.dlg.querySelector('.k16-ib');if(ib)ib.click();else if(window.__k12OpenCard)window.__k12OpenCard();return}
     if(d.inst){const s=v151$('droneInstrument');if(s&&s.value!==d.inst){s.value=d.inst;s.dispatchEvent(new Event('change',{bubbles:true}))}setTimeout(v151Render,0);return}
@@ -30827,6 +31387,7 @@ html.hs-kbd #v150Sheet button:focus-visible,html.hs-kbd #v150Sheet select:focus-
     if(d.th!=null){const b=v151Themes()[+d.th];if(b)b.click();setTimeout(v151Render,0);return}
     if(d.a4||d.a4v){const a4=v151$('a4');if(!a4)return;const lo=+a4.min||400,hi=+a4.max||480;
       let v=d.a4v?+d.a4v:(+a4.value||442)+Number(d.a4);v=Math.max(lo,Math.min(hi,Math.round(v)));v151Fire(a4,v);setTimeout(v151Render,0);return}
+    if(d.all&&document.documentElement.classList.contains('v151p')){const B=V151.boot||v151Boot();const b=B.dlg&&B.dlg.querySelector('[data-all="'+d.all+'"]');if(b){b.click();V151.msg={last:'全部「前回のまま」にしました。音律など6か所は、毎回同じ所から始めるため変えていません。',now:'全部に、いまの画面の値を入れました。',std:'全部をアプリの標準にしました。'}[d.all]||''}v151Render();return}
     if(d.all){const B=V151.boot||v151Boot();const b=B.dlg&&B.dlg.querySelector('[data-all="'+d.all+'"]');if(b){b.click();const tx=B.dlg.querySelector('.k16-st .tx');V151.msg=tx?tx.textContent:''}v151Render();return}
   }
   // 「共通の設定」ボタン：スマホでは今までの小窓（k225）の代わりにこの一覧を開く（ボタンを押す処理より先に受け取る）
@@ -30835,7 +31396,7 @@ html.hs-kbd #v150Sheet button:focus-visible,html.hs-kbd #v150Sheet select:focus-
     e.stopPropagation();e.preventDefault();
     if(V151.sh&&!V151.sh.hidden)v151Close();else v151Open('main');
   },true);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V151.sh&&!V151.sh.hidden){e.preventDefault();e.stopPropagation();if(V151.pg==='main')v151Close();else{V151.pg=V151.pg==='bootSec'||V151.pg==='bootAll'?'boot':'main';v151Render()}}},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V151.sh&&!V151.sh.hidden){e.preventDefault();e.stopPropagation();if(V151.pg==='main')v151Close();else{V151.pg=V151.pg==='bootPick'?'boot':V151.pg==='bootSec'||V151.pg==='bootAll'?'boot':'main';v151Render()}}},true);
   // スマホでなくなったら（窓の大きさが変わったなど）閉じる。同期の状態が変わったら一覧の言葉も直す
   document.addEventListener('hs-dev-change',()=>{if(!v150Phone())v151Close()});
   setInterval(()=>{if(V151.sh&&!V151.sh.hidden&&V151.pg==='main'){const v=V151.sh.querySelector('[data-a="sync"] .v');const s=v151Sync();if(v&&v.textContent!==s.t)v151Render()}},1500);
@@ -31148,10 +31709,11 @@ html.hs-dev-phone #slWin #slTabs>button{min-width:0!important;white-space:nowrap
   }
   {const _dp=drawPiano;
     drawPiano=function(notes,container,kind){const r=_dp.apply(this,arguments);
-      if(v153Phone()&&container)try{v153Widen(container.querySelector(':scope>svg'))}catch(e){}
+      if(v153Phone()&&container&&!(container.id==='dronePianoViz'&&document.documentElement.classList.contains('v151p')))try{v153Widen(container.querySelector(':scope>svg'))}catch(e){}
       return r};}
   // スマホになった・でなくなったときは鍵盤を描き直す（いまの音のまま）
   V153.was=null;
+  window.addEventListener('v151p-change',()=>{try{renderPlaybackViz('drone')}catch(e){}});
   function v153Redraw(){const ph=v153Phone();if(V153.was===ph)return;const first=V153.was===null;V153.was=ph;if(first&&!ph)return;
     try{renderPlaybackViz('drone');renderPlaybackViz('chord')}catch(e){}}
   function v153Apply(){v153Strip();v153Head();v153Table();v153Redraw()}
@@ -33843,7 +34405,756 @@ body.k8-touch .hd102-os .k8-grab{grid-column:1/3;justify-self:center;display:blo
 html.hs-dev-phone .k224-os .k224-ic,html.hs-dev-phone .hd102-os .hd102-ic{grid-row:1;align-self:center}
 html.hs-dev-phone .hd102-os,html.hs-dev-phone .k223-note.k224-os{padding-bottom:9px}
 `;document.head.append(st)}
-  // Undo: one history for the whole app. Each settled change stores the state before it.
+  /* ===================== v151.0：スマホの縦の新しい形（html.v151p。枠＋ドローン） =====================
+   試作（proto-app.html、12-15 main a0008be）の形を、本体の中で作り直したもの。
+   ・付けるのはスマホの縦だけ（v151p は端末の判定のすぐ後で付く）。PC・タブレット・スマホの横は v150.44 のまま。
+   ・組み立ては起動の途中（DOMContentLoaded、起動画面の下）で1回。待ちの繰り返し・時間待ちでは組み替えない。
+   ・本体の状態と計算は本体のまま。新しい画面は本体の画面の変化を見て描き直す（MutationObserver を1コマにまとめる）。
+   ・本体の部品を動かすとき（譜面と鍵盤）は元の場所を覚え、v151p が外れたら戻す。 */
+(function(){
+'use strict';
+const H=document.documentElement;
+const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const el=(tag,attrs,kids)=>{const e=document.createElement(tag);if(attrs)for(const k in attrs){const v=attrs[k];if(v==null)continue;if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}if(kids)for(const c of kids)if(c)e.appendChild(c);return e};
+const fire=(e,t)=>e&&e.dispatchEvent(new Event(t,{bubbles:true}));
+const V1=window.__v151={el,fire,$,$$,hooks:[],syncs:[]};
+const isP=()=>H.classList.contains('v151p');
+V1.isP=isP;
+
+// ---------- 本体の部品を動かす（元の場所を覚えて、外れたら戻す） ----------
+const MOVED=[];
+V1.mv=function(node,parent,before){if(!node||!parent)return;if(!node.__v1home){node.__v1home={p:node.parentNode,n:node.nextSibling};MOVED.push(node)}if(node.parentNode!==parent||node.nextSibling!==(before||null))parent.insertBefore(node,before||null)};
+function restoreMoved(){for(let i=MOVED.length-1;i>=0;i--){const n=MOVED[i],h=n.__v1home;if(!h||!h.p)continue;const nx=h.n&&h.n.parentNode===h.p?h.n:null;h.p.insertBefore(n,nx)}}
+function reattach(){for(const f of V1.hooks)try{f()}catch(e){console.error('v151',e)}}
+
+// ---------- 描き直し：本体の画面が変わったら、次の1コマでまとめて ----------
+let queued=false;
+V1.sync=function(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;if(!isP())return;for(const f of V1.syncs)try{f()}catch(e){console.error('v151 sync',e)}})};
+
+// ---------- いまのタブ（ドローンのときだけ下の箱） ----------
+function curTab(){const b=$('nav.v150-tabs .mode-tab.is-current')||$('.mode-tab.is-current');return b?b.id:''}
+function tabSync(){const dr=curTab()==='tabDrone';if(H.classList.contains('v1dr')!==dr){H.classList.toggle('v1dr',dr);setBo(0);lastY=($('#shell')||{}).scrollTop||0;if(V1.onTab)V1.onTab(dr)}layout()}
+
+// ---------- 大きさ：下の箱の高さ（bh）・送る枠の高さ ----------
+const BAR=80;let bh=BAR;
+function tabsH(){const n=$('nav.v150-tabs');return n&&isP()?n.getBoundingClientRect().height||48:48}
+function avail(){return innerHeight-tabsH()-40}
+function maxBh(){return Math.max(BAR,avail()-120)}
+function halfBh(){return Math.round(avail()/2)}
+V1.bh=()=>bh;
+function layout(anim){if(!isP())return;const dr=H.classList.contains('v1dr');const nt=innerHeight-tabsH();
+  bh=Math.max(BAR,Math.min(maxBh(),Math.round(bh)));
+  H.style.setProperty('--v1sh',(nt-(dr?bh:0))+'px');H.style.setProperty('--v1bt',(nt-bh)+'px');
+  const bb=$('#v1BB');if(bb){bb.classList.toggle('anim',!!anim);bb.classList.toggle('open',bh>BAR)}
+  const fd=$('#v1Fd');if(fd)fd.classList.toggle('on',dr&&bh>BAR)}
+V1.layout=layout;
+V1.setBh=(h,anim)=>{bh=h;layout(anim)};
+
+// ---------- 上の帯：送った量と同じだけ隠す・戻す（0〜40px） ----------
+let bo=0,lastY=0,topAnim=0;
+function setBo(v){bo=Math.max(0,Math.min(40,v));H.style.setProperty('--v1bo',String(bo));H.classList.toggle('v1hid',bo>=39.5)}
+V1.bo=()=>bo;
+function onScroll(){if(!isP()||topAnim)return;if(!H.classList.contains('v1dr')){if(bo)setBo(0);lastY=$('#shell').scrollTop;return}const sh=$('#shell');const y=sh.scrollTop,max=Math.max(0,sh.scrollHeight-sh.clientHeight);const cl=v=>Math.min(Math.max(v,0),max);
+  setBo(bo+cl(y)-cl(lastY));if(y<=0)setBo(0);lastY=y}
+V1.resetScroll=function(){lastY=$('#shell').scrollTop;};
+// いまのタブをもう一度押すと、0.3秒でいちばん上へ（正弦の形）。指で触る・ホイールで止める
+function toTop(){const sh=$('#shell');const y0=sh.scrollTop,b0=bo;if(y0<=0){setBo(0);return}const t0=performance.now(),T=300;
+  const stop=()=>{topAnim=0;sh.removeEventListener('touchstart',stop);sh.removeEventListener('wheel',stop);lastY=sh.scrollTop};
+  sh.addEventListener('touchstart',stop,{passive:true});sh.addEventListener('wheel',stop,{passive:true});
+  const step=now=>{if(!topAnim)return;const u=Math.min(1,(now-t0)/T),k=Math.sin(u*Math.PI/2);sh.scrollTop=y0*(1-k);setBo(b0*(1-k));if(u<1)topAnim=requestAnimationFrame(step);else{stop();setBo(0)}};
+  topAnim=requestAnimationFrame(step)}
+V1.toTop=toTop;
+
+// ---------- 組み立て ----------
+let built=false;
+function build(){if(built)return;built=true;
+  // ☰（押すと本体の「共通の設定」の一覧。☰の形は c_drawer の所）
+  const bar=$('header.appbar');
+  if(bar&&!$('#v1Menu')){const m=el('button',{id:'v1Menu',type:'button','aria-label':'設定と使い方',html:'<svg width="18" height="18" viewBox="0 0 18 18" stroke="#26413c" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M3 5h12M3 9h12M3 13h12"/></svg>'});
+    m.addEventListener('click',()=>{if(V1.openDrawer)V1.openDrawer();else{const b=$('#k225SetOpen');b&&b.click()}});bar.insertBefore(m,bar.firstChild)}
+  // 下のタブ：いまのタブをもう一度押すと上へ
+  const nav=$('nav.v150-tabs');
+  if(nav){nav.addEventListener('click',e=>{if(!isP())return;const b=e.target.closest('.mode-tab');if(b&&b.classList.contains('is-current')){toTop()}},true);
+    new MutationObserver(tabSync).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']})}
+  const sh=$('#shell');sh.addEventListener('scroll',onScroll,{passive:true});
+  // 下の箱
+  const bb=el('div',{id:'v1BB'});const grip=el('div',{id:'v1Grip',html:'<i></i><b></b>'});bb.appendChild(grip);
+  const hero=el('div',{id:'v1Hero'});bb.appendChild(hero);document.body.appendChild(bb);document.body.appendChild(el('div',{id:'v1Fd'}));
+  let y0=null,h0=0,moved=false;
+  grip.addEventListener('pointerdown',e=>{y0=e.clientY;h0=bh;moved=false;try{grip.setPointerCapture(e.pointerId)}catch(x){}});
+  grip.addEventListener('pointermove',e=>{if(y0==null)return;const dy=y0-e.clientY;if(Math.abs(dy)>4)moved=true;if(moved){bh=h0+dy;layout(false)}});
+  const end=()=>{if(y0==null)return;y0=null;if(!moved){bh=bh<=BAR+4?halfBh():BAR;layout(true);return}let h=bh;if(h<BAR+40)h=BAR;else if(h>maxBh()-30)h=maxBh();bh=h;layout(true)};
+  grip.addEventListener('pointerup',end);grip.addEventListener('pointercancel',end);
+  for(const f of V1.builds||[])try{f()}catch(e){console.error('v151 build',e)}
+  addEventListener('resize',()=>{if(isP())layout(false)});
+  tabSync();reattach();V1.sync();
+}
+V1.builds=V1.builds||[];
+function onChange(){if(isP()){build();reattach();tabSync();V1.sync()}else{restoreMoved();H.classList.remove('v1dr','v1hid');H.style.removeProperty('--v1bo')}}
+addEventListener('v151p-change',onChange);
+const go=()=>{if(isP())onChange()};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else setTimeout(go,0);
+})();
+/* ---------- v151.0 ドローン：タブ名の行・再生の帯 ---------- */
+(function(){
+'use strict';
+const V1=window.__v151,{el,$,$$}=V1;const H=document.documentElement;
+const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 11v2M21 12h0"/></svg>';
+let play;
+V1.builds.push(function(){
+  const dp=$('#dronePanel');if(!dp)return;
+  const ttl=el('div',{id:'v1Ttl',class:'v1',role:'heading','aria-level':'1'},[el('span',{class:'ic','aria-hidden':'true',html:ICON}),el('span',{class:'t',text:'ドローン練習'}),
+    el('button',{class:'lk',type:'button',text:'指板で見る ↗',onclick:()=>{const b=$('#k114DroneGo');b&&b.click()}})]);
+  dp.insertBefore(ttl,dp.firstChild);
+  // 再生の帯
+  play=el('div',{id:'v1Play'},[el('span',{class:'side',html:'<div class="bars"><i style="--h:8px;--d:0s"></i><i style="--h:14.4px;--d:-.3s"></i><i style="--h:20.8px;--d:-.6s"></i><i style="--h:14.4px;--d:-.15s"></i><i style="--h:8px;--d:-.45s"></i></div>'}),
+    el('div',{class:'tx'},[el('div',{class:'t'}),el('div',{class:'s'})]),el('button',{class:'big',type:'button',onclick:onBig})]);
+  $('#v1Hero').appendChild(play);
+  const st=$('#droneStage');if(st)new MutationObserver(V1.sync).observe(st,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-pressed','disabled','class']});
+  const tb=$('#rows');if(tb)new MutationObserver(V1.sync).observe(tb,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+});
+// 譜面と鍵盤を下の箱へ
+V1.hooks.push(function(){if(!V1.isP())return;const v=$('#droneVisualizer'),bb=$('#v1BB');if(v&&bb)V1.mv(v,bb)});
+function anyPlaying(){const d=$('#droneBtn');if(d&&d.getAttribute('aria-pressed')==='true')return true;const s=$('#stopBtn');if(s&&!s.disabled)return true;
+  return $$('#rows .listen,.open-string[title]').some(b=>b.getAttribute('aria-pressed')==='true')}
+function onBig(){if(anyPlaying()){const s=$('#stopBtn');if(s&&!s.disabled)s.click();for(const b of $$('.open-string[title]'))if(b.getAttribute('aria-pressed')==='true')b.click()}else{const d=$('#droneBtn');d&&d.click()}V1.sync()}
+V1.syncs.push(function(){if(!play)return;
+  const nm=(($('#droneName')||{}).firstChild||{}).textContent||'';const hz=(($('#droneFrequency')||{}).textContent||'').trim();
+  const kc=(($('#keyCaption')||{}).textContent||'').split('/').map(s=>s.trim());const live=anyPlaying();
+  const t=play.querySelector('.t'),s=play.querySelector('.s'),b=play.querySelector('.big');
+  const sig=[nm,hz,live].join('|');if(t.dataset.k!==sig){t.dataset.k=sig;t.textContent=nm.trim();t.appendChild(el('small',{text:hz}));t.appendChild(el('em',{text:live?'再生中':'停止中'}))}
+  const sub=(kc[1]||'')+(kc[1]?' / ':'')+(kc[0]||'');if(s.textContent!==sub)s.textContent=sub;
+  if(play.classList.contains('live')!==live||!b.firstChild){play.classList.toggle('live',live);b.innerHTML=live?'<i></i>':'<svg viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg>';b.setAttribute('aria-label',live?'すべて止める':'ドローン音を鳴らす')}
+});
+})();
+
+/* ---------- v151.0 ドローン：上の箱（調・ドローン音・高さ）・区画の行・音階との関係・高さの決め方 ----------
+   どれも本体の部品（#keySelect・.degree-btn・#a4・#droneOctave・#droneOpenPin・#rows・#droneOpenCardBody・#droneHow）を
+   読む・押すだけで、計算は本体のまま。#droneHow だけはここへ動かして見せる（v151p が外れたら元へ戻る）。 */
+(function(){
+'use strict';
+const V1=window.__v151,{el,$,$$,fire}=V1;
+const txt=e=>e?(e.textContent||'').trim():'';
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let top,keyB,deg,hc,kp,dim,sec,rel,how,strip,tbl,howPill,sheet,sheetDim;
+let view='rel',kpMode='list',kpMi=false;
+try{if(localStorage.getItem('harmoscope-key-view')==='circle')kpMode='circle';const v=localStorage.getItem('harmoscope-v151-drone-sec');if(v==='how')view='how'}catch(e){}
+
+// ===== 調 =====
+const MA=[['C','ハ長調','Cma','なし'],['G','ト長調','Gma','♯1'],['D','ニ長調','Dma','♯2'],['A','イ長調','Ama','♯3'],['E','ホ長調','Ema','♯4'],['B','ロ長調','Bma','♯5'],['F♯','嬰ヘ長調','Fsma','♯6'],['D♭','変ニ長調','Dbma','♭5'],['A♭','変イ長調','Abma','♭4'],['E♭','変ホ長調','Ebma','♭3'],['B♭','変ロ長調','Bbma','♭2'],['F','ヘ長調','Fma','♭1']];
+const MI=[['A','イ短調','Ami'],['E','ホ短調','Emi'],['B','ロ短調','Bmi'],['F♯','嬰ヘ短調','Fsmi'],['C♯','嬰ハ短調','Csmi'],['G♯','嬰ト短調','Gsmi'],['D♯','嬰ニ短調','Dsmi'],['B♭','変ロ短調','Bbmi'],['F','ヘ短調','Fmi'],['C','ハ短調','Cmi'],['G','ト短調','Gmi'],['D','ニ短調','Dmi']];
+const curKey=()=>{const s=$('#keySelect');return s?s.value:'Ama'};
+const keyText=()=>{const s=$('#keySelect');const o=s&&s.selectedOptions[0];return o?o.textContent:''};
+function setKey(id){const s=$('#keySelect');if(!s||s.value===id)return closeKp();s.value=id;fire(s,'change');closeKp();V1.sync()}
+// 五度圏：本体（改59）と同じ形・同じ色（.k59-* の決まりをそのまま使う）
+function fifths(cur){
+  const R1=178,R2=128,R3=80,BAND=18,C=R1+BAND+3,SZ=C*2;
+  const pt=(r,a)=>{a=(a-90)*Math.PI/180;return [(r*Math.cos(a)).toFixed(2),(r*Math.sin(a)).toFixed(2)]};
+  const seg=(r1,r2,a1,a2)=>{const p1=pt(r1,a1),p2=pt(r1,a2),p3=pt(r2,a2),p4=pt(r2,a1);return `M${p1}A${r1},${r1} 0 0 1 ${p2}L${p3}A${r2},${r2} 0 0 0 ${p4}Z`};
+  const ALL=MA.map((k,i)=>({id:k[2],L:k[0],J:k[1],sig:k[3],ring:0,i})).concat(MI.map((k,i)=>({id:k[2],L:k[0],J:k[1],ring:1,i})));
+  let g=`<svg class="k59-svg" xmlns="http://www.w3.org/2000/svg" viewBox="${-C} ${-C} ${SZ} ${SZ}" role="group" aria-label="五度圏（外の輪が長調、内の輪が短調）">`;
+  for(const k of ALL){const ra=k.ring?R3:R2,rb=k.ring?R2:R1,a1=k.i*30-15+0.35,a2=k.i*30+15-0.35,rm=(ra+rb)/2,[x,y]=pt(rm,k.i*30),on=k.id===cur;
+    g+=`<g class="k59-seg ${k.ring?'is-mi':'is-ma'}${on?' is-current':''}" data-k="${k.id}" tabindex="0" role="button" aria-label="${esc(k.J)}"><path class="k59-halo" d="${seg(ra+2,rb-2,a1+0.4,a2-0.4)}"/><path class="k59-p" d="${seg(ra,rb,a1,a2)}"/>`;
+    g+=`<text class="k59-l" x="${x}" y="${+y-1}" font-size="${k.ring?13:16}">${esc(k.L)}</text><text class="k59-j" x="${x}" y="${+y+12}" font-size="${k.ring?9:10}">${esc(k.J)}</text></g>`}
+  for(const k of ALL)if(!k.ring){const [x,y]=pt(R1+BAND/2+1,k.i*30);g+=`<text class="k59-sig" x="${x}" y="${+y+4}" font-size="10">${k.sig}</text>`}
+  const ck=ALL.find(k=>k.id===cur);const sig=ck?(ck.ring?MA[ck.i][3]:ck.sig):'';
+  const lines=ck?[ck.L+(ck.ring?' minor':' major'),ck.J,sig==='なし'?'調号なし':sig.replace(/(\d)/,'$1つ')]:[];
+  g+=`<circle class="k59-mid" r="${R3-4}"/>`;lines.forEach((t,i)=>{g+=`<text class="k59-c${i===0?' is-big':''}" y="${-(lines.length-1)*7.5+i*15+4}" font-size="${i===0?14:11}">${esc(t)}</text>`});
+  return g+'</svg>'}
+function drawKp(){
+  const cur=curKey();const isMi=/mi$/.test(cur);
+  const sw=(a,b,on,k)=>`<span class="seg" data-g="${k}"><button type="button" data-v="0" class="${on?'':'on'}" aria-pressed="${!on}">${a}</button><button type="button" data-v="1" class="${on?'on':''}" aria-pressed="${on}">${b}</button></span>`;
+  let h=`<div class="hd">${sw('一覧','五度圏',kpMode==='circle','m')}${kpMode==='circle'?'<span class="note">外が長調・内が短調</span>':sw('長調','短調',kpMi,'t')}</div>`;
+  if(kpMode==='circle')h+=`<div class="fifths">${fifths(cur)}</div>`;
+  else h+='<div class="grid">'+(kpMi?MI:MA).map(k=>`<button type="button" data-k="${k[2]}" class="${k[2]===cur?'on':''}"><b>${esc(k[0])}</b><small>${esc(k[1])}</small></button>`).join('')+'</div>';
+  kp.innerHTML=h;kp.style.top=(keyB.offsetTop+keyB.offsetHeight+6)+'px';
+  void isMi}
+function openKp(){kpMi=/mi$/.test(curKey());drawKp();kp.classList.add('on');dim.classList.add('on');keyB.classList.add('on');keyB.setAttribute('aria-expanded','true')}
+function closeKp(){if(!kp)return;kp.classList.remove('on');dim.classList.remove('on');keyB.classList.remove('on');keyB.setAttribute('aria-expanded','false')}
+V1.closeKp=closeKp;
+
+// ===== 高さ =====
+function stepA4(d){const a=$('#a4');if(!a)return;const v=Math.max(400,Math.min(480,(Number(a.value)||442)+d));a.value=String(v);fire(a,'input');fire(a,'change');V1.sync()}
+function octOpts(){const s=$('#droneOctave');return s?[...s.options].map(o=>o.value):[]}
+function stepOct(d){const s=$('#droneOctave');if(!s||s.disabled)return;const v=String(Number(s.value)+d);if(!octOpts().includes(v))return;s.value=v;fire(s,'change');V1.sync()}
+function togglePin(){const c=$('#droneOpenPin');if(!c||c.disabled)return;c.click();V1.sync()}
+
+// ===== 下から出る窓（本体の部品を一時的に入れて、閉じたら戻す） =====
+let sheetNode=null,sheetHome=null;
+function openSheet(title,node,prep){closeSheet();sheet.querySelector('.sh b').textContent=title;const sb=sheet.querySelector('.sb');
+  if(node){sheetNode=node;sheetHome={p:node.parentNode,n:node.nextSibling};sb.appendChild(node);if(prep)prep(node,true)}
+  sheet.classList.add('on');sheetDim.classList.add('on');sheet.__prep=prep;sb.scrollTop=0}
+function closeSheet(){if(!sheet||!sheet.classList.contains('on'))return;sheet.classList.remove('on');sheetDim.classList.remove('on');
+  if(sheetNode&&sheetHome){if(sheet.__prep)sheet.__prep(sheetNode,false);sheetHome.p.insertBefore(sheetNode,sheetHome.n&&sheetHome.n.parentNode===sheetHome.p?sheetHome.n:null)}sheetNode=null;sheetHome=null}
+V1.closeSheet=closeSheet;
+
+// ===== 組み立て =====
+V1.builds.push(function(){
+  const dp=$('#dronePanel');if(!dp)return;const ttl=$('#v1Ttl');
+  // 上の箱
+  top=el('div',{id:'v1Top',class:'v1'});
+  keyB=el('button',{id:'v1Key',type:'button','aria-haspopup':'true','aria-expanded':'false',html:'<small>調</small><b></b><i aria-hidden="true">▼</i>'});
+  keyB.addEventListener('click',()=>{kp.classList.contains('on')?closeKp():openKp()});
+  deg=el('div',{id:'v1Deg',role:'group','aria-label':'ドローン音'});
+  deg.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const o=$$('#degreeRow .degree-btn')[+b.dataset.i];if(o)o.click();V1.sync()});
+  hc=el('div',{id:'v1Hc'});
+  hc.innerHTML='<div class="r"><div><div class="a">A4 の高さ</div><div class="b">全タブ共通</div></div><button type="button" class="pm" data-a="-1" aria-label="A4 を1 Hz 下げる">−</button><div class="v" data-v="a"></div><button type="button" class="pm" data-a="1" aria-label="A4 を1 Hz 上げる">＋</button></div>'
+    +'<div class="r"><div><div class="a">ドローン音の高さ</div><div class="b" data-v="ds"></div></div><button type="button" class="pm" data-o="-1" aria-label="1オクターヴ下げる">−</button><div class="v" data-v="d"></div><button type="button" class="pm" data-o="1" aria-label="1オクターヴ上げる">＋</button></div>'
+    +'<div class="r"><div><div class="a">開放弦に合わせる</div><div class="b">主音を開放弦から純正5度で</div></div><button type="button" class="sw" role="switch" aria-checked="false" aria-label="ドローン音を開放弦に合わせる"><i></i></button></div>';
+  hc.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a)stepA4(+b.dataset.a);else if(b.dataset.o)stepOct(+b.dataset.o);else if(b.classList.contains('sw'))togglePin()});
+  kp=el('div',{id:'v1Kp',role:'dialog','aria-label':'調を選ぶ'});
+  kp.addEventListener('click',e=>{const s=e.target.closest('.seg button');if(s){const g=s.parentNode.dataset.g,on=s.dataset.v==='1';
+      if(g==='m'){kpMode=on?'circle':'list';try{localStorage.setItem('harmoscope-key-view',kpMode)}catch(_){}}else kpMi=on;drawKp();return}
+    const k=e.target.closest('[data-k]');if(k)setKey(k.dataset.k)});
+  kp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const k=e.target.closest('.k59-seg[data-k]');if(k){e.preventDefault();setKey(k.dataset.k)}}if(e.key==='Escape')closeKp()});
+  dim=el('div',{id:'v1Dim',onclick:closeKp});
+  top.append(keyB,el('div',{class:'lab',text:'ドローン音'}),deg,el('div',{class:'lab',text:'高さ'}),hc,kp,dim);
+  // 区画の行
+  sec=el('div',{id:'v1Sec',class:'v1',role:'tablist'},[el('button',{type:'button',role:'tab','data-s':'rel',text:'音階との関係'}),el('button',{type:'button',role:'tab','data-s':'how',text:'高さの決め方'})]);
+  sec.addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b||b.dataset.s===view)return;view=b.dataset.s;try{localStorage.setItem('harmoscope-v151-drone-sec',view)}catch(_){}
+    showView();const sh=$('#shell'),y=top.offsetTop+top.offsetHeight+12-40;if(sh.scrollTop>y)sh.scrollTop=y});
+  // 音階との関係
+  rel=el('div',{id:'v1Rel',class:'v1'});
+  strip=el('div',{id:'v1Strip',class:'v1Card'});
+  tbl=el('div',{id:'v1Tbl',class:'v1Card',style:'--v1cols:78px 50px 1fr 1fr'});
+  tbl.addEventListener('click',e=>{const p=e.target.closest('.pl');if(p){const o=$('#rows .listen[data-note-index="'+p.dataset.i+'"]');if(o)o.click();V1.sync();return}
+    if(e.target.closest('.fs')){openSheet('音階音とドローン音の関係（全部の列）',$('#dronePanel .table-panel .table-scroll'));return}
+    if(e.target.closest('.x'))return;const r=e.target.closest('.tr');if(r)r.classList.toggle('open')});
+  tbl.addEventListener('change',e=>{const s=e.target.closest('select[data-i]');if(!s)return;const o=$('#rows select.octave-select[data-note-index="'+s.dataset.i+'"]');if(o){o.value=s.value;fire(o,'change')}V1.sync()});
+  const mlB=el('button',{type:'button',class:'v1Row',html:'<svg viewBox="0 0 24 24" fill="none" stroke="#1f6f62" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2.2" fill="#fff"/><circle cx="15" cy="12" r="2.2" fill="#fff"/><circle cx="10" cy="18" r="2.2" fill="#fff"/></svg><span>旋律的と比べる</span><i aria-hidden="true">›</i>'});
+  mlB.addEventListener('click',()=>{const d=$('#mlCmp');if(d)openSheet('旋律的と比べる',d,(n,on)=>{if(on){n.__v1o=n.open;n.open=true}else n.open=!!n.__v1o})});
+  rel.append(el('h2',{class:'v1H',text:'音階音とドローン音の関係'}),el('div',{class:'v1Sub',html:'<span class="v1Pill" data-v="tag"></span><span class="t" data-v="note"></span>'}),strip,tbl,mlB,el('p',{class:'v1Hint',text:'行を押すと 周波数・開放弦・鳴らす高さ'}));
+  // 高さの決め方
+  how=el('div',{id:'v1How',class:'v1'});howPill=el('span',{class:'v1Pill'});
+  const card=el('div',{class:'v1HowC'});
+  const more=el('button',{type:'button',class:'more','aria-expanded':'false',html:'くわしく（この置き方の説明）<i aria-hidden="true">▾</i>'});
+  more.addEventListener('click',()=>{const on=how.classList.toggle('more');more.setAttribute('aria-expanded',String(on));more.querySelector('i').textContent=on?'▴':'▾'});
+  card.append(more);
+  how.append(el('h2',{class:'v1H',text:'ドローン音の高さの決め方'}),el('div',{class:'v1Sub'},[howPill]),card);
+  how.__card=card;how.__more=more;
+  const after=ttl?ttl.nextSibling:dp.firstChild;
+  for(const n of [top,sec,rel,how])dp.insertBefore(n,after);
+  // 下から出る窓
+  sheetDim=el('div',{id:'v1SheetDim',onclick:closeSheet});
+  sheet=el('div',{id:'v1Sheet',role:'dialog','aria-modal':'true',html:'<div class="sh"><b></b><button type="button" aria-label="閉じる">✕</button></div><div class="sb"></div>'});
+  sheet.querySelector('.sh button').addEventListener('click',closeSheet);
+  document.body.append(sheetDim,sheet);
+  // 本体の画面が変わったら描き直す（自分の部品の中の変化は見ない）
+  const mine=n=>{for(let e=n.nodeType===1?n:n.parentNode;e&&e!==dp;e=e.parentNode)if(e.classList&&e.classList.contains('v1'))return true;return false};
+  new MutationObserver(ms=>{for(const m of ms)if(!mine(m.target)){V1.sync();return}}).observe(dp,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','disabled','checked','aria-pressed','title']});
+  document.addEventListener('change',e=>{if(e.target&&(e.target.id==='a4'||e.target.closest&&e.target.closest('#dronePanel')))V1.sync()},true);
+  showView();
+});
+// 高さの決め方の本体の部品をここへ
+V1.hooks.push(function(){if(!V1.isP()||!how)return;const h=$('#droneHow');if(h)V1.mv(h,how.__card,how.__more)});
+function showView(){if(!sec)return;for(const b of sec.children){const on=b.dataset.s===view;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))}
+  sec.classList.toggle('how',view==='how');rel.classList.toggle('on',view==='rel');how.classList.toggle('on',view==='how')}
+
+// ===== 描き直し =====
+const sigs={};const changed=(k,v)=>{if(sigs[k]===v)return false;sigs[k]=v;return true};
+V1.syncs.push(function(){if(!top)return;
+  // 調の札・度数
+  const kt=keyText();if(changed('key',kt)){keyB.querySelector('b').textContent=kt;if(kp.classList.contains('on'))drawKp()}
+  const ds=$$('#degreeRow .degree-btn');const dsig=ds.map(b=>txt(b.querySelector('b'))+'/'+txt(b.querySelector('small'))+(b.classList.contains('is-current')?'*':'')).join(',');
+  if(changed('deg',dsig))deg.innerHTML=ds.map((b,i)=>{const on=b.classList.contains('is-current');return `<button type="button" data-i="${i}" class="${on?'on':''}" aria-pressed="${on}"><b>${esc(txt(b.querySelector('b')))}</b><small>${esc(txt(b.querySelector('small')))}</small></button>`}).join('');
+  // 高さ
+  const a4=($('#a4')||{}).value||'442';const oc=$('#droneOctave');const oo=oc&&oc.selectedOptions[0];const ot=oo?oo.textContent:'';
+  const m=ot.match(/^(\S+?)（([\d.]+ Hz)・(.+)）$/)||[];const pin=$('#droneOpenPin');const os=octOpts();
+  const hsig=[a4,ot,oc&&oc.disabled,pin&&pin.checked,pin&&pin.disabled].join('|');
+  if(changed('h',hsig)){hc.querySelector('[data-v=a]').textContent=a4+' Hz';hc.querySelector('[data-v=d]').innerHTML=esc(m[1]||'')+'<small>'+esc(m[2]||'')+'</small>';hc.querySelector('[data-v=ds]').textContent=m[3]||'';
+    const [ad,au]=hc.querySelectorAll('[data-a]');ad.disabled=+a4<=400;au.disabled=+a4>=480;
+    const [od,ou]=hc.querySelectorAll('[data-o]');const v=oc?oc.value:'';od.disabled=!oc||oc.disabled||!os.includes(String(+v-1));ou.disabled=!oc||oc.disabled||!os.includes(String(+v+1));
+    const sw=hc.querySelector('.sw');sw.setAttribute('aria-checked',String(!!(pin&&pin.checked)));sw.disabled=!pin||pin.disabled;sw.style.opacity=pin&&pin.disabled?'.45':''}
+  // 表の上の札
+  const tag=txt($('#temperamentTag')),note=txt($('#mlTableNote'));if(changed('tag',tag+'|'+note)){rel.querySelector('[data-v=tag]').textContent=tag;rel.querySelector('[data-v=note]').textContent=note}
+  // 開放弦の札
+  const body=$('#droneOpenCardBody');const inst=txt($('.k168-inst-note b'))||'ヴァイオリン';
+  const rows=$$('#rows tr');
+  const degOf=n=>{for(const r of rows){const c=r.querySelector('.open-rel');const s=c&&c.dataset.v150s||'';if(s.startsWith(n+'線'))return txt(r.querySelector('.degree')).replace(/[◉\s]/g,'')}return ''};
+  const ss=body?$$('.open-s',body).map(o=>{const n=txt(o.querySelector('b')),t=txt(o.querySelector('span'));const ok=!o.classList.contains('is-none')&&!o.classList.contains('is-down')&&!o.classList.contains('is-up')&&t==='合う';
+    const d=ok?degOf(n):'';return {n,t:ok&&d?d+'度と純正':t,ok,no:o.classList.contains('is-none')}}):[];
+  const sumP=body&&body.querySelector(':scope>p');const sumH=sumP?(sumP.querySelector(':scope>b')||sumP).innerHTML:'';
+  const ssig=JSON.stringify([inst,ss,sumH]);
+  if(changed('strip',ssig))strip.innerHTML=`<div class="cap">開放弦（${esc(inst)}）</div><div class="row">${ss.map(s=>`<div class="${s.ok?'':'no'}"><b>${esc(s.n)}</b><span>${esc(s.t)}</span></div>`).join('')}</div>${sumH?`<div class="sum">${sumH}</div>`:''}`;
+  // 表
+  const data=rows.map((r,i)=>{const td=r.children;const nm=txt(r.querySelector('.note-name')),dg=txt(r.querySelector('.degree'));const et=td[3]&&td[3].querySelector('.num'),iv=td[4]&&td[4].querySelector('.num,.base-tag');const ivk=td[4]?td[4].className+' '+(iv?iv.className:''):'';
+    const orc=r.querySelector('.open-rel');const ln=orc&&/is-exact|is-octave/.test(orc.className)?((orc.dataset.v150s||'').match(/^([A-G][♯♭]?線)/)||[])[1]||'':'';
+    const sel=r.querySelector('select.octave-select'),lb=r.querySelector('.listen');
+    return {i:lb?lb.dataset.noteIndex:String(i),nm,dg,dr:r.classList.contains('drone-row'),q:txt(td[1]),hz:txt(td[2]),et:txt(et),etc:et?et.className:'',iv:txt(iv),ivc:iv?(iv.classList.contains('base-tag')?'base':ivk):'',
+      or:orc?[...orc.childNodes].map(n=>(n.textContent||'').trim()).filter(Boolean).join('\n'):'',ln,ov:sel?sel.value:'',oo:sel?[...sel.options].map(o=>[o.value,o.textContent]):[],pr:lb?lb.getAttribute('aria-pressed'):'false',lt:lb?lb.title:''}});
+  const cls=c=>/\bup\b/.test(c)?'up':/\bdown\b/.test(c)?'down':c==='base'?'base':'';
+  const cent=v=>esc(v).replace(/¢$/,'<small>¢</small>');
+  const tsig=JSON.stringify(data);
+  if(changed('tbl',tsig)){const open=new Set($$('.tr.open',tbl).map(r=>r.dataset.i));
+    tbl.innerHTML=`<div class="th"><span class="c1">音階音</span><span class="c2">周波数比</span><span class="g">12平均律との差</span><span class="s3">音階音</span><span class="s4">ドローン<br>音から</span><button type="button" class="fs" aria-label="表を大きく（全部の列）"><svg viewBox="0 0 16 16" fill="none" stroke="#1f6f62" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9"/></svg></button></div>`
+      +data.map(d=>`<div class="tr${d.dr?' dr':''}${open.has(d.i)?' open':''}" data-i="${d.i}"><div class="m" role="button" tabindex="0" aria-label="${esc(d.nm)} のくわしく"><div class="nm"><b>${esc(d.nm)}</b><small>${esc(d.dg)}</small>${d.dr?'<em class="d">ドローン</em>':''}${d.ln?`<em>${esc(d.ln)}</em>`:''}</div><div class="q">${esc(d.q)}</div><div class="c ${cls(d.etc)}">${cent(d.et)}</div><div class="c ${cls(d.ivc)}">${cent(d.iv)}</div><button type="button" class="pl" data-i="${d.i}" aria-pressed="${d.pr}" aria-label="${esc(d.lt)}"></button></div>`
+        +`<div class="x"><div><span>周波数</span><b>${esc(d.hz)}</b></div><div><span>開放弦との関係</span><b>${esc(d.or).replace(/\n/g,'<br>')}</b></div><div><span>鳴らす高さ</span><select data-i="${d.i}" aria-label="${esc(d.nm)} の鳴らす高さ">${d.oo.map(o=>`<option value="${esc(o[0])}"${o[0]===d.ov?' selected':''}>${esc(o[1])}</option>`).join('')}</select></div></div></div>`).join('')}
+  // 高さの決め方の札
+  const h3=txt($('#droneHow>h3'));const now=h3.replace(/^.*?：/,'');if(changed('how',now))howPill.textContent='いま：'+now;
+});
+addEventListener('v151p-change',()=>{if(!V1.isP()){closeKp();closeSheet()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet&&sheet.classList.contains('on'))closeSheet()});
+})();
+/* ---------- v151.0 ☰で左から出る一覧「設定と使い方」 ----------
+   試作（12-10〜12-13 に決めた形）を本体の中へ。本体の「共通の設定」の一覧（#v150Sheet・v151Render）を使い、
+   スマホの縦（html.v151p）のときだけ、左から押し出す形・並び・線の絵・同期のページ・使い方を右から押し込む形にする。
+   一覧ができたとき（☰を初めて押したとき）に下の仕掛けを1回つなぐ（待ちの繰り返しはしない）。 */
+window.__v151.dwHooks=[];
+window.__v151.openDrawer=function(){const V1=window.__v151,b=document.getElementById('k225SetOpen');if(b)b.click();for(const f of V1.dwHooks)try{f()}catch(e){console.error('v151 drawer',e)}};
+(function(){
+'use strict';
+const H=document.documentElement,V1=window.__v151;
+const OP='.36s cubic-bezier(.3,.6,.25,1)',CL='.3s cubic-bezier(.2,.2,.3,.1)';
+const W='min(80vw,340px)';
+const ic={
+ inst:'<path d="M9 3v8.5a2.5 2.5 0 1 1-1.6-2.33V3h1.6zM12 4l4 1.2v2L12 6z"/>',
+ tune:'<path d="M3 15h14M5 15V8M9 15V5M13 15V9M17 15V3"/>',
+ a4:'<path d="M3 10h3l2-5 4 10 2-5h3"/>',
+ tim:'<path d="M3 8v4h3l4 3V5L6 8H3zM13.5 7.5a3.5 3.5 0 0 1 0 5M15.5 5a7 7 0 0 1 0 10"/>',
+ theme:'<circle cx="10" cy="10" r="6.5"/><path d="M10 3.5v13"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/>',
+ sync:'<path d="M4.5 8a6 6 0 0 1 10.5-2.5M15.5 12A6 6 0 0 1 5 14.5"/><path d="M15 2.5v3h-3M5 17.5v-3h3"/>',
+ boot:'<rect x="3.5" y="4" width="13" height="12" rx="2"/><path d="M3.5 8h13M7 11.5l2 1.5-2 1.5"/>',
+ read:'<circle cx="10" cy="10" r="7"/><path d="M8 8a2 2 0 1 1 2.7 1.9c-.5.2-.7.6-.7 1.1V12M10 14.5v.1"/>',
+ tags:'<path d="M3.5 4h7l6 6-6.5 6.5-6.5-6.5z"/><circle cx="7" cy="7.5" r="1"/>',
+ ref:'<path d="M5 3.5h8.5a1.5 1.5 0 0 1 1.5 1.5v11.5H6.5A1.5 1.5 0 0 1 5 15z M5 15a1.5 1.5 0 0 1 1.5-1.5H15"/>',
+ scale:'<path d="M3.5 13.5c2-6 4-6 6.5 0s4.5 6 6.5 0"/><path d="M3.5 6.5h13"/>'
+};
+const svg=k=>'<svg class="dwI" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ic[k]+'</svg>';
+const X='<svg width="18" height="18" viewBox="0 0 18 18" stroke="#26413c" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M4 4l10 10M14 4L4 14"/></svg>';
+const phone=()=>H.classList.contains('v151p');
+
+// 開け閉めの動き：#v150Sheet の hidden を見て、閉じるときは動きが終わってから隠す
+let sh=null,dim=null,quiet=false,tm=0,lastSig='',moH=null;
+function setHidden(v){sh.hidden=v;dim.hidden=v;if(moH)moH.takeRecords()}
+function onHidden(){
+  if(quiet||!phone())return;
+  clearTimeout(tm);
+  if(!sh.hidden){ // 開く
+    if(!H.hasAttribute('data-dwo')){void sh.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>H.setAttribute('data-dwo','')))}
+  }else{ // 閉じる：いったん見せたまま動かし、終わったら隠す
+    if(!H.hasAttribute('data-dwo'))return;
+    setHidden(false);H.removeAttribute('data-dwo');
+    tm=setTimeout(()=>{if(!H.hasAttribute('data-dwo'))setHidden(true)},320);
+  }
+}
+// 一覧の中身：本体の v151Render のあとに並べ替える
+function sigOf(){const hd=sh.querySelector('.top .hd');if(hd)return 'main';const b=sh.querySelector('.top .back');return 'sub:'+(b?b.dataset.go+'|'+(sh.querySelector('.band.first')||{}).textContent:'')}
+function syncCard(){
+  const r=sh.querySelector('.scr [data-a="sync"]');if(!r)return null;
+  const v=r.querySelector('.v'),off=v&&v.classList.contains('off'),t=v?v.textContent.trim():'しない';
+  const k=off?'off':(v.querySelector('.sd')||{className:''}).className.replace('sd','').trim()||'ok';
+  const col={ok:'#2f9a62',busy:'#c9a227',warn:'#c8553d',off:'#9aa7a4'}[k]||'#2f9a62';
+  const b=document.createElement('button');b.type='button';b.className='dwSync';b.dataset.a='sync';b.style.setProperty('--c',col);
+  b.innerHTML='<i></i><span class="t"><b></b><span></span></span><span class="ch">›</span>';
+  b.querySelector('b').textContent=off?'同期していません':t;
+  b.querySelector('.t span').textContent=off?'ほかの端末と同期は「しない」':'Googleドライブ・押すと状態とくわしく';
+  return b;
+}
+function rowBtn(id,label){const b=document.createElement('button');b.type='button';b.className='rw';b.dataset.dw=id;b.innerHTML=svg(id)+'<span class="lb"></span><span class="v"></span><span class="ch">›</span>';b.querySelector('.lb').textContent=label;return b}
+function decorate(){
+  if(!sh||!phone())return;
+  const sig=sigOf(),top=sh.querySelector('.top'),scr=sh.querySelector('.scr');if(!top||!scr)return;
+  if(sig==='main'&&!scr.classList.contains('dwMain')){
+    sh.setAttribute('aria-label','設定と使い方');
+    const hb=top.querySelector('.hd b');if(hb)hb.textContent='設定と使い方';
+    const x=top.querySelector('.x');if(x)x.innerHTML=X;
+    scr.classList.add('dwMain');
+    const bands=scr.querySelectorAll('.band');
+    if(bands[0])bands[0].textContent='楽器と音';
+    const tim=scr.querySelector('[data-go="tim"]'),a4=scr.querySelector('.rw.nb');
+    if(tim&&a4)a4.after(tim);
+    // 行に線の絵
+    [['inst','[data-go="inst"]'],['tune','[data-go="tune"]'],['a4','.rw.nb'],['tim','[data-go="tim"]'],['theme','[data-go="theme"]'],['sync','.rw[data-a="sync"]'],['boot','[data-go="boot"]']].forEach(([k,s])=>{const r=scr.querySelector(s);if(r&&!r.querySelector('.dwI'))r.insertAdjacentHTML('afterbegin',svg(k))});
+    const sc=syncCard();if(sc)scr.prepend(sc);
+    const ver=scr.querySelector('.ver');
+    const bd=document.createElement('div');bd.className='band';bd.textContent='使い方ほか';
+    const rows=[bd,rowBtn('read','使い方'),rowBtn('tags','名札（押すと何が起きるか）'),rowBtn('ref','参考文献'),rowBtn('scale','おまけ：音階の聴き比べ')];
+    if(ver)rows.forEach(r=>ver.before(r));else rows.forEach(r=>scr.append(r));
+  }
+  if(sig!=='main'){
+    const bk=top.querySelector('.back');if(bk&&/共通の設定/.test(bk.textContent))bk.textContent='‹ 設定と使い方';
+    if(!top.querySelector('.dwX')){const x=document.createElement('button');x.type='button';x.className='dwX';x.dataset.a='close';x.setAttribute('aria-label','閉じる');x.innerHTML=X;top.append(x)}
+  }
+  // 一覧の中で横に進む（D1）：ページが変わったら右から入る／戻るときは左から
+  if(lastSig&&sig!==lastSig&&!sh.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const fwd=lastSig==='main'||(sig.startsWith('sub:bootSec')||sig.startsWith('sub:bootAll'));
+    const from=fwd?'translateX(100%)':'translateX(-30%)';
+    [top,scr].forEach(e=>e.animate([{transform:from,opacity:fwd?1:.6},{transform:'none',opacity:1}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'}));
+  }
+  lastSig=sig;
+}
+// 使い方ほかの行
+function runItem(id){
+  const K=window.__k64;if(!K)return;const it=K.ITEMS.find(i=>i.id===id);
+  if(id==='ref'){const r=K.ITEMS.find(i=>i.id==='read');if(r){r.run();setTimeout(()=>{try{K.show('help-ch-ref',true)}catch(e){}},60)}return}
+  if(it)it.run();
+}
+function hook(){
+  sh=document.getElementById('v150Sheet');dim=document.getElementById('v150Dim');if(!sh||!dim||sh.__dw)return;
+  sh.__dw=1;
+  // body を押し出すので、一覧と暗い所は body の外（html の直下）に置く
+  const ff=getComputedStyle(document.body).fontFamily;H.append(dim,sh);sh.style.fontFamily=ff;
+  moH=new MutationObserver(onHidden);moH.observe(sh,{attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(()=>decorate()).observe(sh,{childList:true});
+  sh.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dw]');if(!b)return;e.stopPropagation();
+    const id=b.dataset.dw;const x=sh.querySelector('[data-a="close"]');if(x)x.click();setTimeout(()=>runItem(id),phone()?320:0)},true);
+  decorate();if(!sh.hidden)onHidden();
+}
+V1.dwHooks.push(hook);
+// スマホの縦でなくなったら、一覧と暗い所を body へ戻す（スマホの横は v150.44 の下から出る形のまま）
+addEventListener('v151p-change',()=>{if(phone()||!sh)return;H.removeAttribute('data-dwo');clearTimeout(tm);document.body.append(dim,sh);sh.style.fontFamily='';sh.__dw=0;});
+// 左へ払って閉じる（一覧の上で、横に40px以上・縦より横が大きいとき）
+let t0=null;
+addEventListener('touchstart',e=>{if(!sh||sh.hidden||!sh.contains(e.target))return;const t=e.touches[0];t0={x:t.clientX,y:t.clientY}},{passive:true,capture:true});
+addEventListener('touchend',e=>{if(!t0)return;const t=e.changedTouches[0],dx=t.clientX-t0.x,dy=t.clientY-t0.y;t0=null;
+  if(dx<-40&&Math.abs(dx)>Math.abs(dy)*1.5){const x=sh.querySelector('[data-a="close"]');if(x)x.click()}},{passive:true,capture:true});
+})();
+(function(){
+'use strict';
+const H=document.documentElement,V1=window.__v151;
+const IC={
+ sync:'<path d="M4.5 8a6 6 0 0 1 10.5-2.5M15.5 12A6 6 0 0 1 5 14.5"/><path d="M15 2.5v3h-3M5 17.5v-3h3"/>',
+ out:'<path d="M10 12.5V3M6.5 6.5 10 3l3.5 3.5"/><path d="M4 11v4.5A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5V11"/>',
+ in:'<path d="M10 3v9.5M6.5 9 10 12.5 13.5 9"/><path d="M4 11v4.5A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5V11"/>'};
+const svg=k=>'<svg class="dwI" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>';
+const X='<svg width="18" height="18" viewBox="0 0 18 18" stroke="#26413c" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M4 4l10 10M14 4L4 14"/></svg>';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s);
+const dlg=()=>document.getElementById('scoreStoredDialog');
+const sheet=()=>document.getElementById('v150Sheet');
+let on=false,mo=null;
+// 本体の同期の欄を、窓を出さずに描かせる
+function openHidden(){
+  const d=dlg();if(!d)return false;
+  H.classList.add('dwSyP');
+  if(!d.open){try{d.show()}catch(e){d.setAttribute('open','')}}
+  const K=window.__k64,it=K&&K.ITEMS&&K.ITEMS.find(i=>i.id==='sync');
+  try{if(it)it.run()}catch(e){}   // hd122OpenSync：描き直し＋同期だけの印。窓はもう開いているので showModal はしない
+  return true;
+}
+function closeHidden(){
+  if(!on)return;on=false;if(mo){mo.disconnect();mo=null}
+  const d=dlg();if(d&&d.open)d.close();
+  H.classList.remove('dwSyP');
+}
+const COL={ok:'#2f9a62',busy:'#c9a227',warn:'#c8553d',wait:'#9aa7a4',off:'#9aa7a4'};
+function render(){
+  const sh=sheet(),d=dlg();if(!sh||!d||!on)return;
+  const scr=sh.querySelector('.scr.sPg');if(!scr){closeHidden();return}
+  const s1=d.querySelector('.hd101-sec'),s0=d.querySelector('.hd100-sec');
+  const sw=s1&&s1.querySelector('.hd101-sw'),acct=s1&&s1.querySelector('.hd101-row small');
+  const sts=s1?[...s1.querySelectorAll('.hd101-st')]:[];
+  const st0=sts.find(x=>x.querySelector('.hd101-dot'));
+  const dot=st0?((st0.querySelector('.hd101-dot').className.match(/is-(\w+)/)||[])[1]||'off'):'off';
+  const stT=st0?(st0.querySelector('.hd101-dot+span')||{}).textContent:'';
+  const nowB=st0&&st0.querySelector('[data-a="now"]');
+  const isOn=!!(sw&&sw.checked),dis=!sw||sw.disabled;
+  // 状態のカード
+  let cardB,cardS;
+  if(isOn){const m=(stT||'').match(/^(.*?)・(.*)$/);cardB=m?m[1]:(stT||'同期しています');cardS=m?m[2]+' に同期・5秒ごとに確かめています':''}
+  else if(stT){cardB='同期していません';cardS=stT}
+  else{cardB='同期していません';cardS='切っている間は外と通信しません'}
+  let h='<div class="card" style="--c:'+(COL[dot]||COL.off)+'"><i></i><span class="t"><b>'+esc(cardB)+'</b>'+(cardS?'<small>'+esc(cardS)+'</small>':'')+'</span>'+
+    (nowB?'<button type="button" class="btn" data-s="now"'+(nowB.disabled?' disabled':'')+'>'+esc(nowB.textContent)+'</button>':'')+'</div>';
+  h+='<div class="band first">同期（Google）</div>';
+  h+='<button type="button" class="rw" data-s="sw" role="switch" aria-checked="'+isOn+'"'+(dis?' disabled':'')+'>'+svg('sync')+'<span class="t"><b>ほかの端末と同期する</b><small>'+esc(isOn&&acct?acct.textContent:'同じ Google アカウントの端末どうしで自動でそろえる')+'</small></span><span class="sw'+(isOn?' on':'')+'"></span></button>';
+  // ほかの知らせの行（窓が開かないとき・ドライブの分も消す など）
+  sts.filter(x=>x!==st0).forEach((x,i)=>{const b=x.querySelector('button');x.dataset.sp=i;
+    h+='<div class="ex"><span>'+esc((x.querySelector('span')||{}).textContent)+'</span>'+(b?'<button type="button" class="btn" data-s="ex" data-i="'+i+'">'+esc(b.textContent)+'</button>':'')+'</div>'});
+  // ファイルで運ぶ
+  const all=s0&&s0.querySelector('[data-a="all"]');const m=all&&all.textContent.match(/（(.*)）/);
+  h+='<div class="band">ファイルで運ぶ</div>';
+  h+='<button type="button" class="rw" data-s="all">'+svg('out')+'<span class="t a"><b>全部を書き出す</b><small>'+esc(m?m[1]+' を1つのファイルに':'1つのファイルにまとめる')+'</small></span><span class="ch">›</span></button>';
+  h+='<button type="button" class="rw" data-s="in">'+svg('in')+'<span class="t a"><b>ファイルから読み込む…</b><small>書き出した .json を選ぶ</small></span><span class="ch">›</span></button>';
+  h+='<div class="ft">入るもの：保存したスコア・手で直した和声・区切り・演奏スタンプほか9つ。自動の和声は運んだ先で付け直します。</div>';
+  if(scr.__h!==h){scr.__h=h;scr.innerHTML=h}
+}
+function show(){
+  const sh=sheet();if(!sh)return;
+  if(!openHidden())return;on=true;
+  const top=document.createElement('div');top.className='top';
+  top.innerHTML='<button type="button" class="back" data-go="main">‹ 設定と使い方</button><button type="button" class="dwX" data-a="close" aria-label="閉じる">'+X+'</button>';
+  const scr=document.createElement('div');scr.className='scr sPg';
+  sh.replaceChildren(top,scr);sh.setAttribute('aria-label','ほかの端末と同期');
+  render();
+  const d=dlg();mo=new MutationObserver(()=>render());mo.observe(d,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','disabled','checked']});
+}
+// 押したとき
+addEventListener('click',e=>{
+  if(!H.classList.contains('v151p'))return;
+  const sh=sheet();if(!sh||!e.target.closest)return;
+  const t=e.target.closest('#v150Sheet [data-a="sync"]');
+  if(t){e.preventDefault();e.stopImmediatePropagation();show();return}
+  const s=on&&e.target.closest('#v150Sheet .sPg [data-s]');if(!s||s.disabled)return;
+  const d=dlg(),s1=d&&d.querySelector('.hd101-sec'),s0=d&&d.querySelector('.hd100-sec');
+  const k=s.dataset.s;
+  if(k==='sw'){const sw=s1&&s1.querySelector('.hd101-sw');if(sw&&!sw.disabled){sw.checked=!sw.checked;sw.dispatchEvent(new Event('change',{bubbles:true}))}}
+  else if(k==='now'){const b=s1&&s1.querySelector('[data-a="now"]');if(b)b.click()}
+  else if(k==='ex'){const x=s1&&s1.querySelector('.hd101-st[data-sp="'+s.dataset.i+'"] button');if(x)x.click()}
+  else if(k==='all'){const b=s0&&s0.querySelector('[data-a="all"]');if(b)b.click()}
+  else if(k==='in'){const b=s0&&s0.querySelector('[data-a="in"]');if(b)b.click()}
+},true);
+// 一覧を閉じた・戻った（ページが替わった）ら、隠して開いていた窓も閉じる
+function hookSheet(){const sh=sheet();if(!sh||sh.__sp)return;sh.__sp=1;
+  new MutationObserver(()=>{if(on&&(sh.hidden||!sh.querySelector('.scr.sPg')))closeHidden()}).observe(sh,{childList:true,attributes:true,attributeFilter:['hidden']})}
+V1.dwHooks.push(hookSheet);
+})();
+(function(){
+  let busy=false;
+  function fit(sh){
+    if(busy)return;busy=true;
+    try{
+      const scr=sh.querySelector(':scope > .scr');let fx=sh.querySelector(':scope > .dwFix');
+      const main=scr&&scr.classList.contains('dwMain');
+      if(!main){if(fx)fx.remove();return}
+      const inScr=scr.querySelector(':scope > .dwSync');
+      if(inScr){
+        if(!fx){fx=document.createElement('div');fx.className='dwFix'}
+        if(fx.nextElementSibling!==scr)sh.insertBefore(fx,scr);
+        fx.replaceChildren(inScr);
+      }else if(fx&&!fx.querySelector('.dwSync')){fx.remove()}
+      else if(fx&&fx.nextElementSibling!==scr){sh.insertBefore(fx,scr)}
+    }finally{busy=false}
+  }
+  function hook(){
+    const sh=document.getElementById('v150Sheet');if(!sh)return;
+    if(sh.__dwFix)return;sh.__dwFix=1;
+    new MutationObserver(()=>fit(sh)).observe(sh,{childList:true,subtree:true});
+    fit(sh);
+  }
+  window.__v151.dwHooks.push(hook);
+})();
+(function(){
+  
+  function sync(sh){
+    const fx=sh.querySelector(':scope > .dwFix'),scr=sh.querySelector(':scope > .scr');if(!fx||!scr||!fx.getAnimations)return;
+    const an=scr.getAnimations().find(a=>a.playState!=='finished');if(!an||fx.__an===an)return;
+    fx.__an=an;const ef=an.effect;
+    const a2=fx.animate(ef.getKeyframes(),ef.getTiming());a2.currentTime=an.currentTime;if(an.playState==='paused')a2.pause();
+  }
+  function hook(){const sh=document.getElementById('v150Sheet');if(!sh)return;if(sh.__dwFixAn)return;sh.__dwFixAn=1;
+    new MutationObserver(()=>{sync(sh);requestAnimationFrame(()=>sync(sh))}).observe(sh,{childList:true});}
+  window.__v151.dwHooks.push(hook);
+})();
+(function(){
+'use strict';
+const H=document.documentElement;
+const IN={duration:420,easing:'cubic-bezier(.2,1,.35,1)',fill:'both'};
+const PAR='-30%'; // 下の画面のずれ（iOS の標準と同じく3割）。0 にすると下は動かない
+const phone=()=>H.classList.contains('v151p');
+const dlg=()=>document.getElementById('helpDialog');
+const under=()=>[document.body,document.getElementById('v150Sheet'),document.getElementById('v150Dim')].filter(Boolean);
+const BACK='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#26413c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 4.5 7 11l6.5 6.5"/></svg>';
+function addBack(d){const h=d.querySelector('.help-head');if(!h||h.querySelector('.hpBack'))return;const b=document.createElement('button');b.type='button';b.className='hpBack';b.setAttribute('aria-label','戻る');b.innerHTML=BACK;h.prepend(b)}
+let busy=false;
+function push(id){
+  const K=window.__k64,d=dlg();if(!K||!d)return;
+  busy=true;H.classList.add('hpPrep');addBack(d);
+  // 押し出している body の中にあると、body の動きにつられて描かれる（Chromium で確認）→ ☰と同じく html の直下へ移す
+  if(d.parentElement!==H){d.style.fontFamily=getComputedStyle(document.body).fontFamily;H.append(d)}
+  // 本体の開き方をそのまま使う（使い方＝いまのタブの章、参考文献＝その章）
+  const r=K.ITEMS.find(i=>i.id==='read');r.run();
+  // 参考文献：本体の openHelp が次のコマでいまのタブの章に戻すので、そのあとで参考文献の章にする
+  requestAnimationFrame(()=>{if(id==='ref'){try{K.show('help-ch-ref',true)}catch(e){}}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ // さらに2コマ待つ（中身を作った直後に動かさない）
+    H.classList.remove('hpPrep');
+    const a=d.animate([{transform:'translateX(100%)'},{transform:'none'}],IN);
+    under().forEach(e=>e.animate([{translate:'0 0'},{translate:PAR+' 0'}],Object.assign({},IN,{fill:'forwards'})));
+    a.finished.then(()=>{a.cancel();
+      // 覆い終わってから、裏で☰を音も動きもなく閉じる（下の画面は元の位置へ）
+      H.classList.add('hpNoTr');const x=document.querySelector('#v150Sheet [data-a="close"]');if(x)x.click();
+      under().forEach(e=>e.getAnimations().forEach(an=>an.cancel()));
+      setTimeout(()=>{H.classList.remove('hpNoTr');busy=false},360);
+    });
+  }))});
+}
+// 戻る（案E、12-11 内藤さん「おすすめで」）：上の帯はその場に止め、‹ の丸が ☰ の位置へ動きながら絵が ‹→☰ に変わる
+// 押す 0.1秒（丸が明るく 1.12倍）→ページは 0.4秒 cubic-bezier(.25,.9,.3,1) で右へ、下は -30%→0。見出しは0.22秒でぼやけて消え、ロゴ・↶↷は0.06秒後から0.32秒でぼやけから浮かぶ
+// 丸は popover（最前面）で出す：dialog の中に置くと dialog の枠で切れて見えない
+const PRESS=100,DUR=400,END=440;
+const cl=x=>Math.min(Math.max(x,0),1),ez=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+function bz(x1,y1,x2,y2,x){let lo=0,hi=1,s=.5;for(let i=0;i<30;i++){s=(lo+hi)/2;const bx=3*(1-s)**2*s*x1+3*(1-s)*s*s*x2+s**3;if(bx<x)lo=s;else hi=s}return 3*(1-s)**2*s*y1+3*(1-s)*s*s*y2+s**3}
+const IMP=(e,k,v)=>e.style.setProperty(k,v,'important');
+function pop(){
+  const d=dlg();if(!d||!d.open||busy)return;busy=true;
+  const hd=d.querySelector('.help-head'),bk=d.querySelector('.hpBack'),bar=document.querySelector('header.appbar'),mn=document.getElementById('v1Menu');
+  const touched=new Set(),S=(e,k,v)=>{if(!e)return;touched.add(e);IMP(e,k,v)};
+  const W=innerWidth,b0=bk.getBoundingClientRect(),m0=mn?mn.getBoundingClientRect():b0;
+  let o=null;
+  if(HTMLElement.prototype.showPopover){o=document.createElement('div');o.id='hpMo';o.setAttribute('popover','manual');
+    o.innerHTML='<svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="#26413c" stroke-width="2" stroke-linecap="round"><line class="a"/><line class="b"/><line class="c"/></svg>';
+    o.style.cssText='position:fixed;inset:auto;margin:0;padding:0;border:0;display:grid;place-items:center;border-radius:50%;pointer-events:none;overflow:visible;background:transparent';
+    H.append(o);o.showPopover()}
+  // ロゴ・↶↷：外の箱に filter を付けると「試作」の札の位置の基準が変わって跳ぶので、中の部品に付ける
+  const others=bar?[...bar.children].filter(c=>!(mn&&c.contains(mn))).flatMap(c=>c.children.length?[...c.children]:[c]):[];
+  const ln=(c,x1,y1,x2,y2,op)=>{const e=o.querySelector('.'+c);e.setAttribute('x1',x1);e.setAttribute('y1',y1);e.setAttribute('x2',x2);e.setAttribute('y2',y2);e.setAttribute('opacity',op)};
+  function frame(t){
+    const q=t>0?bz(.25,.9,.3,1,Math.min(1,t/DUR)):0;
+    S(d,'transform','translateX('+(q*W)+'px)');
+    const bt=-(1-q)*0.30*W;under().forEach(e=>S(e,'translate',(e===document.body?bt:bt)+'px 0'));
+    if(bar)S(bar,'translate',(-bt)+'px 0');
+    S(hd,'transform','translateX('+(-q*W)+'px)');
+    const f=t<=0?0:ez(t/220);S(hd,'background','rgba(255,255,255,'+(1-f)+')');S(hd,'border-color','transparent');
+    [...hd.children].forEach(c=>{if(c===bk)return;S(c,'opacity',String(1-f));S(c,'filter','blur('+(f*8)+'px)')});
+    if(o){S(bk,'opacity','0');
+      const pr=t<=0?ez((t+PRESS)/PRESS):1,m=eio(t/300),fade=t<=300?1:1-ez((t-300)/140);
+      o.style.left=(b0.left+(m0.left-b0.left)*m)+'px';o.style.top=(b0.top+(m0.top-b0.top)*m)+'px';
+      o.style.width=(b0.width+(m0.width-b0.width)*m)+'px';o.style.height=(b0.height+(m0.height-b0.height)*m)+'px';
+      o.style.background='rgba(227,236,234,'+(0.95*pr*fade)+')';o.style.transform='scale('+(1+0.12*pr*(1-m*0.6))+')';
+      const k=eio((t-40)/280),L=(a,b)=>a+(b-a)*k;
+      ln('a',L(13.5,3.5),L(4.5,6.5),L(7,18.5),L(11,6.5),1);ln('b',L(7,3.5),L(11,15.5),L(13.5,18.5),L(17.5,15.5),1);ln('c',L(7,3.5),11,L(7,18.5),11,k);
+      o.firstChild.style.transform='scale('+(1-0.2*k)+')';
+      if(mn)S(mn,'opacity',t>=END?'1':'0');
+    }
+    const g=t<=0?0:ez((t-60)/320);others.forEach(c=>{S(c,'opacity',String(g));S(c,'filter','blur('+((1-g)*8)+'px)');S(c,'transform','scale('+(0.82+0.18*g)+')')});
+  }
+  const KEYS=['transform','translate','opacity','filter','background','border-color'];
+  const t0=performance.now()+PRESS;
+  const step=now=>{const t=now-t0;frame(t);if(t<END+20){requestAnimationFrame(step);return}
+    d.close();if(o){o.hidePopover();o.remove()}touched.forEach(e=>KEYS.forEach(k=>e.style.removeProperty(k)));busy=false};
+  frame(-PRESS);requestAnimationFrame(step);
+}
+// ☰の「使い方」「参考文献」：今の「☰を閉じてから0.32秒後に開く」を止めて、☰の上へ押し込む
+addEventListener('click',e=>{if(!phone())return;const b=e.target.closest&&e.target.closest('#v150Sheet [data-dw]');if(!b)return;
+  const id=b.dataset.dw;if(id!=='read'&&id!=='ref')return;e.stopImmediatePropagation();e.preventDefault();if(!busy)push(id)},true);
+addEventListener('click',e=>{if(!phone())return;if(e.target.closest&&e.target.closest('#helpDialog .hpBack')){e.stopImmediatePropagation();pop()}},true);
+// ☰の並び：「参考文献」を「使い方」の真下へ（内藤さん 12-11）
+function order(){const s=document.getElementById('v150Sheet');if(!s)return;const r=s.querySelector('[data-dw="read"]'),f=s.querySelector('[data-dw="ref"]');if(r&&f&&r.nextElementSibling!==f)r.after(f)}
+window.__v151.dwHooks.push(()=>{const s=document.getElementById('v150Sheet');if(s&&!s.__ord){s.__ord=1;new MutationObserver(order).observe(s,{childList:true,subtree:true})}order()});
+// スマホの縦でなくなったら使い方の窓を body へ戻す
+addEventListener('v151p-change',()=>{if(phone())return;const d=dlg();if(d&&d.parentElement===H){d.style.fontFamily='';document.body.append(d)}});
+})();
+/* ---------- v151.0 ドローン：下の箱の譜面と鍵盤・横の全画面 ----------
+   ・譜面は高さ130px、左上に「音符を押すと鳴ります。⤢ で大きく見られます」、譜面・鍵盤の右上に ⤢。
+   ・鍵盤は PC・タブレットと同じ絵（白鍵22px）＋音名 C2〜C7 を白鍵の下の端の中へ、絵の高さを14px詰める（試作 12-11 案P2）。
+   ・鍵盤は、はじめと調・ドローン音・高さが変わったとき「ドローン音の位置へ」と同じ所に送る。手で送ったあとは区画の行き来では動かさない（12-11 案A）。
+   ・⤢ を押すと、押した方（譜面／鍵盤）を横の全画面でいきなり開く。縦に持っているときは中身を90度回す。上の帯で譜面｜鍵盤を切り替え、✕で閉じる。
+     再生の帯は縦の画面と同じ大きさで右下に（試作 見本94・95）。 */
+(function(){
+'use strict';
+const V1=window.__v151,{el,$,$$}=V1;const H=document.documentElement;
+const FS='<svg viewBox="0 0 16 16"><path d="M10 2h4v4M14 2l-5 5M6 14H2v-4M2 14l5-5" fill="none" stroke="#26413b" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const isDr=()=>H.classList.contains('v151p')&&H.classList.contains('v1dr');
+// ---- 鍵盤の絵（白鍵の下の端に音名・14px詰める） ----
+function tight(s){if(!s||s.dataset.v1p2)return;const Hh=+s.getAttribute('height')||192,nh=Hh-14;
+  s.querySelectorAll('text').forEach(e=>{const y=+e.getAttribute('y');if(/^C\d$/.test(e.textContent.trim())){e.setAttribute('y',124);e.setAttribute('font-size',10);e.setAttribute('fill','#7d8c90')}else if(y>160)e.setAttribute('y',y-12)});
+  s.querySelectorAll('path').forEach(e=>{const d=e.getAttribute('d')||'';if(/^M[\d.]+ 15[5-9]/.test(d))e.setAttribute('transform','translate(0,-12)')});
+  s.querySelectorAll('rect').forEach(r=>{if(+r.getAttribute('height')===Hh)r.setAttribute('height',nh)});
+  s.setAttribute('height',nh);s.setAttribute('viewBox','0 0 '+s.getAttribute('width')+' '+nh);s.dataset.v1p2='1';
+  s.style.setProperty('width',s.getAttribute('width')+'px','important');s.style.setProperty('height',nh+'px','important');s.style.setProperty('max-width','none','important')}
+function keys(){if(!H.classList.contains('v151p'))return;const pv=$('#dronePianoViz');const s=pv&&pv.querySelector(':scope>svg');if(s&&!land.on)tight(s)}
+V1.tightKeys=keys;
+// ---- 鍵盤をドローン音の位置へ ----
+let hand=false,anc=null;
+function fit(){if(!isDr()||land.on)return;const pv=$('#dronePianoViz'),f=$('#droneKeyboardFit');if(!pv||!f||!pv.clientWidth)return;f.click()}
+for(const t of ['pointerdown','touchstart','wheel'])document.addEventListener(t,e=>{if(e.target.closest&&e.target.closest('#v1BB #dronePianoViz'))hand=true},{capture:true,passive:true});
+const anchor=()=>[($('#keySelect')||{}).value,($('#droneOctave')||{}).value,(($('#droneName')||{}).firstChild||{}).textContent,($('#a4')||{}).value].join('|');
+// ---- ⤢ と一言 ----
+let hint,fsS,fsP;
+function place(){if(!hint)return;const st=$('#droneStaffViz'),pv=$('#dronePianoViz');if(!st||!pv)return;const lay=$('#droneVisualLayout');if(!lay)return;
+  if(hint.parentNode!==lay)lay.append(hint,fsS,fsP);
+  const lr=lay.getBoundingClientRect(),sr=st.getBoundingClientRect(),pr=pv.getBoundingClientRect();
+  hint.style.top=(sr.top-lr.top+8)+'px';fsS.style.top=(sr.top-lr.top+6)+'px';fsS.style.right=(lr.right-sr.right+6)+'px';
+  fsP.style.top=(pr.top-lr.top+6)+'px';fsP.style.right=(lr.right-pr.right+6)+'px'}
+V1.builds.push(function(){
+  hint=el('div',{class:'v1Hint2',text:'音符を押すと鳴ります。⤢ で大きく見られます'});
+  fsS=el('button',{type:'button',class:'v1Fs','aria-label':'譜面を横の全画面で見る',html:FS,onclick:()=>openLand('s')});
+  fsP=el('button',{type:'button',class:'v1Fs','aria-label':'鍵盤を横の全画面で見る',html:FS,onclick:()=>openLand('k')});
+  const vz=$('#droneVisualizer');
+  if(vz)new MutationObserver(()=>{keys();V1.sync()}).observe(vz,{childList:true,subtree:true});
+  addEventListener('v151p-change',()=>{if(!H.classList.contains('v151p'))closeLand()});
+});
+V1.syncs.push(function(){if(!isDr())return;keys();place();
+  const a=anchor();if(anc!==a){const first=anc===null;anc=a;if(first||true)requestAnimationFrame(()=>requestAnimationFrame(fit))}});
+// ドローンタブに戻ったとき（手で送っていなければ）・下の箱を開いたとき
+V1.onTab=function(dr){if(dr){hand=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{place();fit()}))}};
+addEventListener('resize',()=>{if(isDr()){place();if(!hand)fit()}if(land.on)layoutLand()});
+// ---- 横の全画面 ----
+const land={on:false,k:'s',moved:[]};
+let L=null;
+function mkLand(){L=el('div',{id:'v1Land',role:'dialog','aria-modal':'true','aria-label':'譜面と鍵盤'});
+  L.innerHTML='<div class="bar"><button type="button" class="x" aria-label="閉じる">✕</button><b>譜面と鍵盤</b><span class="seg"><button type="button" data-v="s">譜面</button><button type="button" data-v="k">鍵盤</button></span></div><div class="body"><div class="pn"></div><button type="button" class="go">ドローン音の位置へ</button><div class="tip"></div><div class="hero"></div></div>';
+  L.querySelector('.x').addEventListener('click',closeLand);
+  L.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b&&b.dataset.v!==land.k){putBack();land.k=b.dataset.v;fill()}});
+  L.querySelector('.go').addEventListener('click',goDrone);
+  document.body.appendChild(L)}
+function move(n,to){land.moved.push([n,n.parentNode,n.nextSibling]);to.appendChild(n)}
+function putBack(){for(let i=land.moved.length-1;i>=0;i--){const [n,p,nx]=land.moved[i];if(n.tagName==='svg'||n.querySelector){n.querySelectorAll&&n.querySelectorAll('svg').forEach(s=>{if(s.__v1st!==undefined){s.setAttribute('style',s.__v1st||'');delete s.__v1st}})}p.insertBefore(n,nx&&nx.parentNode===p?nx:null)}land.moved=[]}
+function fill(){const pn=L.querySelector('.pn');for(const b of L.querySelectorAll('.seg button'))b.classList.toggle('on',b.dataset.v===land.k);
+  const src=land.k==='s'?$('#droneStaffViz'):$('#dronePianoViz');if(src)move(src,pn);
+  L.querySelector('.go').style.display=land.k==='k'?'':'none';
+  L.querySelector('.tip').textContent=land.k==='s'?'音符を押すと鳴ります・左右に送れます':'鍵を押すと鳴ります・開いたときはドローン音の位置を出します';
+  requestAnimationFrame(()=>{layoutLand();if(land.k==='k')goDrone()})}
+function layoutLand(){if(!L||!land.on)return;const W=innerWidth,Hh=innerHeight,rot=Hh>W;const w=rot?Hh:W,h=rot?W:Hh;
+  L.style.width=w+'px';L.style.height=h+'px';L.style.transform=rot?'translateX('+W+'px) rotate(90deg)':'none';
+  const body=L.querySelector('.body'),pn=L.querySelector('.pn'),hero=L.querySelector('.hero');
+  const heroH=hero.offsetHeight||66;const ph=h-40-14-heroH-14-(land.k==='k'?40:0);pn.style.height=Math.max(80,ph)+'px';
+  const go=L.querySelector('.go'),tip=L.querySelector('.tip');go.style.top=(14+ph)+'px';tip.style.top=(14+ph+(land.k==='k'?44:6))+'px';
+  const svg=pn.querySelector('svg');if(!svg)return;if(svg.__v1st===undefined)svg.__v1st=svg.getAttribute('style');
+  if(land.k==='s'){try{const bb=svg.getBBox();if(bb.width>0){svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.style.setProperty('width',Math.max(pn.clientWidth-8,(bb.width+16)*(ph-8)/(bb.height+16))+'px','important');svg.style.setProperty('height',(ph-8)+'px','important');svg.style.setProperty('max-width','none','important');svg.style.setProperty('max-height','none','important')}}catch(e){}}
+  else{const w0=+svg.getAttribute('width'),h0=+svg.getAttribute('height');const k=(ph-10)/h0;svg.style.setProperty('height',(ph-10)+'px','important');svg.style.setProperty('width',(w0*k)+'px','important');svg.style.setProperty('max-width','none','important')}
+  void body}
+function goDrone(){const pn=L&&L.querySelector('.pn');const svg=pn&&pn.querySelector('svg');const m=((($('#droneName')||{}).firstChild||{}).textContent||'').match(/([A-G])[♯♭]?(\d)/);if(!svg||!m)return;
+  const cs=[...svg.querySelectorAll('text')].filter(t=>/^C\d$/.test(t.textContent.trim()));if(cs.length<2)return;const xs=cs.map(t=>t.getBoundingClientRect());
+  const rot=L.style.transform.includes('rotate');const pos=r=>rot?r.top:r.left;const wk=(pos(xs[1])-pos(xs[0]))/7;
+  const c=cs.find(t=>t.textContent.trim()==='C'+m[2])||cs[0];const k='CDEFGAB'.indexOf(m[1]);const q=pn.getBoundingClientRect();
+  const x=pn.scrollLeft+pos(c.getBoundingClientRect())-(rot?q.top:q.left)+k*wk-(rot?q.height:q.width)/2+wk/2;pn.scrollTo({left:Math.max(0,x),behavior:'smooth'})}
+let heroHome=null;
+function openLand(k){if(!L)mkLand();if(land.on)closeLand();land.on=true;land.k=k;
+  const hero=$('#v1Hero');if(hero){heroHome={p:hero.parentNode,n:hero.nextSibling};const w=hero.getBoundingClientRect().width;const hb=L.querySelector('.hero');hb.style.width=w+'px';hb.appendChild(hero)}
+  L.classList.add('on');H.classList.add('v1land');fill()}
+function closeLand(){if(!land.on)return;land.on=false;putBack();L.classList.remove('on');H.classList.remove('v1land');
+  const hero=$('#v1Hero');if(hero&&heroHome)heroHome.p.insertBefore(hero,heroHome.n&&heroHome.n.parentNode===heroHome.p?heroHome.n:null);heroHome=null;
+  keys();hand=false;requestAnimationFrame(()=>{place();fit()})}
+V1.closeLand=closeLand;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&land.on)closeLand()});
+})();
+/* ---------- v151.0 使い方の中身の見た目（試作 12-11 案B2）・縦に送る所の細いバー（試作 12-11 案A） ---------- */
+(function(){
+'use strict';
+const V1=window.__v151;const H=document.documentElement;
+// 使い方：「すべて開く」の行・はじめにの説明に下のタブと同じ絵（中身は起動時にできているので、組み立てのとき1回）
+V1.builds.push(function(){
+const dlg=document.getElementById('helpDialog');if(!dlg)return;
+const syncOpen=()=>dlg.querySelectorAll('.k90-row').forEach(r=>{const d=r.querySelector('.k90-d');r.classList.toggle('hlOpen',!!d&&getComputedStyle(d).display!=='none')});
+// 「すべて開く」：見出しの .k90-all を押したのと同じ動き
+dlg.querySelectorAll('.help-item').forEach(it=>{const t=it.querySelector('.k90-tab'),a=it.querySelector('.k90-all');if(!t||!a||it.querySelector('.hlAll'))return;
+ const b=document.createElement('button');b.type='button';b.className='hlAll';
+ const lab=()=>{b.textContent=[...t.querySelectorAll('.k90-row')].every(r=>r.classList.contains('hlOpen'))?'すべて閉じる':'すべて開く'};
+ b.addEventListener('click',()=>{a.click();setTimeout(()=>{syncOpen();lab()},0)});t.after(b);b._lab=lab;lab()});
+dlg.addEventListener('click',e=>{if(e.target.closest('.k90-row'))setTimeout(()=>{syncOpen();dlg.querySelectorAll('.hlAll').forEach(b=>b._lab&&b._lab())},0)});
+syncOpen();
+// はじめにの説明に下のタブと同じ絵
+const icons=[...document.querySelectorAll('.mode-tab .npi svg')].map(s=>s.outerHTML);
+dlg.querySelectorAll('.help-card').forEach((c,i)=>{if(c.querySelector('.hlI')||!icons[i])return;const d=document.createElement('span');d.className='hlI';d.setAttribute('aria-hidden','true');d.innerHTML=icons[i];c.prepend(d)});
+});
+// 細いバー：送ると出る→指を当てている間は出たまま→止まって1.2秒で薄れ始め、0.2秒で消える。描くだけで、送り方は変えない
+const HOLD=1200;
+const bb=()=>{const d=document.getElementById('v1BB');return d&&getComputedStyle(d).display!=='none'?d:null};
+const T=[['#shell',()=>{const a=document.querySelector('header.appbar');return a?Math.max(0,a.getBoundingClientRect().bottom):0},()=>{const d=bb();return d?innerHeight-d.getBoundingClientRect().top+4:0}],
+  ['#v150Sheet .scr'],['#helpMain'],['#helpDialog .ls'],['#v1Sheet .sb']];
+const list=[];
+function place(o){const e=o.el;if(!e.isConnected){o.b.remove();return}if(!H.classList.contains('v151p')){o.b.style.display='none';return}const r=e.getBoundingClientRect();const ch=e.clientHeight,sh=e.scrollHeight;
+  if(!r.width||sh<=ch+1){o.b.style.display='none';return}o.b.style.display='';
+  const tp=o.top?o.top():0,bp=o.bot?o.bot():0,pad=3,track=Math.max(20,ch-pad*2-tp-bp),max=sh-ch;let s=e.scrollTop,over=0;
+  if(s<0){over=-s;s=0}else if(s>max){over=s-max;s=max}
+  const h=Math.max(7,Math.max(36,track*ch/sh)-over),y=pad+tp+(track-h)*(s/max);
+  const hr=o.host.getBoundingClientRect();o.b.style.left=(r.right-hr.left-6)+'px';o.b.style.top=(r.top-hr.top+y)+'px';o.b.style.height=h+'px'}
+function show(o){if(!H.classList.contains('v151p'))return;place(o);o.b.classList.add('on');clearTimeout(o.t);if(!o.down)o.t=setTimeout(()=>o.b.classList.remove('on'),HOLD)}
+function attach(el,top,bot){if(el.__sbo)return;const host=el.parentElement;if(!host)return;if(getComputedStyle(host).position==='static')host.style.position='relative';
+  const b=document.createElement('div');b.className='sbBar';host.appendChild(b);el.classList.add('sbNoNative');
+  const o={el,b,host,top,bot};el.__sbo=o;list.push(o);
+  el.addEventListener('scroll',()=>show(o),{passive:true});
+  el.addEventListener('touchstart',()=>{o.down=true;clearTimeout(o.t)},{passive:true});
+  const up=()=>{o.down=false;if(o.b.classList.contains('on'))show(o)};el.addEventListener('touchend',up,{passive:true});el.addEventListener('touchcancel',up,{passive:true})}
+function scan(){if(!H.classList.contains('v151p'))return;T.forEach(([q,t,b])=>document.querySelectorAll(q).forEach(el=>attach(el,t,b)))}
+V1.builds.push(scan);
+V1.dwHooks.push(()=>{scan();const s=document.getElementById('v150Sheet');if(s&&!s.__sbw){s.__sbw=1;new MutationObserver(scan).observe(s,{childList:true})}});
+document.addEventListener('click',()=>setTimeout(scan,400),true);
+addEventListener('resize',()=>list.forEach(place));
+})();
+
+// Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
   const historyUndo=[],historyRedo=[];
