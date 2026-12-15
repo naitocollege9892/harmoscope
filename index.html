@@ -19499,7 +19499,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.5';
+var HARMOSCOPE_VERSION='v151.6';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -35905,6 +35905,22 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(SY515iosHome){const _w=sy124Words;sy124Words=function(){const r=_w.apply(this,arguments);
     if(r&&r.k==='pause'&&typeof r.t==='string')r.t=r.t.replace('画面のどこかを押すと、自動で続きます。','「今すぐ同期」を押すと続きます（ログインの窓が開きます）。');
     return r}}
+  // ===================== v151.6: スマホ縦の下の箱の境目（#v1Grip）を、押している間・引いている間だけ PC・iPad の境目と同じ見た目にする（案A） =====================
+  // ・PC・iPad の .stage-resizer は、触る・引く間に地が --accent（#0a6f66）、つまみが白になる（0.15秒）。スマホの境目は押しても変わらなかった（2026-12-15 の指摘）。
+  // ・帯の太さ（7px）・つまみの大きさ（30×3px）・当たり判定は変えない。印のクラス v1on を付け外しするだけ。
+  // ・和音タブでは、境目のすぐ下の帯（#v1ChBand、sticky・z-index 3）が境目の当たり判定（上下32px）の下半分に重なり、境目の下寄りを押すと帯を押したことになっていた。境目を z-index 4 にして、ほかのタブ（再生の帯 z-index 2）と同じく当たり判定を上にする。
+  const V516grip=(()=>{try{
+    const css=document.createElement('style');css.id='v516Css';
+    css.textContent='html.v151p #v1Grip{z-index:4}#v1Grip{transition:background-color .15s,border-color .15s}#v1Grip>i{transition:background-color .15s}'+
+      'html.v151p #v1Grip.v1on{background:var(--accent,#0a6f66);border-bottom-color:var(--accent,#0a6f66)}html.v151p #v1Grip.v1on>i{background:#fff}';
+    (document.head||document.documentElement).appendChild(css);
+    const g=t=>t&&t.closest&&t.closest('#v1Grip');
+    const off=()=>{const el=document.getElementById('v1Grip');if(el)el.classList.remove('v1on')};
+    document.addEventListener('pointerdown',e=>{const el=g(e.target);if(el)el.classList.add('v1on')},true);
+    for(const ev of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(ev,off,true);
+    addEventListener('blur',off);
+    return {off};
+  }catch(e){console.error('v151.6',e);return null}})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
