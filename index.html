@@ -3463,6 +3463,55 @@ html.rl-nl:not(#v1a):not(#v1b):not(#v1c) body .appbar .brand{display:none!import
 @keyframes rlIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes svspin{to{transform:rotate(360deg)}}
 
+
+/* ===== v151.9：スマホ縦を試作（proto-app.html）とそろえる ===== */
+/* ① 区画の行の上に白い余白10px・行の高さ34px（試作の値） */
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1Top{box-shadow:0 2px 0 #eef7f4}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1Sec button{height:34px;line-height:34px}
+/* ② スマホ縦は「読み込み直す」を上の帯から外す（☰の一覧の「使い方ほか」に置く）。ロゴの字が入るようになる */
+html.v151p:not(#v1a):not(#v1b):not(#v1c) body .appbar #rlBtn{display:none!important}
+.v519Rl .dwI{color:inherit}
+html.v151p:not(#v1a) #v150Sheet .rw.v519Rl .v{color:#7c8c88!important;font-weight:400!important;font-size:12px!important}
+/* ③ 下から出る板はいつも画面に固定（細いバーの仕組みが付けた position:relative に負けないように） */
+html.v151p:not(#v1a):not(#v1b) #v1Sheet.on{position:fixed!important}
+/* 音階との関係：区画どうしの間を試作の20pxに、旋律的と比べるの下は10px */
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1Rel #v1Tbl,html.v151p.v1dr:not(#v1a):not(#v1b) #v1Rel .v1Row{margin-top:10px}
+/* ⑥ 表の下：左に説明、右に「音階の数値をCSVで保存」 */
+#v1Rel .v519Foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-10px 0 0;padding:0 2px;min-height:34px}
+#v1Rel .v519Foot span{font-size:11.5px;color:#7c8c88;white-space:nowrap}
+#v1Rel .v519Foot button{border:0;background:none;color:#0a6f66;font-size:13px;font-weight:700;font-family:inherit;padding:8px 2px;white-space:nowrap;cursor:pointer}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1Rel .v1Hint{display:none}
+@media (max-width:340px){#v1Rel .v519Foot span{font-size:10.5px}#v1Rel .v519Foot button{font-size:12px}}
+/* ⑦ 表の見出しの ⓘ と、押すと出る説明 */
+#v1Tbl .v519I{display:inline-grid;place-items:center;width:16px;height:16px;margin:0 0 0 4px;padding:0;border-radius:8px;border:1.2px solid #8fa7a1;background:#fff;color:#4f6b65;font:800 10px/1 inherit;font-family:inherit;vertical-align:1px;cursor:pointer;position:relative}
+#v1Tbl .v519I::after{content:'';position:absolute;inset:-12px -10px}
+#v1Tbl .v519I[aria-expanded=true]{background:#4f6b65;color:#fff;border-color:#4f6b65}
+#v1Tbl .v519Info{background:#f3f7f6;border-bottom:1px solid #d6e1df;padding:10px 12px;font-size:12.5px;color:#3d4d49;line-height:1.65}
+#v1Tbl .v519Info b{color:#152a32}
+/* ⑧ 高さの決め方の「くわしく」：試作どおり枠の中・説明の上に置き、説明は点の付いた行に */
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1How #droneHow.k63-shut>.more{display:flex!important}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1How #droneHow .more{border-top:1px solid #dfe7e5;margin:8px 0 0;padding:10px 4px 2px}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1How.more #droneHow>p{position:relative;padding-left:12px!important;font-size:12.5px!important;color:#26413b!important;line-height:1.55!important}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1How.more #droneHow>p::before{content:'';position:absolute;left:1px;top:.62em;width:4px;height:4px;border-radius:2px;background:#5d8d83}
+/* ⑨ 下の箱の譜面：切り替えの行を試作の22pxに、譜面をその24px下から（鍵盤も上がる） */
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1BB .staff-switches{height:22px!important;min-height:0!important;margin-top:0!important}
+html.v151p.v1dr:not(#v1a):not(#v1b) #v1BB .staff-switches>*{height:22px!important;min-height:0!important}
+/* ⑩ スコアの再生の帯：左は試作の ♪、枠なし・影は小さく */
+html.v151p.v1sc:not(#v1a):not(#v1b) #v1ScK1 .pc{border:0!important;box-shadow:0 2px 6px rgba(0,0,0,.12)!important}
+html.v151p.v1sc:not(#v1a):not(#v1b) #v1ScK1 .ic>i{display:none!important}
+html.v151p.v1sc:not(#v1a):not(#v1b) #v1ScK1 .ic::before{content:'\266A';color:#fff;font-size:15px;letter-spacing:-1px;font-family:HSSym,inherit}
+/* ⑪ 指板の区画の見出しを試作の大きさに */
+html.v151p.v1fg:not(#v1a):not(#v1b) #shell .work .panel.card>h2,html.v151p.v1fg:not(#v1a):not(#v1b) #shell .work .panel.card>.panel-head>h2{font-size:19px!important;font-weight:800!important;letter-spacing:.01em}
+/* 表の▶：試作の形（PCの▶と同じ）で 34×28px。押せる範囲は周りに広げる */
+html.v151p:not(#v1a):not(#v1b) #v1Tbl .pl{width:34px;height:28px;border-radius:8px;position:relative;background:#e1efec;border:1px solid #afcfc9;box-shadow:inset 0 1px 0 #fff,0 1px 0 rgba(30,60,58,.1),0 2px 4px rgba(30,60,58,.22)}
+html.v151p:not(#v1a):not(#v1b) #v1Tbl .pl::before{border-left:8px solid #22443d;border-top:5px solid transparent;border-bottom:5px solid transparent;margin-left:2px}
+html.v151p:not(#v1a):not(#v1b) #v1Tbl .pl::after{content:'';position:absolute;inset:-6px -4px}
+html.v151p:not(#v1a):not(#v1b) #v1Tbl .pl[aria-pressed=true]{background:#1f6f62;border-color:#1f6f62}
+html.v151p:not(#v1a):not(#v1b) #v1Tbl .pl[aria-pressed=true]::before{border:0;width:8px;height:8px;border-radius:2px;background:#fff;margin:0}
+/* スマホ横向きの表の▶：形はそのまま、大きさを縦と同じ 34×28px に */
+html.hs-dev-phone:not(.v151p):not(#a1):not(#a2):not(#a3) body #rows button.listen{width:34px!important;height:28px!important;min-width:0!important;min-height:0!important;padding:0!important;font-size:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:0!important;vertical-align:middle!important;color:transparent!important}
+html.hs-dev-phone:not(.v151p):not(#a1):not(#a2):not(#a3) body #rows button.listen::before{content:''!important;display:block!important;border-left:8px solid #22443d;border-top:5px solid transparent;border-bottom:5px solid transparent;margin-left:2px;width:0;height:0;background:none!important;position:static!important}
+html.hs-dev-phone:not(.v151p):not(#a1):not(#a2):not(#a3) body #rows button.listen[aria-pressed=true]::before{border:0;width:8px;height:8px;border-radius:2px;background:#fff!important;margin:0}
 </style>
 </head>
 <body>
@@ -19499,7 +19548,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.8';
+var HARMOSCOPE_VERSION='v151.9';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -35936,6 +35985,61 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     function start(){const b=document.getElementById('typeOpen');if(!b)return;new MutationObserver(()=>requestAnimationFrame(fit)).observe(b,{childList:true,characterData:true,subtree:true});
       new MutationObserver(()=>requestAnimationFrame(fit)).observe(H,{attributes:true,attributeFilter:['class']});addEventListener('resize',()=>requestAnimationFrame(fit));fit()}
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,0));else setTimeout(start,0)})();
+  // ===================== v151.9：スマホ縦を試作（proto-app.html）とそろえる（2026-12-16 内藤さん） =====================
+  // ・②「読み込み直す」はスマホ縦だけ上の帯から外し（CSS）、☰の一覧「使い方ほか」の最後に行を置く。
+  // ・⑥ 表の下に「音階の数値をCSVで保存」（本体の #csvBtn を押す）、⑦ 表の見出しの ⓘ と説明、⑧ くわしくを枠の中・説明の上へ、旋律的と比べるの絵を試作の形に。
+  // ・どれもスマホ縦（html.v151p）だけ。PC・iPad・スマホの横は変えない（横向きの表の▶の大きさは CSS だけ）。
+  const V519=(()=>{try{
+    const V1=window.__v151;if(!V1)return;
+    const H=document.documentElement,$=s=>document.querySelector(s);
+    // ---- ⑥ 表の下 ----
+    V1.builds.push(function(){
+      const rel=$('#v1Rel');if(!rel||rel.querySelector('.v519Foot'))return;
+      const f=document.createElement('div');f.className='v519Foot';
+      f.innerHTML='<span>行を押すと 周波数・開放弦・高さ</span><button type="button">音階の数値をCSVで保存</button>';
+      f.querySelector('button').addEventListener('click',()=>{const b=document.getElementById('csvBtn');if(b)b.click()});
+      const hint=rel.querySelector('.v1Hint');if(hint)hint.before(f);else rel.append(f);
+      // 旋律的と比べるの絵：試作の形（線は薄い緑、点は濃い緑で最後の1つだけ茶）
+      const sv=rel.querySelector('.v1Row svg');
+      if(sv)sv.outerHTML='<svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M1 3h20M1 8h20M1 13h20" stroke="#5d8d83" stroke-width="1.6" fill="none"/><circle cx="6" cy="3" r="2" fill="#1f6f62"/><circle cx="12" cy="8" r="2" fill="#1f6f62"/><circle cx="16" cy="13" r="2" fill="#b0603f"/></svg>';
+      const ml=rel.querySelector('.v1Row');if(ml){const sp=ml.querySelector('span');if(sp){sp.style.color='#0f4f46';sp.style.fontSize='14px'}const i=ml.querySelector('i');if(i){i.style.color='#5d8d83';i.style.fontSize='16px'}}
+    });
+    // ---- ⑦ 表の見出しの ⓘ（表は描き直されるので、描き直しのあとに毎回付ける） ----
+    let infoOn=false;
+    const INFO='<b>音階音</b>：その音が12平均律（ピアノ）より何セント高いか低いか。<br><b>ドローン音から</b>：ドローン音からその音までの幅が、ピアノの同じ幅より何セント広いか狭いか（＝左の値 − ドローン音の値）。<br>＋は高い（緑）、−は低い（茶）。';
+    function infoSync(){const t=$('#v1Tbl');if(!t)return;const g=t.querySelector('.th .g');if(!g)return;
+      let b=g.querySelector('.v519I');
+      if(!b){b=document.createElement('button');b.type='button';b.className='v519I';b.textContent='i';b.setAttribute('aria-label','「12平均律との差」の見方');g.append(b);
+        b.addEventListener('click',e=>{e.stopPropagation();infoOn=!infoOn;infoSync()})}
+      b.setAttribute('aria-expanded',String(infoOn));
+      let d=t.querySelector('.v519Info');
+      if(infoOn&&!d){d=document.createElement('div');d.className='v519Info';d.innerHTML=INFO;t.querySelector('.th').after(d)}
+      if(!infoOn&&d)d.remove()}
+    V1.syncs.push(infoSync);
+    // ---- ⑧ くわしく：本体の #droneHow の中（説明の段落の前）へ。v151p が外れたら元の場所へ戻る（V1.mv） ----
+    function moreSync(){if(!V1.isP())return;const how=$('#v1How'),dh=$('#droneHow');if(!how||!dh||!how.contains(dh))return;
+      const m=how.querySelector('.more');if(!m)return;const p=dh.querySelector(':scope>p');V1.mv(m,dh,p||null);
+      const on=how.classList.contains('more');const t=on?'くわしくを閉じる <i aria-hidden="true">▴</i>':'くわしく（この置き方の説明）<i aria-hidden="true">▾</i>';if(m.innerHTML!==t)m.innerHTML=t}
+    V1.hooks.push(moreSync);V1.syncs.push(moreSync);
+    document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#v1How .more'))setTimeout(moreSync,0)});
+    // ---- ② ☰の一覧に「読み込み直す」 ----
+    const IC='<svg class="dwI" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.8 7.6A6.3 6.3 0 1 0 16.5 11.6"/><path d="M16.5 3.6v4.2h-4.2"/></svg>';
+    let mo=null;
+    function rlRow(){const sh=document.getElementById('v150Sheet');if(!sh)return;
+      if(!mo){mo=new MutationObserver(rlRow);mo.observe(sh,{childList:true,subtree:true})}
+      if(!H.classList.contains('v151p'))return;
+      const scr=sh.querySelector('.scr.dwMain');if(!scr||scr.querySelector('.v519Rl'))return;
+      const last=scr.querySelector('.rw[data-dw="scale"]');if(!last)return;
+      const b=document.createElement('button');b.type='button';b.className='rw v519Rl';
+      b.innerHTML=IC+'<span class="lb">読み込み直す</span><span class="v">最新版を取り込む</span><span class="ch"></span>';
+      b.addEventListener('click',e=>{e.stopPropagation();const x=sh.querySelector('[data-a="close"]');if(x)x.click();setTimeout(()=>{if(window.__hsReload)window.__hsReload()},320)});
+      last.after(b)}
+    V1.dwHooks.push(rlRow);
+    // ロゴ：読み込み直すを隠したので、ロゴを測り直す（v151.4 の詰める仕組みに大きさが変わったと知らせる）
+    const refit=()=>{try{dispatchEvent(new Event('k116-lay'))}catch(e){}};
+    addEventListener('v151p-change',refit);document.addEventListener('DOMContentLoaded',()=>setTimeout(refit,0));
+    return true;
+  }catch(e){console.error('v151.9',e)}})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
