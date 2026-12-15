@@ -3709,6 +3709,18 @@ html.v151p:not(#v1a):not(#v1b) body #shell>#rlCurtain{display:block;position:abs
 /* ③ 引いたときの灰色の輪（字なし） */
 #rlGray{position:fixed;z-index:59;width:22px;height:22px;margin-left:-11px;box-sizing:border-box;border-radius:50%;border:2.5px solid rgba(110,125,122,.22);border-top-color:#6e7d7a;animation:svspin .8s linear infinite;pointer-events:none}
 #rlGray[hidden]{display:none}
+
+/* ===== v151.12：読み込み直すの一言・新しい版を読み込む間の画面 ===== */
+#rlMsg{position:fixed;z-index:59;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 13px/20px -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;color:#5f716d;pointer-events:none}
+#rlMsg[hidden]{display:none}
+#rlMsg.warn{color:#8a5a12}
+#rlMsg.pill{padding:6px 13px;border-radius:999px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.08)}
+/* 新しい版を取り込んで読み込み直す間は、ロゴの起動画面の代わりに、上の帯の形と灰色の輪だけ */
+#hsSplash.rl-boot{background:#eef7f4!important;justify-content:flex-start!important}
+#hsSplash.rl-boot>*{display:none!important}
+#hsSplash.rl-boot::before{content:'';position:absolute;left:0;right:0;top:0;height:40px;background:#fff;border-bottom:1px solid #dde6e4}
+#hsSplash.rl-boot::after{content:'';position:absolute;left:50%;top:51px;width:22px;height:22px;margin-left:-11px;box-sizing:border-box;border-radius:50%;border:2.5px solid rgba(110,125,122,.22);border-top-color:#6e7d7a;animation:rlBootSpin .8s linear infinite}
+@keyframes rlBootSpin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -3816,6 +3828,7 @@ html.v151p:not(#v1a):not(#v1b) body #shell>#rlCurtain{display:block;position:abs
 
 })();
 </script>
+<script>/* v151.12：新しい版を取り込んで読み込み直したときは、起動画面をロゴなし（灰色の輪だけ）に */(function(){try{if(sessionStorage.getItem('hsRlBoot')){var sp=document.getElementById('hsSplash');if(sp)sp.classList.add('rl-boot')}}catch(e){}})();</script>
 <script>
 /* v149 改40：起動画面の色を、開くときのテーマに合わせる（起動時の設定でテーマを決めていればそれ、なければ最後に使ったテーマ）。
    準備ができたら（load のあと少し待って）薄く消す。出してから最低0.8秒は出す。
@@ -19745,7 +19758,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.11';
+var HARMOSCOPE_VERSION='v151.12';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -35967,7 +35980,10 @@ function syncBand(){if(!isC()||!band)return;
 V1.syncs.push(syncTop,syncBand);
 V1.__chN=0;V1.syncs.push(()=>{if(isC())V1.__chN++});
 })();
-/* ===================== v151.4：読み込み直す（リロード）を全端末に（v151.11 で引く操作を直した） =====================
+/* ===================== v151.4：読み込み直す（リロード）を全端末に（v151.11 で引く操作を直した・v151.12 で中身を変えた） =====================
+   v151.12（2026-12-16）：引く操作とボタンは同じ中身。輪を回す間に ①同期をすぐ（__hsSyncNow）②新しい版を調べる。
+     新しい版があれば取り込んで読み込み直す（起動画面のロゴは出さず灰色の輪だけ・起動のあと「✓ vNN にしました」）。
+     なければ読み込み直さず、その場で初めに戻す（__hsSoftReset）。最後に短い一言を、上の帯のすぐ下に開いた所（44px）へ約1.6秒出して戻す。
    v151.11（2026-12-16）：引いて読み込み直すのは、スマホ縦は上の箱（#shell）だけ（下の箱 #v1BB は数えない）。指の移動が 110px に届いたまま 0.8 秒保ったら読み込み直す（途中で 100px より戻す・離すと取り消し）。
      届くまで・保っている間は何も出さない。0.8 秒たったら、引いて開いた所（上の帯のすぐ下）に灰色の輪だけを出して回す（字・白い札なし）。
      輪が出たあとに指を離しても中身は上へ戻らず、輪の高さ（44px）で止まる（v149.88「はね返りは端末任せ」の例外、12-16 内藤さん了承）。
@@ -36030,20 +36046,73 @@ async function newer(){
   const diff=a.e&&b.e?a.e!==b.e:(a.m&&b.m?a.m!==b.m:false);
   return diff?{url,name}:null;
 }
+// v151.12：上の帯のすぐ下に 44px 開けておく（輪・一言を出す所）。端末のはね返りが戻るのに合わせて自前で下げる
+let gBox=null,gH=0,gT=0,gRaf=0;
+function gStep(){
+  if(!gBox){gRaf=0;return}
+  gH+=(gT-gH)*0.28;if(Math.abs(gT-gH)<0.5)gH=gT;
+  const st=gBox.scrollTop,t=Math.max(0,gH+Math.min(0,st));
+  for(const c of gBox.children)c.style.setProperty('transform',t>0.2?'translateY('+t.toFixed(1)+'px)':'none','important');
+  if(gH===0&&gT===0){for(const c of gBox.children)c.style.removeProperty('transform');gBox=null;gRaf=0;return}
+  gRaf=requestAnimationFrame(gStep)}
+function openGap(box,instant){if(!box)return;if(gBox&&gBox!==box){for(const c of gBox.children)c.style.removeProperty('transform');gH=0}
+  gBox=box;gT=HOLD;if(instant)gH=HOLD;if(!gRaf)gRaf=requestAnimationFrame(gStep)}
+function closeGap(){gT=0;if(gBox&&!gRaf)gRaf=requestAnimationFrame(gStep)}
+function keep(box){if(R.busy)openGap(box,true)}
+function unkeep(){gT=0;gH=0;if(gBox){for(const c of gBox.children)c.style.removeProperty('transform')}gBox=null}
+let msgEl=null;
+function showMsg(text,warn,box,inGap){
+  if(!msgEl){msgEl=document.createElement('div');msgEl.id='rlMsg';msgEl.setAttribute('role','status');document.body.appendChild(msgEl)}
+  msgEl.textContent=text;msgEl.className=(warn?'warn':'')+(inGap?'':' pill');
+  const t=topOf(box)-10;msgEl.style.top=Math.round(inGap?t+HOLD/2-10:t+8)+'px';
+  let x=innerWidth/2;if(box){const b=box.getBoundingClientRect();if(b.width)x=b.left+b.width/2}msgEl.style.left=Math.round(x)+'px';msgEl.hidden=false}
+function hideMsg(){if(msgEl)msgEl.hidden=true}
+const MSG_MS=1600;
+function mainBox(){for(const s of boxSel()){const e=$(s);if(e&&e.getClientRects().length)return e}return null}
 async function reload(box,fromBtn){
   if(R.busy)return;
-  const why=blocked();if(why){showBlock(why,box);return}
-  R.busy=true;
+  const why=blocked();if(why){showBlock(why,box||mainBox());return}
+  R.busy=true;box=box||mainBox();
   const btn=document.getElementById('rlBtn');if(btn)btn.classList.add('rl-go');
-  if(!fromBtn)grayRing(box);
-  saveNow();
+  const inGap=!!box&&box.scrollTop<=1;
+  if(fromBtn&&inGap)openGap(box,false);
+  if(inGap)grayRing(box);
+  saveNow();const t0=Date.now();
+  // ① 同期をすぐ（10秒で見切る）
+  let sy=null;
+  try{if(window.__hsSyncNow)sy=await Promise.race([window.__hsSyncNow(),new Promise(f=>setTimeout(()=>f({err:'時間切れ'}),10000))])}catch(e){sy={err:'うまくいきませんでした'}}
+  // ② 新しい版
   let nw=null;try{nw=await newer()}catch(e){nw=null}
+  let failNew=false;
   if(nw){
-    hideRing();hideGray();note('新しい版を読み込んでいます…（約19MB）');
-    try{const r=await fetch(nw.url,{cache:'no-store'});if(!r.ok)throw 0;await (await caches.open(nw.name)).put(nw.url,r)}
-    catch(e){note('新しい版を読み込めませんでした。いまの版で読み込み直します。');await new Promise(f=>setTimeout(f,1800))}
+    // 取り込む間も灰色の輪だけ（文の札は出さない）
+    let got=false;
+    try{const r=await fetch(nw.url,{cache:'no-store'});if(!r.ok)throw 0;await (await caches.open(nw.name)).put(nw.url,r);got=true}
+    catch(e){failNew=true}
+    if(got){try{sessionStorage.setItem('hsRlBoot','1');sessionStorage.setItem('hsRlMsg',sy&&sy.changed?'sync':'1')}catch(e){}
+      location.reload();return}
   }
-  location.reload();
+  // ③ 読み込み直さず、その場で初めに戻す（輪は少なくとも0.6秒見せる）
+  const rest=600-(Date.now()-t0);if(rest>0)await new Promise(f=>setTimeout(f,rest));
+  try{if(window.__hsSoftReset)window.__hsSoftReset()}catch(e){console.error('v151.12 reset',e)}
+  hideGray();
+  let text='✓ 読み込み直しました',warn=false;
+  if(failNew){text='新しい版を取り込めませんでした';warn=true}
+  else if(sy&&sy.err){text='同期できません（'+sy.err+'）';warn=true}
+  else if(sy&&sy.changed)text='✓ 同期・読み込み直し';
+  showMsg(text,warn,box,inGap);
+  setTimeout(()=>{hideMsg();closeGap();R.busy=false;if(btn)btn.classList.remove('rl-go')},warn?2400:MSG_MS);
+}
+// 新しい版を取り込んで読み込み直したあと：起動が終わったら「✓ vNN にしました」
+function afterBoot(){
+  let m=null;try{m=sessionStorage.getItem('hsRlMsg');sessionStorage.removeItem('hsRlMsg');sessionStorage.removeItem('hsRlBoot')}catch(e){}
+  if(!m)return;
+  const t0=Date.now();
+  const go=()=>{if(document.getElementById('hsSplash')&&Date.now()-t0<15000){setTimeout(go,200);return}
+    setTimeout(()=>{if(R.busy)return;R.busy=true;const box=mainBox();const inGap=!!box&&box.scrollTop<=1;if(inGap)openGap(box,false);
+      const v=window.__hsVer||'新しい版';showMsg('✓ '+v+' にしました'+(m==='sync'?'・同期':''),false,box,inGap);
+      setTimeout(()=>{hideMsg();closeGap();R.busy=false},2600)},400)};
+  go();
 }
 window.__hsReload=()=>reload(null,true);
 
@@ -36116,13 +36185,6 @@ function setGap(box){if(!H.classList.contains('v151p')||!box||box.id!=='shell')r
   const c=gapColor(box);if(c)H.style.setProperty('--rlGap',c)}
 function cancelHold(){clearTimeout(holdT);holdT=0}
 function commit(){holdT=0;if(!S)return;const box=S.box;const why=blocked();if(why){S=null;showBlock(why,box);return}S.done=true;reload(box,false)}
-// 指を離したあと：端末のはね返りが戻るのに合わせて、中身を自前で下げ、輪の高さ（44px）で止める
-function keep(box){
-  if(kept)return;kept={box,raf:0};const kids=[...box.children];
-  const step=()=>{if(!kept)return;const st=box.scrollTop;const t=Math.max(0,HOLD+Math.min(0,st));
-    for(const c of kids)c.style.setProperty('transform',t?'translateY('+t.toFixed(1)+'px)':'none','important');
-    kept.raf=requestAnimationFrame(step)};step()}
-function unkeep(){if(!kept)return;cancelAnimationFrame(kept.raf);for(const c of kept.box.children)c.style.removeProperty('transform');kept=null}
 document.addEventListener('touchstart',e=>{
   S=null;cancelHold();
   if(R.busy||!touchDev()||e.touches.length!==1)return;
@@ -36147,7 +36209,7 @@ document.addEventListener('touchcancel',end,{capture:true,passive:true});
 
 // ---------- 起動 ----------
 function start(){
-  makeBtn();fit();
+  makeBtn();fit();afterBoot();
   addEventListener('resize',soon);addEventListener('orientationchange',()=>setTimeout(soon,300));
   addEventListener('k116-lay',soon);addEventListener('v151p-change',soon);document.addEventListener('hs-dev-change',soon);
   addEventListener('load',soon);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(soon);
@@ -36456,6 +36518,43 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // 板を見張る
   V1.builds.push(function(){const sh=sheet();if(!sh)return;new MutationObserver(onSheet).observe(sh,{attributes:true,attributeFilter:['class']})});
 }catch(e){console.error('v151.10',e)}})();
+// ===================== v151.12：読み込み直す（引く操作・ボタン）の中身 =====================
+// 決定事項の記録 8節（2026-12-16）。引く操作と「読み込み直す」ボタン（スマホ縦は☰の中）は同じ中身：
+// ①同期をすぐ行う ②新しい版があるか調べ、あれば取り込んで読み込み直す（i_reload）
+// ③なければ読み込み直さず、その場で初めに戻す（この下の __hsSoftReset）：音を止め、窓・板を閉じ、起動時の設定（v149 改16・改17）に戻し、↶↷ の履歴を空にする。
+//   起動時の設定で「前回のまま」の項目・いま開いているタブ・作った物（楽譜と位置・和声・区切り・直した音・和声の流れ・自分でつくる）はそのまま。
+(function(){
+  const T=f=>{try{f()}catch(e){}};
+  try{window.__hsVer=HARMOSCOPE_VERSION}catch(e){}
+  // ① 同期をすぐ
+  window.__hsSyncNow=async function(){
+    let c;try{c=syConf()}catch(e){return {skip:true}}
+    try{if(!c||!c.on||!syCanUse())return {skip:true}}catch(e){return {skip:true}}
+    if(!syOnline())return {err:'オフライン'};
+    if(!syTok())return {err:'ログインが要ります'};
+    for(let i=0;i<50&&SY.busy;i++)await new Promise(r=>setTimeout(r,200));
+    SY.result=null;
+    await sySync('reload');
+    if(SY.state==='ok'&&SY.result)return {ok:true,changed:!!(SY.result.fromOther||SY.result.up)};
+    if(SY.state==='pause'||SY.state==='login')return {err:'ログインが要ります'};
+    if(SY.state==='wait')return {err:'オフライン'};
+    return {err:'うまくいきませんでした'};
+  };
+  // ③ その場で初めに戻す
+  window.__hsSoftReset=function(){
+    // 音
+    T(()=>{if(PB.on)pbPause(true)});T(()=>scoreStopTones());T(()=>svAuditionStop());T(()=>stopAll());T(()=>fgStop());T(()=>slStop());T(()=>tonicStop(true));T(()=>k171Stop());T(()=>seStop());
+    // 窓・板
+    for(const d of document.querySelectorAll('dialog[open]'))T(()=>d.close());
+    T(()=>{const x=document.querySelector('#v150Sheet [data-a="close"]');if(x&&x.getClientRects().length)x.click()});
+    T(()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true})));
+    // 起動時の設定（タブと「前回のまま」は変えない）
+    let s={};try{s=JSON.parse(localStorage.getItem('harmoscope-open-settings')||'{}')||{}}catch(e){}
+    for(const it of (window.__k16Items||[])){if(it.id==='tab')continue;const v=(it.id in s)?s[it.id]:it.std;if(v==null||v==='last')continue;T(()=>it.set(v))}
+    // ↶↷ の履歴（設定を戻した変化が落ち着いてから）
+    setTimeout(()=>T(()=>{clearTimeout(historyTimer);historyUndo.length=0;historyRedo.length=0;historyLast=historyState();renderHistoryButtons()}),700);
+  };
+})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
