@@ -3210,6 +3210,58 @@ html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgBox #fgPress>h3,html.v151p.v1fg:not(#v1
 html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgBox #fingerStage>.fg-box{border-radius:0!important;box-shadow:none!important;margin:0 0 8px!important;border:0!important;border-top:1px solid #c3d3cf!important;border-bottom:1px solid #c3d3cf!important}
 /* 前のスマホの浮いた「選択中の音」の札は、再生の帯が代わる */
 html.v151p.v1fg:not(#v1a):not(#v1b) #v154sel{display:none!important}
+/* ===== v151.2 スマホの縦のスコア（HS＝html.v151p.v1sc:not(#v1a):not(#v1b)）：読み取り＋見るだけ・鳴らすだけ ===== */
+#v1ScList,#v1ScHead,#v1ScK1,#v1ScBody{display:none}
+html.v151p.v1sc:not(#v1a):not(#v1b) body #shell,html.v151p.v1sc:not(#v1a):not(#v1b) body #shell>main.work,html.v151p.v1sc:not(#v1a):not(#v1b) body #scorePanel{background:#f1f4f3!important;background-image:none!important}
+html.v151p.v1sc:not(#v1a):not(#v1b) body #shell>main.work{padding:0 12px!important}
+/* 出さないもの：上の札・和声の流れとの切り替え・選んだ和音の札・読み・再生の帯の本体の部品・下の帯など */
+html.v151p.v1sc:not(#v1a):not(#v1b) body #scorePanel>.v156top,html.v151p.v1sc:not(#v1a):not(#v1b) body #scorePanel .v156cap,html.v151p.v1sc:not(#v1a):not(#v1b) body #scorePanel>.v158ent,html.v151p.v1sc:not(#v1a):not(#v1b) body #k167Strip,html.v151p.v1sc:not(#v1a):not(#v1b) body #v156card,html.v151p.v1sc:not(#v1a):not(#v1b) body #v154sel,html.v151p.v1sc:not(#v1a):not(#v1b) body #v96Read,html.v151p.v1sc:not(#v1a):not(#v1b) body #pbPlay,html.v151p.v1sc:not(#v1a):not(#v1b) body #pbSpeed,html.v151p.v1sc:not(#v1a):not(#v1b) body #scoreFocusBar,html.v151p.v1sc:not(#v1a):not(#v1b) body #u10LowBar,html.v151p.v1sc:not(#v1a):not(#v1b) body #scoreBody>.score-sec{display:none!important}
+html.v151p.v1sc:not(#v1a):not(#v1b) body #scoreView{background:transparent!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0!important}
+html.v151p.v1sc:not(#v1a):not(#v1b) body #sv{border:1px solid #c3d3cf!important;border-radius:10px!important;background:#fbfaf6!important}
+html.v151p.v1sc:not(#v1a):not(#v1b) body #sv .sv-bar{background:#fff!important;border-bottom:1px solid #dbe5e2!important}
+html.v1scL.v151p.v1sc:not(#v1a):not(#v1b) body #scoreView,html.v1scL.v151p.v1sc:not(#v1a):not(#v1b) #v1ScHead{display:none!important}
+/* 見るだけの画面の見出し */
+html.v151p.v1sc:not(#v1a):not(#v1b) #v1ScHead{display:flex;align-items:center;gap:6px;min-height:44px;margin:4px 0 6px}
+#v1ScHead .bk{min-width:44px;height:36px;border-radius:10px;border:1px solid #a3b4b1;background:#fff;font-size:13.5px;font-weight:700;line-height:1;font-family:inherit;color:#1f6b5a;padding:0 10px;box-shadow:0 1px 2px rgba(20,50,45,.12);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#v1ScHead .bk:active{background:#eef2f1}
+#v1ScHead b{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1e3a34}
+#v1ScHead small{font-size:12px;color:#355b53;white-space:nowrap}
+/* 一覧 */
+html.v1scL.v151p.v1sc:not(#v1a):not(#v1b) #v1ScList{display:block}
+#v1ScList{padding:10px 0 20px;color:#1e3a34}
+#v1ScList .nt{background:#fff;border:1px solid #c9d6d3;border-radius:10px;padding:8px 11px;margin:0 0 10px}
+#v1ScList .nt b{display:block;font-size:13.5px}
+#v1ScList .nt span{display:block;font-size:12px;color:#4d6b64;margin-top:2px;line-height:1.5}
+#v1ScList .act{display:flex;gap:8px;margin:0 0 14px}
+#v1ScList .act button{flex:1;height:44px;border-radius:12px;font-size:14px;font-weight:700;font-family:inherit;border:1px solid #a3b4b1;background:#fff;color:#1f4a42;box-shadow:0 1px 2px rgba(20,50,45,.12);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#v1ScList .act button.cam{background:#1f6f62;border-color:#1f6f62;color:#fff}
+#v1ScList .act button:active{filter:brightness(.92)}
+#v1ScList h3{font-size:14px;margin:0 0 6px;color:#1f3b36}
+#v1ScList .row{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #d3dfdc;border-radius:10px;padding:8px 8px 8px 12px;margin:0 0 6px;min-height:44px;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#v1ScList .row:active{background:#f4f8f7}
+#v1ScList .row .tx{flex:1;min-width:0}
+#v1ScList .row .tx b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v1ScList .row .tx small{display:block;font-size:11.5px;color:#5f706c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v1ScList .row.now{border-color:#1f6f62;box-shadow:inset 3px 0 0 #1f6f62}
+#v1ScList .row .pl{width:40px;height:40px;border-radius:50%;border:0;background:#a5603f;flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+#v1ScList .empty{font-size:12.5px;color:#5f706c;padding:10px 2px;line-height:1.55}
+/* 下の箱：再生の帯 K1＋選んだ和音の札・この和音の譜面 */
+html.v151p.v1sc:not(#v1a):not(#v1b) #v1BB{background:#b3cbc5}
+html.v151p.v1sc:not(#v1a):not(#v1b) #v1ScK1{display:block;position:sticky;top:8px;z-index:2;padding:8px 10px;background:#b3cbc5}
+#v1ScK1 .pc{display:flex;align-items:center;height:50px;border:1px solid #6f9d92;border-radius:12px;overflow:hidden;background:linear-gradient(90deg,#1f6f62 0,#1f6f62 46px,#f3f8f6 46px);box-shadow:0 6px 18px -4px rgba(20,50,45,.35)}
+#v1ScK1 .ic{width:46px;flex:0 0 46px;display:flex;align-items:center;justify-content:center;gap:2px}
+#v1ScK1 .ic>i{display:block;width:2.5px;border-radius:2px;background:#e9f3f0}
+#v1ScK1 .tx{flex:1;min-width:0;padding-left:10px;line-height:1.25}
+#v1ScK1 .tx b{display:block;font-size:15px;font-weight:800;color:#152a32;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v1ScK1 .tx small{display:block;font-size:11px;color:#34494f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v1ScK1 .st{width:40px;height:40px;flex:0 0 40px;border-radius:20px;border:0;background:#a56249;margin-right:5px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(165,98,73,.35);padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#v1ScK1 .st:disabled{background:#c9b2a8;box-shadow:none;cursor:default}
+html.v151p.v1sc:not(#v1a):not(#v1b) #v1ScBody{display:block;padding:8px 12px 24px}
+html.v151p.v1sc:not(#v1a):not(#v1b) #v1ScBody>.score-sticky{position:static!important;top:auto!important;background:#fff!important;border-radius:12px!important;box-shadow:none!important;border:0!important;margin:0 0 10px!important;padding:10px 12px!important}
+html.v151p.v1sc:not(#v1a):not(#v1b) #v1ScBody #pbPlayStage{display:none!important}
+html.v151p.v1sc:not(#v1a):not(#v1b) #v1ScBody>#scoreStaffCard{display:block!important;margin:0!important;border-radius:12px!important;box-shadow:none!important}
+#v1ScBody .nt2{font-size:11.5px;color:#355b53;margin:10px 2px 0}
+html.v151p.v1sc:not(#v1a):not(#v1b) body #shell>aside.stage,html.v151p.v1sc:not(#v1a):not(#v1b) body #shell>#stageResizer{display:none!important}
 
 </style>
 </head>
@@ -8780,6 +8832,7 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     if(!buffer){status.textContent='保存したスコアを読み出せませんでした。元のファイルから開いてください。';return false}
     return openScoreBuffer(buffer,s.name);
   }
+  window.__v151openStored=s=>openStoredScore(s);
   // Source of a chord imported from a score: kept with the saved chord.
   let chordSource=null;
   function cleanSource(s){
@@ -19246,7 +19299,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.1';
+var HARMOSCOPE_VERSION='v151.2';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -33123,6 +33176,7 @@ html.hs-dev-phone.v159fs #sv .sv-bar>.v159x:not(#v159none)::before{content:'';po
   V159.enter=v159Enter;V159.exit=v159Exit;
   // 全画面の間は、和声の流れへ戻す処理（v150.6）を止める
   {const o=v156Mode;v156Mode=function(){if(V159.on)return;return o.apply(this,arguments)}}
+  {const o=v156Mode;v156Mode=function(){if(document.documentElement.classList.contains('v151p'))return;return o.apply(this,arguments)}}
   function v159Btn(){
     const cap=document.querySelector('#scorePanel>.v156cap');if(!cap||!v159Phone())return;
     if(!cap.querySelector('.v159go')){const b=document.createElement('button');b.type='button';b.className='v159go';b.textContent='⤢ 楽譜を横で';b.setAttribute('aria-label','楽譜を横で（画面いっぱいに）');b.addEventListener('click',v159Enter);cap.appendChild(b)}
@@ -34486,9 +34540,9 @@ V1.sync=function(){if(queued)return;queued=true;requestAnimationFrame(()=>{queue
 function curTab(){const b=$('nav.v150-tabs .mode-tab.is-current')||$('.mode-tab.is-current');return b?b.id:''}
 // v151.1：指板（v1fg）も下の箱を持つ（v1bb）。下の箱の高さはタブごとに覚える
 const BHS={};
-function tabSync(){const t=curTab(),dr=t==='tabDrone',fg=t==='tabFinger';const was=H.classList.contains('v1dr')?'tabDrone':H.classList.contains('v1fg')?'tabFinger':'';
-  if(H.classList.contains('v1dr')!==dr||H.classList.contains('v1fg')!==fg){if(was)BHS[was]=bh;bh=BHS[t]||BAR;
-    H.classList.toggle('v1dr',dr);H.classList.toggle('v1fg',fg);H.classList.toggle('v1bb',dr||fg);setBo(0);lastY=($('#shell')||{}).scrollTop||0;
+function tabSync(){const t=curTab(),dr=t==='tabDrone',fg=t==='tabFinger',sc=t==='tabScore';const was=H.classList.contains('v1dr')?'tabDrone':H.classList.contains('v1fg')?'tabFinger':H.classList.contains('v1sc')?'tabScore':'';
+  if(H.classList.contains('v1dr')!==dr||H.classList.contains('v1fg')!==fg||H.classList.contains('v1sc')!==sc){if(was)BHS[was]=bh;bh=BHS[t]||BAR;
+    H.classList.toggle('v1dr',dr);H.classList.toggle('v1fg',fg);H.classList.toggle('v1sc',sc);H.classList.toggle('v1bb',dr||fg||sc);setBo(0);lastY=($('#shell')||{}).scrollTop||0;
     if(V1.onTab)V1.onTab(dr);for(const f of V1.tabHooks)try{f(t)}catch(e){console.error('v151 tab',e)}}layout()}
 V1.tabHooks=[];
 
@@ -34497,7 +34551,7 @@ const BAR=80;let bh=BAR;
 function tabsH(){const n=$('nav.v150-tabs');return n&&isP()?n.getBoundingClientRect().height||48:48}
 function avail(){return innerHeight-tabsH()-40}
 function maxBh(){return Math.max(BAR,avail()-120)}
-function halfBh(){return Math.round(avail()*(H.classList.contains("v1fg")?0.6:0.5))}
+function halfBh(){return Math.round(avail()*(H.classList.contains("v1dr")?0.5:0.6))}
 V1.bh=()=>bh;
 function layout(anim){if(!isP())return;const dr=H.classList.contains('v1bb');const nt=innerHeight-tabsH();
   bh=Math.max(BAR,Math.min(maxBh(),Math.round(bh)));
@@ -34547,7 +34601,7 @@ function build(){if(built)return;built=true;
   tabSync();reattach();V1.sync();
 }
 V1.builds=V1.builds||[];
-function onChange(){if(isP()){build();reattach();tabSync();V1.sync()}else{restoreMoved();H.classList.remove('v1dr','v1fg','v1bb','v1hid');H.style.removeProperty('--v1bo')}}
+function onChange(){if(isP()){build();reattach();tabSync();V1.sync()}else{restoreMoved();H.classList.remove('v1dr','v1fg','v1sc','v1bb','v1hid');H.style.removeProperty('--v1bo')}}
 addEventListener('v151p-change',onChange);
 const go=()=>{if(isP())onChange()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else setTimeout(go,0);
@@ -35265,6 +35319,93 @@ V1.syncs.push(syncBand);
 // 本体の指板の画面が変わったら描き直す
 V1.builds.push(()=>{const fp=$('#fingerPanel'),fs=$('#fingerStage');const mo=new MutationObserver(()=>{if(isF())V1.sync()});
   for(const n of [fp,fs])if(n)mo.observe(n,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']})});
+})();
+/* ===================== v151.2：スマホの縦のスコア分析タブ＝写真の読み取り＋見るだけ・鳴らすだけ（試作 scOcr1215 を本体の中で作り直し） =====================
+   ・上の箱：楽譜を開いていない・「‹ 一覧」を押したときは一覧（説明・撮る・写真を選ぶ・読み取った楽譜の行。行を押すと開く、▶で開いて鳴らす）。
+     楽譜を開くと見るだけ（‹ 一覧・題名・小節の範囲＋本体の楽譜）。和声の帯の行・和音を選ぶ・音を直すなどの操作は出さない。
+   ・下の箱：上端に再生の帯 K1（題名・停止中／再生中＋いまの和音・▶■）。引き出すと選んだ和音の札と「この和音の譜面」（本体の右の欄のもの）を移して見せる。
+   ・スマホの縦は楽譜モードのまま（v150.6 の「和声の流れへ」は本体の中で止める、patch_main.py）。
+   ・楽譜の読み書き・写真の読み取り・再生は本体のまま（保存した楽譜は本体の openStoredScore で開く）。 */
+(function(){
+'use strict';
+const V1=window.__v151;if(!V1)return;
+const H=document.documentElement,{el,$,$$}=V1;
+const isS=()=>H.classList.contains('v151p')&&H.classList.contains('v1sc');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const setT=(e,v)=>{if(e&&e.textContent!==v)e.textContent=v};
+let list,head,k1,body,metas=[],curId=null,opening=false,lastTitle='',emptyT=0;
+
+// ---------- 保存した楽譜（本体と同じ IndexedDB harmoscope-scores の meta を読むだけ） ----------
+function metasLoad(){return new Promise(res=>{try{const r=indexedDB.open('harmoscope-scores',1);
+  r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('meta'))db.createObjectStore('meta',{keyPath:'id'});if(!db.objectStoreNames.contains('files'))db.createObjectStore('files')};
+  r.onsuccess=()=>{const db=r.result;try{const q=db.transaction('meta','readonly').objectStore('meta').getAll();q.onsuccess=()=>{res(q.result||[]);db.close()};q.onerror=()=>{res([]);db.close()}}catch(e){res([]);db.close()}};
+  r.onerror=()=>res([])}catch(e){res([])}})}
+const loaded=()=>{const l=$('#svLabel');return !!(l&&/\d/.test(l.textContent)&&$('#svStage svg'))};
+const playing=()=>{const b=$('#pbPlay');return !!b&&b.getAttribute('aria-pressed')==='true'};
+function curTitle(){const t=$('#scorePanel .v156top b')||$('#scoreSelTitle');let s=t?t.textContent.trim():'';
+  if(!s||/スコアを開く/.test(s)){const m=metas.find(x=>x.id===curId);s=m?(m.title||m.name):''}return s}
+async function renderList(){if(!list)return;metas=await metasLoad();metas.sort((a,b)=>String(b.saved).localeCompare(String(a.saved)));
+  const rows=metas.map(m=>{const d=m.saved?new Date(m.saved):null;const ds=d?(d.getMonth()+1)+'/'+d.getDate():'';
+    return '<div class="row'+(m.id===curId?' now':'')+'" data-id="'+esc(m.id)+'" role="button" tabindex="0"><div class="tx"><b>'+esc(m.title||m.name)+'</b><small>'+esc(m.parts||'?')+'パート・'+esc(m.measures||'?')+'小節'+(ds?'・'+ds:'')+'</small></div><button type="button" class="pl" data-play="'+esc(m.id)+'" aria-label="鳴らす"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="#fff"/></svg></button></div>'}).join('');
+  list.querySelector('.rows').innerHTML=rows||'<div class="empty">まだ楽譜がありません。「撮る」か「写真を選ぶ」で楽譜を読み取ると、ここに並びます（同期を入れていれば、ほかの端末で保存した楽譜も並びます）。</div>'}
+function showList(on){H.classList.toggle('v1scL',on);if(on)renderList();V1.sync()}
+async function openId(id,play){const m=metas.find(x=>x.id===id);if(!m)return;
+  const go=()=>{showList(false);if(play)setTimeout(()=>{if(!playing()){const b=$('#pbPlay');b&&!b.disabled&&b.click()}},300)};
+  if(id===curId&&loaded()){go();return}
+  curId=id;opening=true;showList(false);
+  if(window.__v151openStored){try{await window.__v151openStored(m)}catch(e){console.error(e)}}
+  // 開き終わり（楽譜の絵ができる）を待って鳴らす。15秒であきらめて一覧へ
+  const t0=performance.now();const wait=()=>{if(loaded()&&curTitle()){opening=false;lastTitle=curTitle();go();return}if(performance.now()-t0<15000)setTimeout(wait,200);else{opening=false;showList(true)}};wait()}
+// 撮る・写真を選ぶ：本体の「写真から読み取る」の窓を開き（部品の確かめもそこで）、写真を選ぶ画面になったらその場でカメラ／写真の選択を出す。
+// 写真を選ぶ画面にならない（部品がまだない等）ときは窓のまま、本体の案内に任せる
+function startOcr(kind){const ob=document.getElementById('omrOpenBig')||document.getElementById('omrOpenBtn');if(!ob)return;ob.click();
+  const t0=performance.now();const wait=()=>{const d=document.getElementById('omrDialog'),pk=document.getElementById('omrPickBtn');
+    if(d&&d.open&&pk){const b=kind==='cam'?(document.getElementById('omrCamBtn')||pk):pk;b.click();return}
+    if(performance.now()-t0<1200)setTimeout(wait,60)};wait()}
+function toScoreMode(){const fl=$('#k167Strip [data-k167=flow]');if(!fl||fl.getAttribute('aria-pressed')!=='true')return;
+  const o=$$('#k167Strip [data-k167]').find(x=>x.dataset.k167!=='flow');if(o&&!o.disabled)o.click()}
+
+function build(){
+  const sp=$('#scorePanel'),sv=$('#scoreView');if(!sp||!sv||$('#v1ScList'))return;
+  list=el('div',{id:'v1ScList',class:'v1',html:'<div class="nt"><b>スマホは楽譜の読み取り用です</b><span>見る・聴く・直すのは、同期して PC・iPad で。ここでは軽く見て、▶で鳴らせます。</span></div>'+
+    '<div class="act"><button type="button" class="cam" data-a="cam">📷 撮る</button><button type="button" data-a="pick">🖼 写真を選ぶ</button></div><h3>読み取った楽譜</h3><div class="rows"></div>'});
+  list.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a){startOcr(a.dataset.a);return}
+    const p=e.target.closest('[data-play]');if(p){openId(p.dataset.play,true);return}const r=e.target.closest('.row');if(r)openId(r.dataset.id,false)});
+  list.addEventListener('keydown',e=>{const r=e.target.closest&&e.target.closest('.row');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openId(r.dataset.id,false)}});
+  head=el('div',{id:'v1ScHead',class:'v1',html:'<button type="button" class="bk">‹ 一覧</button><b></b><small></small>'});
+  head.querySelector('.bk').addEventListener('click',()=>{if(playing())$('#pbPlay').click();showList(true)});
+  sp.insertBefore(list,sv);sp.insertBefore(head,sv);
+  const bb=$('#v1BB');if(!bb)return;
+  k1=el('div',{id:'v1ScK1',html:'<div class="pc"><div class="ic" aria-hidden="true">'+[8,14,20,14,8].map(h=>'<i style="height:'+h+'px"></i>').join('')+'</div><div class="tx"><b></b><small></small></div><button type="button" class="st" aria-label="曲を再生"></button></div>'});
+  body=el('div',{id:'v1ScBody',html:'<div class="nt2">和声を直す・音律や楽器の細かい設定は PC・iPad で。</div>'});
+  bb.appendChild(k1);bb.appendChild(body);
+  k1.querySelector('.st').addEventListener('click',()=>{const b=$('#pbPlay');if(loaded()&&b&&!b.disabled)b.click();V1.sync()});
+  // 本体の画面の変化で描き直す（自分の部品の中の変化は見ない）
+  const mo=new MutationObserver(ms=>{if(!isS())return;for(const m of ms){const t=m.target.nodeType===1?m.target:m.target.parentElement;if(t&&t.closest&&t.closest('#v1ScHead,#v1ScList,#svStage,#svInner'))continue;V1.sync();return}});
+  for(const id of ['scorePanel','scoreStage'])if(document.getElementById(id))mo.observe(document.getElementById(id),{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['aria-pressed','disabled','hidden']});
+}
+V1.builds.push(build);
+
+// 選んだ和音の札と「この和音の譜面」をスコアのときだけ下の箱へ
+function place(){const st=$('#scoreStageBody > .score-sticky')||$('#v1ScBody > .score-sticky'),sf=$('#scoreStaffCard');
+  if(isS()&&body){const nt=body.querySelector('.nt2');if(st)V1.mv(st,body,body.firstChild);if(sf)V1.mv(sf,body,nt)}
+  else{if(st&&body&&st.parentNode===body)V1.back(st);if(sf&&body&&sf.parentNode===body)V1.back(sf)}}
+V1.hooks.push(()=>{if(V1.isP())place()});
+V1.tabHooks.push(t=>{place();if(t==='tabScore'){if(!loaded()&&!opening)showList(true);toScoreMode();V1.sync()}});
+addEventListener('v151p-change',()=>{if(!V1.isP()){for(const s of ['#v1ScBody > .score-sticky','#v1ScBody > #scoreStaffCard']){const n=$(s);if(n)V1.back(n)}}});
+
+function sync(){if(!isS()||!k1)return;const ok=loaded(),pl=playing();
+  if(head){setT(head.querySelector('b'),curTitle()||'（題名なし）');const l=$('#svLabel');setT(head.querySelector('small'),l?l.textContent.trim():'')}
+  // 楽譜がなければ一覧。ほかの入口（写真の読み取りなど）で別の曲が開いたら見るだけの画面へ
+  if(!ok){if(!opening&&!H.classList.contains('v1scL')&&!emptyT)emptyT=setTimeout(()=>{emptyT=0;if(isS()&&!loaded()&&!opening)showList(true)},1000)}
+  else{const t=curTitle();if(t&&t!==lastTitle){lastTitle=t;if(!opening&&H.classList.contains('v1scL'))showList(false)}}
+  setT(k1.querySelector('.tx b'),ok?(curTitle()||'（題名なし）'):'楽譜を選んでください');
+  const n=$('#scoreSelName');const ch=n?n.textContent.replace(/\s+/g,' ').trim():'';
+  setT(k1.querySelector('.tx small'),ok?((pl?'再生中':'停止中')+(ch?'　'+ch:'')):'一覧の行を押すと開きます');
+  k1.classList.toggle('on',pl);const b=k1.querySelector('.st');const mark=pl?'stop':'play';
+  if(b.dataset.m!==mark){b.dataset.m=mark;b.innerHTML=pl?'<svg width="14" height="14" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="1.5" fill="#fff"/></svg>':'<svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="#fff"/></svg>';b.setAttribute('aria-label',pl?'曲を止める':'曲を再生')}
+  b.disabled=!ok;toScoreMode()}
+V1.syncs.push(sync);
 })();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
