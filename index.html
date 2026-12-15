@@ -2757,9 +2757,9 @@ html.v151p:not(#v1a):not(#v1b) #v1Ttl{display:flex;align-items:center;gap:6px;ma
 
 /* 下の箱：つまみ・再生の帯・譜面と鍵盤 */
 #v1BB,#v1Fd{display:none}
-html.v151p.v1dr:not(#v1a):not(#v1b) #v1BB{display:block;position:fixed;left:0;right:0;top:var(--v1bt,calc(100vh - 128px));bottom:calc(48px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;background:#a9c3bd;border-top:1px solid #8fb0a9;z-index:30}
-html.v151p.v1dr:not(#v1a):not(#v1b) #v1BB.anim{transition:top .26s cubic-bezier(.2,.8,.2,1)}
-html.v151p.v1dr:not(#v1a):not(#v1b) #v1BB.open{padding-bottom:28px}
+html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB{display:block;position:fixed;left:0;right:0;top:var(--v1bt,calc(100vh - 128px));bottom:calc(48px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;background:#a9c3bd;border-top:1px solid #8fb0a9;z-index:30}
+html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB.anim{transition:top .26s cubic-bezier(.2,.8,.2,1)}
+html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB.open{padding-bottom:28px}
 #v1Grip{position:sticky;top:0;z-index:3;height:7px;display:flex;align-items:center;justify-content:center;background:#cfdcd8;border-bottom:1px solid #a3b4b1;cursor:ns-resize;touch-action:none}
 #v1Grip>i{display:block;width:30px;height:3px;border-radius:2px;background:#6f8a84}
 #v1Grip>b{position:absolute;left:0;right:0;top:-12px;height:32px}
@@ -2783,7 +2783,7 @@ html.v151p.v1dr:not(#v1a):not(#v1b) #v1BB.open{padding-bottom:28px}
 #v1Play .big svg{width:16px;height:16px;fill:#fff;margin-left:3px;display:block}
 #v1Play .big i{display:block;width:14px;height:14px;border-radius:3px;background:#fff}
 #v1Play.live .big{background:#26393f;box-shadow:0 3px 8px rgba(20,40,40,.3)}
-html.v151p.v1dr:not(#v1a):not(#v1b) #v1Fd.on{display:block;position:fixed;left:0;right:0;bottom:calc(48px + env(safe-area-inset-bottom,0px));height:28px;background:linear-gradient(to bottom,rgba(169,195,189,0),rgba(169,195,189,1) 90%);pointer-events:none;z-index:55}
+html.v151p.v1bb:not(#v1a):not(#v1b) #v1Fd.on{display:block;position:fixed;left:0;right:0;bottom:calc(48px + env(safe-area-inset-bottom,0px));height:28px;background:linear-gradient(to bottom,rgba(169,195,189,0),rgba(169,195,189,1) 90%);pointer-events:none;z-index:55}
 /* 下の箱の中の譜面と鍵盤（本体の #droneVisualizer をここへ動かす） */
 html.v151p.v1dr:not(#v1a):not(#v1b) #v1BB #droneVisualizer{display:block!important;margin:2px 10px 12px!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;height:auto!important;min-height:0!important}
 
@@ -2793,6 +2793,10 @@ html.v151p:not(.v1dr):not(#v1a):not(#v1b) body #shell{top:40px!important;height:
 html.v151p:not(.v1dr):not(#v1a):not(#v1b) body #shell>main.work{padding-top:0!important}
 /* 幅360px未満：ロゴを少し小さく（↶↷ に重ならないように） */
 @media (max-width:359px){html.v151p:not(#v1a):not(#v1b) body .appbar .brand-mark{width:21px!important;height:21px!important}html.v151p:not(#v1a):not(#v1b) body .appbar .brand-word{height:15px!important}html.v151p:not(#v1a):not(#v1b) body .appbar>.brand{top:9.5px!important;gap:5px!important}}
+
+/* v151.1：下の箱の中身はタブごと（ドローン＝#v1Hero と譜面・鍵盤、指板＝#v1FgBand と右の欄） */
+html.v151p:not(.v1dr) #v1Hero{display:none!important}
+html.v151p:not(.v1dr):not(#v1a):not(#v1b) #v1BB #droneVisualizer{display:none!important}
 
 /* ===== v151.0 ドローン：上の箱（調・ドローン音・高さ）・区画の行・音階との関係・高さの決め方 ===== */
 #v1Top,#v1Sec,#v1Rel,#v1How,#v1Kp,#v1Dim,#v1Sheet{display:none}
@@ -3160,6 +3164,52 @@ html.v151p #helpDialog .v152-drw .it.cur .v152-n{background:#1f6f62!important;co
 .sbBar{position:absolute;z-index:2147483000;width:3px;border-radius:2px;background:rgba(0,0,0,.36);pointer-events:none;opacity:0;transition:opacity 200ms ease;will-change:transform}
 .sbBar.on{opacity:1;transition:opacity 60ms}
 html.v151p .sbNoNative{scrollbar-width:none}html.v151p .sbNoNative::-webkit-scrollbar{display:none}
+/* ===== v151.1 スマホの縦の指板（HF＝html.v151p.v1fg:not(#v1a):not(#v1b)）：上下2つの箱・色 U1 ===== */
+#v1FgTN,#v1FgBand,#v1FgBox{display:none}
+html.v151p.v1fg:not(#v1a):not(#v1b) body #shell{background:#f1f4f3!important;background-image:none!important}
+html.v151p.v1fg:not(#v1a):not(#v1b) body #shell>main.work{padding:0!important;background:#f1f4f3!important;background-image:none!important}
+html.v151p.v1fg:not(#v1a):not(#v1b) body #fingerPanel{margin:0!important;padding:0 0 18px!important;background:#f1f4f3!important;width:auto!important}
+/* タブ名の行＋モード（調から｜自分でつくる） */
+html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN{display:flex;align-items:center;height:48px;padding:0 12px 0 16px;font-size:14px;font-weight:700;color:#152a32;letter-spacing:.1em;background:#f1f4f3}
+html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN>svg{flex:0 0 auto;margin-right:8px}
+html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN>.fg-strip{display:block!important;position:static!important;margin:0 0 0 auto!important;padding:0!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:none!important;width:auto!important;top:auto!important}
+html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN .chord-mode{display:flex!important;margin:0!important;width:214px!important;letter-spacing:0!important;padding:3px!important;gap:2px!important}
+html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN .chord-mode>button{flex:1 1 0!important;min-width:0!important;min-height:34px!important;height:34px!important;white-space:nowrap!important;padding:0 6px!important;font-size:13px!important}
+html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN .chord-mode>button:first-child{display:none!important}
+html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN .chord-mode>button::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px;background:#9b6fc4}
+html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN .chord-mode>button:nth-child(3)::before{background:#8d8478}
+@media (max-width:349px){html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN .chord-mode{width:186px!important}html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN .chord-mode>button{font-size:12.5px!important}}
+html.v151p.v1fg:not(#v1a):not(#v1b) body #fingerPanel>.mode-strip,html.v151p.v1fg:not(#v1a):not(#v1b) body #fingerPanel>.k38-sp{display:none!important}
+/* 見る音の札 */
+html.v151p.v1fg:not(#v1a):not(#v1b) body #fingerPanel>.v155ent{margin:2px 12px 12px!important;width:auto!important}
+/* 区画：カードにしない。見出しはPCの区画の色の帯（指板 青・譜面 紫・表 黄） */
+html.v151p.v1fg:not(#v1a):not(#v1b) body #fingerPanel>section{box-shadow:none!important;border-radius:0!important;margin:0!important;border:0!important;border-bottom:1px solid #d8e1df!important;padding:0!important;background:#f1f4f3!important;width:100%!important}
+html.v151p.v1fg:not(#v1a):not(#v1b) body #fingerPanel>section .panel-head{margin:0!important;border-radius:0!important}
+html.v151p.v1fg:not(#v1a):not(#v1b) body #fingerPanel>section.fg-board-card .panel-head{border-top:3px solid #5b84bf!important;background-color:#dfe9f6!important}
+html.v151p.v1fg:not(#v1a):not(#v1b) body #fingerPanel>section.fg-table-card .panel-head{border-top:3px solid #d2ac52!important;background-color:#f6e9c9!important}
+html.v151p.v1fg:not(#v1a):not(#v1b) body #fingerPanel>section.v155staff>.h{border-radius:0!important;border:0!important;border-top:3px solid #a27cc4!important;background:#ece2f5!important;margin:0!important;width:100%!important}
+/* 下の箱：再生の帯 K1（選択中の音）＋右の欄の中身 */
+html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgBand{display:block;position:sticky;top:8px;z-index:2;padding:8px 10px;background:#a9c3bd}
+html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgBox{display:block;padding:0 0 4px}
+.v1FgK1{display:flex;align-items:center;height:50px;border:1px solid #6f9d92;border-radius:12px;overflow:hidden;background:linear-gradient(90deg,#1f6f62 0,#1f6f62 46px,#f3f8f6 46px);box-shadow:0 6px 18px -4px rgba(20,50,45,.35)}
+.v1FgK1>.ic{width:46px;flex:0 0 46px;display:flex;align-items:center;justify-content:center;gap:2px}
+.v1FgK1>.ic>i{display:block;width:2.5px;border-radius:2px;background:#e9f3f0}
+.v1FgK1>.tx{flex:1;min-width:0;padding-left:10px;line-height:1.25}
+.v1FgK1 .t1{font-size:18px;font-weight:800;color:#152a32;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v1FgK1 .t1>small{font-size:12px;font-weight:700;color:#1f6f62}
+.v1FgK1 .t1.s{font-size:13px;font-weight:700;color:#34494f}
+.v1FgK1 .t2{font-size:11px;color:#34494f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v1FgK1.none .t2{color:#5f706c}
+.v1FgPlay{width:40px;height:40px;flex:0 0 40px;border-radius:20px;border:0;background:#a56249;margin-right:5px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(165,98,73,.35);padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.v1FgPlay:active{filter:brightness(.9)}
+.v1FgPlay:disabled{background:#c9b2a8;box-shadow:none;cursor:default}
+html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgBox>aside.stage{display:block!important;position:static!important;background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important;min-height:0!important;height:auto!important;width:auto!important;max-width:none!important;overflow:visible!important}
+html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgBox>aside.stage>:not(#fingerStage){display:none!important}
+html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgBox #fingerStage{display:block!important;min-height:0!important;padding:8px 0 0!important;margin:0!important}
+html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgBox #fgPress>h3,html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgBox #fgPress>.fg-hn,html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgBox #fgPress .fg-play>button:first-child{display:none!important}
+html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgBox #fingerStage>.fg-box{border-radius:0!important;box-shadow:none!important;margin:0 0 8px!important;border:0!important;border-top:1px solid #c3d3cf!important;border-bottom:1px solid #c3d3cf!important}
+/* 前のスマホの浮いた「選択中の音」の札は、再生の帯が代わる */
+html.v151p.v1fg:not(#v1a):not(#v1b) #v154sel{display:none!important}
 
 </style>
 </head>
@@ -19196,7 +19246,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.0';
+var HARMOSCOPE_VERSION='v151.1';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -34425,6 +34475,7 @@ V1.isP=isP;
 const MOVED=[];
 V1.mv=function(node,parent,before){if(!node||!parent)return;if(!node.__v1home){node.__v1home={p:node.parentNode,n:node.nextSibling};MOVED.push(node)}if(node.parentNode!==parent||node.nextSibling!==(before||null))parent.insertBefore(node,before||null)};
 function restoreMoved(){for(let i=MOVED.length-1;i>=0;i--){const n=MOVED[i],h=n.__v1home;if(!h||!h.p)continue;const nx=h.n&&h.n.parentNode===h.p?h.n:null;h.p.insertBefore(n,nx)}}
+V1.back=function(node){const i=MOVED.indexOf(node);if(i<0)return;const h=node.__v1home;MOVED.splice(i,1);delete node.__v1home;if(h&&h.p){const nx=h.n&&h.n.parentNode===h.p?h.n:null;h.p.insertBefore(node,nx)}};
 function reattach(){for(const f of V1.hooks)try{f()}catch(e){console.error('v151',e)}}
 
 // ---------- 描き直し：本体の画面が変わったら、次の1コマでまとめて ----------
@@ -34433,16 +34484,22 @@ V1.sync=function(){if(queued)return;queued=true;requestAnimationFrame(()=>{queue
 
 // ---------- いまのタブ（ドローンのときだけ下の箱） ----------
 function curTab(){const b=$('nav.v150-tabs .mode-tab.is-current')||$('.mode-tab.is-current');return b?b.id:''}
-function tabSync(){const dr=curTab()==='tabDrone';if(H.classList.contains('v1dr')!==dr){H.classList.toggle('v1dr',dr);setBo(0);lastY=($('#shell')||{}).scrollTop||0;if(V1.onTab)V1.onTab(dr)}layout()}
+// v151.1：指板（v1fg）も下の箱を持つ（v1bb）。下の箱の高さはタブごとに覚える
+const BHS={};
+function tabSync(){const t=curTab(),dr=t==='tabDrone',fg=t==='tabFinger';const was=H.classList.contains('v1dr')?'tabDrone':H.classList.contains('v1fg')?'tabFinger':'';
+  if(H.classList.contains('v1dr')!==dr||H.classList.contains('v1fg')!==fg){if(was)BHS[was]=bh;bh=BHS[t]||BAR;
+    H.classList.toggle('v1dr',dr);H.classList.toggle('v1fg',fg);H.classList.toggle('v1bb',dr||fg);setBo(0);lastY=($('#shell')||{}).scrollTop||0;
+    if(V1.onTab)V1.onTab(dr);for(const f of V1.tabHooks)try{f(t)}catch(e){console.error('v151 tab',e)}}layout()}
+V1.tabHooks=[];
 
 // ---------- 大きさ：下の箱の高さ（bh）・送る枠の高さ ----------
 const BAR=80;let bh=BAR;
 function tabsH(){const n=$('nav.v150-tabs');return n&&isP()?n.getBoundingClientRect().height||48:48}
 function avail(){return innerHeight-tabsH()-40}
 function maxBh(){return Math.max(BAR,avail()-120)}
-function halfBh(){return Math.round(avail()/2)}
+function halfBh(){return Math.round(avail()*(H.classList.contains("v1fg")?0.6:0.5))}
 V1.bh=()=>bh;
-function layout(anim){if(!isP())return;const dr=H.classList.contains('v1dr');const nt=innerHeight-tabsH();
+function layout(anim){if(!isP())return;const dr=H.classList.contains('v1bb');const nt=innerHeight-tabsH();
   bh=Math.max(BAR,Math.min(maxBh(),Math.round(bh)));
   H.style.setProperty('--v1sh',(nt-(dr?bh:0))+'px');H.style.setProperty('--v1bt',(nt-bh)+'px');
   const bb=$('#v1BB');if(bb){bb.classList.toggle('anim',!!anim);bb.classList.toggle('open',bh>BAR)}
@@ -34490,7 +34547,7 @@ function build(){if(built)return;built=true;
   tabSync();reattach();V1.sync();
 }
 V1.builds=V1.builds||[];
-function onChange(){if(isP()){build();reattach();tabSync();V1.sync()}else{restoreMoved();H.classList.remove('v1dr','v1hid');H.style.removeProperty('--v1bo')}}
+function onChange(){if(isP()){build();reattach();tabSync();V1.sync()}else{restoreMoved();H.classList.remove('v1dr','v1fg','v1bb','v1hid');H.style.removeProperty('--v1bo')}}
 addEventListener('v151p-change',onChange);
 const go=()=>{if(isP())onChange()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else setTimeout(go,0);
@@ -35152,6 +35209,62 @@ V1.builds.push(scan);
 V1.dwHooks.push(()=>{scan();const s=document.getElementById('v150Sheet');if(s&&!s.__sbw){s.__sbw=1;new MutationObserver(scan).observe(s,{childList:true})}});
 document.addEventListener('click',()=>setTimeout(scan,400),true);
 addEventListener('resize',()=>list.forEach(place));
+})();
+/* ===================== v151.1：スマホの縦の指板タブを上下2つの箱に（試作 spFinger1215＝見本1 U1 を本体の中で作り直し） =====================
+   ・上の箱＝PCの左の欄（タブ名の行＋モード（本体の .fg-strip ごと移す。本体は .fg-strip [data-mode] で選んだモードを見るため）「調から｜自分でつくる」→見る音→指板→譜面→表）。カードにせず、区画の見出しはPCの区画の色の帯。
+   ・下の箱＝PCの右の欄（ドローンと同じつまみ・下の箱。上端に再生の帯 K1＝選択中の音と▶）。はじめは帯だけ。
+   ・右の欄（aside.stage）は指板のときだけ下の箱へ移し、ほかのタブ・v151p が外れたら元へ戻す。
+   ・スマホの指板は2モード（2026-12-13 決定）。「曲の和音から」は出さず、指板を開いたときにそれなら「調から」へ切り替える。 */
+(function(){
+'use strict';
+const V1=window.__v151;if(!V1)return;
+const H=document.documentElement,{el,$,$$}=V1;
+const isF=()=>H.classList.contains('v151p')&&H.classList.contains('v1fg');
+let box=null,band=null;
+
+function build(){
+  const fp=$('#fingerPanel');if(!fp||$('#v1FgTN'))return;
+  const tn=el('div',{id:'v1FgTN',class:'v1',html:'<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="1" width="6" height="14" rx="1.5" fill="none" stroke="#2a4a45" stroke-width="1.4"/><path d="M7 1v14M9 1v14" stroke="#2a4a45" stroke-width="1"/></svg><span>指板</span>'});
+  fp.insertBefore(tn,fp.firstChild);
+  const bb=$('#v1BB');if(!bb)return;
+  box=el('div',{id:'v1FgBox'});band=el('div',{id:'v1FgBand'});
+  bb.appendChild(band);bb.appendChild(box);
+  band.addEventListener('click',e=>{if(e.target.closest('.v1FgPlay')){const b=$('#fgPress .fg-play button');if(b)b.click();V1.sync()}});
+}
+V1.builds.push(build);
+
+// 指板のときだけ：モードの切り替えをタブ名の行へ、右の欄を下の箱へ
+function place(){
+  const tn=$('#v1FgTN'),cm=$('#fingerPanel .fg-strip'),stg=$('#shell>aside.stage')||$('#v1FgBox>aside.stage');
+  if(isF()){if(cm&&tn)V1.mv(cm,tn);if(stg&&box)V1.mv(stg,box)}
+  else{if(stg&&stg.parentNode===box)V1.back(stg)}
+}
+V1.hooks.push(()=>{if(V1.isP())place()});
+V1.tabHooks.push(t=>{place();if(t==='tabFinger'){
+  // 曲の和音から のままなら 調から へ（スマホは2モード）
+  const bs=$$('#fingerPanel .chord-mode button');const a=bs.find(b=>b.textContent.trim()==='曲の和音から');
+  if(a&&a.classList.contains('is-current')){const k=bs.find(b=>b.textContent.trim()==='調から');if(k)k.click()}
+  V1.sync()}});
+addEventListener('v151p-change',()=>{if(!V1.isP()){const stg=$('#v1FgBox>aside.stage');if(stg)V1.back(stg)}});
+
+// 再生の帯：選択中の音（本体の「選択中の音」から読む）
+const tx=(s,r)=>{const e=(r||document).querySelector(s);return e?e.textContent.trim():''};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function syncBand(){if(!isF()||!band)return;const p=$('#fgPress');
+  const nm=p?tx('.k56-nm',p):'',str=p?tx('.fg-hn span',p):'';const bs=p?$$('.fg-big2 .fgk-c > b',p):[];
+  const fr=bs[0]?bs[0].textContent.trim():'',et=bs[1]?bs[1].textContent.trim():'';
+  const how=(($('#fgHow .fg-h3b button.on')||{}).textContent||'').trim();
+  const has=!!nm&&!/^[-–—]?$/.test(nm);
+  const key=[has,nm,str,fr,et,how].join('|');if(band.dataset.k===key)return;band.dataset.k=key;
+  band.innerHTML='<div class="v1FgK1'+(has?'':' none')+'"><div class="ic" aria-hidden="true">'+[8,14,20,14,8].map(h=>'<i style="height:'+h+'px"></i>').join('')+'</div>'+
+   '<div class="tx">'+(has?'<div class="t1">'+esc(nm)+' <small>'+esc(str)+' '+esc(fr)+'</small></div><div class="t2">選択中の音 · 12平均律より '+esc(et)+(how?' · '+esc(how):'')+'</div>'
+     :'<div class="t1 s">選択中の音</div><div class="t2">指板の印か表の札を押すと、ここに出ます</div>')+'</div>'+
+   '<button type="button" class="v1FgPlay" aria-label="選択中の音を鳴らす"'+(has?'':' disabled')+'><svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="#fff"/></svg></button></div>';
+}
+V1.syncs.push(syncBand);
+// 本体の指板の画面が変わったら描き直す
+V1.builds.push(()=>{const fp=$('#fingerPanel'),fs=$('#fingerStage');const mo=new MutationObserver(()=>{if(isF())V1.sync()});
+  for(const n of [fp,fs])if(n)mo.observe(n,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']})});
 })();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
