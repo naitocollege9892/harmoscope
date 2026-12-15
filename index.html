@@ -2798,6 +2798,9 @@ html.v151p:not(.v1dr):not(#v1a):not(#v1b) body #shell>main.work{padding-top:0!im
 html.v151p:not(.v1dr) #v1Hero{display:none!important}
 html.v151p:not(.v1dr):not(#v1a):not(#v1b) #v1BB #droneVisualizer{display:none!important}
 
+/* v151.4：本体の .work の justify-self:center で、ドローンの main.work が 363px に縮み左右に余白が出ていた（幅375で6px・430で34px）。全幅に */
+html.v151p:not(#v1a):not(#v1b) body #shell>main.work{justify-self:stretch!important}
+
 /* ===== v151.0 ドローン：上の箱（調・ドローン音・高さ）・区画の行・音階との関係・高さの決め方 ===== */
 #v1Top,#v1Sec,#v1Rel,#v1How,#v1Kp,#v1Dim,#v1Sheet{display:none}
 html.v151p.v1dr:not(#v1a):not(#v1b) #v1Top{display:block;margin:0 -10px;padding:2px 10px 10px;background:#eef7f4;box-shadow:0 12px 0 #eef7f4;position:relative}
@@ -3444,6 +3447,21 @@ html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChBox #chordVisualizer{display:block!impo
 html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChBox #chordStaffViz{height:180px!important;min-height:0!important}
 html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChBox #chordStaffViz>svg{height:100%!important;max-height:100%!important;width:100%!important}
 html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChBox #ckRel{margin:0 10px 12px!important;border-radius:12px!important;box-shadow:none!important}
+/* ===== v151.4：読み込み直す（リロード）。上の帯のボタン・引いたときの緑の輪・読み込み直せないときの札 ===== */
+#rlBtn svg{display:block;margin:auto;width:20px;height:20px;pointer-events:none}
+#rlBtn.rl-go svg{animation:svspin .8s linear infinite}
+html.v151p:not(#v1a):not(#v1b) body .appbar #rlBtn svg{width:22px!important;height:22px!important}
+/* 入らない幅だけ詰める（JS が並べて測って付ける）：①「？ 使い方」→「？」②ロゴを印だけ③ロゴを隠す */
+html.rl-q:not(#v1a):not(#v1b):not(#v1c) body .appbar #helpOpen{padding-left:12px!important;padding-right:12px!important;min-width:0!important}
+html.rl-lg:not(#v1a):not(#v1b):not(#v1c) body .appbar .brand-text{display:none!important}
+html.rl-nl:not(#v1a):not(#v1b):not(#v1c) body .appbar .brand{display:none!important}
+#rlRing{position:fixed;width:max-content;z-index:9500;left:50%;top:0;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 13px 6px 7px;border-radius:999px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.08);pointer-events:none;font:600 12.5px/1.3 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;color:#26413c;white-space:nowrap;animation:rlIn .16s ease-out}
+#rlRing[hidden]{display:none}
+#rlRing i{display:block;width:22px;height:22px;box-sizing:border-box;border:3px solid hsl(176,40%,86%);border-top-color:#007b75;border-radius:50%;animation:svspin .8s linear infinite}
+#rlRing.blk{padding:8px 14px;border-radius:12px;width:max-content;box-sizing:border-box;color:#7a4f12;background:#fff8ec;box-shadow:0 2px 10px rgba(0,0,0,.16),0 0 0 1px #e7c98f;white-space:normal;max-width:calc(100vw - 32px);text-align:center;line-height:1.45}
+#rlRing.blk i{display:none}
+@keyframes rlIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes svspin{to{transform:rotate(360deg)}}
 
 </style>
 </head>
@@ -19481,7 +19499,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.3';
+var HARMOSCOPE_VERSION='v151.4';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -35694,6 +35712,169 @@ function syncBand(){if(!isC()||!band)return;
 }
 V1.syncs.push(syncTop,syncBand);
 V1.__chN=0;V1.syncs.push(()=>{if(isC())V1.__chN++});
+})();
+/* ===================== v151.4：読み込み直す（リロード）を全端末に =====================
+   決定事項の記録 8節「読み込み直す（リロード）を全端末に付ける」（2026-12-15）。
+   ①読み込み直すときは、ネットに置いた版で新しい版があれば取り込んでから読み込み直す（v148 改223 と同じ取り方）。なければ同じ版で読み込み直す。
+   ②指の端末：いちばん上で止まっている箱をさらに下へ引き、指の移動が 110px に届いたら、離さなくても緑の輪が出て回り、読み込み直す。
+     引いている間は何も出さない。はね返りは端末任せのまま（v149.88・v149.91 を変えない。こちらは指の動きを見るだけで、止めない）。
+     数えるのは、指を置いた時点でその箱がいちばん上のときだけ。長押ししてから動かした（動き始めが 0.35 秒より後）ときは数えない。箱：スマホ縦は上の箱（#shell）と下の箱（#v1BB）、スマホ横は #shell、
+     iPad・指のPCは左の領域（main.work）。右の欄・譜面の枠など、中で送れる別の枠の上から引いたときは数えない。
+   ③上の帯：↶↷ の右に同じ大きさの「読み込み直す」ボタン（全端末）。入らない幅だけ「？ 使い方」→「？」、ロゴを印だけ、
+     （スマホで「共通の設定」の字が切れるとき・スマホ縦でロゴが両側にかかるときだけ）ロゴを隠す、の順に詰める。
+   ④写真の読み取りの計算中・同期の送り中・音を直している間・文字を入れている間は読み込み直さず、札を出す。
+     読み込み直す前に、閉じるときと同じ保存（pagehide を受けている処理）を呼ぶ。 */
+(function(){
+'use strict';
+const H=document.documentElement,$=s=>document.querySelector(s);
+const TH=110;
+const R={busy:false};
+const web=location.protocol==='https:'||(location.protocol==='http:'&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
+
+// ---------- 札・輪 ----------
+let ring=null,ringT=0;
+function ringEl(){if(!ring){ring=document.createElement('div');ring.id='rlRing';ring.setAttribute('role','status');ring.hidden=true;document.body.appendChild(ring)}return ring}
+function place(top,box){const r=ringEl();r.style.top=Math.round(Math.max(6,top))+'px';let x=innerWidth/2;if(box){const b=box.getBoundingClientRect();if(b.width)x=b.left+b.width/2}r.style.left=Math.round(x)+'px'}
+function topOf(box){const hb=$('header.appbar');let t=box?box.getBoundingClientRect().top:0;if(hb){const r=hb.getBoundingClientRect();if(r.height&&r.bottom>t)t=r.bottom}return t+10}
+function showSpin(box){const r=ringEl();clearTimeout(ringT);r.className='';r.innerHTML='<i></i><span>読み込み直しています…</span>';place(topOf(box),box);r.hidden=false}
+function showBlock(msg,box){const r=ringEl();clearTimeout(ringT);r.className='blk';r.textContent=msg;place(topOf(box),box);r.hidden=false;ringT=setTimeout(()=>{r.hidden=true},3200)}
+function hideRing(){if(ring){clearTimeout(ringT);ring.hidden=true}}
+
+// ---------- 読み込み直せないとき ----------
+function blocked(){
+  const a=document.activeElement;
+  if(a&&a!==document.body&&(a.isContentEditable||/^(TEXTAREA|SELECT)$/.test(a.tagName)||(a.tagName==='INPUT'&&!/^(button|submit|reset|checkbox|radio|range|color|file|image|hidden)$/i.test(a.type||''))))
+    return '文字を入れている間は読み込み直せません';
+  const ob=document.getElementById('omrBusyT');if(ob&&ob.getClientRects().length)return '写真を読み取っている間は読み込み直せません';
+  const sb=document.querySelector('.hd124-b.is-busy');if(sb&&!sb.hidden)return '同期で送っている間は読み込み直せません'; // 同期の印（v149.124）が回っている間
+  if(H.classList.contains('fx-on'))return '音を直している間は読み込み直せません';
+  return '';
+}
+
+// ---------- 読み込み直す（新しい版があれば取り込んでから） ----------
+function saveNow(){try{let ev;try{ev=new PageTransitionEvent('pagehide',{persisted:false})}catch(e){ev=new Event('pagehide')}window.dispatchEvent(ev)}catch(e){console.error('v151.4 save',e)}}
+function note(text){const n=$('.k223-note');if(!n)return;const t=n.querySelector('.k223-t'),b=n.querySelector('.k223-b');if(t)t.textContent=text;if(b)b.textContent='';n.hidden=false}
+async function newer(){
+  if(!web||!window.caches||!('serviceWorker' in navigator)||!navigator.serviceWorker.controller||navigator.onLine===false)return null;
+  const url=new URL('./',location.href).href;
+  const name=(await caches.keys()).find(k=>k.startsWith('harmoscope-'));if(!name)return null;
+  const old=await (await caches.open(name)).match(url);if(!old)return null;
+  const ac=window.AbortController?new AbortController():null;const to=setTimeout(()=>{try{ac&&ac.abort()}catch(e){}},5000);
+  let r;try{r=await fetch(url,{method:'HEAD',cache:'no-store',signal:ac?ac.signal:undefined})}finally{clearTimeout(to)}
+  if(!r||!r.ok)return null;
+  const tag=h=>({e:(h.get('etag')||'').replace(/^W\//,''),m:h.get('last-modified')||''});
+  const a=tag(old.headers),b=tag(r.headers);
+  const diff=a.e&&b.e?a.e!==b.e:(a.m&&b.m?a.m!==b.m:false);
+  return diff?{url,name}:null;
+}
+async function reload(box,fromBtn){
+  if(R.busy)return;
+  const why=blocked();if(why){showBlock(why,box);return}
+  R.busy=true;
+  const btn=document.getElementById('rlBtn');if(btn)btn.classList.add('rl-go');
+  if(!fromBtn)showSpin(box);
+  saveNow();
+  let nw=null;try{nw=await newer()}catch(e){nw=null}
+  if(nw){
+    hideRing();note('新しい版を読み込んでいます…（約19MB）');
+    try{const r=await fetch(nw.url,{cache:'no-store'});if(!r.ok)throw 0;await (await caches.open(nw.name)).put(nw.url,r)}
+    catch(e){note('新しい版を読み込めませんでした。いまの版で読み込み直します。');await new Promise(f=>setTimeout(f,1800))}
+  }
+  location.reload();
+}
+window.__hsReload=()=>reload(null,true);
+
+// ---------- 上の帯のボタン ----------
+const ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.2 9.2A7.6 7.6 0 1 0 20 14"/><path d="M20 4.4v5h-5"/></svg>';
+function makeBtn(){
+  if(document.getElementById('rlBtn'))return;
+  const u=document.getElementById('redoBtn');if(!u)return;
+  const x=document.createElement('button');x.type='button';x.className=u.className;x.id='rlBtn';
+  x.title='読み込み直す\n新しい版があれば取り込んでから、アプリを読み込み直します';x.setAttribute('aria-label','アプリを読み込み直す');
+  x.innerHTML=ICON;u.after(x);
+  x.addEventListener('click',()=>reload(null,true));
+}
+
+// ---------- 入らない幅だけ詰める ----------
+let fitting=false,fq=0,mo=null;
+function vis(e){if(!e)return null;const r=e.getBoundingClientRect();return r.width&&r.height?r:null}
+function over(){const hd=$('header.appbar');if(!hd)return 0;let m=0;for(const x of hd.querySelectorAll('button, .brand')){const r=vis(x);if(r)m=Math.max(m,r.right)}return m-H.clientWidth}
+function setCut(){const lab=document.getElementById('k225SetOpen');if(!vis(lab))return false;return lab.scrollWidth>lab.clientWidth+1||[...lab.querySelectorAll('*')].some(e=>e.scrollWidth>e.clientWidth+1)}
+function brandHits(){if(!H.classList.contains('v151p'))return false;const br=vis($('header.appbar .brand'));if(!br)return false;
+  const m=vis(document.getElementById('v1Menu')),g=vis(document.getElementById('undoBtn'));return (m&&br.left<m.right+2)||(g&&br.right>g.left-2)}
+const help=()=>document.getElementById('helpOpen');
+function helpShort(on){const h=help();if(!h)return;
+  if(on){if(h.textContent!=='？'){h.dataset.rlText=h.textContent;h.textContent='？';if(!h.getAttribute('aria-label'))h.setAttribute('aria-label','使い方');h.dataset.rlAria='1'}}
+  else if(h.dataset.rlText!=null){if(h.textContent==='？')h.textContent=h.dataset.rlText;delete h.dataset.rlText;if(h.dataset.rlAria){h.removeAttribute('aria-label');delete h.dataset.rlAria}}}
+function fit(){
+  if(fitting)return;fitting=true;
+  try{
+    makeBtn();
+    // ↷ と同じ大きさにそろえる（端末ごとの ↶↷ の大きさの指定は id で書かれているため、測って写す）
+    const rl=document.getElementById('rlBtn'),rd=document.getElementById('redoBtn');
+    if(rl&&rd){for(const k of ['width','height','min-width','min-height'])rl.style.removeProperty(k);const a=rd.getBoundingClientRect();
+      if(a.width&&a.height){const b=rl.getBoundingClientRect();if(Math.abs(b.width-a.width)>.5||Math.abs(b.height-a.height)>.5){rl.style.setProperty('width',a.width+'px','important');rl.style.setProperty('min-width',a.width+'px','important');rl.style.setProperty('height',a.height+'px','important');rl.style.setProperty('min-height',a.height+'px','important')}}}
+    H.classList.remove('rl-q','rl-lg','rl-nl');helpShort(false);
+    if(over()>-2&&vis(help())){helpShort(true);H.classList.add('rl-q')}
+    if(over()>-2||brandHits()){const t=$('header.appbar .brand-text');if(t&&getComputedStyle(t).display!=='none')H.classList.add('rl-lg')}
+    if(H.classList.contains('hs-dev-phone')&&(setCut()||brandHits()))H.classList.add('rl-nl');
+  }catch(e){console.error('v151.4 fit',e)}
+  if(mo)mo.takeRecords(); // 自分で変えた字では測り直さない
+  fitting=false;
+}
+function soon(){if(fq)return;fq=requestAnimationFrame(()=>{fq=0;fit()})}
+
+// ---------- 引いて読み込み直す（指の端末） ----------
+let S=null;
+const SKIP='input[type=range],#v1Grip,.k223-note,.hd102-os,.hd124-b,dialog';
+function boxSel(){return H.classList.contains('v151p')?['#shell','#v1BB']:H.classList.contains('hs-dev-phone')?['#shell']:['main.work']}
+function scrollY(e){const o=getComputedStyle(e).overflowY;return o==='auto'||o==='scroll'}
+function findBox(t){
+  const sel=boxSel();
+  for(let e=t;e&&e!==document.body&&e!==H;e=e.parentElement){
+    if(e.nodeType!==1)continue;
+    if(sel.some(s=>e.matches(s))&&scrollY(e))return e;
+    const cs=getComputedStyle(e);
+    if(cs.touchAction&&!/^(auto|manipulation)$/.test(cs.touchAction)&&!/pan-y/.test(cs.touchAction))return null; // 自分で指の動きを受ける所（指板・つまみ など）
+    if((cs.overflowY==='auto'||cs.overflowY==='scroll')&&e.scrollHeight>e.clientHeight+1)return null; // 中で送れる別の枠（右の欄・譜面の枠 など）
+  }
+  return null;
+}
+function touchDev(){const D=window.__hsDev;return !!(D&&D.realTouch)||H.classList.contains('hs-touch')}
+document.addEventListener('touchstart',e=>{
+  S=null;
+  if(R.busy||!touchDev()||e.touches.length!==1)return;
+  const t=e.target;if(!t||!t.closest||t.closest(SKIP))return;
+  if(document.querySelector('dialog[open]'))return;
+  const box=findBox(t);if(!box||box.scrollTop>0)return;
+  const p=e.touches[0];S={box,x0:p.clientX,y0:p.clientY,t0:performance.now(),mv:false};
+},{capture:true,passive:true});
+document.addEventListener('touchmove',e=>{
+  if(!S)return;
+  if(e.touches.length!==1){S=null;return}
+  const p=e.touches[0],dy=p.clientY-S.y0,dx=p.clientX-S.x0;
+  if(dy<-8||S.box.scrollTop>2||(Math.abs(dx)>14&&Math.abs(dx)>dy)){S=null;return}
+  // 長押ししてから動かす操作（譜面の段をつかむ・範囲を選ぶ・長押しの名札など）は数えない：動き始めが置いてから 0.35 秒より後なら外す
+  if(!S.mv&&Math.hypot(dx,dy)>8){if(performance.now()-S.t0>350){S=null;return}S.mv=true}
+  if(dy>=TH){const box=S.box;S=null;reload(box,false)}
+},{capture:true,passive:true});
+const end=()=>{S=null};
+document.addEventListener('touchend',end,{capture:true,passive:true});
+document.addEventListener('touchcancel',end,{capture:true,passive:true});
+
+// ---------- 起動 ----------
+function start(){
+  makeBtn();fit();
+  addEventListener('resize',soon);addEventListener('orientationchange',()=>setTimeout(soon,300));
+  addEventListener('k116-lay',soon);addEventListener('v151p-change',soon);document.addEventListener('hs-dev-change',soon);
+  addEventListener('load',soon);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(soon);
+  const hd=$('header.appbar');
+  if(hd&&typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(()=>{if(!fitting)soon()});ro.observe(hd);const g=hd.querySelector('.global');if(g)ro.observe(g)}
+  if(hd){mo=new MutationObserver(()=>{if(!fitting)soon()});mo.observe(hd,{subtree:true,childList:true,characterData:true})}
+  // 戻った（bfcache）ときは輪を消す
+  addEventListener('pageshow',ev=>{if(ev.persisted){R.busy=false;hideRing();const b=document.getElementById('rlBtn');if(b)b.classList.remove('rl-go')}});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else setTimeout(start,0);
 })();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
