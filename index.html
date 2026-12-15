@@ -19499,7 +19499,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.7';
+var HARMOSCOPE_VERSION='v151.8';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -34740,7 +34740,7 @@ V1.sync=function(){if(queued)return;queued=true;requestAnimationFrame(()=>{queue
 function curTab(){const b=$('nav.v150-tabs .mode-tab.is-current')||$('.mode-tab.is-current');return b?b.id:''}
 // v151.1：指板（v1fg）も下の箱を持つ（v1bb）。下の箱の高さはタブごとに覚える
 const BHS={};
-function tabSync(){const t=curTab(),dr=t==='tabDrone',fg=t==='tabFinger',sc=t==='tabScore',ch=t==='tabChord';const was=H.classList.contains('v1dr')?'tabDrone':H.classList.contains('v1fg')?'tabFinger':H.classList.contains('v1sc')?'tabScore':H.classList.contains('v1ch')?'tabChord':'';
+function tabSync(){if(!isP())return;const t=curTab(),dr=t==='tabDrone',fg=t==='tabFinger',sc=t==='tabScore',ch=t==='tabChord';const was=H.classList.contains('v1dr')?'tabDrone':H.classList.contains('v1fg')?'tabFinger':H.classList.contains('v1sc')?'tabScore':H.classList.contains('v1ch')?'tabChord':'';
   if(H.classList.contains('v1dr')!==dr||H.classList.contains('v1fg')!==fg||H.classList.contains('v1sc')!==sc||H.classList.contains('v1ch')!==ch){if(was)BHS[was]=bh;bh=BHS[t]||BAR;
     H.classList.toggle('v1dr',dr);H.classList.toggle('v1fg',fg);H.classList.toggle('v1sc',sc);H.classList.toggle('v1ch',ch);H.classList.toggle('v1bb',dr||fg||sc||ch);setBo(0);lastY=($('#shell')||{}).scrollTop||0;
     if(V1.onTab)V1.onTab(dr);for(const f of V1.tabHooks)try{f(t)}catch(e){console.error('v151 tab',e)}}layout()}
@@ -34784,7 +34784,8 @@ function build(){if(built)return;built=true;
   if(bar&&!$('#v1Menu')){const m=el('button',{id:'v1Menu',type:'button','aria-label':'設定と使い方',html:'<svg width="18" height="18" viewBox="0 0 18 18" stroke="#26413c" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M3 5h12M3 9h12M3 13h12"/></svg>'});
     m.addEventListener('click',()=>{if(V1.openDrawer)V1.openDrawer();else{const b=$('#k225SetOpen');b&&b.click()}});bar.insertBefore(m,bar.firstChild)}
   // 下のタブ：いまのタブをもう一度押すと上へ
-  const nav=$('nav.v150-tabs');
+  // v151.8：タブの見張りは nav.mode-tabs で探す（v150-tabs の印は本体が少しあとで付けるので、途中からスマホ縦になると見つからなかった）
+  const nav=$('nav.mode-tabs');
   if(nav){nav.addEventListener('click',e=>{if(!isP())return;const b=e.target.closest('.mode-tab');if(b&&b.classList.contains('is-current')){toTop()}},true);
     new MutationObserver(tabSync).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']})}
   const sh=$('#shell');sh.addEventListener('scroll',onScroll,{passive:true});
