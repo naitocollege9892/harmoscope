@@ -3262,6 +3262,188 @@ html.v151p.v1sc:not(#v1a):not(#v1b) #v1ScBody #pbPlayStage{display:none!importan
 html.v151p.v1sc:not(#v1a):not(#v1b) #v1ScBody>#scoreStaffCard{display:block!important;margin:0!important;border-radius:12px!important;box-shadow:none!important}
 #v1ScBody .nt2{font-size:11.5px;color:#355b53;margin:10px 2px 0}
 html.v151p.v1sc:not(#v1a):not(#v1b) body #shell>aside.stage,html.v151p.v1sc:not(#v1a):not(#v1b) body #shell>#stageResizer{display:none!important}
+/* ===== v151.3 スマホの縦の和音の調整（HC＝html.v151p.v1ch:not(#v1a):not(#v1b)）：上下2つの箱・色 T3・詰め方 C2・役目ごとの形 V/V2 ===== */
+#v1ChOptI,#v1ChOptU,#v1ChTN,#v1ChMode,#v1ChSec,#v1ChBand,#v1ChUnder,#v1ChBox,#v1ChBassV{display:none}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #shell{display:block!important;background:#fff!important;background-image:none!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #shell>main.work{display:block!important;justify-self:stretch!important;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:0 0 18px!important;background:#fff!important;background-image:none!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #shell>main.work>:not(#chordPanel){display:none!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordPanel{display:block!important;margin:0!important;padding:0!important;background:#fff!important;width:auto!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordWork{display:block!important;margin:0!important;padding:0!important;gap:0!important;width:auto!important}
+/* 前のスマホの浮いた札・まとめの帯は再生の帯が代わる */
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordPanel>.mode-strip,html.v151p.v1ch:not(#v1a):not(#v1b) body #chordPanel>.k38-sp{display:none!important}
+
+/* ---- タブ名の行（ドローンと同じ形、緑の地）＋モード ---- */
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChTN{display:flex;align-items:center;gap:6px;padding:10px 12px 6px;background:#eef7f4;color:#2f5f56}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChTN .ic{flex:0 0 auto;width:19px;height:19px;display:flex}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChTN .ic svg{width:19px;height:19px}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChTN .t{flex:0 0 auto;font-size:15px;font-weight:800;line-height:23px;letter-spacing:.9px;white-space:nowrap}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChTN .lk{flex:0 0 auto;margin-left:auto;height:28px;padding:0 2px;font-family:inherit;font-size:12.5px;font-weight:700;color:#0f5a50;background:transparent;border:0;box-shadow:none;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer;white-space:nowrap}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChMode{display:block;padding:2px 12px 6px;background:#eef7f4}
+#v1ChMode .seg{display:flex;margin:0;padding:3px;gap:3px;background:#dde8e5;border-radius:11px}
+#v1ChMode .seg>button{flex:1 1 0;min-width:0;height:32px;margin:0;padding:0 2px;border:0;border-radius:9px;background:transparent;box-shadow:none;font-family:inherit;font-size:13px;font-weight:700;color:#3a4a47;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#v1ChMode .seg>button.on{background:#fff;color:#0f4f46;font-weight:800;box-shadow:0 0 0 1px #c3d3cf}
+
+/* ---- 選ぶ所（緑の地）：カードにしない ---- */
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard{display:block;margin:0!important;padding:4px 12px 14px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#eef7f4!important;background-image:none!important;width:auto!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard::before,html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard::after{display:none!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard>#chordSelectTitle,html.v151p.v1ch:not(#v1a):not(#v1b) body #k112ChordGo,html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard>#chordModeNote{display:none!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard .k101-top>.chord-options{display:none!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard .k101-top{display:block!important;margin:0!important;padding:0!important;width:auto!important}
+/* 調と度数の札：白地・1行 */
+html.v151p.v1ch:not(#v1a):not(#v1b) body #hjRead{position:relative;display:block!important;margin:0!important;padding:0!important;border:1px solid #9fbdb6!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important;width:auto!important;min-height:0!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #hjRead::before,html.v151p.v1ch:not(#v1a):not(#v1b) body #hjRead::after{display:none!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #hjRead>:not(.hj-read-row){display:none!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #hjRead .hj-read-row{display:flex!important;align-items:center!important;gap:6px!important;height:40px!important;margin:0!important;padding:0 12px!important;flex-wrap:nowrap!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #hjRead .hj-read-row>label{order:0;flex:0 0 auto;margin:0!important;font-size:11px!important;font-weight:700!important;color:#3f6a61!important;white-space:nowrap}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #hjRead .hj-badge{order:1;flex:0 0 auto;margin:0!important;padding:0 6px!important;height:auto!important;line-height:16px!important;font-size:10px!important;font-weight:700!important;border:0!important;border-radius:8px!important;background:#dfe9e6!important;color:#3f5450!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #hjRead .hj-read-open{order:2;position:static!important;flex:1 1 auto;min-width:0;height:38px!important;min-height:0!important;margin:0 0 0 4px!important;padding:0 18px 0 0!important;border:0!important;background:transparent!important;box-shadow:none!important;text-align:left!important;font-size:15px!important;font-weight:800!important;color:#0f4f46!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #hjRead .hj-read-open::before{content:"";position:absolute;inset:0;border-radius:12px}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #hjRead .hj-read-open::after{content:"›";position:absolute;right:12px;top:50%;transform:translateY(-52%);font-size:20px;font-weight:400;color:#3f6a61;background:none!important;border:0!important;width:auto!important;height:auto!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #hjRead .hj-read-open>*:not(:first-child){display:none}
+/* 根音・種類・最低音を1行（44px）、その下に転回形の行 */
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard .chord-fields{display:grid!important;grid-template-columns:.8fr 1.3fr 1fr;gap:6px!important;margin:6px 0 0!important;padding:0!important;width:auto!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard .chord-fields>.control-stack{display:contents!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard .chord-fields .control{position:relative;margin:0!important;padding:0!important;min-width:0!important;width:auto!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard .chord-fields .control>label{position:absolute!important;left:10px;top:5px;z-index:1;margin:0!important;padding:0!important;font-size:10px!important;line-height:1.1!important;font-weight:700!important;color:#5f706c!important;pointer-events:none;white-space:nowrap;overflow:hidden;max-width:calc(100% - 20px)}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard .chord-fields .key-open,html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard #chordBassOctave{width:100%!important;height:44px!important;min-height:0!important;margin:0!important;padding:13px 18px 0 10px!important;border:1px solid #c3d3cf!important;border-radius:10px!important;background:#fff!important;box-shadow:none!important;font-size:14px!important;font-weight:800!important;color:#0f3f38!important;text-align:left!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard #chordBassOctave{color:transparent!important;-webkit-appearance:none;appearance:none;background-image:none!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard #chordBassOctave option{color:#152a32}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChBassV{display:block;position:absolute;left:10px;top:18px;font-size:14px;font-weight:800;color:#0f3f38;pointer-events:none;line-height:20px}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard .chord-fields .control::after{content:"▾";position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:12px;color:#5f706c;pointer-events:none}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard .chord-fields .inv-field::after{display:none}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard .chord-fields .key-open::after,html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard .chord-fields .key-open .dd-chev{display:none!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard .chord-fields .inv-field{grid-column:1/-1;width:auto!important;max-width:none!important;display:flex!important;align-items:center;justify-content:flex-start!important;flex-wrap:nowrap!important;flex-direction:row!important;gap:6px;margin-top:2px!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard .chord-fields .inv-field>label{display:none!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard #invRow{flex:1 1 0!important;min-width:0;max-width:none!important;display:flex!important;gap:2px!important;margin:0!important;padding:2px!important;background:#dde8e5!important;border:0!important;border-radius:10px!important;box-shadow:none!important;width:auto!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard #invRow .inv-btn{flex:1 1 0!important;min-width:0!important;height:30px!important;min-height:0!important;margin:0!important;padding:0 2px!important;border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;font-size:12px!important;font-weight:600!important;color:#3a4a47!important;white-space:nowrap!important;letter-spacing:-.2px!important;overflow:hidden}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard #invRow .inv-btn.is-current{background:#fff!important;color:#0f4f46!important;font-weight:800!important;box-shadow:0 0 0 1px #5d8d83!important}
+/* ✎（この和音を編集する）↺（初期の配置に戻す）：転回形の行の右、枠なしの絵 */
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChOptI{display:flex!important;align-items:center;flex:0 0 auto;gap:0!important;margin:0!important;padding:0!important;width:auto!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChOptI>button{width:36px!important;height:34px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:17px!important;background:transparent!important;box-shadow:none!important;font-size:0!important;color:#1f5a50!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChOptI>button:active{background:rgba(20,80,70,.1)!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChOptI>#chordEditThis::before{content:"✎";font-size:18px}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChOptI>#chordApply::before{content:"↺";font-size:19px}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChOptI>#chordOverwrite,html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChOptI>#chordSave{display:none!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChOptI>button[hidden]{display:none!important}
+
+/* ---- 自分で入力：和音の形の見出し・間、純正比の基準にする根音、構成音を追加 ---- */
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b) body #chordSelectCard>.input-box{display:none!important}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b) body #chordSelectCard .chord-fields{margin-top:16px!important}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b) body #chordSelectCard .chord-fields::before{content:"和音の形";grid-column:1/-1;font-size:11.5px;font-weight:700;color:#3f5450;margin-bottom:-2px}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordSelectCard .chord-input-row{margin:16px 0 0!important;padding:0!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordRootField{display:flex!important;flex-direction:row!important;align-items:center!important;text-align:left!important;justify-content:space-between;gap:8px;margin:0!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordRootField>label{margin:0!important;font-size:12px!important;font-weight:700!important;color:#3f5450!important;white-space:nowrap}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordFreeRoots{display:flex!important;flex-wrap:wrap;justify-content:flex-end;gap:4px!important;margin:0!important;min-height:0!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordFreeRoots>p,html.v151p.v1ch:not(#v1a):not(#v1b) body #chordFreeRoots>.hint{margin:0!important;padding:3px 8px!important;border:1px dashed #b9c7c4;border-radius:8px;background:#fff;font-size:11.5px!important;color:#7a8a86!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordFreeRoots .open-string{height:30px!important;min-height:0!important;padding:0 10px!important;border:0!important;border-radius:8px!important;background:#dde8e5!important;box-shadow:none!important;font-size:13px!important;color:#3a4a47!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordFreeRoots .open-string.is-active{background:#fff!important;color:#0f4f46!important;font-weight:800!important;box-shadow:0 0 0 1px #5d8d83!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordAddSection{margin:14px -12px 0!important;padding:0 12px!important;border:0!important;border-top:1px solid #d5dfdc!important;border-bottom:1px solid #d5dfdc!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordAddSection>summary{min-height:36px!important;height:auto!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:12.5px!important;font-weight:700!important;color:#1f4f46!important;display:flex!important;align-items:center}
+
+/* ---- 保存した和音：カードにしない ---- */
+html.v151p.v1ch:not(#v1a):not(#v1b) body #savedView{margin:0!important;padding:4px 12px 14px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#eef7f4!important;width:auto!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #savedView>h2{display:none!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #savedView .saved-tools .button{height:30px!important;min-height:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#0f5a50!important;font-size:12.5px!important;font-weight:800!important;padding:0 6px!important}
+
+/* ---- 区画の行（貼り付く）：区画ごとの地 ---- */
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChSec{display:flex;position:sticky;top:0;z-index:6;margin:0;padding:0 12px;background:#fbe5d4;border-bottom:1px solid #e2cdb9;box-shadow:0 2px 6px -3px rgba(20,50,45,.25)}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChSec[data-v="r"]{background:#d9e6f5;border-bottom-color:#b9cbe0}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChSec[data-v="x"]{background:#dcefe3;border-bottom-color:#b5d6c2}
+#v1ChSec button{flex:1 1 0;height:30px;margin:0;padding:0;border:0;border-radius:0;background:transparent;font-family:inherit;font-size:13.5px;font-weight:600;line-height:30px;color:#5f706c;cursor:pointer;box-shadow:none;white-space:nowrap}
+#v1ChSec button.on{font-weight:800;color:#0f4f46;box-shadow:inset 0 -3px 0 #226f61}
+@media (max-width:349px){#v1ChSec button{font-size:12.5px}}
+html.v151p.v1ch.v1chS:not(#v1a):not(#v1b) #v1ChSec{display:none}
+/* 区画の中身：選んだ区画だけ、カードにしない */
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordWork>section:not(#chordSelectCard){margin:0!important;padding:4px 12px 16px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;background-image:none!important;width:auto!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordWork>section:not(#chordSelectCard)::before,html.v151p.v1ch:not(#v1a):not(#v1b) body #chordWork>section:not(#chordSelectCard)::after{display:none!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordWork>section.sc-amber,html.v151p.v1ch:not(#v1a):not(#v1b) body #hjOpenCard,html.v151p.v1ch:not(#v1a):not(#v1b) body #hjRelation,html.v151p.v1ch:not(#v1a):not(#v1b) body #chordWork>section.sc-blue,html.v151p.v1ch:not(#v1a):not(#v1b) body #chordWork>.work-foot{display:none!important}
+html.v151p.v1ch.v1csl:not(#v1a):not(#v1b) body #chordWork>section.sc-amber{display:block!important}
+html.v151p.v1ch.v1csr:not(#v1a):not(#v1b) body #hjOpenCard,html.v151p.v1ch.v1csr:not(#v1a):not(#v1b) body #hjRelation{display:block!important}
+html.v151p.v1ch.v1csx:not(#v1a):not(#v1b) body #chordWork>section.sc-blue{display:block!important}
+html.v151p.v1ch.v1csx:not(#v1a):not(#v1b) body #chordWork>.work-foot{display:flex!important;margin:0!important;padding:0 12px 16px!important;background:#fff!important}
+html.v151p.v1ch.v1chS:not(#v1a):not(#v1b) body #chordWork>section:not(#chordSelectCard),html.v151p.v1ch.v1chS:not(#v1a):not(#v1b) body #chordWork>.work-foot{display:none!important}
+/* 区画の見出し：左に茶の線、帯にしない */
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordWork>section:not(#chordSelectCard)>h2,html.v151p.v1ch:not(#v1a):not(#v1b) body #chordWork>section:not(#chordSelectCard)>.panel-head{margin:12px 0 8px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;min-height:0!important;width:auto!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordWork>section:not(#chordSelectCard)>h2,html.v151p.v1ch:not(#v1a):not(#v1b) body #chordWork>section:not(#chordSelectCard)>.panel-head>h2{padding:0 0 0 9px!important;border-left:4px solid #a75b3d!important;font-size:15px!important;line-height:1.35!important;color:#7a3f22!important;background:none!important;margin:0!important}
+html.v151p.v1ch.v1csr:not(#v1a):not(#v1b) body #chordWork>section:not(#chordSelectCard)>.panel-head>h2{color:#204872!important}
+html.v151p.v1ch.v1csx:not(#v1a):not(#v1b) body #chordWork>section:not(#chordSelectCard)>.panel-head>h2{color:#1f4f46!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #hjOpenCard>.panel-head>.open-inst{display:none!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #hjRelation>.panel-head{display:flex!important;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #hjRelation>.panel-head>.hj-seg{margin:0!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #hjRelation{border-top:1px solid #e3e9e7!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordWork>section .panel-head>button#exactToggle{margin:0!important}
+/* 聴き比べ：1つを選ぶ並び 30px、鳴らす札は薄い緑の塗り */
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordPins{display:flex!important;gap:2px!important;padding:2px!important;background:#dde8e5!important;border-radius:10px!important;margin:0!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordPins .open-string{flex:1 1 0!important;min-width:0!important;height:30px!important;min-height:0!important;margin:0!important;padding:0 2px!important;border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;font-size:12.5px!important;font-weight:600!important;color:#3a4a47!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordPins .open-string.is-active{background:#fff!important;color:#0f4f46!important;font-weight:800!important;box-shadow:0 0 0 1px #5d8d83!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #openStrings{display:flex!important;gap:4px!important;margin:0!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #openStrings .open-string{flex:1 1 0!important;min-width:0!important;height:40px!important;min-height:0!important;margin:0!important;border:0!important;border-radius:9px!important;background:#d6e8e3!important;box-shadow:none!important;font-size:13px!important;font-weight:700!important;color:#174a41!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #openStrings .open-string::before{content:"▶ ";font-size:10px}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #openStrings .open-string.is-active,html.v151p.v1ch:not(#v1a):not(#v1b) body #openStrings .open-string[aria-pressed="true"]{background:#1f6f62!important;color:#fff!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordWork .chord-listen{display:block!important;margin:0!important;padding:0!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordWork .chord-listen>.control{margin:0 0 10px!important;padding:0!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordWork .chord-listen>.control>label{display:block;margin:6px 0 4px!important;font-size:12.5px!important;font-weight:700!important;color:#3f5450!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordWork .chord-listen .listen-hint{margin:4px 0 0!important;font-size:11.5px!important;color:#5a6865!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #hjHow{margin:4px 0 0!important;padding:8px 10px!important;border:0!important;border-radius:10px!important;background:#f1f5f4!important;box-shadow:none!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordWork .card-table .chord-scroll{margin:0 -12px!important;padding:0 12px!important}
+/* CSV：字のボタン */
+html.v151p.v1ch:not(#v1a):not(#v1b) body #chordCsv{height:34px!important;min-height:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#0f5a50!important;font-size:12.5px!important;font-weight:800!important;text-decoration:underline;text-underline-offset:3px;padding:0!important;width:auto!important;text-align:left!important}
+
+/* ---- 下の箱：再生の帯 K1（和音の名前・調の中で・▶） ---- */
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChBand{display:block;position:sticky;top:8px;z-index:3;padding:8px 10px;background:#a9c3bd}
+.v1ChK1{display:flex;align-items:center;gap:6px;height:50px;box-sizing:border-box;border:1px solid #6f9d92;border-radius:12px;overflow:hidden;background:linear-gradient(90deg,#1f6f62 0,#1f6f62 46px,#f3f8f6 46px);box-shadow:0 6px 18px -4px rgba(20,50,45,.35),0 0 0 1px rgba(20,50,45,.06);padding-right:5px}
+.v1ChK1 .side{flex:0 0 46px;width:46px;height:48px;display:grid;place-items:center}
+.v1ChK1 .bars{display:flex;gap:2.4px;align-items:center;height:21px}
+.v1ChK1 .bars i{display:block;width:2.4px;border-radius:2px;background:#fff;height:var(--h)}
+.v1ChK1.live .bars i{animation:v1Bar .9s ease-in-out infinite;animation-delay:var(--d)}
+@media (prefers-reduced-motion:reduce){.v1ChK1.live .bars i{animation:none}}
+.v1ChK1 .tx{flex:1 1 auto;min-width:0;padding-left:4px}
+.v1ChK1 .t{font-size:18px;font-weight:800;line-height:19.8px;color:#152a32;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v1ChK1 em{margin-left:6px;padding:0 6px;font-style:normal;font-size:10px;font-weight:700;line-height:14px;border-radius:9px;background:#c9ddd7;color:#2a4a45;white-space:nowrap;display:inline-block;vertical-align:2px}
+.v1ChK1.live em{background:#1f6f62;color:#fff}
+.v1ChK1 .s{font-size:11px;color:#34494f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v1ChK1 .s em{display:none;margin:0 4px 0 0}
+.v1ChKey{flex:0 0 auto;height:34px;margin:0;padding:0 10px;border:1px solid #c79a85;border-radius:17px;background:#fff;color:#8a3f26;font-family:inherit;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.v1ChKey:active{background:#f6ebe5}
+.v1ChKey.on{background:#8a3f26;border-color:#8a3f26;color:#fff}
+.v1ChBig{flex:0 0 auto;position:relative;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:50%;background:#a56249;box-shadow:0 3px 8px rgba(165,98,73,.35);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.v1ChBig::after{content:'';position:absolute;inset:-5px}
+.v1ChBig svg{width:16px;height:16px;fill:#fff;margin-left:3px;display:block}
+.v1ChBig i{display:block;width:14px;height:14px;border-radius:3px;background:#fff}
+.v1ChBig:disabled{background:#c9b2a8;box-shadow:none;cursor:default}
+.v1ChK1.live .v1ChBig{background:#26393f;box-shadow:0 3px 8px rgba(20,40,40,.3)}
+@media (max-width:359px){.v1ChK1 .t em{display:none}.v1ChK1 .s em{display:inline-block}.v1ChKey{padding:0 8px}.v1ChK1 .t{font-size:16.5px}}
+
+/* ---- 入れた音の行（自分で入力のときだけ）：本体の #inputChips と 保存・↺ 消す ---- */
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b) #v1ChUnder{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 10px 8px;padding:6px 8px 6px 10px;background:#f3f8f6;border-radius:10px}
+#v1ChUnder .lb{flex:0 0 auto;font-size:11.5px;font-weight:700;color:#3f5450}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChUnder #inputChips{display:flex!important;flex:1 1 auto;flex-wrap:wrap;align-items:center;gap:4px!important;min-width:0;margin:0!important;padding:0!important;min-height:30px!important;border:0!important;background:transparent!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChUnder #inputChips>p{margin:0!important;font-size:11.5px!important;color:#5a6865!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChUnder #inputChips>p{font-size:0!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChUnder #inputChips>p::after{content:"譜面か鍵盤を押して入れます";font-size:11.5px}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChUnder .input-chip{display:inline-flex!important;align-items:center;margin:0!important;padding:0!important;border:0!important;border-radius:6px!important;background:#e1eeea!important;box-shadow:none!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChUnder .input-chip>button:first-child{height:28px!important;min-height:0!important;margin:0!important;padding:0 2px 0 8px!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:15px!important;font-weight:800!important;color:#0f3f38!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChUnder .input-chip>.input-del{width:22px!important;height:28px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:12px!important;color:#6b7b77!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChOptU{display:flex!important;flex:0 0 auto;max-width:100%;flex-wrap:nowrap;margin:0 0 0 auto!important;padding:0!important;gap:2px!important;width:auto!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChOptU>button{display:inline-flex!important;align-items:center;white-space:nowrap!important;flex:0 0 auto!important;height:30px!important;min-height:0!important;margin:0!important;padding:0 5px!important;border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;font-size:12.5px!important;font-weight:800!important;color:#0f5a50!important;white-space:nowrap;width:auto!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChOptU>#chordApply{color:#9a4a2c!important;font-size:0!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChOptU>#chordApply::before{content:"↺ 消す";font-size:12.5px}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChOptU>#chordSave{font-size:0!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChOptU>#chordSave::before{content:"保存";font-size:12.5px}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChOptU>#chordEditThis{display:none!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChOptU>button:disabled{opacity:.45}
+@media (max-width:359px){html.v151p.v1ch.v1chF:not(#v1a):not(#v1b) #v1ChUnder{gap:4px;padding:6px 6px 6px 8px}#v1ChUnder .lb{font-size:10.5px}html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChOptU>button{padding:0 3px!important}}
+
+/* ---- 下の箱の中身：本体の右の欄（aside.stage）＝譜面 180px・鍵盤・純正かの表 ---- */
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChBox{display:block;padding:0 0 4px}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChBox>aside.stage{display:block!important;position:static!important;background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important;min-height:0!important;height:auto!important;width:auto!important;max-width:none!important;overflow:visible!important;top:auto!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChBox>aside.stage>:not(#chordStage){display:none!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChBox #chordStage{display:block!important;min-height:0!important;padding:0!important;margin:0!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChBox #chordStage>:not(#chordVisualizer):not(#ckRel){display:none!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChBox #chordVisualizer{display:block!important;margin:2px 10px 12px!important;padding:8px 0 6px!important;border:0!important;border-radius:12px!important;box-shadow:none!important;background:#fffdf8!important;height:auto!important;min-height:0!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChBox #chordStaffViz{height:180px!important;min-height:0!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChBox #chordStaffViz>svg{height:100%!important;max-height:100%!important;width:100%!important}
+html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChBox #ckRel{margin:0 10px 12px!important;border-radius:12px!important;box-shadow:none!important}
 
 </style>
 </head>
@@ -19299,7 +19481,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.2';
+var HARMOSCOPE_VERSION='v151.3';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -34540,9 +34722,9 @@ V1.sync=function(){if(queued)return;queued=true;requestAnimationFrame(()=>{queue
 function curTab(){const b=$('nav.v150-tabs .mode-tab.is-current')||$('.mode-tab.is-current');return b?b.id:''}
 // v151.1：指板（v1fg）も下の箱を持つ（v1bb）。下の箱の高さはタブごとに覚える
 const BHS={};
-function tabSync(){const t=curTab(),dr=t==='tabDrone',fg=t==='tabFinger',sc=t==='tabScore';const was=H.classList.contains('v1dr')?'tabDrone':H.classList.contains('v1fg')?'tabFinger':H.classList.contains('v1sc')?'tabScore':'';
-  if(H.classList.contains('v1dr')!==dr||H.classList.contains('v1fg')!==fg||H.classList.contains('v1sc')!==sc){if(was)BHS[was]=bh;bh=BHS[t]||BAR;
-    H.classList.toggle('v1dr',dr);H.classList.toggle('v1fg',fg);H.classList.toggle('v1sc',sc);H.classList.toggle('v1bb',dr||fg||sc);setBo(0);lastY=($('#shell')||{}).scrollTop||0;
+function tabSync(){const t=curTab(),dr=t==='tabDrone',fg=t==='tabFinger',sc=t==='tabScore',ch=t==='tabChord';const was=H.classList.contains('v1dr')?'tabDrone':H.classList.contains('v1fg')?'tabFinger':H.classList.contains('v1sc')?'tabScore':H.classList.contains('v1ch')?'tabChord':'';
+  if(H.classList.contains('v1dr')!==dr||H.classList.contains('v1fg')!==fg||H.classList.contains('v1sc')!==sc||H.classList.contains('v1ch')!==ch){if(was)BHS[was]=bh;bh=BHS[t]||BAR;
+    H.classList.toggle('v1dr',dr);H.classList.toggle('v1fg',fg);H.classList.toggle('v1sc',sc);H.classList.toggle('v1ch',ch);H.classList.toggle('v1bb',dr||fg||sc||ch);setBo(0);lastY=($('#shell')||{}).scrollTop||0;
     if(V1.onTab)V1.onTab(dr);for(const f of V1.tabHooks)try{f(t)}catch(e){console.error('v151 tab',e)}}layout()}
 V1.tabHooks=[];
 
@@ -34552,7 +34734,7 @@ function tabsH(){const n=$('nav.v150-tabs');return n&&isP()?n.getBoundingClientR
 function avail(){return innerHeight-tabsH()-40}
 function maxBh(){return Math.max(BAR,avail()-120)}
 function halfBh(){return Math.round(avail()*(H.classList.contains("v1dr")?0.5:0.6))}
-V1.bh=()=>bh;
+V1.bh=()=>bh;V1.BAR=BAR;V1.halfBh=()=>halfBh();
 function layout(anim){if(!isP())return;const dr=H.classList.contains('v1bb');const nt=innerHeight-tabsH();
   bh=Math.max(BAR,Math.min(maxBh(),Math.round(bh)));
   H.style.setProperty('--v1sh',(nt-(dr?bh:0))+'px');H.style.setProperty('--v1bt',(nt-bh)+'px');
@@ -34601,7 +34783,7 @@ function build(){if(built)return;built=true;
   tabSync();reattach();V1.sync();
 }
 V1.builds=V1.builds||[];
-function onChange(){if(isP()){build();reattach();tabSync();V1.sync()}else{restoreMoved();H.classList.remove('v1dr','v1fg','v1sc','v1bb','v1hid');H.style.removeProperty('--v1bo')}}
+function onChange(){if(isP()){build();reattach();tabSync();V1.sync()}else{restoreMoved();H.classList.remove('v1dr','v1fg','v1sc','v1ch','v1bb','v1hid');H.style.removeProperty('--v1bo')}}
 addEventListener('v151p-change',onChange);
 const go=()=>{if(isP())onChange()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else setTimeout(go,0);
@@ -35406,6 +35588,112 @@ function sync(){if(!isS()||!k1)return;const ok=loaded(),pl=playing();
   if(b.dataset.m!==mark){b.dataset.m=mark;b.innerHTML=pl?'<svg width="14" height="14" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="1.5" fill="#fff"/></svg>':'<svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z" fill="#fff"/></svg>';b.setAttribute('aria-label',pl?'曲を止める':'曲を再生')}
   b.disabled=!ok;toScoreMode()}
 V1.syncs.push(sync);
+})();
+/* ===================== v151.3：スマホの縦の和音の調整タブを上下2つの箱に（2026-12-15 決定、見本1〜12） =====================
+   ・上の箱＝PCの左の欄。タブ名の行（和音の調整・指板で見る ↗）→モード（本体の .mode-strip ごと移す）→緑の地 #eef7f4 の選ぶ所
+     （調と度数の札は白地で1行、根音・種類・最低音を1行、転回形の行の右に ✎ ↺）→区画の行「聴き比べ｜音どうしの関係｜構成音の比」。
+   ・下の箱＝PCの右の欄（aside.stage ごと移す）。上端に再生の帯 K1（和音の名前・「▶ 調の中で」・▶）、自分で入力のときは
+     その下に入れた音の行（本体の #inputChips と「保存」「↺ 消す」を移す）、その下に譜面（180px）・鍵盤・純正かの表。
+   ・本体の部品は読む・押す・動かすだけで、計算は本体のまま。v151p が外れたら V1.mv で動かした物は元へ戻る。 */
+(function(){
+'use strict';
+const V1=window.__v151;if(!V1)return;
+const H=document.documentElement,{el,$,$$}=V1;
+const isC=()=>H.classList.contains('v151p')&&H.classList.contains('v1ch');
+const txt=e=>e?(e.textContent||'').replace(/\s+/g,' ').trim():'';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tn,modeRow,sec,band,under,box,bassV;
+let view='l';
+try{const v=localStorage.getItem('harmoscope-v151-chord-sec');if(v==='r'||v==='x')view=v}catch(e){}
+const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="17" r="2.6"/><circle cx="17" cy="15" r="2.6"/><path d="M9.6 17V5.5l10-2.5V15"/></svg>';
+const curMode=()=>{const b=$('#chordModeFree.is-current,#chordModeSaved.is-current');return b?b.id:'chordModeStandard'};
+
+function setView(v){view=v;try{localStorage.setItem('harmoscope-v151-chord-sec',v)}catch(e){}
+  H.classList.toggle('v1csl',v==='l');H.classList.toggle('v1csr',v==='r');H.classList.toggle('v1csx',v==='x');
+  if(sec){for(const b of sec.querySelectorAll('button'))b.classList.toggle('on',b.dataset.v===v);sec.dataset.v=v}}
+
+V1.builds.push(function(){
+  const cp=$('#chordPanel'),card=$('#chordSelectCard'),work=$('#chordWork');if(!cp||!card||!work||$('#v1ChTN'))return;
+  // タブ名の行
+  tn=el('div',{id:'v1ChTN',class:'v1',role:'heading','aria-level':'1'},[el('span',{class:'ic','aria-hidden':'true',html:ICON}),el('span',{class:'t',text:'和音の調整'}),
+    el('button',{class:'lk',type:'button',text:'指板で見る ↗',onclick:()=>{const b=$('#fgGoFinger');b&&b.click()}})]);
+  // モード：本体の「ライブラリから選ぶ｜自分で入力｜保存した和音」を押す（本体の改38が帯を元の場所に留めるので、帯は動かさない）
+  modeRow=el('div',{id:'v1ChMode',class:'v1',role:'group','aria-label':'和音の選び方'},[el('div',{class:'seg'},[['chordModeStandard','ライブラリ'],['chordModeFree','自分で入力'],['chordModeSaved','保存した和音']].map(([id,t])=>el('button',{type:'button','data-id':id,text:t})))]);
+  modeRow.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const o=document.getElementById(b.dataset.id);if(o&&!o.classList.contains('is-current'))o.click();V1.sync()});
+  cp.insertBefore(modeRow,cp.firstChild);cp.insertBefore(tn,modeRow);
+  // 区画の行（選ぶ所のすぐ下、貼り付く）
+  sec=el('div',{id:'v1ChSec',class:'v1',role:'tablist'},[['l','聴き比べ'],['r','音どうしの関係'],['x','構成音の比']].map(([v,t])=>el('button',{type:'button',role:'tab','data-v':v,text:t})));
+  sec.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;const was=view;setView(b.dataset.v);
+    if(was!==view){const sh=$('#shell');const top=sec.offsetTop;if(sh&&sh.scrollTop>top)sh.scrollTop=top}});
+  card.parentNode.insertBefore(sec,card.nextSibling);
+  // 最低音は「A3」だけを見せる（本体の select の上に重ねる字）
+  const bs=$('#chordBassOctave');if(bs){bassV=el('span',{id:'v1ChBassV','aria-hidden':'true'});bs.parentNode.insertBefore(bassV,bs.nextSibling);bs.addEventListener('change',()=>V1.sync())}
+  // 下の箱：再生の帯・入れた音の行・右の欄
+  const bb=$('#v1BB');if(!bb)return;
+  band=el('div',{id:'v1ChBand'});under=el('div',{id:'v1ChUnder'},[el('span',{class:'lb',text:'入力した音'})]);box=el('div',{id:'v1ChBox'});
+  bb.appendChild(band);bb.appendChild(under);bb.appendChild(box);
+  band.addEventListener('click',e=>{
+    if(e.target.closest('.v1ChKey')){const b=$('#chordStage .hj-tonic-btn');b&&b.click();V1.sync();return}
+    if(e.target.closest('.v1ChBig')){if(playing()){const s=$('#chordStopAllBtn');s&&s.click()}else{const p=$('#chordPlay');p&&p.click()}V1.sync()}});
+  // 本体の画面が変わったら描き直す
+  const mo=new MutationObserver(()=>{if(isC())V1.sync()});
+  for(const n of [$('#chordStage'),card])if(n)mo.observe(n,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','disabled','aria-pressed']});
+  setView(view);
+});
+
+// 再生しているか（本体の「停止中／再生中」の札と「すべて停止」）
+function playing(){const tb=$('#chordStage .hj-tonic-btn');if(tb&&tb.classList.contains('is-on'))return true;const st=txt($('#chordVisualStatus'));if(st&&!/停止/.test(st))return true;const p=$('#chordPlay');return !!(p&&(p.getAttribute('aria-pressed')==='true'||p.classList.contains('is-playing')))}
+
+// 和音のときだけ：モードの帯・右の欄・入れた音・保存と消す を動かす
+// 保存・編集・戻す・消すのボタンは1つずつ動かす（本体の改112が .chord-options の箱を元の場所へ戻すため、箱は動かさない）
+let lastMode='';
+const OPT=['chordOverwrite','chordSave','chordEditThis','chordApply'];
+let optI,optU;
+function place(){
+  const stg=$('aside.stage'),chips=$('#inputChips'),inv=$('#chordSelectCard .inv-field');
+  if(!optI){optI=el('div',{id:'v1ChOptI'});optU=el('div',{id:'v1ChOptU'})}
+  const bs=OPT.map(id=>document.getElementById(id)).filter(Boolean);
+  if(isC()){
+    if(stg&&box)V1.mv(stg,box);
+    const free=curMode()==='chordModeFree';
+    if(chips&&under){if(free)V1.mv(chips,under,under.querySelector('#v1ChOptU'));else if(chips.parentNode===under)V1.back(chips)}
+    if(inv&&optI.parentNode!==inv)inv.appendChild(optI);
+    if(under&&optU.parentNode!==under)under.appendChild(optU);
+    const to=free?optU:optI;for(const b of bs)if(b.parentNode!==to)V1.mv(b,to);
+  }else{
+    if(stg&&stg.parentNode===box)V1.back(stg);
+    if(chips&&chips.parentNode===under)V1.back(chips);
+    for(let k=bs.length-1;k>=0;k--){const b=bs[k];if(b.parentNode===optI||b.parentNode===optU)V1.back(b)}
+  }
+}
+// 指板（f_finger）より先に右の欄を返す・受け取るので、前に入れる
+V1.hooks.unshift(()=>{if(V1.isP())place()});
+V1.tabHooks.unshift(t=>{place();if(t==='tabChord'){lastMode=curMode();V1.sync()}});
+
+function syncTop(){if(!isC())return;place();
+  const m=curMode();H.classList.toggle('v1chF',m==='chordModeFree');H.classList.toggle('v1chS',m==='chordModeSaved');
+  if(m!==lastMode){const was=lastMode;lastMode=m;place();
+    // 自分で入力に切り替えたら、下の箱を半分まで開く（帯だけのときだけ）
+    if(was&&m==='chordModeFree'&&V1.bh()<=V1.BAR+4)V1.setBh(V1.halfBh(),true)}
+  if(modeRow)for(const b of modeRow.querySelectorAll('button[data-id]')){const on=b.dataset.id===m;if(b.classList.contains('on')!==on){b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}}
+  if(bassV){const s=$('#chordBassOctave');const o=s&&s.selectedOptions[0];const t=o?o.textContent.split('（')[0].trim():'';if(bassV.textContent!==t)bassV.textContent=t}
+}
+function syncBand(){if(!isC()||!band)return;
+  const nmE=$('#chordName');let nm='';if(nmE)for(const n of nmE.childNodes){if(n.nodeType===3||(n.classList&&!n.classList.contains('title-note')))nm+=n.textContent}nm=nm.replace(/\s+/g,' ').trim();
+  const free=curMode()==='chordModeFree';
+  const hasN=!free||!!$('#inputChips .input-chip');
+  if(!hasN||!nm||/^[-–—]$/.test(nm))nm='音なし';
+  const kick=txt($('#chordKicker'));const st=txt($('#chordEditState'));
+  const sub=(free?'自分で入力':kick.replace(/\s*[／\/]\s*/g,' ・ '))+(st&&!free?' ・ '+st:'');
+  const live=playing();const tb=$('#chordStage .hj-tonic-btn'),tk=!!tb,ton=!!(tb&&tb.classList.contains('is-on'));
+  const key=[nm,sub,live,tk,ton,hasN].join('|');if(band.dataset.k===key)return;band.dataset.k=key;
+  band.innerHTML='<div class="v1ChK1'+(live?' live':'')+'"><span class="side" aria-hidden="true"><span class="bars"><i style="--h:8px;--d:0s"></i><i style="--h:14.4px;--d:-.3s"></i><i style="--h:20.8px;--d:-.6s"></i><i style="--h:14.4px;--d:-.15s"></i><i style="--h:8px;--d:-.45s"></i></span></span>'+
+    '<div class="tx"><div class="t">'+esc(nm)+'<em>'+(live?'再生中':'停止中')+'</em></div><div class="s"><em>'+(live?'再生中':'停止中')+'</em>'+esc(sub)+'</div></div>'+
+    (tk?'<button type="button" class="v1ChKey'+(ton?' on':'')+'" aria-pressed="'+ton+'">'+(ton?'■ 止める':'▶ 調の中で')+'</button>':'')+
+    '<button type="button" class="v1ChBig" aria-label="'+(live?'すべて止める':'和音を鳴らす')+'"'+(hasN?'':' disabled')+'>'+(live?'<i></i>':'<svg viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg>')+'</button></div>';
+}
+V1.syncs.push(syncTop,syncBand);
+V1.__chN=0;V1.syncs.push(()=>{if(isC())V1.__chN++});
 })();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
