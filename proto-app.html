@@ -54630,5 +54630,19 @@ sp.classList.add('pKeep');
 var mo=new MutationObserver(function(){if(!fin&&!sp.parentNode){document.body.appendChild(sp)}});mo.observe(document.body,{childList:true});
 var end=function(){fin=true;mo.disconnect();sp.classList.remove('pKeep');sp.classList.add('hs-sp-out');setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp)},320)};
 var chk=function(){if(fin)return;if(H.classList.contains('eOn')||Date.now()-t0>9000)setTimeout(end,120);else setTimeout(chk,100)};chk()})();</script>
+<script id="sideGap1215">
+/* 12-15 音階との関係・高さの決め方の左右の余白：区画が画面幅のまま10px右へはみ出す件。幅を戻し、中身を左右12pxに */
+(function(){'use strict';
+const SEL='#dronePanel>section.table-panel, #dronePanel>section.open-card';
+const P=(e,k,v)=>{if(e.style.getPropertyValue(k)!==v||e.style.getPropertyPriority(k)!=='important')e.style.setProperty(k,v,'important')};
+function fix(){if(!document.documentElement.classList.contains('myDr'))return;
+ for(const s of document.querySelectorAll(SEL)){const w=s.style.getPropertyValue('width');
+  if(!/px$/.test(w)&&w!=='auto')continue; if(parseFloat(getComputedStyle(s).marginLeft)<0)continue;
+  P(s,'width','auto');P(s,'padding-left','0');P(s,'padding-right','0');
+  const i=s.querySelector(':scope>.eRel, :scope>.eOpen');if(i){P(i,'padding-left','2px');P(i,'padding-right','2px')}}}
+let q=0;const soon=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fix()})};
+let n=0;const w=setInterval(()=>{const d=document.getElementById('dronePanel');if(d){clearInterval(w);new MutationObserver(soon).observe(d,{subtree:true,attributes:true,attributeFilter:['style','class'],childList:true});new MutationObserver(soon).observe(document.documentElement,{attributes:true,attributeFilter:['class']});addEventListener('resize',soon);fix()}else if(++n>150)clearInterval(w)},100);
+})();
+</script>
 </body>
 </html>
