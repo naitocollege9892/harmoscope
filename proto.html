@@ -16,7 +16,7 @@
  var st=d.createElement('style');st.textContent='html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#fff;overscroll-behavior:none}#hsF{position:fixed;left:0;top:0;border:0;display:block;transform-origin:0 0;background:#fff}#hsF.hsUp{right:0;bottom:0;width:100%;height:100%}';d.head.appendChild(st);
  if(location.protocol==='https:'){var m=d.createElement('link');m.rel='manifest';m.href='proto.webmanifest';d.head.appendChild(m)}
  var f=d.createElement('iframe');f.id='hsF';f.setAttribute('allow','autoplay; fullscreen');f.title='HarmoScope';
- f.src='proto-app.html'+location.search+location.hash;d.body.appendChild(f);
+ d.body.appendChild(f);(function(){var q=location.search,done=0,go=function(v){if(done)return;done=1;f.src='proto-app.html'+(v?(q?q+'&':'?')+'pv='+encodeURIComponent(v):q)+location.hash};/* 12-15：GitHub Pages は約10分の写しを許すので、版の印（ETag）をネットに聞いて URL に付ける（古い試作が出ないように） */setTimeout(function(){go('')},4000);try{fetch('proto-app.html',{method:'HEAD',cache:'no-store'}).then(function(r){go((r.headers.get('etag')||r.headers.get('last-modified')||'').replace(/^W\//,'').replace(/"/g,''))},function(){go('')})}catch(e){go('')}})();
  var rot=null,post=function(v){if(v===rot)return;rot=v;try{f.contentWindow.postMessage({hsRot:v},'*')}catch(e){}};f.addEventListener('load',function(){var v=rot;rot=null;if(v!=null)post(v)});
  var phone=function(){return matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<600};
  // 画面の大きさ：html の大きさ（CSS の 100% と同じ）を使う。innerWidth/innerHeight は開き直した直後に食い違うことがある
