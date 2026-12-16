@@ -19793,7 +19793,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.33';
+var HARMOSCOPE_VERSION='v151.34';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -37326,6 +37326,43 @@ body.k149-touch #droneStaffViz,body.k149-touch #chordStaffViz{touch-action:pan-y
     var st=document.createElement('style');st.id='v15132css';st.textContent=css;
     (document.head||document.documentElement).appendChild(st);
   })();
+// ===================== v151.34（2026-12-16）：「いまの高さの決め方」をタブレット・スマホでも常に開く =====================
+// v150.33（タブレット・スマホは縦横とも、はじめは見出しだけ）を変える。PCは前から常に開いていて変えない。
+//  ・和音タブ #hjHow：タブレットとスマホで常に開く。スマホ縦は中の流れを上から下へ縦に並べる（案B）。
+//  ・ドローンタブ #droneHow：タブレットとスマホ横で常に開く（スマホ縦は区画「高さの決め方」の中で前からいつも出ているので変えない）。
+//  開け閉めの印（▸▾）は出さない。k63-shut の付け外しの処理（__k116run の (3)）は残るが、見た目に効かないよう上から指定する。
+(function(){
+  if(document.getElementById('v15134Css'))return;
+  const T='html.hs-dev-tablet body #droneHow#droneHow, html.hs-dev-tablet body #hjHow#hjHow, html.hs-dev-phone body #hjHow#hjHow';
+  const S=(sel)=>T.split(', ').map(x=>x+sel).join(',');
+  const st=document.createElement('style');st.id='v15134Css';
+  const L='html.hs-dev-phone body #droneHow#droneHow';
+  st.textContent=`
+${S('.k63-shut>.how-flow')}{display:flex!important}
+${S('.k63-shut>p')}{display:block!important}
+${S('>h3')}{cursor:auto!important;opacity:1!important}
+${S('>h3::before')}{content:none!important}
+html.hs-dev-tablet body #droneHow#droneHow>h3,html.hs-dev-tablet body #hjHow#hjHow>h3{margin:0 0 9px!important}
+html.hs-dev-phone body #hjHow#hjHow>h3{margin:0 0 8px!important}
+html.hs-dev-phone body #hjHow#hjHow.k63-shut{padding:8px 10px!important}
+@media (orientation:landscape){
+${L}.k63-shut>.how-flow{display:flex!important}
+${L}.k63-shut>p{display:block!important}
+${L}>h3{cursor:auto!important;opacity:1!important;margin:0 0 9px!important}
+${L}>h3::before{content:none!important}
+}
+@media (orientation:portrait){
+html.hs-dev-phone body #hjHow#hjHow>.how-flow{flex-direction:column!important;align-items:stretch!important;gap:0!important}
+html.hs-dev-phone body #hjHow#hjHow .how-chip{display:flex!important;align-items:baseline;gap:8px;flex-wrap:wrap;padding:5px 8px!important;margin:0!important;border-radius:8px}
+html.hs-dev-phone body #hjHow#hjHow .how-chip small{margin:0!important}
+html.hs-dev-phone body #hjHow#hjHow .how-arrow{display:block!important;text-align:left!important;padding:1px 0 1px 14px!important;margin:0!important;font-size:11px!important;line-height:1.4!important;min-width:0!important}
+html.hs-dev-phone body #hjHow#hjHow .how-arrow::before{content:'↓ '!important;display:inline!important;position:static!important;color:#2f7a6c;font-weight:700}
+html.hs-dev-phone body #hjHow#hjHow .how-arrow::after{content:none!important}
+html.hs-dev-phone body #hjHow#hjHow>p{margin:8px 0 0!important}
+}
+`;
+  document.head.appendChild(st);
+})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
