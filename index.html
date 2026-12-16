@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.47';
+var HARMOSCOPE_VERSION='v151.48';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -37718,6 +37718,71 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     (document.head||document.documentElement).appendChild(css);
     return {css};
   }catch(e){console.error('v151.47',e);return null}})();
+/* ===================== v151.48：スマホ縦「旋律的と比べる」の板を NewsPicks の出方に（2026-12-16 内藤さん決定「おすすめで」「良きタイミングで実装に勝手にはいって」） =====================
+   NewsPicks（iPhone 標準の板）の録画から測った動き＝はねないばね（ω≈18.4/秒、応答0.34秒、9割まで0.21秒、行き過ぎなし）。
+   ・開く・閉じる（「閉じる」・暗い所）・半分⇄上まで、を同じばねで動かす。取っ手で払って閉じるときは指の速さを引き継ぐ。
+   ・幕は板と同じ進みで出入りし、濃さは 0.45（いまの色 rgba(20,40,38)）。
+   ・板は左右を8px空けた浮いたカード。上の角は24pxのまま、下は画面の下までつながる（中身を下へ送るため）。
+   ・旋律的と比べる（#v1Sheet.v10ml）だけ。表を大きく ⤢ など、ほかの板は変えない。動きを減らす設定では動かさない。 */
+(function(){
+'use strict';
+if(document.getElementById('v5148Css'))return;
+const W=18.4;
+const okLin=(()=>{try{return CSS.supports('transition-timing-function','linear(0, 1)')}catch(e){return false}})();
+// はねないばね x(t)=1-(1+(W-v0)t)e^{-Wt}（v0：初めの速さ÷動く距離、1/秒）
+const X=(t,v0)=>1-(1+(W-v0)*t)*Math.exp(-W*t);
+function ease(v0,stop){let T=0;while(X(T,v0)<stop&&T<1.5)T+=1/240;
+  if(!okLin)return {D:Math.round(T*1000),E:'cubic-bezier(.25,1,.3,1)'};
+  const n=24,p=[];for(let i=0;i<=n;i++){const t=T*i/n;p.push(Math.min(1,X(t,v0)/X(T,v0)).toFixed(4)+' '+(100*i/n).toFixed(1)+'%')}
+  return {D:Math.round(T*1000),E:'linear('+p.join(',')+')'}}
+const OPEN=ease(0,.999),CLOSE=ease(0,.985);
+const SEL='html.v151p:not(#v1a):not(#v1b):not(#v1c) #v1Sheet.on.v10ml';
+const st=document.createElement('style');st.id='v5148Css';
+st.textContent=SEL+'{left:8px!important;right:8px!important;transition:height '+OPEN.D+'ms '+OPEN.E+'}'
+ +'html.v151p:not(#v1a):not(#v1b):not(#v1c) body:has(#v1Sheet.on.v10ml) #v1SheetDim.on{background:rgba(20,40,38,.45)}';
+(document.head||document.documentElement).appendChild(st);
+const sh=()=>document.getElementById('v1Sheet'),dim=()=>document.getElementById('v1SheetDim');
+const isP=()=>document.documentElement.classList.contains('v151p');
+const ml=s=>!!(s&&s.querySelector('#mlCmp'));
+const calm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+let closing=false,fling=null,anims=[],cur=null;
+const stop=()=>{anims.forEach(a=>{try{a.cancel()}catch(e){}});anims=[]};
+function slideIn(s){if(calm())return;stop();const d=dim();
+  anims.push(s.animate([{transform:'translateY(calc(100% + 40px))'},{transform:'none'}],{duration:OPEN.D,easing:OPEN.E}));
+  if(d)anims.push(d.animate([{opacity:0},{opacity:1}],{duration:OPEN.D,easing:OPEN.E}))}
+function hook(){
+  const s=sh(),V1=window.__v151;
+  if(!s||!V1||!V1.closeSheet){setTimeout(hook,300);return}
+  if(s.__v5148)return;s.__v5148=1;
+  // 開く：.on が付いたとき、中身が旋律的と比べるなら下からすべり出す
+  let was=s.classList.contains('on');
+  new MutationObserver(()=>{const on=s.classList.contains('on');if(on&&!was&&!closing&&isP()&&ml(s))slideIn(s);if(!on)stop();was=on}).observe(s,{attributes:true,attributeFilter:['class']});
+  // 閉じる：先に下へすべらせてから本来の閉じる処理
+  const real=V1.closeSheet;
+  const wrap=function(){const s=sh();
+    if(closing&&cur){cur.now();return} // すべっている途中にもう一度：すぐ閉じる（終わりの処理を2度しない）
+    if(!s||!s.classList.contains('on')||!s.classList.contains('v10ml')||!isP()||closing||calm()){fling=null;return real.apply(this,arguments)}
+    closing=true;stop();const d=dim();let v0=0;
+    if(fling&&Date.now()-fling.at<150){s.style.transition='none';s.style.height=fling.h+'px';v0=Math.max(0,fling.v*1000/(fling.h+40))}
+    fling=null;const e=v0?ease(v0,.985):CLOSE;
+    const a=s.animate([{transform:'none'},{transform:'translateY(calc(100% + 40px))'}],{duration:e.D,easing:e.E,fill:'forwards'});
+    const b=d?d.animate([{opacity:1},{opacity:0}],{duration:e.D,easing:e.E,fill:'forwards'}):null;
+    let done=false;const fin=()=>{if(done)return;done=true;cur=null;try{real()}finally{a.cancel();b&&b.cancel();s.style.height='';s.style.transition='';closing=false}};
+    cur={now:fin};a.onfinish=fin};
+  V1.closeSheet=wrap;
+  // 「閉じる」・暗い所も同じ道へ（もとは中で直接閉じていた）
+  document.addEventListener('click',e=>{const s=sh();if(!s||!s.classList.contains('on')||!s.classList.contains('v10ml')||!isP())return;const t=e.target;
+    if((t.closest&&t.closest('#v1Sheet .sh button'))||t===dim()){e.stopImmediatePropagation();e.preventDefault();V1.closeSheet()}},true);
+  // 取っ手・見出しを引く指の速さ（下向き＝正、px/ms）。引き始めたら開く動きは終わらせる
+  let tr=[];const onGrab=t=>t&&t.closest&&t.closest('#v1Sheet.v10ml .v10Grab,#v1Sheet.v10ml .sh');
+  addEventListener('touchstart',e=>{if(!onGrab(e.target)||(e.target.closest&&e.target.closest('button')))return;tr=[];if(!closing&&anims.length){anims.forEach(a=>{try{a.finish()}catch(_){}});anims=[]}},{capture:true,passive:true});
+  addEventListener('touchmove',e=>{if(!onGrab(e.target))return;tr.push([performance.now(),e.touches[0].clientY]);if(tr.length>6)tr.shift()},{capture:true,passive:true});
+  addEventListener('touchend',e=>{const s=sh();if(!s||tr.length<2){tr=[];return}const a=tr[0],z=tr[tr.length-1];
+    fling={h:s.getBoundingClientRect().height,v:(z[1]-a[1])/Math.max(1,z[0]-a[0]),at:Date.now()};tr=[]},{capture:true,passive:true});
+}
+hook();
+})();
+
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
