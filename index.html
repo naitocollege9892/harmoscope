@@ -19781,7 +19781,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.27';
+var HARMOSCOPE_VERSION='v151.28';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -36985,6 +36985,183 @@ function start(){const L=document.getElementById('v1ScList');if(!L){setTimeout(s
   fix();new MutationObserver(()=>fix()).observe(L,{childList:true,subtree:true});setInterval(()=>{if(H.classList.contains('v1scL'))fix()},5000)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
+
+  // ===================== v151.28: スコアの帯を1段に・範囲の札を譜面の空いた所へ・譜面の札の大きさをそろえる =====================
+  // 2026-12-16 内藤さん決定（案A″・帯の並べ方を1つに・案S）。検討と見本 /mnt/project-files/harmoscope-score-bar-oneline/。
+  // ① 範囲の札「範囲 N音 ✕ 解除」（PC）：帯から出して #sv の上に浮かせ、範囲の枠・音符・字・札に重ならない所に置く。
+  //    枠の左上のすぐ上→右上→枠の下→右→左の順に、少しずつ離して探す。送る・拡大・ページ替え・帯の高さが変わるたびに置き直す。
+  //    範囲が見えている所の外なら枠の端に留める。どこにも空きがなければ（150% など）見えている所の下の端に寄せる。
+  //    iPad など「指で」の行（.k228-row）がある端末と、スマホは今までどおり（札は帯・指での箱）。
+  // ② 帯の並べ方（PC・iPad）：古い「字を短くする」（v111〜 sv-tight/narrow/mini/micro）と v150.30 の「まとまりで2段」を1つの順番にする。
+  //    字のまま1段 → ④を絵だけで1段 → 字を短くして1段 → 字のまままとまりで2段 → それでも入らなければ短くして2段。
+  //    古い処理は字を短くしないように測らせ（帯を一時的に折り返さない形にする）、その後でここで決め直す。広げると字は元に戻る。
+  // ③ 札の大きさ（案S）：範囲の札・「掛」などの集めた和音の札（k167）・和声の「?」を、区切りの札・演奏スタンプと同じ決め方
+  //    （拡大率 z：100%までは 0.5+0.5z・下限0.7、100%を超えると z・最大1.5）にする。帯（和声・調）と楽器名は今のまま。
+  //    「✕ 解除」は押せる高さを20px より低くしない（見えない広がり）。「?」は 100%で12px（v149.129 と同じ）×倍率、下限7px、帯の高さ−2px まで。
+  {
+    const $=id=>document.getElementById(id);
+    const phone=()=>document.documentElement.classList.contains('hs-dev-phone');
+    const zk=()=>{let z=100;try{z=(SV&&SV.zoom)||100}catch(e){}z/=100;return z>=1?Math.min(1.5,z):Math.max(.7,.5+.5*z)};
+    const st=document.createElement('style');st.id='v15128css';
+    st.textContent=`
+#sv>#svSelInfo.v15128-fl{position:absolute!important;z-index:26;margin:0!important;height:calc(24px * var(--v15128k,1));padding:0 calc(9px * var(--v15128k,1));font-size:calc(12px * var(--v15128k,1));box-shadow:0 1px 4px rgba(60,40,120,.25)}
+#sv>#svSelInfo.v15128-fl .sv-sel-x{position:relative;height:calc(18px * var(--v15128k,1));padding:0 calc(7px * var(--v15128k,1));margin:0 calc(-5px * var(--v15128k,1)) 0 calc(8px * var(--v15128k,1));font-size:calc(11px * var(--v15128k,1));line-height:calc(16px * var(--v15128k,1))}
+#sv>#svSelInfo.v15128-fl .sv-sel-x::before{content:'';position:absolute;left:-3px;right:-3px;top:min(-1px,calc(9px * var(--v15128k,1) - 10px));bottom:min(-1px,calc(9px * var(--v15128k,1) - 10px))}
+#svInner .k167-tag{width:calc(16px * var(--v15128k,1));height:calc(16px * var(--v15128k,1));font-size:calc(10.5px * var(--v15128k,1));line-height:calc(13px * var(--v15128k,1));border-radius:calc(4px * var(--v15128k,1));margin-left:calc(8px - 8px * var(--v15128k,1));margin-top:calc(16px - 16px * var(--v15128k,1))}
+#sv.v15128-probe>.sv-bar{flex-wrap:nowrap!important}
+`;
+    document.head.appendChild(st);
+    const setK=()=>{const sv=$('sv');if(sv)sv.style.setProperty('--v15128k',String(Math.round(zk()*1000)/1000))};
+
+    // ---------- ② 帯の並べ方 ----------
+    const SHORT=['sv-tight','sv-narrow','sv-mini','sv-micro'];
+    let inLay=false,layQ=0,laySet='';const takers=[];
+    const shortOf=sv=>SHORT.filter(c=>sv.classList.contains(c)).join(' ');
+    function lay(){
+      const sv=$('sv'),bar=sv&&sv.querySelector(':scope>.sv-bar'),V30=window.__v15030;
+      if(!sv||!bar||!V30||!sv.clientWidth||phone()||inLay)return;
+      inLay=true;
+      try{
+        const one=()=>/^1段/.test(V30.state)||!V30.state;
+        const go=()=>{
+          SHORT.forEach(c=>sv.classList.remove(c));V30.fit();if(one())return;
+          for(const c of SHORT){sv.classList.add(c);V30.fit();if(one())return}
+          SHORT.forEach(c=>sv.classList.remove(c));V30.fit();if(V30.state!=='2段以上')return;
+          for(const c of SHORT){sv.classList.add(c);V30.fit();if(V30.state!=='2段以上')return}
+        };
+        go();
+      }catch(e){console.error('v151.28',e)}
+      finally{laySet=shortOf(sv);for(const o of takers)o.takeRecords();inLay=false;soon()}
+    }
+    const layLater=()=>{if(inLay||layQ)return;layQ=requestAnimationFrame(()=>{layQ=0;lay()})};
+    {
+      const nc0=svNarrowCheck;
+      svNarrowCheck=function(){
+        if(phone())return nc0.apply(this,arguments);
+        const sv=$('sv');let r;
+        if(sv)sv.classList.add('v15128-probe');
+        try{r=nc0.apply(this,arguments)}finally{if(sv)sv.classList.remove('v15128-probe')}
+        lay();return r;
+      };
+    }
+
+    // ---------- ① 範囲の札 ----------
+    const floatOn=()=>!phone()&&!document.querySelector('#sv .sv-bar .k228-row');
+    let obsKey='',obs=[];
+    const thin=q=>q.width<3||(q.height<4&&q.width>40)||q.width<=2||q.height<=2;
+    function obstacles(inner,info){
+      const ir=inner.getBoundingClientRect();
+      const svgN=inner.getElementsByTagName('*').length,mk=$('svMarks'),mkN=mk?mk.childElementCount:0;
+      const key=[Math.round(inner.scrollWidth),Math.round(inner.scrollHeight),Math.round(ir.width),Math.round(ir.height),svgN,mkN,zk()].join('|');
+      if(key!==obsKey){
+        obsKey=key;obs=[];
+        const els=inner.querySelectorAll('svg path,svg text,svg use,svg ellipse,svg polygon,svg rect,.k167-tag');
+        for(const e of els){const q=e.getBoundingClientRect();if(thin(q)||q.width*q.height>60000)continue;obs.push({l:q.left-ir.left,t:q.top-ir.top,r:q.right-ir.left,b:q.bottom-ir.top})}
+        if(mk)for(const e of mk.querySelectorAll('*')){if(e===info||e.closest('svg')&&e.tagName.toLowerCase()!=='svg')continue;const q=e.getBoundingClientRect();if(thin(q)||q.width*q.height>60000)continue;obs.push({l:q.left-ir.left,t:q.top-ir.top,r:q.right-ir.left,b:q.bottom-ir.top})}
+      }
+      return obs.map(o=>({l:o.l+ir.left,t:o.t+ir.top,r:o.r+ir.left,b:o.b+ir.top}));
+    }
+    let lastSig='',placeQ=0,lastLT=['',''];
+    function place(){
+      const info=$('svSelInfo'),sv=$('sv');if(!info||!sv)return;
+      if(!floatOn()){
+        if(info.classList.contains('v15128-fl')){info.classList.remove('v15128-fl');info.style.left='';info.style.top='';const bar=sv.querySelector(':scope>.sv-bar'),g=bar&&bar.querySelector(':scope>.grow');if(bar&&info.parentElement!==bar)(g?g.before(info):bar.append(info))}
+        return;
+      }
+      if(info.parentElement!==sv){sv.append(info)}
+      info.classList.add('v15128-fl');setK();
+      if(info.hidden||!sv.offsetParent){lastSig='';return}
+      if(getComputedStyle(sv).position==='static')sv.style.position='relative';
+      const bar=sv.querySelector(':scope>.sv-bar'),box=$('svScroll'),inner=$('svInner');if(!box||!inner)return;
+      const svR=sv.getBoundingClientRect(),bxR=box.getBoundingClientRect(),brR=bar?bar.getBoundingClientRect():{bottom:svR.top};
+      const V={l:Math.max(bxR.left,0)+4,r:Math.min(bxR.left+box.clientWidth,innerWidth)-4,t:Math.max(brR.bottom,bxR.top,0)+6,b:Math.min(bxR.top+box.clientHeight,innerHeight)-4};
+      const w=info.offsetWidth,h=info.offsetHeight;
+      const bands=[...sv.querySelectorAll('.sv-band')].filter(e=>!e.closest('.sv-freeze')).map(e=>e.getBoundingClientRect()).filter(q=>q.width>0&&q.height>0).sort((a,b)=>a.top-b.top||a.left-b.left);
+      const sig=[V.l,V.r,V.t,V.b,w,h,...bands.slice(0,3).flatMap(q=>[q.left,q.top,q.width,q.height])].map(Math.round).join(',')+'|'+obsKey;
+      if(sig===lastSig&&info.style.left===lastLT[0]&&info.style.top===lastLT[1])return;
+      let x,y;
+      const clampX=v=>Math.max(V.l,Math.min(V.r-w,v));
+      if(!bands.length){x=V.l+8;y=V.t+2}
+      else{
+        // 範囲の始まり：いちばん上の枠のうち、見えている所にあるもの（なければ最初の枠）
+        const vis=bands.find(q=>q.bottom>V.t&&q.top<V.b&&q.right>V.l&&q.left<V.r)||bands[0];
+        const B={l:vis.left,t:vis.top,r:vis.right,b:vis.bottom};
+        if(B.b<=V.t){x=clampX(B.l);y=V.t}
+        else if(B.t>=V.b){x=clampX(B.l);y=V.b-h}
+        else{
+          const O=obstacles(inner,info);
+          for(const e of sv.querySelectorAll('#svFoldBack,.sv-note')){if(e.hidden)continue;const q=e.getBoundingClientRect();if(q.width&&q.height)O.push({l:q.left,t:q.top,r:q.right,b:q.bottom})}
+          const near=O.filter(o=>o.r>B.l-w-260&&o.l<B.r+w+260&&o.b>B.t-h-200&&o.t<B.b+h+200);
+          const cost=(cx,cy,band)=>{const R={l:cx-2,t:cy-2,r:cx+w+2,b:cy+h+2};
+            if(R.l<V.l-2||R.r>V.r+2||R.t<V.t-2||R.b>V.b+2)return 1e9;
+            let a=0;const ox=Math.min(R.r,B.r)-Math.max(R.l,B.l),oy=Math.min(R.b,B.b)-Math.max(R.t,B.t);if(ox>0&&oy>0){if(band)return 1e8;a+=ox*oy*10}
+            for(const q of near){const px=Math.min(R.r,q.r)-Math.max(R.l,q.l),py=Math.min(R.b,q.b)-Math.max(R.t,q.t);if(px>0&&py>0)a+=px*py}return a};
+          const cand=[];
+          for(let d=0;d<=120;d+=4)cand.push([B.l,B.t-h-4-d],[B.r-w,B.t-h-4-d],[B.l,B.b+4+d],[B.r+4+d,B.t],[B.l-w-4-d,B.t]);
+          for(let dx=-200;dx<=200;dx+=10)for(let d=0;d<=80;d+=4)cand.push([B.l+dx,B.t-h-4-d]);
+          let best=null,bs=Infinity;
+          cand.forEach((c,k)=>{const s=cost(c[0],c[1],true)+k*.5;if(s<bs){bs=s;best=c}});
+          if(best&&bs<1e8&&bs-cand.indexOf(best)*.5<w*h*.02){x=best[0];y=best[1]}
+          else{
+            // 空きがない：見えている所の下の端に寄せ、横は重なりのいちばん少ない所
+            y=V.b-h;let bx=clampX(B.l),bb=Infinity;
+            for(let cx=V.l;cx<=V.r-w;cx+=8){const s=cost(cx,y,false)+Math.abs(cx-B.l)*.05;if(s<bb){bb=s;bx=cx}}
+            x=bx;
+          }
+        }
+      }
+      info.style.left=Math.round(x-svR.left)+'px';info.style.top=Math.round(y-svR.top)+'px';
+      lastSig=sig;lastLT=[info.style.left,info.style.top];
+    }
+    const soon=()=>{if(placeQ)return;placeQ=requestAnimationFrame(()=>{placeQ=0;try{place()}catch(e){console.error('v151.28',e)}})};
+
+    // ---------- ③ 和声の「?」 ----------
+    let qT=0;
+    function qFit(){
+      const layer=$('svMarks');if(!layer)return;
+      const qs=[...layer.querySelectorAll('.v96-q')];if(!qs.length)return;
+      const tags=[...layer.querySelectorAll('.hr-tag.u10-band.v96-hasq')];
+      const k=zk();let again=false;
+      for(const q of qs){
+        if(!q.dataset.k129){again=true;continue}
+        const s1=parseFloat(q.dataset.v15128||q.dataset.k129)||12,x0=parseFloat(q.dataset.k129x),qy=parseFloat(q.style.top);
+        const t=tags.find(t=>Math.abs(parseFloat(t.style.left)+3-x0)<1.5&&Math.abs(parseFloat(t.style.top)-qy)<40);
+        let want=Math.max(7,Math.round(12*k));if(t&&t.offsetHeight)want=Math.max(7,Math.min(want,t.offsetHeight-2));
+        if(q.dataset.v15128&&+q.dataset.v15128===want)continue;
+        q.style.setProperty('--qs',want+'px');q.style.top=(qy+(s1-want)/2)+'px';q.dataset.v15128=want;
+        if(!t){q.style.left=x0+'px';continue}
+        t.classList.remove('k129-qo');t.style.removeProperty('padding-right');t.style.setProperty('padding-left',(want+3)+'px','important');q.style.left=x0+'px';
+        const cs=getComputedStyle(t),pr=parseFloat(cs.paddingRight)||0,bw=(parseFloat(cs.borderLeftWidth)||0)+(parseFloat(cs.borderRightWidth)||0);
+        const W=parseFloat(t.style.width)||t.offsetWidth,room=W-(want+3)-pr-bw;
+        if(room<8){t.classList.add('k129-qo');t.style.setProperty('padding-left','0px','important');t.style.setProperty('padding-right','0px','important');q.style.left=(parseFloat(t.style.left)+Math.max(0,(W-want)/2))+'px'}
+      }
+      if(again)qSoon();
+    }
+    const qSoon=()=>{if(qT)return;qT=requestAnimationFrame(()=>{qT=0;try{qFit()}catch(e){console.error('v151.28',e)}})};
+
+    // ---------- つなぐ ----------
+    const hook=()=>{
+      const sv=$('sv'),bar=sv&&sv.querySelector(':scope>.sv-bar'),info=$('svSelInfo');
+      if(!sv||!bar||sv.__v15128)return;sv.__v15128=1;
+      setK();
+      new ResizeObserver(()=>{layLater();soon()}).observe(sv);
+      const bo=new MutationObserver(()=>{if(!inLay)layLater()});bo.observe(bar,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']});takers.push(bo);
+      // 古い「字を短くする」処理は、前の版で ResizeObserver に直接渡されていて今も呼ばれる。#sv の短い字のクラスが
+      // ここで決めた形から変えられたら、描く前（同じ処理の続き）に決め直す。
+      const so=new MutationObserver(()=>{if(inLay||phone())return;if(shortOf(sv)!==laySet)lay()});so.observe(sv,{attributes:true,attributeFilter:['class']});takers.push(so);
+      if(info)new MutationObserver(()=>{lastSig='';soon()}).observe(info,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true,characterData:true});
+      if(info)new MutationObserver(()=>{if(info.classList.contains('v15128-fl')&&(info.style.left!==lastLT[0]||info.style.top!==lastLT[1]))soon()}).observe(info,{attributes:true,attributeFilter:['style']});
+      const zl=$('svZoomLabel');if(zl)new MutationObserver(()=>{setK();lastSig='';soon();qSoon()}).observe(zl,{childList:true,characterData:true,subtree:true});
+      new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&(n.classList.contains('v96-q')||n.classList.contains('sv-band'))){qSoon();soon();return}}).observe(sv,{childList:true,subtree:true});
+      document.addEventListener('scroll',()=>{const i=$('svSelInfo');if(i&&!i.hidden&&i.classList.contains('v15128-fl'))soon()},true);
+      addEventListener('resize',()=>{layLater();soon()});
+      new MutationObserver(()=>{soon()}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+      // 送り・拡大・ページ替えの後の置き直し（札が出ている間だけ、0.4秒ごとに位置が変わったかを見る）
+      setInterval(()=>{const i=$('svSelInfo');if(i&&!i.hidden&&i.classList.contains('v15128-fl')&&sv.offsetParent)soon()},400);
+      place();layLater();qSoon();
+    };
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
+  }
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
