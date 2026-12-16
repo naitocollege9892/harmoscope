@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.42';
+var HARMOSCOPE_VERSION='v151.43';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -37557,6 +37557,11 @@ html.v151p:not(#y1):not(#y2):not(#y3):not(#y4) body #chordPins .open-string.is-a
   })();
 /* v151.39 の直し：モード切り替え・転回形・12平均律の札で、押している間の9%の暗さを戻す（style#v5139fix） */
 (function(){if(document.getElementById('v5139fix'))return;const st=document.createElement('style');st.id='v5139fix';st.textContent=`html.v151p:not(#y1):not(#y2):not(#y3):not(#y4) body #v1ChMode .seg button.k227-down,html.v151p:not(#y1):not(#y2):not(#y3):not(#y4) body #v1FgMode .chord-mode button.k227-down,html.v151p:not(#y1):not(#y2):not(#y3):not(#y4) body #chordSelectCard #invRow .inv-btn.k227-down,html.v151p:not(#y1):not(#y2):not(#y3):not(#y4) body #chordPins .open-string.k227-down{box-shadow:inset 0 0 0 999px rgba(20,50,45,.09)!important}`;(document.body||document.documentElement).appendChild(st)})();
+// v151.43：iOS Safari の自動の文字拡大（text autosizing）を止める。
+// v151.29 から横のスマホは幅を広げて縮めて表示するので、長い説明文だけが約1.3〜1.5倍に膨らんでいた。
+(function(){try{const st=document.createElement('style');st.id='v15143-tsa';
+st.textContent='html{-webkit-text-size-adjust:100%;text-size-adjust:100%}';
+(document.head||document.documentElement).appendChild(st);}catch(e){}})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
