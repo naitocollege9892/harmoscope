@@ -3705,7 +3705,7 @@ html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB.anim>#v1Grip{transition:top .26s cubic
 html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB>#v1Hero,html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB>#v1FgBand,html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB>#v1ScK1,html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB>#v1ChBand{top:0}
 /* ② スマホ縦の上の箱：引いて開いた所をすぐ下の帯と同じ色に（ふだんは上の帯の下に隠れている色の板） */
 #rlCurtain{display:none}
-html.v151p:not(#v1a):not(#v1b) body #shell>#rlCurtain{display:block;position:absolute;left:0;right:0;top:-600px;height:640px;background:var(--rlGap,#eef7f4);z-index:5;pointer-events:none}
+html.v151p:not(#v1a):not(#v1b) body #shell>#rlCurtain{display:block;position:absolute;left:0;right:0;top:-600px;height:600px;/* v151.19：640→600。下端を #shell の上端に（40px はみ出して中身の上を覆っていた） */background:var(--rlGap,#eef7f4);z-index:5;pointer-events:none}
 /* ③ 引いたときの灰色の輪（字なし） */
 #rlGray{position:fixed;z-index:59;width:26px;height:26px;margin-left:-13px;pointer-events:none}#rlGray .rl8{position:absolute;inset:0}#rlGray[data-st=spin] .rl8{animation:rl8spin 1s steps(8) infinite}#rlGray .rl8 i{position:absolute;left:50%;top:0;width:2.8px;margin-left:-1.4px;height:8px;border-radius:2px;background:#6e7d7a;transform-origin:50% 13px;opacity:0}#rlGray .rlok{position:absolute;inset:0;fill:none;stroke:#2f8f7f;stroke-width:2;opacity:0;transform:scale(.6);transition:opacity .15s,transform .25s cubic-bezier(.3,1.6,.5,1)}#rlGray .rlok path{stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#rlGray[data-st=done] .rlok{opacity:1;transform:scale(1)}@keyframes rl8spin{to{transform:rotate(360deg)}}
 #rlGray[hidden]{display:none}
@@ -19765,7 +19765,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.18';
+var HARMOSCOPE_VERSION='v151.19';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
