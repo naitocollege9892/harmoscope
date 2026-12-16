@@ -19765,7 +19765,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.19';
+var HARMOSCOPE_VERSION='v151.20';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -36089,6 +36089,7 @@ let gBox=null,gH=0,gT=0,gRaf=0;
 function gStep(){
   if(!gBox){gRaf=0;return}
   gH+=(gT-gH)*0.28;if(Math.abs(gT-gH)<0.5)gH=gT;
+  if(gLock===gBox&&gH===gT)gUnlock();
   const st=gBox.scrollTop,t=Math.max(0,gH+Math.min(0,st));
   for(const c of gBox.children)c.style.setProperty('transform',t>0.2?'translateY('+t.toFixed(1)+'px)':'none','important');
   if(gH===0&&gT===0){for(const c of gBox.children)c.style.removeProperty('transform');gBox=null;gRaf=0;return}
@@ -36096,8 +36097,20 @@ function gStep(){
 function openGap(box,instant){if(!box)return;if(gBox&&gBox!==box){for(const c of gBox.children)c.style.removeProperty('transform');gH=0}
   gBox=box;gT=HOLD;if(instant)gH=HOLD;if(!gRaf)gRaf=requestAnimationFrame(gStep)}
 function closeGap(){gT=0;if(gBox&&!gRaf)gRaf=requestAnimationFrame(gStep)}
-function keep(box){if(R.busy)openGap(box,true)}
-function unkeep(){gT=0;gH=0;if(gBox){for(const c of gBox.children)c.style.removeProperty('transform')}gBox=null}
+// 離したとき：はね返り中（scrollTop が負）なら、その場で端末のはね返りを止め（overflow を一時 hidden）、いまの見た目の位置から自前で 44px へ。
+// 止まらなかった端末（止めた直後に読み直してもまだ負）は、前のやり方（読み取った scrollTop に合わせる）に戻す
+let gLock=null,gLockOv=['',''];
+function gUnlock(){if(!gLock)return;if(gLockOv[0])gLock.style.setProperty('overflow',gLockOv[0],gLockOv[1]);else gLock.style.removeProperty('overflow');gLock=null}
+function keep(box){if(!R.busy)return;
+  const st=box.scrollTop;
+  if(!(st<-0.5)){openGap(box,true);return}
+  const D=-st;gUnlock();gLockOv=[box.style.getPropertyValue('overflow'),box.style.getPropertyPriority('overflow')];box.style.setProperty('overflow','hidden','important');gLock=box;
+  if(box.scrollTop<-0.5){gUnlock();openGap(box,true);return} // 止まらなかった（その場で読み直して分かる）：前のやり方
+  if(gBox&&gBox!==box){for(const c of gBox.children)c.style.removeProperty('transform')}
+  gBox=box;gH=D;gT=HOLD;
+  for(const c of box.children)c.style.setProperty('transform','translateY('+D.toFixed(1)+'px)','important');
+  if(!gRaf)gRaf=requestAnimationFrame(gStep)}
+function unkeep(){gUnlock();gT=0;gH=0;if(gBox){for(const c of gBox.children)c.style.removeProperty('transform')}gBox=null}
 let msgEl=null;
 function showMsg(text,warn,box,inGap){
   if(!msgEl){msgEl=document.createElement('div');msgEl.id='rlMsg';msgEl.setAttribute('role','status');document.body.appendChild(msgEl)}
@@ -36105,7 +36118,7 @@ function showMsg(text,warn,box,inGap){
   const t=topOf(box)-10;msgEl.style.top=Math.round(inGap?t+HOLD/2-10:t+8)+'px';
   let x=innerWidth/2;if(box){const b=box.getBoundingClientRect();if(b.width)x=b.left+b.width/2}msgEl.style.left=Math.round(x)+'px';msgEl.hidden=false}
 function hideMsg(){if(msgEl)msgEl.hidden=true}
-const MSG_MS=1600;
+const MSG_MS=800; // v151.20：1.6→0.8 秒（✓の輪で終わったことは伝わっているので、一言は確かめるだけ）。うまくいかなかった文は 2.4 秒のまま
 function mainBox(){for(const s of boxSel()){const e=$(s);if(e&&e.getClientRects().length)return e}return null}
 async function reload(box,fromBtn){
   if(R.busy)return;
