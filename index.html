@@ -3707,7 +3707,7 @@ html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB>#v1Hero,html.v151p.v1bb:not(#v1a):not(
 #rlCurtain{display:none}
 html.v151p:not(#v1a):not(#v1b) body #shell>#rlCurtain{display:block;position:absolute;left:0;right:0;top:-600px;height:640px;background:var(--rlGap,#eef7f4);z-index:5;pointer-events:none}
 /* ③ 引いたときの灰色の輪（字なし） */
-#rlGray{position:fixed;z-index:59;width:22px;height:22px;margin-left:-11px;box-sizing:border-box;border-radius:50%;border:2.5px solid rgba(110,125,122,.22);border-top-color:#6e7d7a;animation:svspin .8s linear infinite;pointer-events:none}
+#rlGray{position:fixed;z-index:59;width:26px;height:26px;margin-left:-13px;pointer-events:none}#rlGray .rl8{position:absolute;inset:0}#rlGray[data-st=spin] .rl8{animation:rl8spin 1s steps(8) infinite}#rlGray .rl8 i{position:absolute;left:50%;top:0;width:2.8px;margin-left:-1.4px;height:8px;border-radius:2px;background:#6e7d7a;transform-origin:50% 13px;opacity:0}#rlGray .rlok{position:absolute;inset:0;fill:none;stroke:#2f8f7f;stroke-width:2;opacity:0;transform:scale(.6);transition:opacity .15s,transform .25s cubic-bezier(.3,1.6,.5,1)}#rlGray .rlok path{stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#rlGray[data-st=done] .rlok{opacity:1;transform:scale(1)}@keyframes rl8spin{to{transform:rotate(360deg)}}
 #rlGray[hidden]{display:none}
 
 /* ===== v151.12：読み込み直すの一言・新しい版を読み込む間の画面 ===== */
@@ -3719,7 +3719,7 @@ html.v151p:not(#v1a):not(#v1b) body #shell>#rlCurtain{display:block;position:abs
 #hsSplash.rl-boot{background:#eef7f4!important;justify-content:flex-start!important}
 #hsSplash.rl-boot>*{display:none!important}
 #hsSplash.rl-boot::before{content:'';position:absolute;left:0;right:0;top:0;height:40px;background:#fff;border-bottom:1px solid #dde6e4}
-#hsSplash.rl-boot::after{content:'';position:absolute;left:50%;top:51px;width:22px;height:22px;margin-left:-11px;box-sizing:border-box;border-radius:50%;border:2.5px solid rgba(110,125,122,.22);border-top-color:#6e7d7a;animation:rlBootSpin .8s linear infinite}
+#hsSplash.rl-boot::after{content:'';position:absolute;left:50%;top:49px;width:26px;height:26px;margin-left:-13px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect x='11.6' y='0' width='2.8' height='8' rx='1.4' fill='%236e7d7a' opacity='1.0' transform='rotate(0 13 13)'/%3E%3Crect x='11.6' y='0' width='2.8' height='8' rx='1.4' fill='%236e7d7a' opacity='0.3' transform='rotate(45 13 13)'/%3E%3Crect x='11.6' y='0' width='2.8' height='8' rx='1.4' fill='%236e7d7a' opacity='0.4' transform='rotate(90 13 13)'/%3E%3Crect x='11.6' y='0' width='2.8' height='8' rx='1.4' fill='%236e7d7a' opacity='0.5' transform='rotate(135 13 13)'/%3E%3Crect x='11.6' y='0' width='2.8' height='8' rx='1.4' fill='%236e7d7a' opacity='0.6' transform='rotate(180 13 13)'/%3E%3Crect x='11.6' y='0' width='2.8' height='8' rx='1.4' fill='%236e7d7a' opacity='0.7' transform='rotate(225 13 13)'/%3E%3Crect x='11.6' y='0' width='2.8' height='8' rx='1.4' fill='%236e7d7a' opacity='0.8' transform='rotate(270 13 13)'/%3E%3Crect x='11.6' y='0' width='2.8' height='8' rx='1.4' fill='%236e7d7a' opacity='0.9' transform='rotate(315 13 13)'/%3E%3C/svg%3E") center/26px 26px no-repeat;animation:rlBootSpin 1s steps(8) infinite}
 @keyframes rlBootSpin{to{transform:rotate(360deg)}}
 
 /* v151.16（2026-12-16）：iPad（hs-dev-tablet）は上の帯に「読み込み直す」を置かない（左の領域を引いて読み込み直す）。ロゴの字と「？ 使い方」が戻る */
@@ -19765,7 +19765,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.17';
+var HARMOSCOPE_VERSION='v151.18';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -35987,7 +35987,10 @@ function syncBand(){if(!isC()||!band)return;
 V1.syncs.push(syncTop,syncBand);
 V1.__chN=0;V1.syncs.push(()=>{if(isC())V1.__chN++});
 })();
-/* ===================== v151.4：読み込み直す（リロード）を全端末に（v151.11 で引く操作を直した・v151.12 で中身を変えた） =====================
+/* ===================== v151.4：読み込み直す（リロード）を全端末に（v151.11 で引く操作を直した・v151.12 で中身を変えた・v151.18 で輪を録画の形に） =====================
+   v151.18（2026-12-16）：輪を8本の線に。引く量（指 40→110px）で12時から時計回りに1本ずつ薄く出て、110px でそろったら一度濃くなりすぐ回る（0.8 秒の保ちはやめた）。
+     輪は上の帯の下 44px の真ん中に固定し、はね返りで中身が下がった分だけ見せる。離すと 44px で止めて回し続ける（v151.11 のまま）。
+     終わったら輪がその場で緑の✓に変わってから（約0.5秒）字に替わる。新しい版を取り込む間の画面の輪も8本の線。
    v151.12（2026-12-16）：引く操作とボタンは同じ中身。輪を回す間に ①同期をすぐ（__hsSyncNow）②新しい版を調べる。
      新しい版があれば取り込んで読み込み直す（起動画面のロゴは出さず灰色の輪だけ・起動のあと「✓ vNN にしました」）。
      なければ読み込み直さず、その場で初めに戻す（__hsSoftReset）。最後に短い一言を、上の帯のすぐ下に開いた所（44px）へ約1.6秒出して戻す。
@@ -36008,7 +36011,7 @@ V1.__chN=0;V1.syncs.push(()=>{if(isC())V1.__chN++});
 (function(){
 'use strict';
 const H=document.documentElement,$=s=>document.querySelector(s);
-const TH=110,HOLD_MS=800,HOLD=44;
+const TH=110,HOLD=44,P0=40; // v151.18：P0＝線が出始める指の移動
 const R={busy:false};
 const web=location.protocol==='https:'||(location.protocol==='http:'&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 
@@ -36020,9 +36023,37 @@ function topOf(box){const hb=$('header.appbar');let t=box?box.getBoundingClientR
 function showSpin(box){const r=ringEl();clearTimeout(ringT);r.className='';r.innerHTML='<i></i><span>読み込み直しています…</span>';place(topOf(box),box);r.hidden=false}
 // v151.11：引いたときの灰色の輪（字なし）。上の帯のすぐ下、44px の所の真ん中
 let gr=null;
-function grayRing(box){if(!gr){gr=document.createElement('div');gr.id='rlGray';gr.setAttribute('role','status');gr.setAttribute('aria-label','読み込み直しています');document.body.appendChild(gr)}
-  const t=topOf(box)-10;gr.style.top=Math.round(t+HOLD/2-11)+'px';let x=innerWidth/2;if(box){const b=box.getBoundingClientRect();if(b.width)x=b.left+b.width/2}gr.style.left=Math.round(x)+'px';gr.hidden=false}
-function hideGray(){if(gr)gr.hidden=true}
+// v151.18：8本の線。st＝'pull'（引く途中、n本を薄く）・'flash'（そろった瞬間、全部濃く）・'spin'（回る）・'done'（緑の✓）
+let grSp=[],grClipT=0,grBox=null;
+function grMake(){if(gr)return gr;gr=document.createElement('div');gr.id='rlGray';gr.setAttribute('role','status');gr.setAttribute('aria-label','読み込み直しています');
+  gr.innerHTML='<span class="rl8">'+[0,1,2,3,4,5,6,7].map(k=>'<i style="transform:rotate('+k*45+'deg)"></i>').join('')+'</span>'+
+    '<svg class="rlok" viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><circle cx="13" cy="13" r="11.5"/><path d="M8 13.5l3.4 3.4L18.2 9.6"/></svg>';
+  grSp=[...gr.querySelectorAll('.rl8 i')];gr.hidden=true;document.body.appendChild(gr);return gr}
+function grPlace(box){const g=grMake();const t=topOf(box)-10;g.style.top=Math.round(t+HOLD/2-13)+'px';let x=innerWidth/2;if(box){const b=box.getBoundingClientRect();if(b.width)x=b.left+b.width/2}g.style.left=Math.round(x)+'px';return t}
+// 中身に隠れる所を切る：上の帯の下端から、中身が下がった分（はね返りの量＋自前で開けた分）だけ見せる。下がった量が分からない端末では切らない
+// 下がった量：はね返りで scrollTop が負になる端末はその値。ならない端末（Chromium など）は、引く途中だけ指の移動から見積もる（iOS に近い式）
+let grDy=null;
+function grClip(box){const g=gr;if(!g||g.hidden)return;if(!box){g.style.clipPath='';return}
+  const st=box.scrollTop,gap=gBox===box?gH:0,H0=box.clientHeight||600;
+  let dn=st<0?-st+gap:(grDy!=null?(1-1/(grDy*0.55/H0+1))*H0+gap:gap);
+  if(dn<=0.5&&g.dataset.st!=='pull'){g.style.clipPath='';return} // 回り始めた後は、下がった量が読めなくても見せる
+  const top=parseFloat(g.style.top)||0,edge=topOf(box)-10+dn,hid=Math.max(0,Math.min(26,top+26-edge));
+  g.style.clipPath=hid>0?'inset(0 0 '+hid.toFixed(1)+'px 0)':''}
+function grState(st,n){const g=grMake();g.dataset.st=st;
+  grSp.forEach((e,k)=>{e.style.opacity=st==='pull'?(k<n?'.45':'0'):st==='flash'?'1':st==='spin'?String(1-((8-k)%8)*0.1):'0'})}
+function grLoop(box,ms){grBox=box;const t0=performance.now();cancelAnimationFrame(grClipT);
+  const f=()=>{if(!gr||gr.hidden){grClipT=0;return}grClip(grBox);if(ms&&performance.now()-t0>ms){grClipT=0;return}grClipT=requestAnimationFrame(f)};grClipT=requestAnimationFrame(f)}
+// 引く途中：n 本（0 で隠す）
+function pullRing(box,n,dy){if(R.busy)return;grDy=dy;if(n<=0){if(gr&&gr.dataset.st==='pull')gr.hidden=true;return}
+  grPlace(box);grState('pull',n);gr.hidden=false;grClip(box);if(!grClipT)grLoop(box,0)}
+// 読み込み直しが始まった：そろった瞬間に一度濃く（引いたとき）→ 回る
+let grFl=0;
+function grayRing(box,fromPull){grPlace(box);clearTimeout(grFl);
+  if(fromPull){grState('flash');grFl=setTimeout(()=>{if(gr&&!gr.hidden&&gr.dataset.st==='flash')grState('spin')},100)}else grState('spin');
+  gr.hidden=false;grClip(box);grLoop(box,0)}
+// 終わった：その場で緑の✓（約0.5秒）
+function okRing(box){if(!gr||gr.hidden)return Promise.resolve();grState('done');gr.style.clipPath='';return new Promise(f=>setTimeout(f,500))}
+function hideGray(){clearTimeout(grFl);if(gr){gr.hidden=true;gr.dataset.st='';gr.style.clipPath=''}cancelAnimationFrame(grClipT);grClipT=0}
 function showBlock(msg,box){const r=ringEl();clearTimeout(ringT);r.className='blk';r.textContent=msg;place(topOf(box),box);r.hidden=false;ringT=setTimeout(()=>{r.hidden=true},3200)}
 function hideRing(){if(ring){clearTimeout(ringT);ring.hidden=true}}
 
@@ -36083,7 +36114,7 @@ async function reload(box,fromBtn){
   const btn=document.getElementById('rlBtn');if(btn)btn.classList.add('rl-go');
   const inGap=!!box&&box.scrollTop<=1;
   if(fromBtn&&inGap)openGap(box,false);
-  if(inGap)grayRing(box);
+  if(inGap&&(!gr||gr.hidden||gr.dataset.st==='pull'))grayRing(box,false);
   saveNow();const t0=Date.now();
   // ① 同期をすぐ（10秒で見切る）
   let sy=null;
@@ -36102,11 +36133,12 @@ async function reload(box,fromBtn){
   // ③ 読み込み直さず、その場で初めに戻す（輪は少なくとも0.6秒見せる）
   const rest=600-(Date.now()-t0);if(rest>0)await new Promise(f=>setTimeout(f,rest));
   try{if(window.__hsSoftReset)window.__hsSoftReset()}catch(e){console.error('v151.12 reset',e)}
-  hideGray();
   let text='✓ 読み込み直しました',warn=false;
   if(failNew){text='新しい版を取り込めませんでした';warn=true}
   else if(sy&&sy.err){text='同期できません（'+sy.err+'）';warn=true}
   else if(sy&&sy.changed)text='✓ 同期・読み込み直し';
+  if(inGap&&!warn)await okRing(box); // v151.18：輪がその場で緑の✓に変わってから字に替わる
+  hideGray();
   showMsg(text,warn,box,inGap);
   setTimeout(()=>{hideMsg();closeGap();R.busy=false;if(btn)btn.classList.remove('rl-go')},warn?2400:MSG_MS);
 }
@@ -36181,7 +36213,7 @@ function findBox(t){
 }
 function touchDev(){const D=window.__hsDev;return !!(D&&D.realTouch)||H.classList.contains('hs-touch')}
 // v151.11：届いたまま 0.8 秒保ったら読み込み直す。輪が出たら、離しても輪の高さで止める
-let holdT=0,kept=null;
+let holdT=0,kept=null; // v151.18：holdT は使わない（0.8 秒の保ちをやめた）。cancelHold は引く途中の線も消す
 function gapColor(box){ // 引いて開いた所の色：上の帯のすぐ下にある物の地の色
   try{const y=topOf(box)-10+2,x=innerWidth/2;let e=document.elementFromPoint(x,y);
     while(e&&e!==document.documentElement){const c=getComputedStyle(e).backgroundColor;if(c&&!/rgba\(0, 0, 0, 0\)|transparent/.test(c))return c;e=e.parentElement}}catch(x){}
@@ -36190,8 +36222,8 @@ function setGap(box){if(!H.classList.contains('v151p')||!box||box.id!=='shell')r
   // 色の板（ふだんは上の帯の下に隠れている）。中身と一緒に動くよう #shell の子にする
   if(!document.getElementById('rlCurtain')){const k=document.createElement('div');k.id='rlCurtain';k.setAttribute('aria-hidden','true');box.appendChild(k)}
   const c=gapColor(box);if(c)H.style.setProperty('--rlGap',c)}
-function cancelHold(){clearTimeout(holdT);holdT=0}
-function commit(){holdT=0;if(!S)return;const box=S.box;const why=blocked();if(why){S=null;showBlock(why,box);return}S.done=true;reload(box,false)}
+function cancelHold(){clearTimeout(holdT);holdT=0;if(gr&&!R.busy&&gr.dataset.st==='pull')gr.hidden=true}
+function commit(){holdT=0;if(!S)return;const box=S.box;const why=blocked();if(why){S=null;cancelHold();showBlock(why,box);return}S.done=true;grDy=null;grayRing(box,true);reload(box,false)}
 document.addEventListener('touchstart',e=>{
   S=null;cancelHold();
   if(R.busy||!touchDev()||e.touches.length!==1)return;
@@ -36207,10 +36239,10 @@ document.addEventListener('touchmove',e=>{
   if(dy<-8||S.box.scrollTop>2||(Math.abs(dx)>14&&Math.abs(dx)>dy)){S=null;cancelHold();return}
   // 長押ししてから動かす操作（譜面の段をつかむ・範囲を選ぶ・長押しの名札など）は数えない：動き始めが置いてから 0.35 秒より後なら外す
   if(!S.mv&&Math.hypot(dx,dy)>8){if(performance.now()-S.t0>350){S=null;cancelHold();return}S.mv=true}
-  if(dy>=TH){if(!holdT)holdT=setTimeout(commit,HOLD_MS)}
-  else if(dy<TH-10)cancelHold();
+  if(dy>=TH){commit();return} // v151.18：そろったらすぐ読み込み直す
+  pullRing(S.box,dy<P0?0:Math.min(8,Math.ceil((dy-P0)/(TH-P0)*8)),dy);
 },{capture:true,passive:true});
-const end=()=>{if(S&&S.done)keep(S.box);S=null;cancelHold()};
+const end=()=>{grDy=null;if(S&&S.done)keep(S.box);else if(S&&gr&&!gr.hidden&&gr.dataset.st==='pull'&&S.box.scrollTop<0){const b=S.box;S=null;grLoop(b,450);setTimeout(()=>{if(!R.busy&&gr&&gr.dataset.st==='pull')gr.hidden=true},460);return}S=null;cancelHold()};
 document.addEventListener('touchend',end,{capture:true,passive:true});
 document.addEventListener('touchcancel',end,{capture:true,passive:true});
 
