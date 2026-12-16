@@ -14258,7 +14258,7 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     const a=readable('--play'),b=readable('--teal');
     if(a)r.style.setProperty('--nav-play',a);if(b)r.style.setProperty('--nav-teal',b);
   }
-  try{setNavInk();new MutationObserver(setNavInk).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']})}catch(e){}
+  try{setNavInk();let ink=0;new MutationObserver(()=>{if(ink)return;ink=1;requestAnimationFrame(()=>setTimeout(()=>{ink=0;setNavInk()},0))}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']})}catch(e){} // v151.22：タブを替えた直後に色の計算を挟まない（次のコマのあとにまとめて1回）
 })();
 
   // ===================== v148 改61：帯の位置を、横1列の大きさが変わったあとで測り直す =====================
@@ -19765,7 +19765,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.21';
+var HARMOSCOPE_VERSION='v151.22';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -36691,6 +36691,37 @@ html.v151p.v1ch.v1csx:not(#v1a):not(#v1b):not(#v1c) body #chordWork>section:not(
 html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) body #chordPins{height:26px!important;box-sizing:border-box!important}
 html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) body #chordPins .open-string{height:22px!important}
 `;(document.body||document.documentElement).appendChild(st)})();
+/* ===================== v151.22：スマホの下のタブを指が触れた瞬間に切り替える（指定は style#v5122Css） =====================
+   いままで：指を離したとき（click）に切り替えが始まり、そのあと中身を組む間も画面が止まっていた（Chromium の iPhone 13 のまねで 172〜383ms）。
+   ・指が触れた瞬間（pointerdown、マウス以外）に、触れたタブの色を先に塗る（.v1pend、色は is-current と同じ）。
+   ・色を描いたすぐあと（requestAnimationFrame→MessageChannel）で、いままでの切り替え（タブの click）をそのまま呼ぶ。
+     setTimeout は指が触れている間 Chromium があと回しにするので使わない。
+   ・指を離したときの本物の click は捨てる（いまのタブをもう一度押した＝一番上へ、にならないように）。
+   ・PC（マウス）と下のタブのない並びは今までどおり。 */
+(function(){
+  if(!document.getElementById('v5122Css')){const st=document.createElement('style');st.id='v5122Css';st.textContent=`/* v151.22：下のタブを押した瞬間、指が触れたタブの色を先に塗る（中身はすぐあとで替わる）。色・太さはいまの「選んでいるタブ」と同じ */
+html.v151p:not(#v1a):not(#v1b) body nav.v150-tabs[data-v1pend]>.mode-tab.is-current:not(.v1pend){background:#fff!important;color:#3a4a47!important;font-weight:600!important;border-top-color:transparent!important}
+html.v151p:not(#v1a):not(#v1b) body nav.v150-tabs>.mode-tab.v1pend{background:#eef2f1!important;color:#1f4f78!important;font-weight:800!important;border-top-color:#1f4f78!important}
+html.hs-dev-phone:not(.v151p) nav.v150-tabs[data-v1pend] .mode-tab.is-current:not(.v1pend){color:#4c5a57;border-top-color:transparent;background:transparent;font-weight:600}
+html.hs-dev-phone:not(.v151p) nav.v150-tabs .mode-tab.v1pend{color:var(--accent-strong,#2a5a86);border-top-color:currentColor;background:#f1f4f3;font-weight:700}
+`;(document.body||document.documentElement).appendChild(st)}
+  let pend=null,swallow=null;
+  addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.pointerType==='mouse')return;
+    const b=e.target&&e.target.closest&&e.target.closest('nav.v150-tabs>.mode-tab');if(!b)return;
+    if(b.classList.contains('is-current')){if(b!==pend)swallow=null;return}
+    const nav=b.parentElement;
+    if(pend)pend.classList.remove('v1pend');
+    nav.setAttribute('data-v1pend','');b.classList.add('v1pend');pend=b;swallow={b,t:performance.now()};
+    requestAnimationFrame(()=>{const mc=new MessageChannel();mc.port1.onmessage=()=>{if(pend!==b)return;pend=null;
+      try{b.click()}finally{b.classList.remove('v1pend');nav.removeAttribute('data-v1pend')}};mc.port2.postMessage(0)});
+  },true);
+  addEventListener('click',e=>{if(!swallow||!e.isTrusted)return;
+    if(performance.now()-swallow.t>2000){swallow=null;return}
+    const t=e.target&&e.target.closest&&e.target.closest('nav.mode-tabs>.mode-tab');
+    if(t===swallow.b){e.preventDefault();e.stopImmediatePropagation();swallow=null}
+  },true);
+})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
