@@ -19793,7 +19793,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.39';
+var HARMOSCOPE_VERSION='v151.40';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -37533,6 +37533,19 @@ html.v151p:not(#y1):not(#y2):not(#y3):not(#y4) body #chordPins{background:transp
 html.v151p:not(#y1):not(#y2):not(#y3):not(#y4) body #chordPins .open-string{height:30px!important;border-radius:9px!important;border:1px solid #a3b4b1!important;box-shadow:0 1px 2px rgba(30,60,58,.16)!important;background:#fff!important;color:#1d2e2b!important;font-weight:700!important;margin:0!important}
 html.v151p:not(#y1):not(#y2):not(#y3):not(#y4) body #chordPins .open-string.is-active{background:#e3f1ec!important;border:1.5px solid #0a6f66!important;color:#075f58!important}
 `;(document.body||document.documentElement).appendChild(st)})();
+  // ===================== v151.40: スマホ縦のボタンの影を PC の4段（改208・改221）にそろえる =====================
+  // 2026-12-16 内藤さん決定（最終案＝案A′）。資料 /mnt/project-files/harmoscope-v151-shadow/。
+  // 段1 塗りの再生（帯の丸）＝PCの「曲を再生」の影／段2 白・薄緑の再生＝浮く影／段3 白地＋枠の離れた押せる物＝改208（16%）。
+  // 字・記号だけのボタン（和音の ✎↺・保存など）、区切り・タブ・区画の行・☰の行は平らのまま（12-15 和音タブの形）。
+  // ドローン音の札は離れた白い箱なので段3（PCの度数ボタンは平らだが、ここは例外）。鍵盤の「〜の位置へ」はPCと同じ 20% のまま触らない。
+  // 和音の上の箱の札（#v1Key・#hjRead・.key-open・#chordBassOctave・#chordPins）は v151.39 で入れたので重ねない。
+  // スマホ縦（html.v151p）だけ。横・PC・iPad は変えない。押せないときは改221どおり影を付けない。押している間（.k227-down、v150.29 P1 の9%の内影）は元の指定に任せる。
+  (function(){
+    if(document.getElementById('v15140Css'))return;
+    var st=document.createElement('style');st.id='v15140Css';
+    st.textContent="html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) #v1Play .big:not(.k227-down),html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) #v1ChBand .v1ChBig:not(.k227-down),html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) #v1FgBand .v1FgPlay:not(.k227-down),html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) #v1ScK1 .st:not(:disabled):not(.k227-down){box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 0 rgba(0,0,0,.22),0 5px 10px -3px rgba(0,0,0,.3)!important}html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) #v1Tbl .pl:not(.k227-down),html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) .ck-pb:not(.k227-down),html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) #chordRows .listen:not(.k227-down),html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) .ratio-chip:not(.k227-down),html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) #v1ChBand .v1ChKey:not(.k227-down),html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) #fgPress button:not(:disabled):not(.k227-down){box-shadow:0 1px 0 #fff inset,0 1px 0 rgba(30,60,58,.1),0 2px 4px rgba(30,60,58,.22)!important}html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) #v1Deg button:not(.k227-down),html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) .pm:not(.k227-down),html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) #v1Tbl .fs:not(.k227-down),html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) .v1Fs:not(.k227-down),html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) #v1ScList .cam:not(.k227-down),html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) #v1ScList .cam+button:not(.k227-down),html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) .v155show:not(.k227-down),html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) .v155ent:not(.k227-down),html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) #helpDialog .mn:not(.k227-down),html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) #chordAddNote:not(.k227-down),html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) #chordAddOctave:not(.k227-down),html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) .exact-toggle:not(.k227-down),html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) #v1Rel .v1Row:not(.k227-down),html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) #v1ScList .scSync:not(.k227-down),html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) #v150Sheet .dwSync:not(.k227-down),html.v151p:not(#v140a):not(#v140b):not(#v140c):not(#v140d):not(#v140e):not(#v140f) .mlx .xSt button:not(.k227-down){box-shadow:0 1px 2px rgba(30,60,58,.16)!important}";
+    (document.head||document.documentElement).appendChild(st);
+  })();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
