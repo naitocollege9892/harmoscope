@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.43';
+var HARMOSCOPE_VERSION='v151.44';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -37562,6 +37562,51 @@ html.v151p:not(#y1):not(#y2):not(#y3):not(#y4) body #chordPins .open-string.is-a
 (function(){try{const st=document.createElement('style');st.id='v15143-tsa';
 st.textContent='html{-webkit-text-size-adjust:100%;text-size-adjust:100%}';
 (document.head||document.documentElement).appendChild(st);}catch(e){}})();
+  // ===================== v151.44: スマホ縦 ドローン「音階との関係」の表の音名の列を詰める（案2b） =====================
+  // 2026-12-16 内藤さん決定。見本 /mnt/project-files/harmoscope-v151-rel-name-col/（見本6〜11＝案2b）。
+  // v151.32 の音名の列（minmax(0,1fr)＝残りを全部取る）を、8行のいちばん長い中身の幅に。余りは比・¢の列へ。
+  // 「ドローン」の札は消す（◉と金色の行で分かる）。札と音名の間 14→5px、左の余白 28→12px（幅360未満 14→10px）。
+  // スマホ縦（html.v151p）だけ。⤢ の大きい表・横・PC・iPad は変えない。行39px・表352pxは変えない。
+  (function(){
+    var P='html.v151p:not(#v1a):not(#v1b):not(#v132):not(#v144) #v1Tbl';
+    var C='var(--v144nm,30%) minmax(44px,.8fr) minmax(58px,1fr) minmax(58px,1fr)';
+    var css=[
+      P+' .th{grid-template-columns:'+C+'}',
+      P+' .tr .m{grid-template-columns:'+C+' 44px}',
+      P+' .nm{padding-left:12px;padding-right:0}',
+      P+' .nm em{margin-left:5px}',
+      P+' .nm em.d{display:none}',
+      P+' .nm em.d + em{grid-row:1/3;align-self:center}',
+      '@media (max-width:359px){'+P+' .nm{padding-left:10px}'+P+' .nm em{margin-left:5px}}'
+    ].join('\n');
+    var st=document.createElement('style');st.id='v15144css';st.textContent=css;
+    (document.head||document.documentElement).appendChild(st);
+    var busy=false,raf=0;
+    function fit(){
+      raf=0;var t=document.getElementById('v1Tbl');
+      if(!t||!document.documentElement.classList.contains('v151p')||!t.getClientRects().length)return;
+      busy=true;
+      try{
+        t.style.setProperty('--v144nm','200px');
+        var mx=0;
+        t.querySelectorAll('.tr .nm').forEach(function(nm){
+          var L=nm.getBoundingClientRect().left,R=L;
+          Array.prototype.forEach.call(nm.children,function(e){if(getComputedStyle(e).display==='none')return;R=Math.max(R,e.getBoundingClientRect().right)});
+          mx=Math.max(mx,R-L+1);
+        });
+        var c1=t.querySelector('.th .c1');
+        if(c1){var g=document.createRange();g.selectNodeContents(c1);mx=Math.max(mx,g.getBoundingClientRect().width+10)}
+        if(mx>0)t.style.setProperty('--v144nm',Math.ceil(mx)+'px');else t.style.removeProperty('--v144nm');
+      }finally{busy=false}
+    }
+    function ask(){if(!busy&&!raf)raf=requestAnimationFrame(fit)}
+    var mo=new MutationObserver(function(){if(!busy)ask()});
+    function hook(){var t=document.getElementById('v1Tbl');if(!t)return false;mo.observe(t,{childList:true,subtree:true,characterData:true});ask();return true}
+    if(!hook()){var n=0,iv=setInterval(function(){if(hook()||++n>120)clearInterval(iv)},250)}
+    window.addEventListener('resize',ask);
+    new MutationObserver(ask).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(ask);
+  })();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
