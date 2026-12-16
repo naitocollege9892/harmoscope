@@ -3721,6 +3721,9 @@ html.v151p:not(#v1a):not(#v1b) body #shell>#rlCurtain{display:block;position:abs
 #hsSplash.rl-boot::before{content:'';position:absolute;left:0;right:0;top:0;height:40px;background:#fff;border-bottom:1px solid #dde6e4}
 #hsSplash.rl-boot::after{content:'';position:absolute;left:50%;top:51px;width:22px;height:22px;margin-left:-11px;box-sizing:border-box;border-radius:50%;border:2.5px solid rgba(110,125,122,.22);border-top-color:#6e7d7a;animation:rlBootSpin .8s linear infinite}
 @keyframes rlBootSpin{to{transform:rotate(360deg)}}
+
+/* v151.16（2026-12-16）：iPad（hs-dev-tablet）は上の帯に「読み込み直す」を置かない（左の領域を引いて読み込み直す）。ロゴの字と「？ 使い方」が戻る */
+html.hs-dev-tablet:not(#v1a):not(#v1b):not(#v1c) body .appbar #rlBtn{display:none!important}
 </style>
 </head>
 <body>
@@ -19758,7 +19761,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.15';
+var HARMOSCOPE_VERSION='v151.16';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
