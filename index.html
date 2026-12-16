@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.49';
+var HARMOSCOPE_VERSION='v151.50';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -37856,6 +37856,48 @@ new MutationObserver(ms=>{if(!phone())return;for(const m of ms)for(const n of m.
 new MutationObserver(ms=>{if(!phone())return;const g=document.querySelector('#rootGrid.k102-pop');if(!g)return;
   for(const m of ms)for(const n of m.addedNodes){if(n.nodeType===1&&n.classList.contains('list-dim')&&n.parentElement===document.body){
     g.parentElement.insertBefore(n,g);n.style.zIndex=String((parseInt(getComputedStyle(g).zIndex,10)||10)-1)}}}).observe(document.body,{childList:true});
+})();
+
+/* ===================== v151.50：押す・開く・選ぶの見た目を1か所に集める（2026-12-16 内藤さん決定「再発防止は3つとも」「良きタイミングで実装に勝手にはいって」） =====================
+   いきさつ：ふだんの見た目を !important で書いた版が、押している間（.k227-down の9%の内影）や開いている間（緑の枠＋輪）の見た目を消す事故が続いた（v151.39・v151.40）。
+   しくみ：起動のあと、すべての style の中から「押す・開く」の指定（.k227-down・:active・[aria-expanded=true] を持つもの。:not( ) の中にあるだけのものは除く）を集め、
+   id 10個分の重みを足して、最後の style#v15150State に書き直す。
+   「選ぶ」（.is-current・.on・aria-pressed など）は部品ごとに版で作り直してきた（例：v151.39 の転回形）ので自動では集めない。選んだ見た目は v151.39・v151.40 の決定どおりのまま。
+   集めた指定どうしの順と強さはそのまま。ふだんの見た目の指定（重み 10個未満）が、あとからどう書いても状態の見た目を消せない。
+   あとから style が足されたら（版の追加・その場で作る style）、集め直す。
+   これからの版の決まり：押す・開く・選ぶの見た目を変えたいときは、ふつうに状態の指定として書けばここに集まって効く。ふだんの見た目の指定には状態を除く :not( ) は要らない。 */
+(function(){
+'use strict';
+if(document.getElementById('v15150State'))return;
+const W=':not(#s5150a):not(#s5150b):not(#s5150c):not(#s5150d):not(#s5150e):not(#s5150f):not(#s5150g):not(#s5150h):not(#s5150i):not(#s5150j)';
+const STATE=/\.k227-down|:active|\[aria-expanded=["']?true/;
+const out=document.createElement('style');out.id='v15150State';
+// :not( ) の中身を取り除いた残りに状態の印があるかを見る
+function v50strip(sel){let r='',i=0;while(i<sel.length){if(sel.startsWith(':not(',i)){let d=0,j=i+4;for(;j<sel.length;j++){if(sel[j]==='(')d++;else if(sel[j]===')'){d--;if(d===0)break}}i=j+1;continue}r+=sel[i++]}return r}
+// セレクタのリストを最上位の「,」で分ける
+function v50split(sel){const a=[];let d=0,s=0;for(let i=0;i<sel.length;i++){const c=sel[i];if(c==='('||c==='[')d++;else if(c===')'||c===']')d--;else if(c===','&&d===0){a.push(sel.slice(s,i));s=i+1}}a.push(sel.slice(s));return a.map(x=>x.trim()).filter(Boolean)}
+// 1つのセレクタの最後の要素に重みを付ける（::before などの前に入れる）
+function v50heavy(sel){const m=sel.match(/::?(?:before|after|placeholder|selection|marker|-webkit-[\w-]+)\s*$/);if(m){const b=sel.slice(0,m.index);return b+W+m[0]}return sel+W}
+function v50take(rules,acc){for(const r of rules){
+  if(r.type===1){if(r.parentStyleSheet&&r.parentStyleSheet.ownerNode===out)continue;
+    const sel=r.selectorText;if(!sel)continue;const parts=v50split(sel).filter(x=>STATE.test(v50strip(x)));if(!parts.length)continue;
+    acc.push(parts.map(v50heavy).join(',')+'{'+r.style.cssText+'}')}
+  else if(r.type===4){const inner=[];v50take(r.cssRules,inner);if(inner.length)acc.push('@media '+r.media.mediaText+'{'+inner.join('\n')+'}')}
+  else if(r.type===12){const inner=[];v50take(r.cssRules,inner);if(inner.length)acc.push('@supports '+r.conditionText+'{'+inner.join('\n')+'}')}
+  else if(r.cssRules&&r.cssRules.length&&/^@container/.test(r.cssText)){const inner=[];v50take(r.cssRules,inner);if(inner.length){const h=r.cssText.slice(0,r.cssText.indexOf('{'));acc.push(h+'{'+inner.join('\n')+'}')}}
+}}
+let last='';
+function v50build(){const acc=[];for(const sh of document.styleSheets){if(sh.ownerNode===out)continue;let rs;try{rs=sh.cssRules}catch(e){continue}if(rs)v50take(rs,acc)}
+  const txt='/* v151.50 押す・開くの見た目（自動で集めたもの、'+acc.length+'個） */\n'+acc.join('\n');
+  if(txt!==last){last=txt;out.textContent=txt}
+  if(out.parentNode!==document.head||document.head.lastElementChild!==out)document.head.append(out)}
+let t=0;const v50soon=()=>{clearTimeout(t);t=setTimeout(v50build,60)};
+v50build();
+new MutationObserver(ms=>{for(const m of ms){if(m.target===out||(m.target.parentNode===out))continue;
+  for(const n of m.addedNodes){if(n===out)continue;if(n.nodeName==='STYLE'||n.nodeName==='LINK'||n.nodeType===3){v50soon();return}}
+  if(m.type==='characterData'||(m.target.nodeName==='STYLE'&&m.target!==out)){v50soon();return}}})
+ .observe(document.head,{childList:true,subtree:true,characterData:true});
+addEventListener('load',v50soon);setTimeout(v50build,0);
 })();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
