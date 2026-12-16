@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.50';
+var HARMOSCOPE_VERSION='v151.51';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -37900,6 +37900,48 @@ new MutationObserver(ms=>{for(const m of ms){if(m.target===out||(m.target.parent
 addEventListener('load',v50soon);setTimeout(v50build,0);
 })();
 
+
+// ===================== v151.51: スマホ縦 和音タブ「構成音の比」の構成音の表を1画面に（2026-12-16 内藤さん決定：案B＋G2＋C1＋H1＋R1＋T2） =====================
+// ・スマホ縦（html.hs-dev-phone）だけ。横・iPad・PC は変えない（スマホ横は v151.29 から hs-dev-tablet）。
+// ・行を2〜3段に：1段目 比の札・鳴らす高さ・▶／2段目 理由を1行に縮めた文（純正：Aと完全5度・C♯と短3度）／3段目 平均律との差（調の位置との差は¢の値が0でないときだけ、開放弦はずれるときだけ「G線より+1.96¢」）。
+// ・開放弦と同じ高さかオクターヴ違いの音は、音名の下に札「E線」（ドローンの表 B8 と同じ形）。周波数と開放弦の全文は音名の title（長押しで説明）。上の説明文（.section-note）は出さない。
+// ・つまみは点6つの絵（8×14）にして音名の左。表の左右の内側の余白 12→6px、音名の列 58px。
+// ・鳴らす高さ 62→50px・字と▾の間3px、札の間5px（4つの行は4px・札の左右7px）、札・高さ・▶を26pxに、札と高さの字 500（選んだ札だけ700）。
+// ・ふだんの見た目だけを変える。押す（.k227-down）・開く（aria-expanded）・選ぶ（is-current の枠と地）の見た目には触れない（box-shadow・border・background は .drag-grip の絵だけ）。
+(function(){
+  const CSS="html.hs-dev-phone body #chordPanel .voice-table tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important;column-gap:4px!important;row-gap:3px!important;padding:7px 0 7px 44px!important;align-items:center!important}\nhtml.hs-dev-phone body #chordPanel .voice-table thead tr{padding-left:44px!important}\nhtml.hs-dev-phone body #chordPanel .voice-table tbody tr::after{display:none!important}\nhtml.hs-dev-phone body #chordPanel .voice-table tbody td:nth-child(1){top:50%!important;transform:translateY(-50%);left:0!important;width:42px!important}\nhtml.hs-dev-phone body #chordPanel .voice-table .voice-cell{display:flex!important;flex-direction:column!important;gap:1px!important;align-items:center!important}\nhtml.hs-dev-phone body #chordPanel .voice-table .voice-cell .drag-grip{line-height:12px!important;height:14px!important}\nhtml.hs-dev-phone body #chordPanel .voice-table .voice-cell .k1T{margin-top:1px;font-size:7.5px;line-height:12px;height:12px;padding:0 3px;border-radius:3px;background:#dcecf1;color:#086f87;font-weight:700;white-space:nowrap}\nhtml.hs-dev-phone body #chordPanel .voice-table tbody td:nth-child(2){grid-column:1;grid-row:1}\nhtml.hs-dev-phone body #chordPanel .voice-table .chord-ratio{display:flex!important;flex-direction:column;align-items:flex-start!important}\nhtml.hs-dev-phone body #chordPanel .voice-table tbody td:nth-child(8){grid-column:2;grid-row:1;width:auto!important}\nhtml.hs-dev-phone body #chordPanel .voice-table tbody td:nth-child(9){grid-column:3;grid-row:1;width:auto!important}\nhtml.hs-dev-phone body #chordPanel .voice-table tbody td:nth-child(3){grid-column:1/4;grid-row:4}\nhtml.hs-dev-phone body #chordPanel .voice-table .ratio-why{display:none!important}\nhtml.hs-dev-phone body #chordPanel .voice-table .ratio-chips{flex-wrap:wrap!important;justify-content:flex-start!important;margin:0!important}\nhtml.hs-dev-phone body #chordPanel .voice-table tbody tr>.k1L{grid-column:1/4;grid-row:2;display:flex;flex-wrap:wrap;column-gap:12px;row-gap:1px;font-size:11px;line-height:1.35;color:#34494f;white-space:nowrap}\nhtml.hs-dev-phone body #chordPanel .voice-table tbody tr>.k1W{grid-column:1/4;grid-row:2;font-size:10.5px;line-height:1.35;color:#5d6c69;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\nhtml.hs-dev-phone body #chordPanel .voice-table tbody tr:has(.k1W)>.k1L{grid-row:3}\nhtml.hs-dev-phone body #chordPanel .voice-table tbody tr>.k1L span i{font-style:normal;color:#7a8784;font-size:10px;margin-right:3px}\nhtml.hs-dev-phone body #chordPanel .voice-table tbody tr>.k1L b{font-weight:700}\nhtml.hs-dev-phone body #chordPanel .voice-table tbody tr>.k1L .up{color:#0b7a5e}html.hs-dev-phone body #chordPanel .voice-table tbody tr>.k1L .down{color:#b4532a}html.hs-dev-phone body #chordPanel .voice-table tbody tr>.k1L .hj{color:#c06a14}\nhtml.hs-dev-phone body #chordPanel .voice-table tbody td:is(:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(7)){display:none!important}\nhtml.hs-dev-phone body #chordPanel section .section-note{display:none!important}\nhtml.hs-dev-phone body #chordPanel .voice-table tbody tr>.k1W{text-align:left}\nhtml.hs-dev-phone body #chordPanel .voice-table .ratio-chips:has(.ratio-chip:nth-child(4)) .ratio-chip{padding-left:6px!important;padding-right:6px!important}\nhtml.hs-dev-phone body #chordPanel .voice-table .ratio-chips{gap:3px!important}\n\nhtml.hs-dev-phone body #chordPanel .voice-table .voice-cell{display:grid!important;grid-template-columns:8px auto!important;grid-template-rows:auto auto;column-gap:4px!important;row-gap:2px!important;align-items:center!important;justify-items:center!important}\nhtml.hs-dev-phone body #chordPanel .voice-table .voice-cell .drag-grip{grid-column:1;grid-row:1;width:8px!important;height:14px!important;min-width:0!important;padding:0!important;font-size:0!important;color:transparent!important;background:radial-gradient(circle,#aab6b3 1.2px,transparent 1.5px) 0 0/4px 5px!important;align-self:center}\nhtml.hs-dev-phone body #chordPanel .voice-table .voice-cell .note-name{grid-column:2;grid-row:1}\nhtml.hs-dev-phone body #chordPanel .voice-table .voice-cell .k1T{grid-column:2;grid-row:2}\nhtml.hs-dev-phone body #chordPanel .voice-table tbody td:nth-child(1){width:46px!important}\n\nhtml.v151p.v1ch:not(#v1a):not(#v1b) body #chordPanel #chordWork .card-table .chord-scroll{padding:0 6px!important}\nhtml.hs-dev-phone body #chordPanel .voice-table tbody tr{padding-left:58px!important}\nhtml.hs-dev-phone body #chordPanel .voice-table thead tr{padding-left:58px!important}\nhtml.hs-dev-phone body #chordPanel .voice-table tbody td:nth-child(1){width:46px!important;left:0!important}\nhtml.hs-dev-phone body #chordPanel .voice-table .voice-cell{column-gap:6px!important;justify-content:start!important}\n\nhtml.hs-dev-phone body #chordPanel .voice-table .chord-mini{width:50px!important;max-width:none!important;justify-content:flex-start!important;gap:3px!important;padding:0 5px 0 6px!important}\nhtml.hs-dev-phone body #chordPanel .voice-table .chord-mini>span{max-width:none!important;overflow:visible!important;text-overflow:clip!important;flex:none!important}\nhtml.hs-dev-phone body #chordPanel .voice-table .chord-mini::after{margin-left:auto!important}\nhtml.hs-dev-phone body #chordPanel .voice-table tbody td:nth-child(8){width:50px!important}\nhtml.hs-dev-phone body #chordPanel .voice-table thead th:nth-child(8){width:50px!important;white-space:nowrap!important;direction:rtl;overflow:visible!important}\n\nhtml.hs-dev-phone body #chordPanel .voice-table .ratio-chips{gap:5px!important}\nhtml.hs-dev-phone body #chordPanel .voice-table .ratio-chips:has(.ratio-chip:nth-child(4)) .ratio-chip{padding-left:7px!important;padding-right:7px!important}\nhtml.hs-dev-phone body #chordPanel .voice-table .ratio-chips:has(.ratio-chip:nth-child(4)){gap:4px!important}\n\nhtml.hs-dev-phone body #chordPanel .voice-table .ratio-chip{height:26px!important;min-height:0!important;line-height:24px!important;padding-top:0!important;padding-bottom:0!important}\nhtml.hs-dev-phone body #chordPanel .voice-table .chord-mini{height:26px!important;min-height:0!important}\nhtml.hs-dev-phone body #chordPanel .voice-table .listen{height:26px!important;min-height:0!important;line-height:24px!important}\n\nhtml.hs-dev-phone body #chordPanel .voice-table .ratio-chip{font-weight:500!important}\nhtml.hs-dev-phone body #chordPanel .voice-table .ratio-chip.is-current{font-weight:700!important}\nhtml.hs-dev-phone body #chordPanel .voice-table .chord-mini{font-weight:500!important}\n";
+  const st=document.createElement('style');st.id='v15151Css';st.textContent=CSS+'html:not(.hs-dev-phone) #chordRows :is(.k1L,.k1W,.k1T){display:none!important}';document.head.appendChild(st);
+  const OWN='k1L k1W k1T';
+  function mk(){
+    const tb=document.getElementById('chordRows');if(!tb)return;
+    const ph=document.documentElement.classList.contains('hs-dev-phone');
+    tb.querySelectorAll(':scope>tr').forEach(tr=>{
+      const td=tr.children;if(td.length<9)return;
+      tr.querySelectorAll(':scope>.k1L,:scope>.k1W,.k1T').forEach(e=>e.remove());
+      if(!ph)return;
+      const hz=td[3].textContent.trim(),et=td[4].querySelector('.num'),hj=td[5],op=td[6];
+      const ot=op.textContent.replace(/\u200b/g,'');
+      const nn=td[0].querySelector('.note-name');if(nn)nn.title=hz+' ／ 開放弦：'+ot;
+      const d=document.createElement('div');d.className='k1L';
+      const sp=(lab,val,cls)=>{const s=document.createElement('span');if(lab){const i=document.createElement('i');i.textContent=lab;s.append(i)}const b=document.createElement('b');if(cls)b.className=cls;b.textContent=val;s.append(b);d.append(s)};
+      if(et)sp('平均律との差',et.textContent,(et.className||'').replace(/\bnum\b/,'').trim());
+      if(!hj.classList.contains('is-zero')&&/¢/.test(hj.textContent))sp('調の位置との差',hj.textContent.replace(/（.*）/,''),'hj');
+      const ex=/is-exact|is-octave/.test(op.className);
+      if(!op.classList.contains('is-none')&&!ex&&ot&&ot!=='—')sp('開放弦',ot.replace(/の\d*オクターヴ[上下]/,''),'');
+      tr.appendChild(d);
+      const m=ot.match(/^([A-G][♯♭]?線)/);
+      if(m&&ex){const t=document.createElement('span');t.className='k1T';t.textContent=m[1];const vc=td[0].querySelector('.voice-cell');if(vc)vc.appendChild(t)}
+      const why=td[1].querySelector('.ratio-why');
+      if(why&&why.textContent.trim()){let s=why.textContent.trim().replace(/（[^）]*）/g,'').replace(/になる$/,'');const pure=/^[^、]+と純正な/.test(s);if(pure)s='純正：'+s.replace(/と純正な/g,'と').replace(/、/g,'・');const w=document.createElement('div');w.className='k1W';w.textContent=s;tr.appendChild(w)}
+    });
+  }
+  let q=0;const soon=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;mo.disconnect();try{mk()}finally{watch()}})};
+  const mo=new MutationObserver(ms=>{for(const m of ms){const t=m.target.nodeType===1?m.target:m.target.parentElement;if(t&&t.closest&&t.closest('.k1L,.k1W,.k1T'))continue;soon();return}});
+  function watch(){const tb=document.getElementById('chordRows');if(tb)mo.observe(tb,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']})}
+  new MutationObserver(()=>{const ph=document.documentElement.classList.contains('hs-dev-phone');if(ph!==go.ph){go.ph=ph;soon()}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  const go=()=>{go.ph=document.documentElement.classList.contains('hs-dev-phone');mk();watch()};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
