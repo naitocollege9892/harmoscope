@@ -3167,30 +3167,18 @@ html.v151p #helpDialog .v152-drw .it.cur .v152-n{background:#1f6f62!important;co
 .sbBar{position:absolute;z-index:2147483000;width:3px;border-radius:2px;background:rgba(0,0,0,.36);pointer-events:none;opacity:0;transition:opacity 200ms ease;will-change:transform}
 .sbBar.on{opacity:1;transition:opacity 60ms}
 html.v151p .sbNoNative{scrollbar-width:none}html.v151p .sbNoNative::-webkit-scrollbar{display:none}
-/* ===== v151.1 スマホの縦の指板（HF＝html.v151p.v1fg:not(#v1a):not(#v1b)）：上下2つの箱・色 U1 ===== */
+/* ===== v151.1 スマホの縦の指板（HF＝html.v151p.v1fg:not(#v1a):not(#v1b)）：上下2つの箱・色 U1（v151.24 で地・タブ名の行・モード・区画の見出し・下の箱をドローン・和音の形に書き換え。続きは style#v5124Css） ===== */
 #v1FgTN,#v1FgBand,#v1FgBox{display:none}
-html.v151p.v1fg:not(#v1a):not(#v1b) body #shell{background:#f1f4f3!important;background-image:none!important}
-html.v151p.v1fg:not(#v1a):not(#v1b) body #shell>main.work{padding:0!important;background:#f1f4f3!important;background-image:none!important}
-html.v151p.v1fg:not(#v1a):not(#v1b) body #fingerPanel{margin:0!important;padding:0 0 18px!important;background:#f1f4f3!important;width:auto!important}
-/* タブ名の行＋モード（調から｜自分でつくる） */
-html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN{display:flex;align-items:center;height:48px;padding:0 12px 0 16px;font-size:14px;font-weight:700;color:#152a32;letter-spacing:.1em;background:#f1f4f3}
-html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN>svg{flex:0 0 auto;margin-right:8px}
-html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN>.fg-strip{display:block!important;position:static!important;margin:0 0 0 auto!important;padding:0!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:none!important;width:auto!important;top:auto!important}
-html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN .chord-mode{display:flex!important;margin:0!important;width:214px!important;letter-spacing:0!important;padding:3px!important;gap:2px!important}
-html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN .chord-mode>button{flex:1 1 0!important;min-width:0!important;min-height:34px!important;height:34px!important;white-space:nowrap!important;padding:0 6px!important;font-size:13px!important}
-html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN .chord-mode>button:first-child{display:none!important}
-html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN .chord-mode>button::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px;background:#9b6fc4}
-html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN .chord-mode>button:nth-child(3)::before{background:#8d8478}
-@media (max-width:349px){html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN .chord-mode{width:186px!important}html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN .chord-mode>button{font-size:12.5px!important}}
+html.v151p.v1fg:not(#v1a):not(#v1b) body #shell{background:#fff!important;background-image:none!important}
+html.v151p.v1fg:not(#v1a):not(#v1b) body #shell>main.work{padding:0!important;background:#fff!important;background-image:none!important}
+html.v151p.v1fg:not(#v1a):not(#v1b) body #fingerPanel{margin:0!important;padding:0 0 18px!important;width:auto!important}
+/* タブ名の行（v151.24：ドローン・和音と同じ形。モードは下の #v1FgMode へ） */
+html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN{display:flex;align-items:center;gap:6px;padding:10px 10px 8px;background:#dbeee7;color:#2f5f56}
+html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN .ic{flex:0 0 auto;width:19px;height:19px;display:flex}html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN .ic svg{width:19px;height:19px}
+html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgTN .t{flex:0 0 auto;font-size:15px;font-weight:800;line-height:23px;letter-spacing:.9px;white-space:nowrap}
 html.v151p.v1fg:not(#v1a):not(#v1b) body #fingerPanel>.mode-strip,html.v151p.v1fg:not(#v1a):not(#v1b) body #fingerPanel>.k38-sp{display:none!important}
-/* 見る音の札 */
-html.v151p.v1fg:not(#v1a):not(#v1b) body #fingerPanel>.v155ent{margin:2px 12px 12px!important;width:auto!important}
-/* 区画：カードにしない。見出しはPCの区画の色の帯（指板 青・譜面 紫・表 黄） */
-html.v151p.v1fg:not(#v1a):not(#v1b) body #fingerPanel>section{box-shadow:none!important;border-radius:0!important;margin:0!important;border:0!important;border-bottom:1px solid #d8e1df!important;padding:0!important;background:#f1f4f3!important;width:100%!important}
-html.v151p.v1fg:not(#v1a):not(#v1b) body #fingerPanel>section .panel-head{margin:0!important;border-radius:0!important}
-html.v151p.v1fg:not(#v1a):not(#v1b) body #fingerPanel>section.fg-board-card .panel-head{border-top:3px solid #5b84bf!important;background-color:#dfe9f6!important}
-html.v151p.v1fg:not(#v1a):not(#v1b) body #fingerPanel>section.fg-table-card .panel-head{border-top:3px solid #d2ac52!important;background-color:#f6e9c9!important}
-html.v151p.v1fg:not(#v1a):not(#v1b) body #fingerPanel>section.v155staff>.h{border-radius:0!important;border:0!important;border-top:3px solid #a27cc4!important;background:#ece2f5!important;margin:0!important;width:100%!important}
+/* 区画：カードにしない（v151.24：地は白。見出しの形・区画の行は style#v5124Css） */
+html.v151p.v1fg:not(#v1a):not(#v1b) body #fingerPanel>section{box-shadow:none!important;border-radius:0!important;margin:0!important;border:0!important;padding:0!important;background:#fff!important;width:100%!important}
 /* 下の箱：再生の帯 K1（選択中の音）＋右の欄の中身 */
 html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgBand{display:block;position:sticky;top:8px;z-index:2;padding:8px 10px;background:#a9c3bd}
 html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgBox{display:block;padding:0 0 4px}
@@ -3208,9 +3196,8 @@ html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgBox{display:block;padding:0 0 4px}
 .v1FgPlay:disabled{background:#c9b2a8;box-shadow:none;cursor:default}
 html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgBox>aside.stage{display:block!important;position:static!important;background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important;min-height:0!important;height:auto!important;width:auto!important;max-width:none!important;overflow:visible!important}
 html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgBox>aside.stage>:not(#fingerStage){display:none!important}
-html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgBox #fingerStage{display:block!important;min-height:0!important;padding:8px 0 0!important;margin:0!important}
+html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgBox #fingerStage{display:block!important;min-height:0!important;padding:10px 10px 0!important;margin:0!important}
 html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgBox #fgPress>h3,html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgBox #fgPress>.fg-hn,html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgBox #fgPress .fg-play>button:first-child{display:none!important}
-html.v151p.v1fg:not(#v1a):not(#v1b) #v1FgBox #fingerStage>.fg-box{border-radius:0!important;box-shadow:none!important;margin:0 0 8px!important;border:0!important;border-top:1px solid #c3d3cf!important;border-bottom:1px solid #c3d3cf!important}
 /* 前のスマホの浮いた「選択中の音」の札は、再生の帯が代わる */
 html.v151p.v1fg:not(#v1a):not(#v1b) #v154sel{display:none!important}
 /* ===== v151.2 スマホの縦のスコア（HS＝html.v151p.v1sc:not(#v1a):not(#v1b)）：読み取り＋見るだけ・鳴らすだけ ===== */
@@ -19765,7 +19752,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.23';
+var HARMOSCOPE_VERSION='v151.24';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -35745,7 +35732,7 @@ let box=null,band=null;
 
 function build(){
   const fp=$('#fingerPanel');if(!fp||$('#v1FgTN'))return;
-  const tn=el('div',{id:'v1FgTN',class:'v1',html:'<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="1" width="6" height="14" rx="1.5" fill="none" stroke="#2a4a45" stroke-width="1.4"/><path d="M7 1v14M9 1v14" stroke="#2a4a45" stroke-width="1"/></svg><span>指板</span>'});
+  const tn=el('div',{id:'v1FgTN',class:'v1',role:'heading','aria-level':'1',html:'<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.5h6M9.6 2.5 8.6 21.5h6.8L14.4 2.5"/><path d="M11 5v14M13 5v14" stroke-width="1.2"/></svg></span><span class="t">指板</span>'}); // v151.24：ドローン・和音と同じ形
   fp.insertBefore(tn,fp.firstChild);
   const bb=$('#v1BB');if(!bb)return;
   box=el('div',{id:'v1FgBox'});band=el('div',{id:'v1FgBand'});
@@ -35754,10 +35741,10 @@ function build(){
 }
 V1.builds.push(build);
 
-// 指板のときだけ：モードの切り替えをタブ名の行へ、右の欄を下の箱へ
+// 指板のときだけ：モードの切り替えをモードの行（v151.24 から #v1FgMode、その前はタブ名の行）へ、右の欄を下の箱へ
 function place(){
   const tn=$('#v1FgTN'),cm=$('#fingerPanel .fg-strip'),stg=$('#shell>aside.stage')||$('#v1FgBox>aside.stage');
-  if(isF()){if(cm&&tn)V1.mv(cm,tn);if(stg&&box)V1.mv(stg,box)}
+  if(isF()){const md=$('#v1FgMode')||tn;if(cm&&md)V1.mv(cm,md);if(stg&&box)V1.mv(stg,box)}
   else{if(stg&&stg.parentNode===box)V1.back(stg)}
 }
 V1.hooks.push(()=>{if(V1.isP())place()});
@@ -36721,6 +36708,110 @@ html.hs-dev-phone:not(.v151p) nav.v150-tabs .mode-tab.v1pend{color:var(--accent-
     const t=e.target&&e.target.closest&&e.target.closest('nav.mode-tabs>.mode-tab');
     if(t===swallow.b){e.preventDefault();e.stopImmediatePropagation();swallow=null}
   },true);
+})();
+/* v151.24：スマホ縦の指板タブ：モードの行・区画の行（指板｜譜面｜音ごとの位置）・上の箱の緑の下端（指定は style#v5124Css） */
+(function(){'use strict';
+const V1=window.__v151;if(!V1)return;
+if(!document.getElementById('v5124Css')){const st=document.createElement('style');st.id='v5124Css';st.textContent=`/* ===================== v151.24：スマホ縦の指板タブをドローン練習・和音の調整にそろえる（2026-12-16 内藤さん決定、見本1〜4。12-15 の U1 を変える） =====================
+   ・上の箱は緑 #dbeee7：タブ名の行（線の絵・15px 太字）→ モードの行（字＋下線 M1、上に貼り付く）→ 見る音の札（1行）
+   ・白い余白12px のあと区画の行「指板｜譜面｜音ごとの位置」（35px・14.5px、モードの下線のすぐ下に貼り付く）。区画は1つずつ見せる
+     色はPCの区画の色：指板＝青（ドローンと同じ #d9e6f5・#6f9ccd・#1d4670）、譜面＝紫 #ece2f5・#a27cc4・#553278、音ごとの位置＝黄 #f6e9c9・#c99a35・#6b4a0f
+   ・見出しは 17px・左の棒 4×17px 角丸（区画の色）、区画の行との間 12px。中の地は白
+   ・下の箱の中身は白い角丸のカード（ドローンと同じ）、区切りボタン 26px（中 22px）と▶の札は和音の形 */
+#v1FgMode,#v1FgSec{display:none}
+/* ---- 上の箱 ---- */
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) #v1FgMode{display:block;position:sticky;top:0;z-index:7;padding:2px 12px 0;background:#dbeee7}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) #v1FgMode>.fg-strip{display:block!important;position:static!important;margin:0!important;padding:0!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:none!important;width:auto!important;top:auto!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) #v1FgMode .chord-mode{display:flex!important;margin:0!important;width:auto!important;height:36px!important;padding:0!important;gap:0!important;background:none!important;border:0!important;border-radius:0!important;border-bottom:1px solid #b9cfc8!important;box-shadow:none!important;letter-spacing:0!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) #v1FgMode .chord-mode>button{flex:1 1 0!important;min-width:0!important;height:36px!important;min-height:36px!important;margin:0!important;padding:0 2px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;font-size:13px!important;font-weight:500!important;color:#4a5a57!important;white-space:nowrap!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) #v1FgMode .chord-mode>button:first-child{display:none!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) #v1FgMode .chord-mode>button.is-current{color:#0f4f46!important;font-weight:700!important;box-shadow:inset 0 -3px 0 #1f6f62!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) #v1FgMode .chord-mode>button::before{display:none!important}
+/* 見る音の札（和音の「調と度数」と同じ1行の形）。札の下14px までを緑にする（--v1fgTop は JS で測る） */
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel{gap:0!important;row-gap:0!important;background:linear-gradient(#dbeee7 0,#dbeee7 var(--v1fgTop,0px),#fff var(--v1fgTop,0px))!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel>.v155ent{display:flex!important;align-items:center!important;margin:10px 10px 0!important;width:auto!important;min-height:48px!important;padding:0 12px!important;border:1px solid #9fbdb6!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel>.v155ent .tx{display:flex!important;flex-direction:row!important;align-items:baseline!important;gap:10px!important;flex:1 1 auto!important;min-width:0!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel>.v155ent .tx small{flex:0 0 auto!important;margin:0!important;font-size:12px!important;font-weight:700!important;color:#3d5f58!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel>.v155ent .tx b{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:15.5px!important;font-weight:800!important;color:#0f4f46!important}
+/* ---- 区画の行 ---- */
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) #v1FgSec{display:flex;position:sticky;top:38px;z-index:6;margin:12px 0 0;padding:0 12px;height:35px;box-sizing:border-box;background:#d9e6f5;border-bottom:1px solid #6f9ccd;box-shadow:0 2px 6px -3px rgba(20,50,45,.25)}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) #v1FgSec[data-v="s"]{background:#ece2f5;border-bottom-color:#a27cc4}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) #v1FgSec[data-v="t"]{background:#f6e9c9;border-bottom-color:#c99a35}
+#v1FgSec button{flex:1 1 0;height:34px;margin:0;padding:0;border:0;border-radius:0;background:transparent;font-family:inherit;font-size:14.5px;font-weight:600;line-height:34px;color:#5f706c;cursor:pointer;box-shadow:none;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+#v1FgSec button.on{font-weight:800;color:#1d4670;box-shadow:inset 0 -3px 0 #6f9ccd}
+#v1FgSec[data-v="s"] button.on{color:#553278;box-shadow:inset 0 -3px 0 #a27cc4}
+#v1FgSec[data-v="t"] button.on{color:#6b4a0f;box-shadow:inset 0 -3px 0 #c99a35}
+#v1FgSec button[hidden]{display:none}
+@media (max-width:349px){#v1FgSec button{font-size:13px}}
+/* 区画は1つずつ */
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel:not([data-fgv="b"])>section.fg-board-card,html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel:not([data-fgv="s"])>section.v155staff,html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel:not([data-fgv="t"])>section.fg-table-card{display:none!important}
+/* ---- 見出し（ドローンの .v1H と同じ形） ---- */
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel>section .panel-head{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px 8px!important;margin:0!important;padding:12px 12px 4px!important;min-height:0!important;height:auto!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel>section .panel-head>h2,html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel>section.v155staff>.h>span{position:relative!important;flex:1 1 auto!important;margin:0!important;padding:0 0 0 12px!important;border:0!important;font-size:17px!important;font-weight:800!important;line-height:23px!important;letter-spacing:0!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel>section .panel-head>h2::before,html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel>section.v155staff>.h>span::before{content:''!important;display:block!important;position:absolute!important;left:0!important;top:3px!important;bottom:3px!important;width:4px!important;border-radius:2px!important;background:#6f9ccd!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel>section.fg-board-card .panel-head>h2{color:#1d4670!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel>section.fg-table-card .panel-head>h2{color:#6b4a0f!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel>section.fg-table-card .panel-head>h2::before{background:#c99a35!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel>section.v155staff>.h{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;margin:0!important;padding:12px 12px 4px!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;pointer-events:none!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel>section.v155staff>.h>span{color:#553278!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel>section.v155staff>.h>span::before{background:#a27cc4!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel>section.v155staff>.h>small{margin:0!important;font-size:12.5px!important;color:#5f706c!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel>section.v155staff>.h::after{display:none!important}
+/* 指板の見出しの下の行：音律の札（ドローンの札と同じ形）と表示 */
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel .fg-board-card .fgk-leg{order:2!important;position:static!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel .fg-board-card .fg-hr{order:3!important;flex:1 1 200px!important;min-width:0!important;margin:0!important;position:static!important;transform:none!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel .fg-board-card .fg-tune{font-size:0!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel .fg-board-card .fg-tune b{display:inline-block!important;padding:3px 10px!important;border-radius:13px!important;background:#e1efe9!important;font-size:12.5px!important;font-weight:700!important;color:#1f4f46!important;line-height:1.4!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel .fg-board-card .v155show{order:4!important;flex:0 0 auto!important;margin-left:auto!important;position:static!important;transform:none!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel .fg-table-card .panel-head>.fg-hr{flex:1 1 100%!important;margin:0!important;padding:0!important;background:none!important;font-size:12.5px!important;color:#5f706c!important}
+/* 開放弦の ▶（和音の開放弦の札と同じ色） */
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel .v154ost{background:#d6e8e3!important;color:#174a41!important;border:0!important;border-radius:9px!important;box-shadow:none!important;font-weight:700!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) body #fingerPanel .v154ost:is(.on,.is-on,[aria-pressed="true"]){background:#fff!important;color:#0f4f46!important;box-shadow:0 0 0 1px #5d8d83!important}
+/* ---- 下の箱：白い角丸のカード ---- */
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) #v1FgBox #fingerStage{padding:10px 10px 0!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) #v1FgBox #fingerStage>.fg-box{margin:0 0 10px!important;padding:10px!important;border:1px solid #c9d6d3!important;border-radius:12px!important;background:#fff!important;background-image:none!important;box-shadow:0 1px 2px rgba(20,50,45,.08)!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) #v1FgBox #fingerStage>.fg-box>h3{margin:0!important;padding:0 0 8px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;font-size:13.5px!important;font-weight:800!important;color:#2f5f56!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) #v1FgBox #fingerStage>.fg-box>h3[aria-expanded="false"]{padding-bottom:0!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) #v1FgBox #fingerStage .fgk-c{border:0!important;border-radius:10px!important;background:#eef5f2!important;box-shadow:none!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) #v1FgBox #fingerStage .fg-h3b{display:flex!important;height:26px!important;box-sizing:border-box!important;padding:2px!important;gap:2px!important;border:0!important;border-radius:10px!important;background:#dde8e5!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) #v1FgBox #fingerStage .fg-h3b>button{flex:1 1 0!important;min-width:0!important;height:22px!important;min-height:0!important;padding:0 2px!important;border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;font-size:12.5px!important;font-weight:700!important;line-height:22px!important;color:#3a4a47!important;white-space:nowrap!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) #v1FgBox #fingerStage .fg-h3b>button.on{background:#fff!important;color:#0f4f46!important;font-weight:800!important;box-shadow:0 0 0 1px #5d8d83!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) #v1FgBox #fingerStage :is(.fg-play>button,.fg-hchip){min-height:36px!important;height:36px!important;border:0!important;border-radius:9px!important;background:#d6e8e3!important;box-shadow:none!important;font-size:13px!important;font-weight:700!important;color:#174a41!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) #v1FgBox #fingerStage :is(.fg-play>button,.fg-hchip):is(.is-on,[aria-pressed="true"]){background:#fff!important;color:#0f4f46!important;font-weight:800!important;box-shadow:0 0 0 1px #5d8d83!important}
+`;(document.body||document.documentElement).appendChild(st)}
+const H=document.documentElement,{el,$}=V1;
+const isF=()=>H.classList.contains('v151p')&&H.classList.contains('v1fg');
+const SEC=[['b','指板','fg-board-card'],['s','譜面','v155staff'],['t','音ごとの位置','fg-table-card']];
+let view='b';try{const v=localStorage.getItem('harmoscope-v151-finger-sec');if(SEC.some(x=>x[0]===v))view=v}catch(_){}
+let sec=null;
+const secOf=v=>{const fp=$('#fingerPanel'),c=SEC.find(x=>x[0]===v);return fp&&c?fp.querySelector(':scope>section.'+c[2]):null};
+function show(){const fp=$('#fingerPanel');if(!fp||!sec)return;
+  // その区画がない・隠れているモードでは、区画の行からも外す
+  for(const b of sec.children){const s=secOf(b.dataset.v);b.hidden=!s||s.hidden}
+  if(sec.querySelector('[data-v="'+view+'"]').hidden){const f=[...sec.children].find(b=>!b.hidden);if(f)view=f.dataset.v}
+  if(fp.dataset.fgv!==view)fp.dataset.fgv=view;if(sec.dataset.v!==view)sec.dataset.v=view;
+  for(const b of sec.children){const on=b.dataset.v===view;if(b.classList.contains('on')!==on)b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))} // 同じなら触らない（指板の見張りが class の変化で描き直すため）
+  // 譜面は、区画の行で選んだら開いた形で見せる（見出しを押してたたむのは使わない）
+  if(view==='s'&&isF()){const h=fp.querySelector(':scope>section.v155staff>.h');if(h&&h.getAttribute('aria-expanded')==='false')h.click()}}
+function topEnd(){if(!isF())return;const fp=$('#fingerPanel'),ent=fp&&fp.querySelector(':scope>.v155ent');if(!fp)return;
+  const y=ent&&ent.offsetParent?Math.round(ent.getBoundingClientRect().bottom-fp.getBoundingClientRect().top+14):0;
+  if(fp.__v1fgTop!==y){fp.__v1fgTop=y;fp.style.setProperty('--v1fgTop',y+'px')}}
+function build(){const fp=$('#fingerPanel'),tn=$('#v1FgTN');if(!fp||!tn||$('#v1FgMode'))return;
+  tn.after(el('div',{id:'v1FgMode',class:'v1'}));
+  sec=el('div',{id:'v1FgSec',class:'v1',role:'tablist','aria-label':'指板タブの区画'},SEC.map(([v,t])=>el('button',{type:'button',role:'tab','data-v':v,text:t})));
+  fp.insertBefore(sec,fp.querySelector(':scope>section.fg-board-card'));
+  sec.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b||b.dataset.v===view)return;view=b.dataset.v;
+    try{localStorage.setItem('harmoscope-v151-finger-sec',view)}catch(_){}
+    show();
+    // 送ってあったら、選んだ区画の頭（区画の行の元の位置）まで戻す
+    const sh=$('#shell'),ent=fp.querySelector(':scope>.v155ent'),md=$('#v1FgMode');if(!sh||!ent)return;
+    const y=sh.scrollTop+ent.getBoundingClientRect().bottom-sh.getBoundingClientRect().top+14+12-(md?md.offsetHeight:0);
+    if(sh.scrollTop>y)sh.scrollTop=Math.max(0,Math.round(y));V1.sync()});
+  show();topEnd()}
+V1.builds.push(build);if($('#v1FgTN'))build();
+V1.syncs.push(()=>{if(isF()){show();topEnd()}});
+V1.tabHooks.push(t=>{if(t==='tabFinger')requestAnimationFrame(()=>{show();topEnd()})});
+addEventListener('resize',()=>{if(isF())topEnd()});
 })();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
