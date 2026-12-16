@@ -19793,7 +19793,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.37';
+var HARMOSCOPE_VERSION='v151.38';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -36572,7 +36572,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       const d=t.closest('.xDot');if(d){const k=$$('.mlx .xDot').indexOf(d);const o=$$('#mlCmp .ml-dot')[k];o&&o.click();later(()=>mlRender(true));return}
       if(t.closest('.xOpt label')){e.preventDefault();const c=$('#mlDrone');c&&c.click();later(()=>mlRender(true));return}
       if(t.closest('.xFs')){openLand();return}
-      const sb2=t.closest('.xSt button');if(sb2){const a=t.closest('.xA');const k=$$('.mlx .xA').indexOf(a);const tr=$$('#mlAdjB tr')[k];const bs=tr?$$('.ml-step button',tr):[];const o=sb2===sb2.parentElement.firstElementChild?bs[0]:bs[1];o&&o.click();later(()=>mlRender(true));return}
+      const sb2=t.closest('.xSt button');if(sb2){const a=t.closest('.xA');const k=$$('.mlx .xA').indexOf(a);const tr=$$('#mlAdjB tr:not(.k5137-w)')[k];const bs=tr?$$('.ml-step button',tr):[];const o=sb2===sb2.parentElement.firstElementChild?bs[0]:bs[1];o&&o.click();later(()=>mlRender(true));return}
       if(t.closest('.xFootA button')){const r=$('#mlReset');r&&r.click();later(()=>mlRender(true));return}
       const a=t.closest('.xA');if(a&&t.closest('.why,.r1 .nm')){const k=$$('.mlx .xA').indexOf(a);a.classList.toggle('open');a.classList.contains('open')?S.mlOpen.add(k):S.mlOpen.delete(k);return}
     }
@@ -37430,6 +37430,76 @@ html.hs-dev-phone body #hjHow#hjHow>p{margin:8px 0 0!important}
   }
   function tryHook(){if(hooked)return true;const A=document.getElementById('mlAdj');if(!A)return false;setup(A);return true}
   if(!tryHook()){const mo=new MutationObserver(()=>{if(tryHook())mo.disconnect()});mo.observe(document.documentElement,{childList:true,subtree:true})}
+})();
+// ===================== v151.38: スマホ縦「旋律的と比べる」の板：上の説明を詰める・ずらし方と根拠を PC の色と文に =====================
+// 2026-12-16 内藤さん決定（スレッド cmsg_…GsuJynUP、見本 /mnt/project-files/harmoscope-v151-melodic-compact/ 見本18〜21）。
+// ① 上の説明の枠（.xTopP）：字と余白を詰め、下の注（和音とは合わない…表の値は変わりません）を出さない（案P3）。
+// ② ずらし方と根拠（.xAdj）：PC と同じ琥珀。上行・下行は横の帯をやめ、左の縦の欄（緑・青）に（案G7）。見出しの小さな字は題の右隣。
+//    文は PC の v151.37（案B）と同じ：説明1文・開け閉めの名前「根拠」・寄る先は2行目に「→ …」（「—」は書かない）・下の文。
+// ③ ±：見た目 30px＋改208の影（0 1px 2px .16）、押せる所は見えない枠で 38×44（案S2）。
+// mlMock（v151.10）は描くたびに板の中身を作り直すので、描いた後を MutationObserver で書き換える（行の順・数は変えないので ± と開け閉めの番号はそのまま）。
+// スマホ縦（html.v151p）の #v1Sheet .mlx だけ。PC・iPad・横の表（#mlAdj）と ⤢・横で見る（#xL）は変えない。
+(function(){
+  var P='html.v151p #v1Sheet .mlx';
+  var css=[
+    // ① 上の説明の枠
+    P+' .xTopP{padding:8px 10px!important;border-radius:10px!important}',
+    P+' .xTopP .xRule{gap:4px!important}',
+    P+' .xTopP .xRule div{gap:6px!important;align-items:baseline!important}',
+    P+' .xTopP .xRule span.k{font-size:11px!important;padding:1px 7px!important;border-radius:8px!important}',
+    P+' .xTopP .xRule b{font-size:13px!important;line-height:1.4!important}',
+    P+' .xTopP .xNote{display:none!important}',
+    // ② 表：PC と同じ琥珀
+    P+' .xAdj{box-shadow:0 0 0 1px #e3c98d!important;background:#fffdf7!important}',
+    P+' .xAdjH{background:#f6e3b8!important;justify-content:flex-start!important;gap:8px;flex-wrap:wrap}',
+    P+' .xAdjH b{color:#5b3d0c!important}',
+    P+' .xAdjH small{color:#8a6a2e!important;font-weight:700}',
+    P+' .xA{border-top-color:#f1e8d4!important}',
+    P+' .v38gw{display:flex;align-items:stretch;border-top:1px solid #efe0bd}',
+    P+' .v38gw.dn{border-top:3px solid #e9d9b4}',
+    P+' .v38gl{flex:none;width:30px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:800;line-height:1.3}',
+    P+' .v38gw.up .v38gl{background:#dcefe9;color:#155e56}',
+    P+' .v38gw.dn .v38gl{background:#e3e8f3;color:#3b4f7a}',
+    P+' .v38gb{flex:1;min-width:0}',
+    P+' .v38gb .xA{padding-left:10px!important}',
+    P+' .v38gb .xA:first-child{border-top:0!important}',
+    P+' .xA .d2 .v38to{display:block;font-size:11px;color:#8a6a2e}',
+    // ③ ±
+    P+' .xSt{gap:4px}',
+    P+' .xSt button{position:relative;width:30px!important;height:30px!important;border-radius:8px!important;font-size:15px!important;background:#fff!important;box-shadow:0 1px 2px rgba(0,0,0,.16)!important}',
+    P+' .xSt button::after{content:"";position:absolute;inset:-7px -4px}',
+    '@media (max-width:340px){'+P+' .xSt span{min-width:0!important;font-size:13px!important}}'
+  ].join('\n');
+  var st=document.createElement('style');st.id='v15138css';st.textContent=css;document.head.appendChild(st);
+  var TOP='全音（9:8）を積むので半音が狭く（90.22¢）なり、次の音へ寄ります。和声的との差はシントニック・コンマ（21.51¢）です。';
+  var FOOT='長調・短調ごとにこのブラウザに残ります。効くのは上の図の ▶ だけで、下の「音階音とドローン音の関係」は和声的のままです。';
+  function fix(){
+    var A=document.querySelector('#v1Sheet .mlx .xAdj');if(!A||A.dataset.v38)return;
+    A.dataset.v38='1';
+    var lead=A.querySelector(':scope>.xNote>div');if(lead)lead.textContent=TOP;
+    var cur=null;
+    Array.prototype.slice.call(A.children).forEach(function(e){
+      if(e.classList.contains('xGrp')){
+        var up=e.classList.contains('up');cur=document.createElement('div');cur.className='v38gw '+(up?'up':'dn');
+        var l=document.createElement('div');l.className='v38gl';l.innerHTML=up?'上<br>行':'下<br>行';
+        var g=document.createElement('div');g.className='v38gb';cur.appendChild(l);cur.appendChild(g);e.parentNode.replaceChild(cur,e);
+      }else if(cur&&e.classList.contains('xA')){cur.lastChild.appendChild(e)}else cur=null;
+    });
+    A.querySelectorAll('.xA .why').forEach(function(w){w.textContent='根拠'});
+    var src=Array.prototype.slice.call(document.querySelectorAll('#mlCmp #mlAdjB tr:not(.k5137-w)'));
+    function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+    A.querySelectorAll('.xA .d2').forEach(function(d,n){
+      var h=d.innerHTML,i=h.indexOf('<br>寄る先：');var k=(i>=0?h.slice(0,i):h).replace(/^決め方：/,'');
+      /* v151.10 は決め方の札より後ろの字（例「より低い」）を落としていた→元の表の文をそのまま写す */
+      var hw=src[n]&&src[n].querySelector('.how');
+      if(hw){var o='';Array.prototype.forEach.call(hw.childNodes,function(x){if(x.nodeType===3)o+=esc(x.textContent);else if(x.nodeType===1&&!x.classList.contains('k5137-to'))o+='<span class="xTag">'+esc(x.textContent)+'</span>'});o=o.trim();if(o)k=o}var to=i>=0?h.slice(i+'<br>寄る先：'.length).trim():'';
+      var tt=to.replace(/<[^>]*>/g,'').trim();
+      d.innerHTML=k+(tt&&tt!=='—'?'<span class="v38to">→ '+to+'</span>':'');
+    });
+    var f=A.querySelector('.xFootA span');if(f)f.textContent=FOOT;
+  }
+  function hook(){var sh=document.getElementById('v1Sheet');if(!sh)return false;new MutationObserver(fix).observe(sh,{childList:true,subtree:true});fix();return true}
+  if(!hook()){var mo=new MutationObserver(function(){if(hook())mo.disconnect()});mo.observe(document.documentElement,{childList:true,subtree:true})}
 })();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
