@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.46';
+var HARMOSCOPE_VERSION='v151.47';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -35061,7 +35061,7 @@ function layout(anim){if(!isP())return;const dr=H.classList.contains('v1bb');con
   const bb=$('#v1BB');if(bb){bb.classList.toggle('anim',!!anim);bb.classList.toggle('open',bh>BAR)}
   const fd=$('#v1Fd');if(fd)fd.classList.toggle('on',dr&&bh>BAR)}
 V1.layout=layout;
-V1.setBh=(h,anim)=>{bh=h;layout(anim)};
+V1.setBh=(h,anim)=>{if(V1.sprStop)V1.sprStop();bh=h;layout(anim)};
 
 // ---------- 上の帯：送った量と同じだけ隠す・戻す（0〜40px） ----------
 let bo=0,lastY=0,topAnim=0;
@@ -35095,9 +35095,12 @@ function build(){if(built)return;built=true;
   const bb=el('div',{id:'v1BB'});const grip=el('div',{id:'v1Grip',html:'<i></i><b></b>'});bb.appendChild(grip);
   const hero=el('div',{id:'v1Hero'});bb.appendChild(hero);document.body.appendChild(bb);document.body.appendChild(el('div',{id:'v1Fd'}));
   let y0=null,h0=0,moved=false;
-  grip.addEventListener('pointerdown',e=>{y0=e.clientY;h0=bh;moved=false;try{grip.setPointerCapture(e.pointerId)}catch(x){}});
-  grip.addEventListener('pointermove',e=>{if(y0==null)return;const dy=y0-e.clientY;if(Math.abs(dy)>4)moved=true;if(moved){bh=h0+dy;layout(false)}});
-  const end=()=>{if(y0==null)return;y0=null;if(!moved){bh=bh<=BAR+4?halfBh():BAR;layout(true);return}let h=bh;if(h<BAR+40)h=BAR;else if(h>maxBh()-30)h=maxBh();bh=h;layout(true)};
+  let hist=[],sprRaf=0;const sprStop=()=>{if(sprRaf)cancelAnimationFrame(sprRaf);sprRaf=0};V1.sprStop=sprStop;/* v151.47：はじいた速さを覚える・ばねを止める */
+  grip.addEventListener('pointerdown',e=>{sprStop();y0=e.clientY;h0=bh;moved=false;hist=[[performance.now(),e.clientY]];try{grip.setPointerCapture(e.pointerId)}catch(x){}});
+  grip.addEventListener('pointermove',e=>{if(y0==null)return;const dy=y0-e.clientY;if(Math.abs(dy)>4)moved=true;hist.push([performance.now(),e.clientY]);if(hist.length>24)hist.shift();if(moved){bh=h0+dy;layout(false)}});
+  /* v151.47 案1：はじいたら次の止まる所へ。x(t)=to+(d+(v0+ωd)t)e^{-ωt}（減衰比1、v0＝離したときの指の速さ）。行き過ぎない */
+  const spring=(to,v0)=>{sprStop();const from=bh,d=from-to,W=0.0184,t0=performance.now(),tab=curTab();const step=now=>{if(curTab()!==tab||!isP()){sprRaf=0;return}const t=now-t0;let x=to+(d+(v0+W*d)*t)*Math.exp(-W*t);if((d>0&&x<to)||(d<0&&x>to))x=to;bh=x;layout(false);if(t<700&&Math.abs(x-to)>0.5)sprRaf=requestAnimationFrame(step);else{sprRaf=0;bh=to;layout(false)}};sprRaf=requestAnimationFrame(step)};
+  const end=()=>{if(y0==null)return;y0=null;if(!moved){bh=bh<=BAR+4?halfBh():BAR;layout(true);return}const now=performance.now(),rec=hist.filter(p=>now-p[0]<100);let v=0;if(rec.length>1){const a=rec[0],b=rec[rec.length-1];v=(a[1]-b[1])/Math.max(1,b[0]-a[0])}if(Math.abs(v)>0.5){const h0b=bh,st=[BAR,halfBh(),maxBh()];let to=v>0?st.find(x=>x>h0b+1):st.slice().reverse().find(x=>x<h0b-1);if(to==null)to=v>0?maxBh():BAR;spring(to,v);return}let h=bh;if(h<BAR+40)h=BAR;else if(h>maxBh()-30)h=maxBh();bh=h;layout(true)};
   grip.addEventListener('pointerup',end);grip.addEventListener('pointercancel',end);
   for(const f of V1.builds||[])try{f()}catch(e){console.error('v151 build',e)}
   addEventListener('resize',()=>{if(isP())layout(false)});
@@ -37699,6 +37702,22 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       window.addEventListener('v151p-change',function(){lastSvg=null;try{renderPlaybackViz('chord')}catch(e){}});soon()}
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
   })();
+  // ===================== v151.47: スマホ縦の下の箱の境目の影（W1、2026-12-16 内藤さん「おすすめで」） =====================
+  // ・下の箱が開いている間（#v1BB.open）だけ、境目の上へ広く薄い影（上の箱へ。14px・きわ12%）、下へ PC・iPad の右の欄と同じ細い影（6px・きわ15%）。
+  //   上と下で感じを変え、下の箱が上に重なって見えるようにする。帯だけのときは出さない。0.15秒で出し入れ。
+  // ・v151.23 の境目の box-shadow（0 3px 6px -3px .15）は高さ6pxに -3px の広がりで形が0になり、描かれていなかった。紛らわしいので none にする。
+  // ・影は境目（body の子、v151.13）の ::before・::after。指で触る所（>b）は変えず、影は押せない（pointer-events:none）。
+  const V5147shadow=(()=>{try{
+    const S='html.v151p.v1bb:not(#v1a):not(#v1b)',C='30,60,58';
+    const css=document.createElement('style');css.id='v5147Css';
+    css.textContent=S+' body>#v1Grip{box-shadow:none!important}'+
+      S+' body>#v1Grip::before,'+S+' body>#v1Grip::after{content:"";position:absolute;left:0;right:0;pointer-events:none;opacity:0;transition:opacity .15s}'+
+      S+' body>#v1Grip::before{bottom:100%;height:14px;background:linear-gradient(to top,rgba('+C+',.12),rgba('+C+',0))}'+
+      S+' body>#v1Grip::after{top:100%;height:6px;background:linear-gradient(rgba('+C+',.15),rgba('+C+',0))}'+
+      S+' #v1BB.open~#v1Grip::before,'+S+' #v1BB.open~#v1Grip::after{opacity:1}';
+    (document.head||document.documentElement).appendChild(css);
+    return {css};
+  }catch(e){console.error('v151.47',e);return null}})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
