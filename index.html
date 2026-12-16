@@ -3715,6 +3715,31 @@ html.hs-dev-tablet:not(#v1a):not(#v1b):not(#v1c) body .appbar #rlBtn{display:non
 /* v151.17（2026-12-16）：PC（マウスの並び）の上の帯の「読み込み直す」の絵を ↶↷ に近い大きさに（20px→14px、線は見かけ約1.5pxのまま）。
    枠（↷を測って写す 36×32）は変えない。指の並び（hs-touch、↶↷が22px）・iPad・スマホは今のまま。 */
 html.hs-pc:not(.hs-touch) #rlBtn svg{width:14px!important;height:14px!important;stroke-width:2.6px}
+
+/* ===== v151.26 スマホ縦のスコアの初めの画面を見本5 案Aの形に（2026-12-16 内藤さん決定） ===== */
+#v1ScList .scT{display:flex;align-items:center;gap:7px;height:40px;color:#1f3b36;font-size:15px;font-weight:700;margin:0 0 2px}
+#v1ScList .scT .ic{width:20px;height:20px;color:#2a5a52;display:flex}#v1ScList .scT .ic svg{width:20px;height:20px}
+#v1ScList .act button{display:flex;align-items:center;justify-content:center;gap:6px}
+#v1ScList .act button svg{flex:0 0 18px}
+#v1ScList .scCard{background:#fff;border:1px solid #c9d6d3;border-radius:12px;padding:10px;margin:0 0 14px}
+#v1ScList .scCard .act{margin:0}
+#v1ScList .scTip{margin:9px 2px 0;font-size:12.5px;color:#355b53}
+#v1ScList .scTip summary{display:flex;align-items:center;gap:6px;min-height:28px;list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#v1ScList .scTip summary::-webkit-details-marker{display:none}
+#v1ScList .scTip summary b{font-weight:700;color:#1f4a42}
+#v1ScList .scTip summary .ar{margin-left:auto;color:#7a8b87;font-size:16px;transition:transform .15s}
+#v1ScList .scTip[open] summary .ar{transform:rotate(90deg)}
+#v1ScList .scTip .bd{background:#f1f4f3;border-radius:8px;padding:8px 10px;margin:4px 0 2px;line-height:1.6;font-size:12px;color:#355b53}
+#v1ScList h3 .n{font-weight:400;font-size:12px;color:#5f706c;margin-left:6px}
+#v1ScList .rows .empty{border:1.5px dashed #b6c8c3;border-radius:12px;padding:16px 12px;text-align:center;color:#4d6b64;font-size:12.5px;line-height:1.6;margin:0 0 12px;background:#f7faf9}
+#v1ScList .rows .empty .big{display:block;margin:0 auto 4px;width:34px;height:34px;color:#8fb0a8}
+#v1ScList .rows .empty .big svg{width:100%;height:100%}
+#v1ScList .rows .empty b{display:block;font-size:13.5px;color:#2b4a44}
+#v1ScList .scSync{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;background:#fff;border:1px solid #d3dfdc;border-radius:10px;min-height:44px;padding:0 12px;font-size:13.5px;font-weight:700;font-family:inherit;color:#1f3b36;margin:6px 0 0;cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:left}
+#v1ScList .scSync:active{background:#f4f8f7}
+#v1ScList .scSync .ic{color:#2a5a52;display:flex}
+#v1ScList .scSync .st{margin-left:auto;font-size:12px;font-weight:400;color:#355b53;display:flex;align-items:center;gap:4px;white-space:nowrap}
+#v1ScList .scSync .st i{width:7px;height:7px;border-radius:50%;background:var(--c,#9aa7a4);display:inline-block}
 </style>
 </head>
 <body>
@@ -19752,7 +19777,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.25';
+var HARMOSCOPE_VERSION='v151.26';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -31714,6 +31739,7 @@ html.hs-kbd #v150Sheet button:focus-visible,html.hs-kbd #v150Sheet select:focus-
       }
     }catch(e){return {t:'しない',k:'off'}}
   }
+  window.__v151Sync=v151Sync; // v151.26：スコアの一覧の同期の行でも使う
   // 起動時の設定：改16の窓を中で作って（開かずに）、その選ぶ欄をそのまま使う
   function v151Boot(){
     let dlg=document.querySelector('dialog.k16-dlg');
@@ -36914,6 +36940,48 @@ addEventListener('resize',()=>{if(isF())topEnd()});
     }
     return {sync,set,gatherAt};
   }catch(e){console.error('v151.25',e);return null}})();
+/* ===================== v151.26：スマホ縦のスコアの初めの画面を見本5 案Aの形に（2026-12-16 内藤さん決定カード「案A 見本5の案Aに戻す」） =====================
+   v151.2 の一覧（#v1ScList、g_score.js）を組み替える：見出しの行「スコア分析」（ほかの3タブと同じ）／撮る・写真を選ぶ（線の絵、📷🖼の絵文字をやめる）と
+   「うまく読むには」（開け閉め、写真の窓と同じ文）を1枚の白いカードに／「読み取った楽譜 N曲」／0曲のときは点線の枠／一番下に「ほかの端末と同期」の行（押すと☰の同期のページ）。
+   行の写真の絵・同期の札は、写真の同期がまだ無いので入れない（未実装のまま）。 */
+(function(){
+'use strict';
+const H=document.documentElement;
+const CAM='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h3l1.6-2.2h5.8L16.5 7h3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.6" r="3.6"/></svg>';
+const PIC='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.7"/><path d="M4 17l5-5 4 4 3-3 4.5 4.5"/></svg>';
+const SC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 10.5h18M3 14h18M3 17.5h18"/><path d="M15 17.5V6.5"/><circle cx="13" cy="17.5" r="2" fill="currentColor" stroke="none"/></svg>';
+const SYNC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5M4 13a8 8 0 0 0 14.5 4.5"/><path d="M5 3v4h4M19 21v-4h-4"/></svg>';
+const TIP='ページを平らにして<b>真上から</b>・<b>縦向き</b>で、譜面全体が入るように、明るい所で撮ってください。斜め・曲がったページ・横向き・小さい写真は、調号や拍子が崩れます。画面の写しやPDFを写した画像は、そのままで大丈夫です。写真はこの端末の中で読み取り、どこにも送りません。';
+let busy=false;
+function syncState(){ // 本体の同期の状態（☰の同期の行と同じ v151Sync。build5126.py で window.__v151Sync に出す）
+  try{if(window.__v151Sync)return window.__v151Sync()}catch(e){}return null}
+function fix(){
+  const L=document.getElementById('v1ScList');if(!L||busy)return;busy=true;
+  try{
+    if(!L.querySelector('.scT')){const t=document.createElement('div');t.className='scT';t.setAttribute('role','heading');t.setAttribute('aria-level','1');t.innerHTML='<span class="ic">'+SC+'</span>スコア分析';L.prepend(t)}
+    const act=L.querySelector(':scope>.act');
+    if(act){const c=document.createElement('div');c.className='scCard';act.replaceWith(c);c.appendChild(act);
+      const d=document.createElement('details');d.className='scTip';d.innerHTML='<summary><b>うまく読むには</b>真上から・明るい所で<span class="ar">›</span></summary><div class="bd">'+TIP+'</div>';c.appendChild(d)}
+    L.querySelectorAll('.act button').forEach(b=>{if(b.querySelector('svg'))return;const cam=b.dataset.a==='cam';b.innerHTML=(cam?CAM:PIC)+'<span>'+(cam?'撮る':'写真を選ぶ')+'</span>'});
+    const h3=L.querySelector('h3'),rows=L.querySelector('.rows');
+    if(h3&&rows){let n=h3.querySelector('.n');if(!n){n=document.createElement('span');n.className='n';h3.appendChild(n)}
+      const k=rows.querySelectorAll('.row').length;const tx=k+'曲';if(n.textContent!==tx)n.textContent=tx;
+      const e=rows.querySelector('.empty');if(e&&!e.querySelector('.big'))e.innerHTML='<span class="big">'+PIC+'</span><b>まだ楽譜がありません</b>撮って読み取ると、ここに並びます';}
+    let sy=L.querySelector('.scSync');
+    if(!sy){sy=document.createElement('button');sy.type='button';sy.className='scSync';sy.innerHTML='<span class="ic">'+SYNC+'</span>ほかの端末と同期<span class="st"><i></i><span></span> ›</span>';L.appendChild(sy)}
+    else if(sy!==L.lastElementChild)L.appendChild(sy);
+    const s=syncState(),col={ok:'#2f9a62',busy:'#c9a227',warn:'#c8553d',off:'#9aa7a4'};const sp=sy.querySelector('.st span'),dot=sy.querySelector('.st i');
+    const v=s?s.t:'';if(sp.textContent!==v)sp.textContent=v;const bg=s?(col[s.k]||col.ok):col.off;if(dot.style.background!==bg)dot.style.background=bg;const dv=s&&s.k!=='off'?'':'none';if(dot.style.display!==dv)dot.style.display=dv;
+  }finally{busy=false}}
+// 同期の行：☰を開いて同期のページへ（☰の同期のカードを押すのと同じ）
+addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v1ScList .scSync');if(!b)return;
+  const m=document.getElementById('v1Menu');if(!m)return;m.click();
+  const t0=performance.now();const go=()=>{const c=document.querySelector('#v150Sheet .dwSync')||document.querySelector('#v150Sheet .scr [data-a="sync"]');if(c){c.click();return}if(performance.now()-t0<1500)setTimeout(go,50)};setTimeout(go,60)});
+function start(){const L=document.getElementById('v1ScList');if(!L){setTimeout(start,300);return}
+  fix();new MutationObserver(()=>fix()).observe(L,{childList:true,subtree:true});setInterval(()=>{if(H.classList.contains('v1scL'))fix()},5000)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
