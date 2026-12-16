@@ -19758,7 +19758,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.13';
+var HARMOSCOPE_VERSION='v151.14';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -36575,6 +36575,16 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     addEventListener('v151p-change',()=>setTimeout(fix,0));
     return {fix};
   }catch(e){console.error('v151.13',e);return null}})();
+  // ===================== v151.14: スマホ縦の起動直後、再生の帯の下に譜面の切り替えの行がのぞく件 =====================
+  // ・v151.9 の⑨で切り替えの行（.staff-switches）の margin-top を 0 にしたが、試作にあった譜面の上の余白（#droneVisualizer の padding-top 12px）を
+  //   入れていなかった。そのため「帯だけ」の下の箱（高さ80px）の下端に、切り替えの行の上端が数px見えていた（2026-12-16 内藤さんのスクショ）。
+  // ・直し：試作どおり、下の箱の中の #droneVisualizer の上に 12px の余白を戻す。帯だけのときは行が箱の下端より下に隠れる。半分のときの並びは試作と同じ。
+  const V5114pad=(()=>{try{
+    const css=document.createElement('style');css.id='v5114Css';
+    css.textContent='html.v151p.v1dr:not(#v1a):not(#v1b) #v1BB #droneVisualizer{padding-top:12px!important}';
+    (document.head||document.documentElement).appendChild(css);
+    return true;
+  }catch(e){console.error('v151.14',e);return null}})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
