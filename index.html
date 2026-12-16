@@ -3788,11 +3788,12 @@ html.v151p #v1BB #v1Hero,html.v151p #v1BB #v1ChBand,html.v151p #v1BB #v1ScK1,htm
   try{touch=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform||''))}catch(e){}
   var DE=document.documentElement;
   var shortSide=function(){var w=DE.clientWidth||window.innerWidth||0,h=DE.clientHeight||window.innerHeight||0;return Math.min(w,h)};
-  var kindOf=function(){if(!touch)return 'pc';var s=shortSide();return (s>0&&s<600)?'phone':'tablet'};
+  /* v151.29：スマホの横はタブレットの並び（2026-12-16 内藤さん。短い辺600px未満で、しかも縦のときだけ phone） */
+  var kindOf=function(){if(!touch)return 'pc';var s=shortSide();var por=(DE.clientHeight||window.innerHeight||0)>=(DE.clientWidth||window.innerWidth||0);return (s>0&&s<600&&por)?'phone':'tablet'};
   var D={touch:touch,kind:'pc',shortSide:shortSide,hover:!touch};
   var apply=function(){var k=kindOf();if(k===D.kind&&DE.classList.contains('hs-dev-'+k))return;D.kind=k;
     DE.classList.remove('hs-dev-pc','hs-dev-tablet','hs-dev-phone');DE.classList.add('hs-dev-'+k);
-    try{window.dispatchEvent(new CustomEvent('hs-dev-change',{detail:k}))}catch(e){}};
+    try{window.dispatchEvent(new CustomEvent('hs-dev-change',{detail:k}))}catch(e){}try{document.dispatchEvent(new CustomEvent('hs-dev-change',{detail:k}))}catch(e){}};
   if(touch)DE.classList.add('hs-touch');
   /* v149 改61：カーソルを乗せたときの色（:hover）は、<html> に hs-hov があるときだけ効く（指定は :where(.hs-hov *):hover の形）。
      マウスが主の端末（pc）はいつも付ける。指が主の端末は、はじめは付けず（指で押したあと色が残らないように）、
@@ -19781,7 +19782,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.28';
+var HARMOSCOPE_VERSION='v151.29';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -22307,8 +22308,8 @@ body.k23-t.score-focus #pbPlayFocus{display:none!important}
     let cur=DEF;
     function fit(){if(!touch||!meta)return;
       const w=Math.round(realW());if(!(w>0))return;
-      const want=(w>=MIN&&w<BASE)?FIT:DEF;
-      if(want===cur)return;cur=want;meta.setAttribute('content',want);DE.classList.toggle('k50-fit',want===FIT)}
+      const hh=Math.round(window.visualViewport?visualViewport.height*visualViewport.scale:innerHeight);const land=hh>0&&w>hh&&hh<600;/* v151.29：横のスマホ（短い辺600未満） */const bw=land?Math.max(BASE,Math.round(w*470/hh)):0;const want=land?('width='+bw):((w>=MIN&&w<BASE)?FIT:DEF);
+      if(want===cur)return;cur=want;meta.setAttribute('content',want);DE.classList.toggle('k50-fit',want!==DEF)}
     window.__k50Fit=fit;
     fit();
     addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,60));
@@ -37163,6 +37164,26 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
   }
 
+/* v151.29：スマホを横にしたらタブレットの並び（2026-12-16 内藤さん「スマホ横の専用の形は今後一切出さない」）。
+   見分け（__hsDev の所）は短い辺600px未満で縦のときだけ phone、横は tablet。表示の幅（改50 の所）は組み立ての高さが470px以上になる幅にする（案B）。
+   縦で開いてから横に回すと、v150.5 が縦のスマホの指板に作った部品（閉じる×・一覧の帯・目盛りの行など）が残っていたので、スマホでないときは隠す。 */
+(()=>{const st=document.createElement('style');st.id='v15129css';
+  st.textContent='html:not(.hs-dev-phone) #fingerPanel :is(.v155x,.v155band,.v155ext,.v155ent,.v155ins,.v155show){display:none!important}';
+  document.head.appendChild(st);
+  // 縦⇄横で見分けが変わったら、次の次のコマでもう一度 resize を出して、帯の幅など（指板のモード切替の帯の --k38-w ほか）を新しい並びで測り直させる
+  // 画面に固定したモード切替の帯（改38）の空き（.k38-sp）は、帯の余白とグリッドの場所を置いたときに写す。縦のスマホで置いた空きは横でも縦の値のまま
+  // （指板の帯が左の領域の半分の幅で折れていた）。見分けが変わったら、今の並びの値で写し直す（改38 の margins() と同じ読み方）。
+  const refit=()=>{document.querySelectorAll('.k38-sp').forEach(sp=>{const el=sp.previousElementSibling;if(!el||!el.classList.contains('k38-pin'))return;
+    el.classList.remove('k38-pin');const cs=getComputedStyle(el);const m=[cs.marginTop,cs.marginRight,cs.marginBottom,cs.marginLeft,cs.gridRow,cs.gridColumn];el.classList.add('k38-pin');
+    [['margin-top',m[0]],['margin-right',m[1]],['margin-bottom',m[2]],['margin-left',m[3]]].forEach(([k,v])=>{if(sp.style.getPropertyValue(k)!==v)sp.style.setProperty(k,v,'important')});
+    if(sp.style.gridRow!==m[4])sp.style.gridRow=m[4];if(sp.style.gridColumn!==m[5])sp.style.gridColumn=m[5]})};
+  // 縦のスマホは指板のモード切替の帯（.fg-strip）をタブ名の行へ移す（v151.2）。戻すときの目印（すぐ後ろの空き .k38-sp）も一緒に動いているため、
+  // 横にすると帯が指板の欄の一番下に戻っていた。縦でないときは、帯を欄の頭（最初の区画の前）に置き直す。
+  const stripHome=()=>{if(document.documentElement.classList.contains('v151p'))return;const fp=document.getElementById('fingerPanel');if(!fp)return;
+    const cm=fp.querySelector(':scope>.fg-strip');if(!cm)return;const first=fp.querySelector(':scope>.v155ent,:scope>section');
+    if(first&&(cm.compareDocumentPosition(first)&Node.DOCUMENT_POSITION_PRECEDING))fp.insertBefore(cm,first)};
+  addEventListener('v151p-change',()=>requestAnimationFrame(stripHome));
+  addEventListener('hs-dev-change',()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{stripHome();refit();try{dispatchEvent(new Event('resize'))}catch(e){}})))})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
