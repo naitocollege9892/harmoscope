@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.44';
+var HARMOSCOPE_VERSION='v151.45';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -37607,6 +37607,44 @@ st.textContent='html{-webkit-text-size-adjust:100%;text-size-adjust:100%}';
     new MutationObserver(ask).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
     if(document.fonts&&document.fonts.ready)document.fonts.ready.then(ask);
   })();
+/* ===================== v151.45：スマホ縦ドローン 上の端のぼかし（iOS 26）を出さない（案D、2026-12-16 内藤さん「見た目を変えないやり方」） =====================
+   iOS 26 のホーム画面アプリは、画面の上の端に「固定・ほぼ全幅・高さ10px超・不透明」の物がないと、上の端に系のぼかしをかける（GitHub の報告による推定。Apple の資料は未確認）。
+   ドローンで送ってロゴの帯が隠れる（v1hid）と上の端が #shell（透明）になり、板を開け閉めしたあと貼り付いた区画の行（#v1Sec）がぼやけた（iPhone の録画 12-16）。
+   ・ロゴの帯が隠れていて、区画の行が上に貼り付いている間だけ、行を position:fixed（上0・全幅）にする。元の場所には同じ高さ・同じ上の余白の空き箱 #v1SecPh を置き、下の中身を動かさない。
+   ・行が上から離れる・ロゴの帯が戻る・ドローン以外のタブ・スマホ縦でなくなる、のどれかで元の sticky に戻す。見た目と位置は変えない（Chromium で画素差0・358段で位置差0）。 */
+(function(){
+'use strict';
+const H=document.documentElement;
+const st=document.createElement('style');st.id='v5145Css';
+st.textContent='#v1SecPh{display:none;overflow-anchor:none}'
+ +'html.v151p.v1dr.v1secfix:not(#v1a):not(#v1b):not(#v1c):not(#v1d) body #dronePanel>#v1SecPh{display:block!important;padding:0!important;border:0!important;background:none!important}'
+ +'html.v151p.v1dr.v1secfix:not(#v1a):not(#v1b):not(#v1c):not(#v1d) body #v1Sec{position:fixed!important;top:calc(var(--v1secT,0px) + 40px - 1px * var(--v1bo,40))!important;left:0!important;right:0!important;margin:0!important;z-index:61!important}';
+document.head.append(st);
+let ph=null;
+function sec(){return document.getElementById('v1Sec')}
+function getPh(s){if(!ph){ph=document.createElement('div');ph.id='v1SecPh';ph.setAttribute('aria-hidden','true')}
+  if(ph.nextElementSibling!==s||ph.parentNode!==s.parentNode)s.before(ph);return ph}
+function off(){if(H.classList.contains('v1secfix'))H.classList.remove('v1secfix');if(ph&&ph.parentNode)ph.remove()}
+function upd(){
+  const s=sec();
+  if(!s||!s.isConnected||!H.classList.contains('v151p')||!H.classList.contains('v1dr')||!H.classList.contains('v1hid')||getComputedStyle(s).display==='none'){off();return}
+  const sh=document.getElementById('shell');const top0=sh?sh.getBoundingClientRect().top:0;
+  const fixed=H.classList.contains('v1secfix');const p=getPh(s);
+  const ref=(fixed?p:s).getBoundingClientRect();
+  // sticky の top は 40px − ロゴの帯の隠れた量（v1hid の間は 0〜0.5px）。行が上の端に届いていれば貼り付いている
+  const want=ref.top<=top0+0.5;
+  if(want&&!fixed){const cs=getComputedStyle(s);p.style.height=s.offsetHeight+'px';p.style.marginTop=cs.marginTop;p.style.marginBottom=cs.marginBottom;
+    H.style.setProperty('--v1secT',top0+'px');H.classList.add('v1secfix')}
+  else if(!want&&fixed)off();
+}
+document.addEventListener('scroll',upd,{capture:true,passive:true});
+// 区画を切り替える前に元の sticky に戻す（中身の長さが変わるときの送る位置の調整を、いまの版と同じにする）
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#v1Sec'))off()},true);
+addEventListener('resize',upd);addEventListener('v151p-change',()=>setTimeout(upd,0));
+new MutationObserver(upd).observe(H,{attributes:true,attributeFilter:['class']});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',upd);else setTimeout(upd,0);
+})();
+
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
