@@ -3740,6 +3740,10 @@ html.hs-pc:not(.hs-touch) #rlBtn svg{width:14px!important;height:14px!important;
 #v1ScList .scSync .ic{color:#2a5a52;display:flex}
 #v1ScList .scSync .st{margin-left:auto;font-size:12px;font-weight:400;color:#355b53;display:flex;align-items:center;gap:4px;white-space:nowrap}
 #v1ScList .scSync .st i{width:7px;height:7px;border-radius:50%;background:var(--c,#9aa7a4);display:inline-block}
+
+/* v151.27（2026-12-16）：スマホ縦の下の箱で、貼り付いた再生の帯を一番上に（送ったとき ⤢・説明・表の影が帯の上に出て、▶を押すと ⤢ に当たっていた）。
+   下の箱の中で一番大きいのは .v1Fs の 6。帯は 7 にする */
+html.v151p #v1BB #v1Hero,html.v151p #v1BB #v1ChBand,html.v151p #v1BB #v1ScK1,html.v151p #v1BB #v1FgBand{z-index:7!important}
 </style>
 </head>
 <body>
@@ -19777,7 +19781,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.26';
+var HARMOSCOPE_VERSION='v151.27';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
