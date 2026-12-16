@@ -19758,7 +19758,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.12';
+var HARMOSCOPE_VERSION='v151.13';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -36555,6 +36555,26 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     setTimeout(()=>T(()=>{clearTimeout(historyTimer);historyUndo.length=0;historyRedo.length=0;historyLast=historyState();renderHistoryButtons()}),700);
   };
 })();
+  // ===================== v151.13: スマホ縦の下の箱の境目（#v1Grip）を、iPhone でも見えて押せるようにする =====================
+  // ・v151.11 で境目を「下の箱（#v1BB）の中に入れたまま position:fixed」にして箱の 9px 上へ出した。iPhone の Safari は、
+  //   中を送れる枠（overflow:auto）の中の fixed を枠の形で切り取るため、境目（帯・つまみ・当たり判定）が丸ごと見えず、
+  //   v151.6 の「押す・引く間は帯が緑・つまみが白」も見えなくなっていた（2026-12-16 内藤さんの録画）。Chromium では出るので気づけなかった。
+  // ・直し：境目を下の箱のすぐ後ろ（body の子、箱の外）へ移す。位置・太さ・色・つまみ・当たり判定・緑の動き・引く処理は前のまま。
+  //   箱が出ていないとき（スマホ縦でない・下の箱を使わないとき）は境目も出さない。
+  const V5113grip=(()=>{try{
+    const S='html.v151p.v1bb:not(#v1a):not(#v1b)';
+    const css=document.createElement('style');css.id='v5113Css';
+    css.textContent='body>#v1Grip{display:none}'+
+      S+' body>#v1Grip{display:flex;position:fixed;left:0;right:0;top:var(--v1bt,calc(100vh - 128px));z-index:31;border-top:1px solid #8fb0a9}'+
+      S+' #v1BB.anim~#v1Grip{transition:top .26s cubic-bezier(.2,.8,.2,1),background-color .15s,border-color .15s}';
+    (document.head||document.documentElement).appendChild(css);
+    const fix=()=>{const g=document.getElementById('v1Grip'),bb=document.getElementById('v1BB');
+      if(g&&bb&&g.parentNode===bb)bb.after(g)};
+    fix();
+    new MutationObserver(fix).observe(document.body||document.documentElement,{childList:true,subtree:false});
+    addEventListener('v151p-change',()=>setTimeout(fix,0));
+    return {fix};
+  }catch(e){console.error('v151.13',e);return null}})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
