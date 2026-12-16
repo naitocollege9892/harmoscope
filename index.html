@@ -19793,7 +19793,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.36';
+var HARMOSCOPE_VERSION='v151.37';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -36459,9 +36459,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  // adj
  const A=h('div','xAdj');X.append(A);A.append(h('div','xAdjH','<b>ずらし方と根拠</b><small>1音ずつ高さを調整できます</small>'));
  A.append(h('div','xNote','<div style="padding:8px 14px 2px;font-size:12px;line-height:1.6;color:#5d6d6a">主音と属音から全音（9:8）を積むと半音が狭く（90.22¢）なり、次の音へ寄ります。和声的との差がシントニック・コンマ（21.51¢）。</div>'));
- let g='';document.querySelectorAll('#mlCmp #mlAdjB tr').forEach((tr,i)=>{const gc=tr.querySelector('.gc');if(gc){g=gc.classList.contains('up')?'up':'dn';A.append(h('div','xGrp '+g,g==='up'?'上行 ↗':'下行 ↘'))}
+ let g='';document.querySelectorAll('#mlCmp #mlAdjB tr:not(.k5137-w)').forEach((tr,i)=>{const gc=tr.querySelector('.gc');if(gc){g=gc.classList.contains('up')?'up':'dn';A.append(h('div','xGrp '+g,g==='up'?'上行 ↗':'下行 ↘'))}
   const n=tr.querySelector('.n');const sub=n.querySelector('small.sub');const sm=n.querySelector('small:not(.sub)');const nm=[...n.childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent).join('').trim();const hR=tr.querySelector('.rat .h').textContent,mR=tr.querySelector('.rat .mel').textContent;const v=tr.querySelector('input').value;
-  const how=tr.querySelector('.how');const tag=how.querySelector('*');const howT=how.firstChild.textContent.trim();const to=tr.querySelector('.to').textContent.trim();
+  const how=tr.querySelector('.how');const tag=how.querySelector(':scope>*:not(.k5137-to)');const howT=how.firstChild.textContent.trim();const toE=tr.querySelector('.to'),toK=how.querySelector('.k5137-to');const to=toE?toE.textContent.trim():toK?toK.textContent.replace(/^→\s*/,'').trim():'—';/* v151.37 */
   A.append(h('div','xA'+(i===0?' open':''),'<div class="r1"><div class="nm"><b>'+(sub?'<span class="xSub">'+sub.textContent+'</span>':'')+nm+(sm?'<span class="xTag">'+sm.textContent+'</span>':'')+'</b><small>'+hR+' → <em>'+mR+'</em></small></div><div class="xSt"><button>−</button><span>'+v+'¢</span><button>＋</button></div></div><div class="why">決め方・寄る先</div><div class="d2">決め方：'+howT+(tag?'<span class="xTag">'+tag.textContent+'</span>':'')+'<br>寄る先：'+to+'</div>'))});
  A.append(h('div','xFootA','<button>本の値に戻す</button><span>調整した値は長調・短調ごとにこのブラウザに残ります。表の値は変わりません。</span>'));
 }
@@ -37365,6 +37365,72 @@ html.hs-dev-phone body #hjHow#hjHow>p{margin:8px 0 0!important}
 })();
 /* ===================== v151.36：引いて読み込み直すを Goodnotes 風に（案G3・全端末、2026-12-16 内藤さん決定） ===================== */
 (function(){if(document.getElementById('v5136Css'))return;const st=document.createElement('style');st.id='v5136Css';st.textContent='#rlGray{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 3px #fff)}#rlMsg.pill{white-space:normal;text-overflow:clip;line-height:18px}';(document.head||document.documentElement).appendChild(st)})();
+// ===================== v151.37: ドローン「旋律的と比べる」の「ずらし方と根拠」を整理（PC・iPad、案B） =====================
+// 「決め方」「寄る先」を1列「根拠」に（寄る先は2行目に小さく→、「—」は書かない）。各行の ¢ を見出しへ。説明文を1行に。
+// 「表の値は変わりません」の「表」がどれか分からない→下の文で表の名前を出し、上の注の同じ文は消す。
+// 欄が560px未満（iPad縦など）は、根拠を各行の下の行に置く（3列、横に送らなくてよい）。v148 改163 の「2列」を変える（12-16 内藤さん了承）。
+// drawAdj は閉じた関数の中にあるので、描いた後の表を書き換える（行の data-k・入力・± の仕組みはそのまま）。スマホ縦の板（.mlx）は触らない。
+(function(){
+  const st=document.createElement('style');st.id='k5137-mladj';
+  st.textContent=`#mlAdj .ml-adjt.k163 td.how .k5137-to{display:block;margin-top:2px;font-size:11.5px;color:#7a6a45}
+#mlAdj .ml-adjt.k163 .k5137-to em{font-style:normal;font-weight:700;color:#7a4b0c!important}
+#mlAdj .ml-adjt.k163 td.rat,#mlAdj .ml-adjt.k163 th{white-space:nowrap!important}
+#mlAdj .ml-adjt.k163 td.rat span{display:inline!important}
+#mlAdj .ml-adjt.k163 td.rat .h::after,#mlAdj .ml-adjt.k163 td.rat .h::before,#mlAdj .ml-adjt.k163 td.rat .mel::before{content:none!important}
+#mlAdj .ml-adjt.k163 td.rat .ar{margin:0 4px}
+#mlAdj.k5137n .ml-adjt.k163 td.how,#mlAdj.k5137n .ml-adjt.k163 th.k5137-hh{display:none}
+#mlAdj.k5137n .ml-adjt.k163 tr.k5137-m td{border-bottom:0!important;padding-bottom:0!important}
+#mlAdj.k5137n .ml-adjt.k163 tr.k5137-m td:not(.gc){border-right:0!important;border-left:0!important}
+#mlAdj.k5137n .ml-adjt.k163 tr.k5137-w td{border-top:0!important;padding-top:1px!important;padding-bottom:8px!important;font-size:12px;color:#6b5a36;line-height:1.5;text-align:left!important;white-space:normal!important}
+#mlAdj.k5137n .ml-adjt.k163 tr.k5137-w .k5137-to{display:inline;margin:0 0 0 10px}
+#mlAdj .ml-save .k5137-eff{display:block}`;
+  document.head.append(st);
+  const TOP='全音（9:8）を積むので半音が狭く（90.22¢）なり、次の音へ寄ります。和声的との差は%T（21.51¢）です。';
+  let hooked=false;
+  function fixLead(){const w=document.querySelector('#mlLead .ml-why');if(w&&/表の値は変わりません/.test(w.textContent))w.textContent=w.textContent.replace(/表の値は変わりません。?/,'').trim()}
+  let narrow=false;
+  function layout(){
+    const tb=document.getElementById('mlAdjB');if(!tb)return;
+    tb.querySelectorAll(':scope>tr.k5137-w').forEach(r=>r.remove());
+    tb.querySelectorAll(':scope>tr.k5137-m').forEach(tr=>{
+      const gc=tr.querySelector('td.gc');if(gc)gc.rowSpan=Number(gc.dataset.k5137n||gc.rowSpan)*(narrow?2:1);
+      if(!narrow)return;
+      const how=tr.querySelector('td.how');
+      const w=document.createElement('tr');w.className='k5137-w';w.dataset.for=tr.dataset.k||'';
+      const td=document.createElement('td');td.colSpan=3;td.innerHTML=how?how.innerHTML:'';w.append(td);tr.after(w);
+    });
+  }
+  function fixRows(){
+    const tb=document.getElementById('mlAdjB');if(!tb)return;
+    let n=0;
+    tb.querySelectorAll(':scope>tr:not(.k5137-m):not(.k5137-w)').forEach(tr=>{
+      const how=tr.querySelector('td.how'),to=tr.querySelector('td.to');if(!how)return;
+      tr.querySelector('.ml-step>small')?.remove();
+      const t=to?to.innerHTML.trim():'';if(to)to.remove();
+      if(t&&t!=='—')how.insertAdjacentHTML('beforeend','<span class="k5137-to">→ '+t+'</span>');
+      const gc=tr.querySelector('td.gc');if(gc)gc.dataset.k5137n=gc.rowSpan;
+      tr.classList.add('k5137-m');n++;
+    });
+    if(n)layout();
+  }
+  function setup(A){
+    hooked=true;
+    const ths=A.querySelectorAll('.ml-adjt.k163 thead th');
+    if(ths.length===6){ths[3].textContent='ずらし量（¢）';ths[4].textContent='根拠';ths[4].classList.add('k5137-hh');ths[5].remove()}
+    const p=A.querySelector('.ml-adjtop p');
+    if(p){const term=[...p.querySelectorAll('*')].find(e=>/シントニック/.test(e.textContent));p.innerHTML=TOP.replace('%T',term?term.outerHTML:'シントニック・コンマ')}
+    const sv=A.querySelector('.ml-save');
+    if(sv)sv.innerHTML='長調・短調ごとにこのブラウザに残ります。<span class="k5137-eff">効くのは上の図の ▶ だけで、下の「音階音とドローン音の関係」は和声的のままです。</span>';
+    fixRows();fixLead();
+    const tb=document.getElementById('mlAdjB');if(tb)new MutationObserver(fixRows).observe(tb,{childList:true});
+    const ld=document.getElementById('mlLead');if(ld)new MutationObserver(fixLead).observe(ld,{childList:true,subtree:true,characterData:true});
+    const nar=()=>{const w=A.clientWidth;if(!(w>0))return;const nn=w<560;A.classList.toggle('k5137n',nn);if(nn!==narrow){narrow=nn;layout()}};
+    nar();if(window.ResizeObserver)new ResizeObserver(nar).observe(A);
+    A.addEventListener('toggle',nar);document.getElementById('mlCmp')?.addEventListener('toggle',nar);
+  }
+  function tryHook(){if(hooked)return true;const A=document.getElementById('mlAdj');if(!A)return false;setup(A);return true}
+  if(!tryHook()){const mo=new MutationObserver(()=>{if(tryHook())mo.disconnect()});mo.observe(document.documentElement,{childList:true,subtree:true})}
+})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
