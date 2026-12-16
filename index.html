@@ -19512,17 +19512,20 @@ var K217={};
         const c=await caches.open(name);const old=await c.match(scopeUrl());if(!old)return;
         const r=await fetch(scopeUrl(),{method:'HEAD',cache:'no-store'});if(!r.ok)return;
         if(!differs(tagOf(old.headers),tagOf(r.headers)))return;
+        if(window.__hsRlBusy&&window.__hsRlBusy())return; // v151.42：リロードが同じ版を取り込んでいる
         show('新しい版がネットにあります。いま開いているのは、この端末に保存した前の版です。',[['新しい版にする',takeNew],['あとで',hide]]);
       }catch(e){}
     }
     async function takeNew(){
+      if(window.__hsRlBusy&&window.__hsRlBusy()){hide();return} // v151.42：リロードが先に始めていたら任せる
+      window.__hsNewTaking=true;
       show('新しい版を読み込んでいます…（約19MB）',[]);
       try{
         const r=await fetch(scopeUrl(),{cache:'no-store'});if(!r.ok)throw 0;
         const name=(await cacheName())||'harmoscope-1';
         await (await caches.open(name)).put(scopeUrl(),r);
         location.reload();
-      }catch(e){show('新しい版を読み込めませんでした。ネットにつながっているときに、もう一度お試しください。',[['閉じる',hide]])}
+      }catch(e){window.__hsNewTaking=false;show('新しい版を読み込めませんでした。ネットにつながっているときに、もう一度お試しください。',[['閉じる',hide]])}
     }
     window.addEventListener('load',()=>{
       navigator.serviceWorker.register('sw.js').then(reg=>{
@@ -19796,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.41';
+var HARMOSCOPE_VERSION='v151.42';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -36093,6 +36096,7 @@ function hideRing(){if(ring){clearTimeout(ringT);ring.hidden=true}}
 
 // ---------- 読み込み直せないとき ----------
 function blocked(){
+  if(window.__hsNewTaking)return '新しい版を読み込んでいる間は読み込み直せません'; // v151.42
   const a=document.activeElement;
   if(a&&a!==document.body&&(a.isContentEditable||/^(TEXTAREA|SELECT)$/.test(a.tagName)||(a.tagName==='INPUT'&&!/^(button|submit|reset|checkbox|radio|range|color|file|image|hidden)$/i.test(a.type||''))))
     return '文字を入れている間は読み込み直せません';
@@ -36158,6 +36162,7 @@ async function reload(box,fromBtn){
   if(R.busy)return;
   const why=blocked();if(why){showBlock(why,box||mainBox());return}
   R.busy=true;box=box||mainBox();
+  try{const n=$('.k223-note');if(n&&!n.hidden&&/新しい版がネット/.test(n.textContent))n.hidden=true}catch(e){} // v151.42
   const btn=document.getElementById('rlBtn');if(btn)btn.classList.add('rl-go');
   const inGap=!!box; // v151.36：隙間は開けない。輪はいつも上の帯の下に出す（ボタンのときは初めから浮かせる）
   if(inGap&&(!gr||gr.hidden||gr.dataset.st==='pull')){if(fromBtn)grFloat=true;grayRing(box,false)}
@@ -36200,6 +36205,7 @@ function afterBoot(){
   go();
 }
 window.__hsReload=()=>reload(null,true);
+window.__hsRlBusy=()=>!!R.busy; // v151.42：改223 の札が見る
 
 // ---------- 上の帯のボタン ----------
 const ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.2 9.2A7.6 7.6 0 1 0 20 14"/><path d="M20 4.4v5h-5"/></svg>';
