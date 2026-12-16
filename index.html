@@ -19765,7 +19765,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.20';
+var HARMOSCOPE_VERSION='v151.21';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -36646,6 +36646,51 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     (document.head||document.documentElement).appendChild(css);
     return true;
   }catch(e){console.error('v151.15',e);return null}})();
+/* v151.21：スマホ縦の上の箱の緑（#dbeee7）・和音の調整をドローン練習にそろえる（指定は style#v5121Css） */
+(function(){if(document.getElementById('v5121Css'))return;const st=document.createElement('style');st.id='v5121Css';st.textContent=`/* ===================== v151.21：スマホ縦の上の箱の緑を濃く（#eef7f4→#dbeee7）＋和音の調整をドローン練習にそろえる（2026-12-16 決定、見本1〜10b） =====================
+   ・上の箱の地 #dbeee7（案2）：ドローン（タブ名の行・#v1Top）、和音（タブ名の行・モード・選ぶ所・保存した和音）。引いて開いた所は gapColor が読むので自動。読み込み直す間の画面も同じ色。
+   ・和音：転回形の地 #c3d6d0・高さ26px（中22px）／モード切り替えは字＋下線（M1）で上に貼り付く、区画の行はその下線のすぐ下に貼り付く
+   ・区画の行の選んだ所・行の下の線・見出しの左の棒を区画の地の色に（茶 #7a3f22/#a75b3d/#a56249・青 #1d4670/#6f9ccd・緑 #0f4f46/#226f61）
+   ・和音をドローンにそろえる：指板で見るは破線の札／上の箱と区画の行の間に白い余白／区画の行35px・字14.5px／区画の行と見出しの間12px／見出し17px・棒4×17px角丸／タブ名の行の左右10px／12平均律の並び26px */
+html.v151p:not(#v1a):not(#v1b):not(#v1c) #v1Ttl{background:#dbeee7}
+html.v151p.v1dr:not(#v1a):not(#v1b):not(#v1c) #v1Top{background:#dbeee7;box-shadow:0 2px 0 #dbeee7}
+html.v151p:not(#v1a):not(#v1b):not(#v1c) body #shell>#rlCurtain{background:var(--rlGap,#dbeee7)}
+#hsSplash.rl-boot.rl-boot{background:#dbeee7!important}
+/* ドローン：茶の区画（高さの決め方）の下線と行の下の線を茶に（和音の聴き比べとそろえる） */
+html.v151p.v1dr:not(#v1a):not(#v1b):not(#v1c) #v1Sec.how{border-bottom-color:#a75b3d}
+html.v151p.v1dr:not(#v1a):not(#v1b):not(#v1c) #v1Sec.how button.on{color:#7a3f22;box-shadow:inset 0 -3px 0 #a75b3d}
+/* ドローン：見出しの棒を区画の色に（音階との関係＝青、高さの決め方＝茶のまま） */
+html.v151p.v1dr:not(#v1a):not(#v1b):not(#v1c) #v1Rel .v1H::before{background:#6f9ccd}
+
+/* ---- 和音：上の箱 ---- */
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) #v1ChTN{padding:10px 10px 8px;background:#dbeee7}
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) #v1ChTN .lk{height:24px;padding:0 10px;font-size:12px;font-weight:700;line-height:21px;color:#0b4f48;background:rgba(255,255,255,.6);border:1.5px dashed #4fa797;border-radius:12px;box-shadow:none;text-decoration:none}
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) #v1ChMode{position:sticky;top:0;z-index:7;padding:2px 12px 0;background:#dbeee7}
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) #v1ChMode .seg{height:36px;padding:0;gap:0;background:none;border-radius:0;border-bottom:1px solid #b9cfc8}
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) #v1ChMode .seg>button{height:36px;border-radius:0;background:none;box-shadow:none;font-weight:500;color:#4a5a57}
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) #v1ChMode .seg>button.on{background:none;color:#0f4f46;font-weight:700;box-shadow:inset 0 -3px 0 #1f6f62}
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) body #chordSelectCard,html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) body #savedView{padding-top:10px!important;background:#dbeee7!important;box-shadow:0 2px 0 #dbeee7!important}
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) body #chordSelectCard #invRow{background:#c3d6d0!important;height:26px!important;box-sizing:border-box!important;align-content:center}
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) body #chordSelectCard #invRow .inv-btn{height:22px!important}
+/* ---- 和音：区画の行（ドローンと同じ大きさ・上に白い余白、モードの下線のすぐ下に貼り付く） ---- */
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) #v1ChSec{top:38px;margin-top:12px;border-bottom-color:#a75b3d}
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) #v1ChSec[data-v="r"]{border-bottom-color:#6f9ccd}
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) #v1ChSec[data-v="x"]{border-bottom-color:#226f61}
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) #v1ChSec button{height:34px;line-height:34px;font-size:14.5px}
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) #v1ChSec button.on{color:#7a3f22;box-shadow:inset 0 -3px 0 #a75b3d}
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) #v1ChSec[data-v="r"] button.on{color:#1d4670;box-shadow:inset 0 -3px 0 #6f9ccd}
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) #v1ChSec[data-v="x"] button.on{color:#0f4f46;box-shadow:inset 0 -3px 0 #226f61}
+@media (max-width:349px){html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) #v1ChSec button{font-size:13px}}
+/* ---- 和音：区画の中身の見出し（ドローンの .v1H と同じ形）・区画の行との間12px ---- */
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) body #chordWork>section:not(#chordSelectCard){padding-top:12px!important}
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) body #chordWork>section:not(#chordSelectCard)>h2,html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) body #chordWork>section:not(#chordSelectCard)>.panel-head>h2{position:relative!important;padding:0 0 0 12px!important;border-left:0!important;font-size:17px!important;line-height:23px!important}
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) body #chordWork>section:not(#chordSelectCard)>h2::before,html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) body #chordWork>section:not(#chordSelectCard)>.panel-head>h2::before{content:''!important;display:block!important;position:absolute!important;left:0!important;top:3px!important;bottom:3px!important;width:4px!important;border-radius:2px!important;background:#a56249!important}
+html.v151p.v1ch.v1csr:not(#v1a):not(#v1b):not(#v1c) body #chordWork>section:not(#chordSelectCard)>.panel-head>h2::before,html.v151p.v1ch.v1csr:not(#v1a):not(#v1b):not(#v1c) body #chordWork>section:not(#chordSelectCard)>h2::before{background:#6f9ccd!important}
+html.v151p.v1ch.v1csx:not(#v1a):not(#v1b):not(#v1c) body #chordWork>section:not(#chordSelectCard)>.panel-head>h2::before,html.v151p.v1ch.v1csx:not(#v1a):not(#v1b):not(#v1c) body #chordWork>section:not(#chordSelectCard)>h2::before{background:#226f61!important}
+/* ---- 和音：12平均律｜開放弦A｜開放弦E を転回形と同じ26px ---- */
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) body #chordPins{height:26px!important;box-sizing:border-box!important}
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) body #chordPins .open-string{height:22px!important}
+`;(document.body||document.documentElement).appendChild(st)})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
