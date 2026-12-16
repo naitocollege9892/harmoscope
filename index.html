@@ -3724,6 +3724,10 @@ html.v151p:not(#v1a):not(#v1b) body #shell>#rlCurtain{display:block;position:abs
 
 /* v151.16（2026-12-16）：iPad（hs-dev-tablet）は上の帯に「読み込み直す」を置かない（左の領域を引いて読み込み直す）。ロゴの字と「？ 使い方」が戻る */
 html.hs-dev-tablet:not(#v1a):not(#v1b):not(#v1c) body .appbar #rlBtn{display:none!important}
+
+/* v151.17（2026-12-16）：PC（マウスの並び）の上の帯の「読み込み直す」の絵を ↶↷ に近い大きさに（20px→14px、線は見かけ約1.5pxのまま）。
+   枠（↷を測って写す 36×32）は変えない。指の並び（hs-touch、↶↷が22px）・iPad・スマホは今のまま。 */
+html.hs-pc:not(.hs-touch) #rlBtn svg{width:14px!important;height:14px!important;stroke-width:2.6px}
 </style>
 </head>
 <body>
@@ -19761,7 +19765,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.16';
+var HARMOSCOPE_VERSION='v151.17';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
