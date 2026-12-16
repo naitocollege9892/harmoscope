@@ -19758,7 +19758,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.14';
+var HARMOSCOPE_VERSION='v151.15';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -36585,6 +36585,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     (document.head||document.documentElement).appendChild(css);
     return true;
   }catch(e){console.error('v151.14',e);return null}})();
+  // ===================== v151.15: スマホ縦の和音タブ、帯だけのとき再生の帯の下に譜面の枠の上端がのぞく件 =====================
+  // ・v151.3 から、下の箱の中の #chordVisualizer（白い譜面の枠）は上に 2px しか空いておらず、「帯だけ」の下の箱（高さ80px）の下端に約3pxのぞいていた。
+  // ・直し：v151.14 のドローンにそろえ、枠の上を 12px 空ける（2026-12-16 内藤さん決定）。半分のときは譜面・鍵盤が 12px 下がる。
+  const V5115pad=(()=>{try{
+    const css=document.createElement('style');css.id='v5115Css';
+    css.textContent='html.v151p.v1ch:not(#v1a):not(#v1b) #v1ChBox #chordVisualizer{margin-top:12px!important}';
+    (document.head||document.documentElement).appendChild(css);
+    return true;
+  }catch(e){console.error('v151.15',e);return null}})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
