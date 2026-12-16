@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.45';
+var HARMOSCOPE_VERSION='v151.46';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -32314,7 +32314,7 @@ html.hs-dev-phone #slWin #slTabs>button{min-width:0!important;white-space:nowrap
   }
   {const _dp=drawPiano;
     drawPiano=function(notes,container,kind){const r=_dp.apply(this,arguments);
-      if(v153Phone()&&container&&!(container.id==='dronePianoViz'&&document.documentElement.classList.contains('v151p')))try{v153Widen(container.querySelector(':scope>svg'))}catch(e){}
+      if(v153Phone()&&container&&!((container.id==='dronePianoViz'||container.id==='chordPianoViz')&&document.documentElement.classList.contains('v151p')))try{v153Widen(container.querySelector(':scope>svg'))}catch(e){}
       return r};}
   // スマホになった・でなくなったときは鍵盤を描き直す（いまの音のまま）
   V153.was=null;
@@ -37645,6 +37645,60 @@ new MutationObserver(upd).observe(H,{attributes:true,attributeFilter:['class']})
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',upd);else setTimeout(upd,0);
 })();
 
+  // ===================== v151.46: スマホ縦 和音タブの下の箱の譜面と鍵盤をドローンにそろえる（案S） =====================
+  // 2026-12-16 内藤さん決定。見本 /mnt/project-files/harmoscope-v151-chord-lower/（見本1・6＝案S）。
+  // ・薄い黄のカード（#chordVisualizer の地）をやめ、譜面と鍵盤をドローンと同じ別々のカードに。
+  // ・「楽譜に比と…を書き込む」のチェックを譜面の上の帯（ドローンの ♯♭/音階 の帯と同じ地 #efe9da）へ。
+  // ・譜面は余白を切り、音符の大きさをドローンと同じ倍率 0.64 に（上下2段の譜表はそのまま）。
+  // ・鍵盤の白鍵を 30px に広げる v150 の処理（v153Widen）を和音でも外す（build で条件を書き換え）、白鍵 21px。
+  // ・初めに和音の位置を出す（鍵盤を描いたあと、まだ送っていなければ「和音の位置へ」と同じ所へ）。
+  // !important は大きさ・並びだけ。地の色 #efe9da は !important なしで、押す・開く状態の見た目には触れない（12-16 の決まり。st46.js で押している間も前の版と同じと確認）。
+  // スマホ縦（html.v151p）の和音タブの下の箱だけ。表（#ckRel）・PC・iPad・スマホ横は変えない。
+  (function(){
+    var P='html.v151p.v1ch:not(#v1a):not(#v1b):not(#v146a):not(#v146b) #v1ChBox';
+    var css=[
+      P+' #chordVisualizer{background:transparent!important;padding:12px 0 0!important;margin-top:2px!important;border-radius:0!important;box-shadow:none!important}',
+      P+' #chordVisualLayout{display:flex!important;flex-direction:column!important;gap:8px!important}',
+      P+' #chordVisualLayout>.hj-staff-toggle{order:-1;align-self:flex-start;width:auto!important;max-width:100%;box-sizing:border-box;background:#efe9da;border-radius:8px;padding:3px 9px 3px 6px!important;font-size:11px!important;line-height:16px;margin:0!important;display:inline-flex!important;align-items:center;gap:4px}',
+      P+' #chordVisualLayout>.hj-staff-toggle input{margin:0!important}',
+      P+' #chordStaffViz{height:auto!important;min-height:0!important;display:flex!important;justify-content:center;align-items:center;padding:6px 0!important;box-sizing:border-box}'
+    ].join('\n');
+    var st=document.createElement('style');st.id='v15146css';st.textContent=css;
+    (document.head||document.documentElement).appendChild(st);
+    var on=function(){var d=document.documentElement;return d.classList.contains('v151p')&&d.classList.contains('v1ch')};
+    // 譜面：余白を切って倍率 0.64。和音ごとに高さが揺れないよう、縦はいつもの範囲（58〜344）を下限に、はみ出す音符があるときだけ広げる
+    var S=0.64,busy=false;
+    function fitStaff(){
+      var box=document.getElementById('chordStaffViz');if(!box)return;var sv=box.querySelector(':scope>svg');if(!sv)return;
+      if(!on()){if(sv.dataset.v146vb){sv.setAttribute('viewBox',sv.dataset.v146vb);sv.style.removeProperty('width');sv.style.removeProperty('height');delete sv.dataset.v146vb;delete sv.dataset.v146}return}
+      if(sv.dataset.v146)return;
+      var b;try{b=sv.getBBox()}catch(e){return}if(!b||!b.width)return;
+      var vb0=sv.getAttribute('viewBox');if(!vb0)return;
+      var x0=b.x-8,x1=b.x+b.width+8,y0=Math.min(58,b.y-6),y1=Math.max(344,b.y+b.height+6);
+      busy=true;sv.dataset.v146vb=vb0;sv.dataset.v146='1';
+      sv.setAttribute('viewBox',[x0,y0,x1-x0,y1-y0].map(function(v){return Math.round(v*10)/10}).join(' '));
+      sv.style.setProperty('width',Math.round((x1-x0)*S)+'px','important');sv.style.setProperty('height',Math.round((y1-y0)*S)+'px','important');sv.style.setProperty('max-width','100%','important');
+      busy=false;
+    }
+    // 鍵盤：描き直したら、まだ手で送っていなければ和音の位置へ
+    var lastSvg=null;
+    function fitKeys(){
+      if(!on())return;var pv=document.getElementById('chordPianoViz');if(!pv)return;var sv=pv.querySelector(':scope>svg');if(!sv||sv===lastSvg)return;
+      if(!pv.getBoundingClientRect().width)return;lastSvg=sv;
+      var fit=document.getElementById('chordKeyboardFit');
+      if(pv.scrollLeft<2&&fit){try{fit.click()}catch(e){}}
+    }
+    function run(){if(busy)return;try{fitStaff()}catch(e){}try{fitKeys()}catch(e){}}
+    var q=0;function soon(){if(q)return;q=requestAnimationFrame(function(){q=0;run()})}
+    function watch(){var a=document.getElementById('chordStaffViz'),b=document.getElementById('chordPianoViz');
+      var mo=new MutationObserver(soon);if(a)mo.observe(a,{childList:true});if(b)mo.observe(b,{childList:true});
+      new MutationObserver(soon).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+      var bb=document.getElementById('v1BB');if(bb)bb.addEventListener('scroll',soon,{passive:true});
+      window.addEventListener('resize',soon);
+      // 縦⇄横で鍵盤の幅の決まりが変わるので、和音の鍵盤も描き直す（ドローンは v153 で描き直している）
+      window.addEventListener('v151p-change',function(){lastSvg=null;try{renderPlaybackViz('chord')}catch(e){}});soon()}
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
+  })();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
