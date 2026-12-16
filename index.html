@@ -2730,10 +2730,10 @@ html.v151p:not(#v1a):not(#v1b) #v1Menu{display:flex;align-items:center;justify-c
 html.v151p:not(#v1a):not(#v1b) #v1Menu:active,html.v151p:not(#v1a):not(#v1b) body .appbar .history-btn:active{background:rgba(20,50,45,.08)!important}
 
 /* 下のタブ：本体のタブ（nav.v150-tabs）の形を変える */
-html.v151p:not(#v1a):not(#v1b) body nav.mode-tabs.v150-tabs{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;height:calc(48px + env(safe-area-inset-bottom,0px))!important;padding:0 0 env(safe-area-inset-bottom,0px)!important;margin:0!important;display:flex!important;gap:0!important;background:#fff!important;border:0!important;border-top:1px solid #d3dfdc!important;border-radius:0!important;box-shadow:none!important;z-index:60!important;transform:none!important}
-html.v151p:not(#v1a):not(#v1b) body nav.v150-tabs>.mode-tab{flex:1 1 0!important;min-width:0!important;height:47px!important;margin:0!important;padding:0!important;border:0!important;border-top:3px solid transparent!important;border-radius:0!important;background:#fff!important;box-shadow:none!important;color:#3a4a47!important;font-size:13px!important;font-weight:600!important;display:flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;font-family:inherit!important}
+html.v151p:not(#v1a):not(#v1b) body nav.mode-tabs.v150-tabs{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;height:calc(48px + env(safe-area-inset-bottom,0px))!important;padding:0 0 env(safe-area-inset-bottom,0px)!important;margin:0!important;display:flex!important;gap:0!important;background:#fff!important;border:0!important;border-radius:0!important;box-shadow:none!important;z-index:60!important;transform:none!important}
+html.v151p:not(#v1a):not(#v1b) body nav.v150-tabs>.mode-tab{flex:1 1 0!important;min-width:0!important;height:48px!important;margin:0!important;padding:0!important;border:0!important;border-top:3px solid transparent!important;border-radius:0!important;background:#fff!important;box-shadow:none!important;color:#3a4a47!important;font-size:13px!important;font-weight:600!important;display:flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;font-family:inherit!important}
 html.v151p:not(#v1a):not(#v1b) body nav.v150-tabs>.mode-tab::before,html.v151p:not(#v1a):not(#v1b) body nav.v150-tabs>.mode-tab::after{display:none!important}
-html.v151p:not(#v1a):not(#v1b) body nav.v150-tabs>.mode-tab.is-current{background:#eef2f1!important;color:#1f4f78!important;font-weight:800!important;border-top-color:#1f4f78!important}
+html.v151p:not(#v1a):not(#v1b) body nav.v150-tabs>.mode-tab.is-current{background:#f1f4f3!important;color:#2a5a86!important;font-weight:800!important;border-top-color:#2a5a86!important}
 
 /* 送る枠：上の帯の下まで（帯が隠れると中身がそこまで見える）。下はタブと下の箱の上まで */
 html.v151p:not(#v1a):not(#v1b) body #shell{position:fixed!important;left:0!important;right:0!important;top:0!important;bottom:auto!important;width:auto!important;height:var(--v1sh,calc(100vh - 48px))!important;max-height:none!important;margin:0!important;padding:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
@@ -19793,7 +19793,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.32';
+var HARMOSCOPE_VERSION='v151.33';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -36728,7 +36728,7 @@ html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c) body #chordPins .open-string{heigh
 (function(){
   if(!document.getElementById('v5122Css')){const st=document.createElement('style');st.id='v5122Css';st.textContent=`/* v151.22：下のタブを押した瞬間、指が触れたタブの色を先に塗る（中身はすぐあとで替わる）。色・太さはいまの「選んでいるタブ」と同じ */
 html.v151p:not(#v1a):not(#v1b) body nav.v150-tabs[data-v1pend]>.mode-tab.is-current:not(.v1pend){background:#fff!important;color:#3a4a47!important;font-weight:600!important;border-top-color:transparent!important}
-html.v151p:not(#v1a):not(#v1b) body nav.v150-tabs>.mode-tab.v1pend{background:#eef2f1!important;color:#1f4f78!important;font-weight:800!important;border-top-color:#1f4f78!important}
+html.v151p:not(#v1a):not(#v1b) body nav.v150-tabs>.mode-tab.v1pend{background:#f1f4f3!important;color:#2a5a86!important;font-weight:800!important;border-top-color:#2a5a86!important}
 html.hs-dev-phone:not(.v151p) nav.v150-tabs[data-v1pend] .mode-tab.is-current:not(.v1pend){color:#4c5a57;border-top-color:transparent;background:transparent;font-weight:600}
 html.hs-dev-phone:not(.v151p) nav.v150-tabs .mode-tab.v1pend{color:var(--accent-strong,#2a5a86);border-top-color:currentColor;background:#f1f4f3;font-weight:700}
 `;(document.body||document.documentElement).appendChild(st)}
