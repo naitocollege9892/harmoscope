@@ -3095,9 +3095,9 @@ html.v151p.v1dr:not(#v1a):not(#v1b) #v1BB .v1Fs,html.v151p.v1dr:not(#v1a):not(#v
 .v1Fs{position:absolute;z-index:6;width:32px;height:32px;padding:0;margin:0;border-radius:9px;background:rgba(255,255,255,.94);border:1px solid #a3b4b1;place-items:center;box-shadow:0 1px 3px rgba(20,50,45,.15);cursor:pointer}
 .v1Fs::after{content:'';position:absolute;inset:-6px}
 .v1Fs svg{width:16px;height:16px}
-/* 横の全画面（縦に持っているときは中身を90度回す） */
+/* 譜面と鍵盤の全画面（v151.30：縦でも回さない。向きを変えても閉じない） */
 #v1Land{display:none}
-html.v151p:not(#v1a):not(#v1b) #v1Land.on{display:flex;flex-direction:column;position:fixed;left:0;top:0;z-index:90;background:#a9c3bd;transform-origin:0 0;font-family:inherit}
+html:not(#v1a):not(#v1b) #v1Land.on{display:flex;flex-direction:column;position:fixed;left:0;top:0;z-index:90;background:#a9c3bd;transform-origin:0 0;font-family:inherit}
 #v1Land .bar{flex:0 0 auto;height:40px;display:flex;align-items:center;gap:10px;padding:0 12px 0 4px;background:#fff;border-bottom:1px solid #c9d6d3}
 #v1Land .bar .x{width:40px;height:40px;border:0;background:none;font-size:18px;color:#26413c;cursor:pointer;padding:0}
 #v1Land .bar b{font-size:15px;font-weight:800;color:#2f5f56;white-space:nowrap}
@@ -3646,42 +3646,53 @@ html.v151p:not(#v1a):not(#v1b) #v1Tbl .x.v10x .st b{min-width:64px;text-align:ce
 #xL .leg{flex:none;display:flex;gap:14px;align-items:center;font-size:10.5px;color:#4f625d;padding:0 16px 6px;white-space:nowrap}
 #xL .leg i{display:inline-block;width:11px;height:11px;border-radius:6px;border:1.5px solid #1f6f62;background:#eef7f4;vertical-align:-1px;margin-right:3px}
 #xL .leg i.mv{border-color:#d29a3e;background:#fbe6bd}
-#xL.rot{inset:auto;left:0;top:0;width:100vh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}
-/* ⤢：横に回した全部の列の表（試作 案T） */
+/* v151.30：縦では回さず、図を幅720・高さ320（行の間100px）で左右に送る */
+#xL.port{overflow-x:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#xL.port>.body{width:720px;min-width:720px;height:320px;flex:none}
+#xL.port>.bar,#xL.port>.leg{position:sticky;left:0;width:100vw;box-sizing:border-box}
+#xL.port>.leg{flex-wrap:wrap;white-space:normal;row-gap:4px;padding-top:8px}
+@media (max-width:359px){#xL.port>.bar{gap:8px;padding-right:8px}#xL.port>.bar .hint{display:none}#xL.port>.bar .sw{margin-left:0}#xL.port>.bar .x{margin-left:auto;flex:none}}
+/* ⤢：全部の列の表。下の .zB は横のときの詰めた形（試作 案T） */
 #zT{position:fixed;inset:0;z-index:2147483002;background:#f4f8f7;display:flex;flex-direction:column}
-#zT.rot{inset:auto;left:0;top:0;width:100vh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}
+/* v151.30：回さない。縦（.zB なし）＝PC・タブレットの表そのまま、横（.zB）＝詰めた表（案T） */
+#zT .body>.table-panel{display:block!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;min-width:0!important;max-width:none!important}
+#zT.zB .body>.table-panel{width:100%!important}
+#zT:not(.zB) .body>.table-panel{width:max-content!important}
+#zT:not(.zB) .table-scroll{display:block!important;overflow:visible!important;max-height:none!important;width:auto!important;border-radius:12px;box-shadow:0 0 0 1px #c3d3cf;background:#fff}
+html body #zT:not(.zB) table{width:740px!important;min-width:740px!important;max-width:none!important}
+#zT:not(.zB) .num,#zT:not(.zB) .num *{width:auto!important;min-width:0!important;margin:0!important;transform:none!important;position:static!important}
 #zT .bar{height:40px;flex:none;display:flex;align-items:center;gap:10px;padding:0 10px 0 calc(14px + env(safe-area-inset-left));background:#fff;box-shadow:0 1px 0 #d3dcda}
 #zT .bar b{flex:1;font-size:15px;color:#152a32}
 #zT .bar .x{width:36px;height:36px;border-radius:22px;border:0;background:#eef3f1;font-size:18px;color:#152a32;position:relative;font-family:inherit}
 #zT .bar .x::after{content:"";position:absolute;inset:-4px}
 #zT .body{flex:1;padding:6px 8px 8px;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;align-items:flex-start}
-#zT .table-scroll{display:block!important;overflow:visible!important;max-height:none!important;background:#fff;border-radius:12px;box-shadow:0 0 0 1px #c3d3cf;width:100%!important;min-width:0!important;flex:none}
-html body #zT#zT table{width:100%!important;min-width:560px!important;max-width:none!important;font-size:12.5px!important}
-html body #zT#zT :is(td,th){padding:2px 5px!important;border-width:0 0 1px 0!important;border-left:1px solid #e3eae8!important;border-right:0!important;white-space:nowrap}
-html body #zT#zT#zT tbody td{height:32px!important;vertical-align:middle!important;line-height:1.15!important}
-html body #zT#zT tbody td *{vertical-align:middle}
-html body #zT#zT tbody tr>td:last-child{background:transparent!important}
-html body #zT#zT td.mono{text-align:right!important;padding-right:8px!important}
-html body #zT#zT tbody td:nth-child(2){text-align:center!important}
-html body #zT#zT thead th{font-size:11.5px!important;line-height:1.25;padding:3px 4px!important}
-html body #zT#zT :is(td,th).grp{border-left:1px solid #c3d3cf!important}
-html body #zT#zT tr>*:first-child{border-left:0!important}
-html body #zT#zT tr>*:last-child{padding-right:12px!important}
-html body #zT#zT#zT td .num,html body #zT#zT#zT td .num *{width:auto!important;min-width:0!important;margin:0!important;transform:none!important;position:static!important}
-html body #zT#zT#zT td.et-offset,html body #zT#zT#zT td.mono:nth-child(5){text-align:right!important;padding-right:10px!important}
-html body #zT#zT#zT td:nth-child(6){text-align:left!important;padding-left:8px!important;font-size:12px!important}
-html body #zT#zT td.hz{text-align:right!important}
-html body #zT#zT .note-name{width:24px!important;height:24px!important;line-height:24px!important;font-size:12px!important}
+#zT.zB .table-scroll{display:block!important;overflow:visible!important;max-height:none!important;background:#fff;border-radius:12px;box-shadow:0 0 0 1px #c3d3cf;width:100%!important;min-width:0!important;flex:none}
+html body #zT.zB#zT table{width:100%!important;min-width:560px!important;max-width:none!important;font-size:12.5px!important}
+html body #zT.zB#zT :is(td,th){padding:2px 5px!important;border-width:0 0 1px 0!important;border-left:1px solid #e3eae8!important;border-right:0!important;white-space:nowrap}
+html body #zT.zB#zT#zT tbody td{height:32px!important;vertical-align:middle!important;line-height:1.15!important}
+html body #zT.zB#zT tbody td *{vertical-align:middle}
+html body #zT.zB#zT tbody tr>td:last-child{background:transparent!important}
+html body #zT.zB#zT td.mono{text-align:right!important;padding-right:8px!important}
+html body #zT.zB#zT tbody td:nth-child(2){text-align:center!important}
+html body #zT.zB#zT thead th{font-size:11.5px!important;line-height:1.25;padding:3px 4px!important}
+html body #zT.zB#zT :is(td,th).grp{border-left:1px solid #c3d3cf!important}
+html body #zT.zB#zT tr>*:first-child{border-left:0!important}
+html body #zT.zB#zT tr>*:last-child{padding-right:12px!important}
+html body #zT.zB#zT#zT td .num,html body #zT.zB#zT#zT td .num *{width:auto!important;min-width:0!important;margin:0!important;transform:none!important;position:static!important}
+html body #zT.zB#zT#zT td.et-offset,html body #zT.zB#zT#zT td.mono:nth-child(5){text-align:right!important;padding-right:10px!important}
+html body #zT.zB#zT#zT td:nth-child(6){text-align:left!important;padding-left:8px!important;font-size:12px!important}
+html body #zT.zB#zT td.hz{text-align:right!important}
+html body #zT.zB#zT .note-name{width:24px!important;height:24px!important;line-height:24px!important;font-size:12px!important}
 #zT .k11-edge{display:none!important}
-html body #zT#zT#zT#zT td select{height:24px!important;width:92px!important;font-size:12px!important}
+html body #zT.zB#zT#zT#zT td select{height:24px!important;width:92px!important;font-size:12px!important}
 /* ▶ は縦の表と同じ試作の形（34×26） */
-html body #zT#zT#zT#zT td button.listen{width:34px!important;height:26px!important;min-height:0!important;min-width:0!important;padding:0!important;border-radius:8px!important;background:#e1efec!important;border:1px solid #afcfc9!important;box-shadow:inset 0 1px 0 #fff,0 1px 0 rgba(30,60,58,.1),0 2px 4px rgba(30,60,58,.22)!important;font-size:0!important;color:transparent!important;display:inline-flex!important;align-items:center;justify-content:center;line-height:0!important;position:relative}
-html body #zT#zT#zT#zT td button.listen::before{content:'';display:block;border-left:8px solid #22443d;border-top:5px solid transparent;border-bottom:5px solid transparent;margin-left:2px}
-html body #zT#zT#zT#zT td button.listen[aria-pressed=true]::before{border:0;width:9px;height:9px;background:#a5583a;border-radius:1.5px;margin:0}
-html body #zT#zT#zT#zT td button.listen::after{content:'';position:absolute;inset:-3px -4px}
-@media (max-width:340px){html body #zT#zT table{font-size:11.5px!important}html body #zT#zT thead th{font-size:10.5px!important;white-space:normal!important}
- html body #zT#zT#zT td:nth-child(6){white-space:normal!important;font-size:11px!important;line-height:1.2!important}
- html body #zT#zT#zT#zT#zT td select{width:74px!important;padding:0 14px 0 4px!important}}
+html body #zT.zB#zT#zT#zT td button.listen{width:34px!important;height:26px!important;min-height:0!important;min-width:0!important;padding:0!important;border-radius:8px!important;background:#e1efec!important;border:1px solid #afcfc9!important;box-shadow:inset 0 1px 0 #fff,0 1px 0 rgba(30,60,58,.1),0 2px 4px rgba(30,60,58,.22)!important;font-size:0!important;color:transparent!important;display:inline-flex!important;align-items:center;justify-content:center;line-height:0!important;position:relative}
+html body #zT.zB#zT#zT#zT td button.listen::before{content:'';display:block;border-left:8px solid #22443d;border-top:5px solid transparent;border-bottom:5px solid transparent;margin-left:2px}
+html body #zT.zB#zT#zT#zT td button.listen[aria-pressed=true]::before{border:0;width:9px;height:9px;background:#a5583a;border-radius:1.5px;margin:0}
+html body #zT.zB#zT#zT#zT td button.listen::after{content:'';position:absolute;inset:-3px -4px}
+@media (max-width:340px){html body #zT.zB#zT table{font-size:11.5px!important}html body #zT.zB#zT thead th{font-size:10.5px!important;white-space:normal!important}
+ html body #zT.zB#zT#zT td:nth-child(6){white-space:normal!important;font-size:11px!important;line-height:1.2!important}
+ html body #zT.zB#zT#zT#zT#zT td select{width:74px!important;padding:0 14px 0 4px!important}}
 
 /* ===== v151.11：下の箱の境目を固定・引いて読み込み直すの見た目 ===== */
 /* ① 境目（#v1Grip）を下の箱の外に出して固定する（下の箱がはね返っても中身だけが下がる）。
@@ -19782,7 +19793,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.29';
+var HARMOSCOPE_VERSION='v151.30';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -33558,7 +33569,7 @@ html.hs-dev-phone.v159fs body{overflow:hidden!important}
 html.hs-dev-phone.v159fs header.appbar,html.hs-dev-phone.v159fs nav.mode-tabs,html.hs-dev-phone.v159fs #v156card,html.hs-dev-phone.v159fs #k63fg,html.hs-dev-phone.v159fs #svGrip,html.hs-dev-phone.v159fs .v158top,html.hs-dev-phone.v159fs .v158sub{display:none!important}
 html.hs-dev-phone.v159fs #sv{position:fixed!important;left:0!important;top:0!important;width:var(--v159w,100vw)!important;height:var(--v159h,100vh)!important;max-width:none!important;margin:0!important;z-index:150!important;
   display:flex!important;flex-direction:column!important;background:#fffdf8!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;box-sizing:border-box!important}
-html.hs-dev-phone.v159fs.v159rot #sv{transform-origin:0 0!important;transform:translateX(var(--v159h,100vw)) rotate(90deg)!important}
+/* v151.30：縦に持っても回さない（v159rot は付かない） */
 html.hs-dev-phone.v159fs #svScroll{flex:1 1 auto!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:auto!important}
 html.hs-dev-phone.v159fs #sv>.sv-bar:not(#v159none){flex:none!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:8px!important;height:44px!important;min-height:0!important;box-sizing:border-box!important;
   padding:4px max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left))!important;background:#f1f5f4!important;border-bottom:1px solid #d5dfdc!important;overflow-x:auto;overflow-y:hidden;position:relative!important;top:auto!important}
@@ -33612,7 +33623,7 @@ html.hs-dev-phone.v159fs #sv .sv-bar>.v159x:not(#v159none)::before{content:'';po
     }}catch(e){}
   }
   function v159Size(){
-    const w=v159Win.w(),h=v159Win.h(),rot=V159.on&&h>w;const R=document.documentElement;
+    const w=v159Win.w(),h=v159Win.h(),rot=false; // v151.30：縦に持っても回さないconst R=document.documentElement;
     V159.rot=rot;V159.sw=w;
     R.classList.toggle('v159rot',rot);R.classList.toggle('v159narrow',V159.on&&Math.max(w,h)<700);
     R.style.setProperty('--v159w',(rot?h:w)+'px');R.style.setProperty('--v159h',(rot?w:h)+'px');
@@ -35654,11 +35665,11 @@ function place(){if(!hint)return;const st=$('#droneStaffViz'),pv=$('#dronePianoV
   fsP.style.top=(pr.top-lr.top+6)+'px';fsP.style.right=(lr.right-pr.right+6)+'px'}
 V1.builds.push(function(){
   hint=el('div',{class:'v1Hint2',text:'音符を押すと鳴ります。⤢ で大きく見られます'});
-  fsS=el('button',{type:'button',class:'v1Fs','aria-label':'譜面を横の全画面で見る',html:FS,onclick:()=>openLand('s')});
-  fsP=el('button',{type:'button',class:'v1Fs','aria-label':'鍵盤を横の全画面で見る',html:FS,onclick:()=>openLand('k')});
+  fsS=el('button',{type:'button',class:'v1Fs','aria-label':'譜面を全画面で見る',html:FS,onclick:()=>openLand('s')});
+  fsP=el('button',{type:'button',class:'v1Fs','aria-label':'鍵盤を全画面で見る',html:FS,onclick:()=>openLand('k')});
   const vz=$('#droneVisualizer');
   if(vz)new MutationObserver(()=>{keys();V1.sync()}).observe(vz,{childList:true,subtree:true});
-  addEventListener('v151p-change',()=>{if(!H.classList.contains('v151p'))closeLand()});
+  // v151.30：スマホを横にしても全画面は閉じない
 });
 V1.syncs.push(function(){if(!isDr())return;keys();place();
   const a=anchor();if(anc!==a){const first=anc===null;anc=a;if(first||true)requestAnimationFrame(()=>requestAnimationFrame(fit))}});
@@ -35681,10 +35692,10 @@ function fill(){const pn=L.querySelector('.pn');for(const b of L.querySelectorAl
   L.querySelector('.go').style.display=land.k==='k'?'':'none';
   L.querySelector('.tip').textContent=land.k==='s'?'音符を押すと鳴ります・左右に送れます':'鍵を押すと鳴ります・開いたときはドローン音の位置を出します';
   requestAnimationFrame(()=>{layoutLand();if(land.k==='k')goDrone()})}
-function layoutLand(){if(!L||!land.on)return;const W=innerWidth,Hh=innerHeight,rot=Hh>W;const w=rot?Hh:W,h=rot?W:Hh;
+function layoutLand(){if(!L||!land.on)return;const W=innerWidth,Hh=innerHeight,rot=false,port=Hh>W;const w=W,h=Hh; // v151.30：回さない
   L.style.width=w+'px';L.style.height=h+'px';L.style.transform=rot?'translateX('+W+'px) rotate(90deg)':'none';
   const body=L.querySelector('.body'),pn=L.querySelector('.pn'),hero=L.querySelector('.hero');
-  const heroH=hero.offsetHeight||66;const ph=h-40-14-heroH-14-(land.k==='k'?40:0);pn.style.height=Math.max(80,ph)+'px';
+  const heroH=hero.offsetHeight||66;const ph0=h-40-14-heroH-14-(land.k==='k'?40:0);const ph=port?Math.min(ph0,land.k==='k'?240:300):ph0; // 縦は譜面300・鍵盤240までpn.style.height=Math.max(80,ph)+'px';
   const go=L.querySelector('.go'),tip=L.querySelector('.tip');go.style.top=(14+ph)+'px';tip.style.top=(14+ph+(land.k==='k'?44:6))+'px';
   const svg=pn.querySelector('svg');if(!svg)return;if(svg.__v1st===undefined)svg.__v1st=svg.getAttribute('style');
   if(land.k==='s'){try{const bb=svg.getBBox();if(bb.width>0){svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.style.setProperty('width',Math.max(pn.clientWidth-8,(bb.width+16)*(ph-8)/(bb.height+16))+'px','important');svg.style.setProperty('height',(ph-8)+'px','important');svg.style.setProperty('max-width','none','important');svg.style.setProperty('max-height','none','important')}}catch(e){}}
@@ -36486,7 +36497,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       grab(sh);mlSig='';requestAnimationFrame(()=>mlRender(true));clearInterval(tick);tick=setInterval(()=>mlRender(false),300)}
     if(!ml&&sh.classList.contains('v10ml')){sh.classList.remove('v10ml');delete sh.dataset.h;sh.style.height='';
       const cl=sh.querySelector('.sh button');if(cl&&cl.dataset.t0!=null){cl.textContent=cl.dataset.t0;delete cl.dataset.t0}
-      $$('.mlx',sh).forEach(e=>e.remove());clearInterval(tick);closeLand()}}
+      $$('.mlx',sh).forEach(e=>e.remove());clearInterval(tick);if(V1.isP())closeLand()}} // v151.30：横にして板が閉じたときは「横で見る」を閉じない
   // 取っ手：押すと半分⇄上まで、引くと動く、下へ引くと閉じる（試作の動き）
   function grab(sh){if(sh.__v10g)return;sh.__v10g=1;const g=document.createElement('div');g.className='v10Grab';sh.insertBefore(g,sh.firstChild);
     let y0=null,h0=0,t0=0;
@@ -36502,12 +36513,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       z.addEventListener('touchmove',e=>move(e.touches[0].clientY,e),{passive:false});
       z.addEventListener('touchend',e=>end(e.changedTouches[0].clientY));
       z.addEventListener('mousedown',e=>{if(!sh.classList.contains('v10ml')||e.target.closest('button'))return;start(e.clientY);const mm=ev=>move(ev.clientY,ev),mu=ev=>{end(ev.clientY);removeEventListener('mousemove',mm);removeEventListener('mouseup',mu)};addEventListener('mousemove',mm);addEventListener('mouseup',mu)})})}
-  // ---------- 横で見る（旋律的と比べる）：縦持ちなら90度回す ----------
+  // ---------- 横で見る（旋律的と比べる）：v151.30 から縦でも回さない（縦は図を左右に送る） ----------
   function mlRows(){const rows=[[],[],[]];const lab=['和声的（いま）','旋律的・上行 ↗','旋律的・下行 ↘'];
     $$('#mlCmp .ml-dot').forEach(d=>{const a=d.getAttribute('aria-label')||'';const ri=lab.findIndex(l=>a.startsWith(l));const m=a.match(/ ([A-G][♯♭]?)\d .*?([\d.]+) Hz/);const dv=d.nextElementSibling&&d.nextElementSibling.classList.contains('ml-dv')?d.nextElementSibling.textContent.trim():'';if(ri>=0&&m)rows[ri].push({n:m[1],hz:+m[2],fx:d.classList.contains('fx'),mv:d.classList.contains('mv'),dv,on:/\bon\b|is-on|playing/.test(d.className)})});return rows}
   function openLand(){if($('#xL'))return;const L=document.createElement('div');L.id='xL';document.body.append(L);landRender()}
   function closeLand(){const L=$('#xL');L&&L.remove()}
-  function landRender(){const L=$('#xL');if(!L)return;const rot=innerHeight>innerWidth;L.classList.toggle('rot',rot);L.innerHTML='';
+  function landRender(){const L=$('#xL');if(!L)return;L.classList.toggle('port',innerHeight>innerWidth);L.innerHTML='';
     const h=(t,c,html)=>{const e=document.createElement(t);e.className=c||'';if(html!=null)e.innerHTML=html;return e};
     const rows=mlRows();if(!rows[0].length)return;const c=hz=>1200*Math.log2(hz/rows[0][0].hz);const dr=$('#mlDrone');
     L.append(h('div','bar','<b>旋律的と比べる</b><span class="sw"><i class="'+(dr&&dr.checked?'':'off')+'"></i>ドローン音も</span><span class="hint">▶ その行を順に・点を押すと その音だけ</span><button class="x" type="button" aria-label="閉じる">✕</button>'));
@@ -36524,16 +36535,18 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         if(d.mv){const off=ct-c(rows[0][i].hz);B.append(Object.assign(h('div','off',d.dv||((off>0?'+':'−')+Math.abs(off).toFixed(1)+'¢')),{style:`left:${X(ct)}px;top:${y-33}px`}))}
         if(i<r.length-1){const g=c(r[i+1].hz)-ct;B.append(Object.assign(h('div','gap'+(g<120?' s':''),g.toFixed(1)+'¢'),{style:`left:${X(ct+g/2)}px;top:${y+15}px`}))}})})}
   addEventListener('resize',()=>{if($('#xL'))landRender()});
-  // ---------- ⤢：PC・タブレットと同じ表を横に回して出す（案T） ----------
+  // ---------- ⤢：PC・タブレットと同じ表を全画面で出す（v151.30：回さない。縦＝PCの表、横＝詰めた表 案T） ----------
   let tMoved=null,saved=null;
   function openT(){if($('#zT'))return;const ts=$('#dronePanel .table-panel .table-scroll')||$('.table-panel .table-scroll');if(!ts)return;tMoved=[ts,ts.parentElement,ts.nextSibling,ts.getAttribute('style')];
     const T=document.createElement('div');T.id='zT';T.setAttribute('role','dialog');T.setAttribute('aria-modal','true');
     T.innerHTML='<div class="bar"><b>音階音とドローン音の関係</b><button type="button" class="x" aria-label="閉じる">✕</button></div><div class="body"></div>';document.body.append(T);
-    $('.body',T).append(ts);ts.style.cssText='';$('.x',T).addEventListener('click',closeT);H.classList.add('v10ZT');tRot();dress(T);rotScroll(T)}
-  function closeT(){const T=$('#zT');if(!T)return;undress();const [ts,par,nx,st]=tMoved||[];if(ts){if(st==null)ts.removeAttribute('style');else ts.setAttribute('style',st);par.insertBefore(ts,nx&&nx.parentNode===par?nx:null)}tMoved=null;T.remove();H.classList.remove('v10ZT');V1.sync&&V1.sync()}
-  function tRot(){const T=$('#zT');if(T)T.classList.toggle('rot',innerHeight>innerWidth)}
+    const tp=document.createElement('div');tp.className='table-panel';$('.body',T).append(tp);tp.append(ts);ts.style.cssText='';$('.x',T).addEventListener('click',closeT);xTouch(T);H.classList.add('v10ZT');tRot()}
+  function closeT(){const T=$('#zT');if(!T)return;if(T.classList.contains('zB'))undress();const [ts,par,nx,st]=tMoved||[];if(ts){if(st==null)ts.removeAttribute('style');else ts.setAttribute('style',st);par.insertBefore(ts,nx&&nx.parentNode===par?nx:null)}tMoved=null;T.remove();H.classList.remove('v10ZT');V1.sync&&V1.sync()}
+  // v151.30：回さない。横なら詰めた表（dress）、縦なら PC・タブレットの表そのまま。向きを変えたら形を替える
+  function tRot(){const T=$('#zT');if(!T)return;const b=innerWidth>innerHeight;if(b===T.classList.contains('zB'))return;
+    if(b){T.classList.add('zB');dress(T)}else{undress();T.classList.remove('zB')}const bd=$('.body',T);if(bd){bd.scrollLeft=0;bd.scrollTop=0}}
   addEventListener('resize',tRot);
-  addEventListener('v151p-change',()=>{if(!phone()){closeT();closeLand()}});
+  // v151.30：スマホを横にしても（縦の形が外れても）拡大は閉じない。✕・Esc で閉じる
   function dress(T){saved=[];
     const keep=(e,h)=>{saved.push([e,e.innerHTML]);e.innerHTML=h};
     const s2=$$('thead tr:nth-child(2) th',T);if(s2[0])keep(s2[0],'音階音');if(s2[1])keep(s2[1],'ドローン音から');
@@ -36542,15 +36555,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const cg=$$('colgroup col',T);['11%','7.5%','10%','12%','14%','19.5%','16.5%','9.5%'].forEach((w,i)=>{if(cg[i]){saved.push([cg[i],null,cg[i].style.width]);cg[i].style.width=w}});
     const imp=(e,k,v)=>{saved.push([e,null,null,k,e.style.getPropertyValue(k),e.style.getPropertyPriority(k)]);e.style.setProperty(k,v,'important')};
     $$('tbody td',T).forEach(e=>{imp(e,'padding-top','2px');imp(e,'padding-bottom','2px')});
-    const x=$('.x',T);if(x)x.addEventListener('touchend',e=>{const t=e.changedTouches[0];const r=x.getBoundingClientRect();if(t.clientX>=r.left-6&&t.clientX<=r.right+6&&t.clientY>=r.top-6&&t.clientY<=r.bottom+6){e.preventDefault();closeT()}},{passive:false})}
+  }
+  function xTouch(T){const x=$('.x',T);if(x)x.addEventListener('touchend',e=>{const t=e.changedTouches[0];const r=x.getBoundingClientRect();if(t.clientX>=r.left-6&&t.clientX<=r.right+6&&t.clientY>=r.top-6&&t.clientY<=r.bottom+6){e.preventDefault();closeT()}},{passive:false})}
   function undress(){if(!saved)return;for(const [e,h,w,k,v,pr] of saved.reverse()){if(k){if(v)e.style.setProperty(k,v,pr);else e.style.removeProperty(k)}else if(h!=null)e.innerHTML=h;else e.style.width=w||''}saved=null}
-  // 回した表は指で送れないので、回した向きに合わせて自前で送る
-  function rotScroll(T){const bd=$('.body',T);if(!bd)return;let s=null,raf=0;
-    T.addEventListener('touchstart',e=>{if(!T.classList.contains('rot')||e.touches.length!==1||e.target.closest('select,button'))return;cancelAnimationFrame(raf);const t=e.touches[0];s={x:t.clientX,y:t.clientY,t:performance.now(),vx:0,vy:0}},{passive:true});
-    T.addEventListener('touchmove',e=>{if(!s)return;const t=e.touches[0];const dx=t.clientX-s.x,dy=t.clientY-s.y,now=performance.now(),dt=Math.max(1,now-s.t);
-      bd.scrollLeft-=dy;bd.scrollTop+=dx;s.vx=dx/dt;s.vy=dy/dt;s.x=t.clientX;s.y=t.clientY;s.t=now;e.preventDefault()},{passive:false});
-    T.addEventListener('touchend',()=>{if(!s)return;let vx=s.vx,vy=s.vy,last=performance.now();s=null;
-      const step=now=>{const dt=now-last;last=now;bd.scrollLeft-=vy*dt;bd.scrollTop+=vx*dt;vx*=Math.pow(.95,dt/16);vy*=Math.pow(.95,dt/16);if(Math.abs(vx)+Math.abs(vy)>.02)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)})}
+  // v151.30：回さなくなったので、回した表を自前で送る処理（rotScroll）は外した
   // ---------- 押したとき ----------
   document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
     if(t.closest('#v1Tbl .fs')&&phone()){e.stopImmediatePropagation();e.preventDefault();openT();return}
