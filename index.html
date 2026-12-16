@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.48';
+var HARMOSCOPE_VERSION='v151.49';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -37781,6 +37781,81 @@ function hook(){
     fling={h:s.getBoundingClientRect().height,v:(z[1]-a[1])/Math.max(1,z[0]-a[0]),at:Date.now()};tr=[]},{capture:true,passive:true});
 }
 hook();
+})();
+
+/* ===================== v151.49：スマホ縦 和音タブの開く系の直し（2026-12-16 内藤さん決定、「良きタイミングで実装に勝手にはいって」） =====================
+   ① 調と度数の「›」：押すと一覧（.hj-panel）が出る（v151 のスマホの指定で隠れていた）。行の下に白い一覧、中で送る、下端は再生の帯の上8px。
+   ② 根音の一覧：暗い幕が一覧の上にかぶっていた→幕を一覧のすぐ後ろへ（ほかの一覧と同じ並び）。
+   ③ ▼：ドローンの調（#v1Key）と和音の欄（根音・種類・最低音）を ▼ 11px #3d5a55 にそろえる（案B）。
+   ④ 和音の種類の一覧：群を左右2列に順に振り分け（案2′）、見出し「和音の種類」＋✕（S1、30px）、中だけ送る、下端は再生の帯の上8px、
+      送ったら見出しの下に影・下にまだあるときは下をぼかす（H2）。スマホでは v149.120 の「はみ出したら高さを足す」を効かせない（下の大きな余白の元）。
+   ふだんの見た目だけを書き、押す・開く・選ぶの見た目（.k227-down・aria-expanded・.is-current）には触れない。PC・iPad・スマホ横は変えない。 */
+(function(){
+'use strict';
+if(document.getElementById('v5149Css'))return;
+const P='html.v151p.v1ch:not(#v1a):not(#v1b):not(#v49a) body ';
+const st=document.createElement('style');st.id='v5149Css';
+st.textContent=`
+${P}#hjRead>.hj-panel{display:block!important;position:absolute!important;left:0!important;right:0!important;top:44px!important;width:auto!important;min-width:0!important;max-width:none!important;max-height:var(--v49hh,min(56vh,380px))!important;overflow:auto!important;overscroll-behavior:contain;z-index:45!important;transform:none!important;box-sizing:border-box!important}
+html.v151p:not(#v49a) body #v1Key>i{font-size:11px!important;color:#3d5a55!important}
+${P}#chordSelectCard .chord-fields .control::after{content:"▼"!important;font-size:11px!important;color:#3d5a55!important}
+${P}#typePanel:not([hidden]){columns:auto!important;column-count:auto!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important;min-height:0!important;height:var(--v49h,auto)!important;max-height:var(--v49h,none)!important}
+${P}#typePanel .type-group{break-inside:auto!important;margin:0!important;width:auto!important}
+${P}#typePanel .v49-hd{flex:none;position:relative;z-index:4;display:flex;align-items:center;justify-content:space-between;height:30px;box-sizing:border-box;padding:4px 6px 4px 12px;border-bottom:1px solid #dfe6e4;background:#fff;font-weight:700;font-size:12.5px;line-height:1;color:#1d2e2b;transition:box-shadow .15s}
+${P}#typePanel .v49-hd.sh{box-shadow:0 3px 6px -2px rgba(20,50,45,.20)}
+${P}#typePanel .v49-x{position:relative;width:22px;height:22px;min-height:0;padding:0;margin:0;border:0;border-radius:50%;background:#eef1f0;color:#3d5a55;font-size:12px;line-height:22px;text-align:center;box-shadow:none}
+${P}#typePanel .v49-x::after{content:"";position:absolute;inset:-11px}
+${P}#typePanel .v49-sc{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:8px 10px;scrollbar-width:thin}
+${P}#typePanel .v49-sc::-webkit-scrollbar{width:4px}
+${P}#typePanel .v49-sc::-webkit-scrollbar-thumb{background:#9aa9a6;border-radius:2px}
+${P}#typePanel .v49-2c{display:flex;gap:10px;align-items:flex-start}
+${P}#typePanel .v49-2c>div{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:10px}
+${P}#typePanel .v49-fd{position:absolute;left:0;right:0;bottom:0;height:34px;pointer-events:none;z-index:3;background:linear-gradient(rgba(255,255,255,0),#fff 85%);border-radius:0 0 12px 12px;transition:opacity .15s}
+`;
+document.head.append(st);
+const phone=()=>document.documentElement.classList.contains('v151p')&&document.documentElement.classList.contains('v1ch');
+const bandTop=()=>{const b=document.getElementById('v1ChBand');const r=b&&b.getBoundingClientRect();return r&&r.height?r.top:innerHeight};
+// ---- ④ 和音の種類の一覧 ----
+const tp=document.getElementById('typePanel');
+let busy=false;
+function unwrap(){if(!tp)return;const sc=tp.querySelector(':scope>.v49-sc');if(!sc)return;busy=true;
+  const gs=[...tp.querySelectorAll('.v49-2c .type-group')];const leg=sc.querySelector('.type-tag-legend');
+  tp.querySelectorAll(':scope>.v49-hd,:scope>.v49-sc,:scope>.v49-fd').forEach(e=>e.remove());
+  gs.forEach(g=>tp.append(g));if(leg)tp.append(leg);tp.style.removeProperty('--v49h');busy=false}
+function wrap(){if(!tp||!phone())return;const gs=[...tp.querySelectorAll(':scope>.type-group')];if(!gs.length)return;busy=true;
+  tp.querySelectorAll(':scope>.v49-hd,:scope>.v49-sc,:scope>.v49-fd').forEach(e=>e.remove());
+  const leg=tp.querySelector(':scope>.type-tag-legend');
+  const hd=document.createElement('div');hd.className='v49-hd';const t=document.createElement('span');t.textContent='和音の種類';
+  const x=document.createElement('button');x.type='button';x.className='v49-x';x.setAttribute('aria-label','閉じる');x.textContent='✕';
+  x.addEventListener('click',e=>{e.stopPropagation();const o=document.getElementById('typeOpen');if(o&&o.getAttribute('aria-expanded')==='true')o.click();if(o)o.focus({preventScroll:true})});
+  hd.append(t,x);
+  const sc=document.createElement('div');sc.className='v49-sc';const c2=document.createElement('div');c2.className='v49-2c';
+  const L=document.createElement('div'),R=document.createElement('div');c2.append(L,R);sc.append(c2);gs.forEach(g=>L.append(g));if(leg)sc.append(leg);
+  const fd=document.createElement('div');fd.className='v49-fd';fd.setAttribute('aria-hidden','true');
+  tp.prepend(hd);tp.append(sc,fd);
+  const upd=()=>{hd.classList.toggle('sh',sc.scrollTop>2);fd.style.opacity=sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2?'0':'1'};
+  sc.addEventListener('scroll',upd,{passive:true});tp._v49=upd;busy=false;layout()}
+function layout(){if(!tp||tp.hidden||!phone())return;const sc=tp.querySelector(':scope>.v49-sc');if(!sc)return;busy=true;
+  const L=sc.querySelector('.v49-2c>div:first-child'),R=sc.querySelector('.v49-2c>div:last-child');
+  while(R.firstElementChild)L.append(R.firstElementChild);
+  const tot=L.offsetHeight;if(tot){while(L.offsetHeight>tot/2+40&&L.children.length>1)R.prepend(L.lastElementChild)}
+  tp.style.removeProperty('--v49h');const top=tp.getBoundingClientRect().top;const h=Math.round(bandTop()-top-8);
+  if(h>120)tp.style.setProperty('--v49h',h+'px');
+  const cur=sc.querySelector('.type-group button.is-current');sc.scrollTop=0;
+  if(cur){const cr=cur.getBoundingClientRect(),sr=sc.getBoundingClientRect();if(cr.bottom>sr.bottom-30)sc.scrollTop=cr.top-sr.top-40}
+  if(tp._v49)tp._v49();busy=false}
+if(tp){new MutationObserver(()=>{if(busy)return;if(!phone()){unwrap();return}
+    if(tp.querySelector(':scope>.type-group'))wrap();else if(!tp.hidden)layout()}).observe(tp,{childList:true,attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(()=>{if(!phone())unwrap();else if(tp.querySelector(':scope>.type-group'))wrap()}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  addEventListener('resize',()=>{if(phone()&&!tp.hidden)layout()});
+  if(phone())wrap()}
+// ---- ① 調と度数の一覧の高さ ----
+new MutationObserver(ms=>{if(!phone())return;for(const m of ms)for(const n of m.addedNodes){if(n.nodeType===1&&n.classList.contains('hj-panel')&&n.parentElement&&n.parentElement.id==='hjRead'){
+  requestAnimationFrame(()=>{n.style.removeProperty('--v49hh');const h=Math.round(bandTop()-n.getBoundingClientRect().top-8);if(h>120)n.style.setProperty('--v49hh',h+'px')})}}}).observe(document.body,{childList:true,subtree:true});
+// ---- ② 根音の一覧の幕を一覧のすぐ後ろへ ----
+new MutationObserver(ms=>{if(!phone())return;const g=document.querySelector('#rootGrid.k102-pop');if(!g)return;
+  for(const m of ms)for(const n of m.addedNodes){if(n.nodeType===1&&n.classList.contains('list-dim')&&n.parentElement===document.body){
+    g.parentElement.insertBefore(n,g);n.style.zIndex=String((parseInt(getComputedStyle(g).zIndex,10)||10)-1)}}}).observe(document.body,{childList:true});
 })();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
