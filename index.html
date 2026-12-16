@@ -19793,7 +19793,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.30';
+var HARMOSCOPE_VERSION='v151.31';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -20166,6 +20166,7 @@ body.k149-touch .sv-sel-x{height:36px;padding:0 12px;font-size:13px;border-radiu
     const shift=new Map();
     const setXY=(e,dx,dy)=>{try{Object.defineProperty(e,'clientX',{value:e.clientX+dx});Object.defineProperty(e,'clientY',{value:e.clientY+dy})}catch(err){}};
     let sel=null; // {st,id}
+    window.__k149sel=v=>{sel=v||null;if(!sel&&ud)ud.hidden=true}; // v151.31：送ったら選ぶのをやめる
     const ud=document.createElement('div');ud.className='k149-ud';ud.hidden=true;
     ud.innerHTML='<button type="button" data-d="1" aria-label="1段上へ">▲</button><button type="button" data-d="-1" aria-label="1段下へ">▼</button>';
     document.body.append(ud);
@@ -20215,7 +20216,7 @@ body.k149-touch .sv-sel-x{height:36px;padding:0 12px;font-size:13px;border-radiu
 
     /* ================= 使い方 ================= */
     try{const it=document.querySelector('#help-ch0 .k227-help');if(it&&!it.querySelector('.k149-p')){const p=document.createElement('p');p.className='k149-p';
-      p.innerHTML='<b>ドローン・和音の譜面</b>：音符を指で上下に引いて動かします。触った音符の右に出る ▲▼ でも1段ずつ動かせます。<br><b>元に戻す</b>：譜面の枠の高さのつまみ・右の欄の境目・音量のつまみは、すばやく2回触ると元に戻ります（マウスのダブルクリックと同じ）。スコアの範囲は、帯の「✕ 範囲を外す」で外せます。';
+      p.innerHTML='<b>ドローン・和音の譜面</b>：譜面は指で上下に送れます。音符を軽く触ると鳴って選ばれ、オレンジの輪と ▲▼ が出ます。輪の中から上下に引くか ▲▼ で動かします。枠の中の音のない所を軽く触ると全体が選ばれ、「▼ 音階全体 ▲」（和音タブは「和音全体」）で1オクターヴずつ動かせます（和音タブの「自分で入力」では、余白を触ると音を足します）。<br><b>元に戻す</b>：譜面の枠の高さのつまみ・右の欄の境目・音量のつまみは、すばやく2回触ると元に戻ります（マウスのダブルクリックと同じ）。スコアの範囲は、帯の「✕ 範囲を外す」で外せます。';
       it.append(p)}}catch(e){}
   })();
 /* v149 改1：スコア「和声を書く・直す」カードの「調」の欄を中身に合う大きさにする（案A）。
@@ -37192,6 +37193,107 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(first&&(cm.compareDocumentPosition(first)&Node.DOCUMENT_POSITION_PRECEDING))fp.insertBefore(cm,first)};
   addEventListener('v151p-change',()=>requestAnimationFrame(stripHome));
   addEventListener('hs-dev-change',()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{stripHome();refit();try{dispatchEvent(new Event('resize'))}catch(e){}})))})();
+/* v151.31（2026-12-16）：指の端末（iPhone・iPad）で、ドローン・和音タブの譜面を上下に送ろうとして音符を動かしてしまう件（案1）。
+   いままで（v149 改④）：譜面の上は touch-action:none で送れず、音符から22px以内か枠の中で4px動くと引く操作になった（幅375で約18pxで1オクターヴ）。
+   これから：譜面はどこからでも上下に送れる（pan-y）。
+     ・軽く触る（10px未満で離す）：いままでどおり鳴る・選ぶ。選んだ音符にオレンジの輪（48px）。▲▼（改④）も出る。
+     ・輪の中から引いたときだけ、いままでどおり上下に動かす（輪の中は送らない）。
+     ・枠の中の音のない所を軽く触る：枠全体が選ばれ（オレンジ）、札「▼ 音階全体 ▲」（和音タブは「和音全体」）が出る。▲▼で1オクターヴずつ、枠の中から引いても動く。
+       和音タブの「自分で入力」は、余白を触ると音を足す動きのままにする（枠は選ばない）。
+     ・ほかの所を触る・タブを替えると選ぶのをやめる。
+   PC（マウス）は変えない。中身の動き（鳴らす・動かす・元に戻す）は改④までの処理にそのまま渡す。 */
+(()=>{
+  if(!window.__k149t)return;
+  const STAFFS='#droneStaffViz,#chordStaffViz',SLOP=10,B=document.body;
+  const css=document.createElement('style');css.id='v5131Css';
+  css.textContent=`
+body.k149-touch #droneStaffViz,body.k149-touch #chordStaffViz{touch-action:pan-y!important}
+.v5131-ring{position:fixed;z-index:2999;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;border:2.5px solid #d68628;background:rgba(214,134,40,.12);touch-action:none;box-sizing:border-box}
+.v5131-frame{position:fixed;z-index:2998;border-radius:9px;border:2.5px solid #d68628;background:rgba(214,134,40,.13);touch-action:none;box-sizing:border-box}
+.v5131-pill{position:fixed;z-index:3000;display:flex;align-items:center;gap:9px;height:29px;padding:0 4px;box-sizing:border-box;border-radius:14.5px;border:1.5px solid #d68628;background:#fff;box-shadow:0 4px 10px rgba(90,50,10,.38),0 1px 3px rgba(90,50,10,.30)}
+.v5131-pill button{width:25px;height:21px;border-radius:10.5px;border:0;padding:0;background:#fff4e6;color:#b8661a;font-size:11px;line-height:1;font-family:inherit;box-shadow:0 1px 3px rgba(120,70,20,.35),inset 0 -1px 0 rgba(120,70,20,.15);cursor:pointer}
+.v5131-pill span{font-size:10.5px;font-weight:700;color:#a15c10;white-space:nowrap}
+.v5131-ring[hidden],.v5131-frame[hidden],.v5131-pill[hidden]{display:none}`;
+  document.head.append(css);
+  const ring=document.createElement('div');ring.className='v5131-ring';ring.hidden=true;
+  const frame=document.createElement('div');frame.className='v5131-frame';frame.hidden=true;
+  const pill=document.createElement('div');pill.className='v5131-pill';pill.hidden=true;
+  pill.innerHTML='<button type="button" data-d="-1" aria-label="1オクターヴ下へ">▼</button><span></span><button type="button" data-d="1" aria-label="1オクターヴ上へ">▲</button>';
+  B.append(ring,frame,pill);
+  let pend=null,pass=false,sel=null,drag=null,eatClick=0;
+  const fire=(st,type,x,y,id,pt)=>{pass=true;try{st.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:id,pointerType:pt||'touch',isPrimary:true,button:0,buttons:type==='pointerup'||type==='pointerleave'?0:1,clientX:x,clientY:y}))}finally{pass=false}};
+  const noteSel=st=>st.id==='droneStaffViz'?'.staff-note[data-drone-role]':'.staff-note[data-voice]:not([data-fold])';
+  const keyOf=n=>n.dataset.voice!=null?'v'+n.dataset.voice:n.dataset.droneRole+n.dataset.index;
+  const notesOf=st=>{const svg=st&&st.querySelector('svg'),m=svg&&svg.getScreenCTM();if(!m)return [];
+    return [...svg.querySelectorAll(noteSel(st))].map(n=>{const q=new DOMPoint(+n.dataset.nx,+n.dataset.y).matrixTransform(m);return {key:keyOf(n),x:q.x,y:q.y}}).filter(o=>Number.isFinite(o.x)&&Number.isFinite(o.y))};
+  const near=(st,x,y)=>{let b=null,bd=22;for(const o of notesOf(st)){const d=Math.hypot(o.x-x,o.y-y);if(d<=bd){bd=d;b=o}}return b};
+  const boxOf=st=>{const svg=st&&st.querySelector('svg'),m=svg&&svg.getScreenCTM();if(!m||!svg.dataset.box)return null;const b=svg.dataset.box.split(',').map(Number);
+    const p1=new DOMPoint(b[0],b[1]).matrixTransform(m),p2=new DOMPoint(b[2],b[3]).matrixTransform(m);return {x1:p1.x,y1:p1.y,x2:p2.x,y2:p2.y}};
+  const inBox=(st,x,y)=>{const b=boxOf(st);return !!b&&x>=b.x1&&x<=b.x2&&y>=b.y1&&y<=b.y2};
+  // 枠の中で音符からいちばん遠い所（全体を動かす処理に「余白を引いた」と渡すため）
+  const blank=st=>{const b=boxOf(st),ns=notesOf(st);if(!b)return null;let best=null,bd=-1;
+    for(let y=b.y1+3;y<=b.y2-3;y+=2)for(let x=b.x1+3;x<=b.x2-3;x+=2){const d=ns.length?Math.min(...ns.map(o=>Math.hypot(o.x-x,o.y-y))):99;if(d>bd){bd=d;best={x,y}}}return best};
+  const freeChord=st=>st.id==='chordStaffViz'&&!!document.querySelector('.chord-input')&&typeof chordMode!=='undefined'&&chordMode==='free';
+  // 見えている範囲（送れる枠の中で、貼り付いた再生の帯より下）
+  const view=st=>{let p=st.parentElement;while(p&&p!==B){const o=getComputedStyle(p).overflowY;if(o==='auto'||o==='scroll')break;p=p.parentElement}
+    const r=p&&p!==B?p.getBoundingClientRect():{top:0,bottom:innerHeight};let top=r.top;
+    for(const id of ['v1Hero','v1ChBand']){const h=document.getElementById(id);if(h&&p&&p.contains(h)){const hr=h.getBoundingClientRect();if(hr.height&&hr.bottom>top&&hr.top<=r.top+80)top=hr.bottom}}
+    return {top,bottom:r.bottom}};
+  const hideAll=()=>{ring.hidden=frame.hidden=pill.hidden=true};
+  const clear=()=>{sel=null;hideAll();if(window.__k149sel)window.__k149sel(null)};
+  const place=()=>{hideAll();if(!sel)return;const st=document.getElementById(sel.st);if(!st||!st.offsetParent){return}
+    const v=view(st);
+    if(sel.frame){const b=boxOf(st);if(!b){sel=null;return}
+      if(b.y1-34<v.top||b.y2>v.bottom)return;
+      frame.hidden=false;Object.assign(frame.style,{left:b.x1+'px',top:b.y1+'px',width:(b.x2-b.x1)+'px',height:(b.y2-b.y1)+'px'});
+      pill.querySelector('span').textContent=st.id==='droneStaffViz'?'音階全体':'和音全体';pill.hidden=false;
+      const w=pill.offsetWidth,r=st.getBoundingClientRect();pill.style.left=Math.round(Math.max(r.left+4,Math.min(r.right-w-4,(b.x1+b.x2)/2-w/2)))+'px';pill.style.top=Math.round(b.y1-31)+'px';return}
+    const o=notesOf(st).find(o=>o.key===sel.key);if(!o){sel=null;return}
+    if(o.y-24<v.top||o.y+24>v.bottom)return;
+    ring.hidden=false;ring.style.left=o.x+'px';ring.style.top=o.y+'px'};
+  window.addEventListener('pointerdown',e=>{
+    if(pass||e.pointerType!=='touch')return;
+    if(e.target===ring||frame.contains(e.target)||pill.contains(e.target)||(e.target.closest&&e.target.closest('.k149-ud')))return;
+    const st=e.target.closest&&e.target.closest(STAFFS);
+    if(!st){if(sel)clear();return}
+    e.stopPropagation();pend={st,x:e.clientX,y:e.clientY,id:e.pointerId};
+  },true);
+  window.addEventListener('pointermove',e=>{if(pass||!pend||e.pointerId!==pend.id)return;e.stopPropagation()},true);
+  window.addEventListener('pointerup',e=>{
+    if(pass||!pend||e.pointerId!==pend.id)return;e.stopPropagation();const p=pend;pend=null;
+    if(Math.hypot(e.clientX-p.x,e.clientY-p.y)>=SLOP){clear();return}
+    const h=near(p.st,e.clientX,e.clientY);
+    if(h||freeChord(p.st)||!inBox(p.st,e.clientX,e.clientY)){
+      // 触っただけ：改④までの処理に、押して離したのと同じ動きを渡す（鳴らす・選ぶ・音を足す）
+      fire(p.st,'pointerdown',e.clientX,e.clientY,p.id);fire(p.st,'pointerup',e.clientX,e.clientY,p.id);
+      sel=h?{st:p.st.id,key:h.key}:null;
+    }else{sel={st:p.st.id,frame:true};if(window.__k149sel)window.__k149sel(null);eatClick=performance.now()}
+    setTimeout(place,80);
+  },true);
+  window.addEventListener('pointercancel',e=>{if(pass||!pend||e.pointerId!==pend.id)return;e.stopPropagation();pend=null;clear()},true);
+  // 枠を選んだタップのクリックは、音を足す・外す処理に渡さない
+  window.addEventListener('click',e=>{if(eatClick&&performance.now()-eatClick<600&&e.target.closest&&e.target.closest(STAFFS)){e.stopPropagation();e.preventDefault()}eatClick=0},true);
+  // 輪・枠から引く：改④までの「つかんで引く」にそのまま渡す
+  const start=(e,x,y,pt)=>{e.stopPropagation();e.preventDefault();try{e.currentTarget.setPointerCapture(e.pointerId)}catch(err){}
+    const st=document.getElementById(sel.st);drag={id:e.pointerId,dx:x-e.clientX,dy:y-e.clientY,st,pt};fire(st,'pointerdown',x,y,e.pointerId,pt)};
+  ring.addEventListener('pointerdown',e=>{if(!sel||sel.frame)return;const o=notesOf(document.getElementById(sel.st)).find(o=>o.key===sel.key);if(o)start(e,o.x,o.y,'touch')});
+  frame.addEventListener('pointerdown',e=>{if(!sel||!sel.frame)return;const b=blank(document.getElementById(sel.st));if(b)start(e,b.x,b.y,'mouse')});
+  const mv=e=>{if(!drag||e.pointerId!==drag.id)return;fire(drag.st,'pointermove',e.clientX+drag.dx,e.clientY+drag.dy,drag.id,drag.pt);
+    if(sel&&sel.frame){const b=boxOf(drag.st);if(b)Object.assign(frame.style,{left:b.x1+'px',top:b.y1+'px',width:(b.x2-b.x1)+'px',height:(b.y2-b.y1)+'px'})}};
+  const up=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;fire(d.st,'pointerup',e.clientX+d.dx,e.clientY+d.dy,d.id,d.pt);if(d.pt==='mouse')fire(d.st,'pointerleave',0,0,d.id,'mouse');setTimeout(place,80)};
+  for(const el of [ring,frame]){el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+  // ▼▲：枠の余白を1オクターヴぶん引いて離したのと同じ動き
+  pill.addEventListener('pointerdown',e=>e.stopPropagation(),true);
+  pill.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt||!sel||!sel.frame)return;e.stopPropagation();
+    const st=document.getElementById(sel.st),svg=st&&st.querySelector('svg'),m=svg&&svg.getScreenCTM(),b=blank(st);if(!m||!b)return;
+    const u=13*3.5*m.d,d=+bt.dataset.d;
+    fire(st,'pointerdown',b.x,b.y,93,'mouse');fire(st,'pointermove',b.x,b.y-d*u*.5,93,'mouse');fire(st,'pointermove',b.x,b.y-d*u,93,'mouse');fire(st,'pointerup',b.x,b.y-d*u,93,'mouse');fire(st,'pointerleave',0,0,93,'mouse');
+    setTimeout(place,80)});
+  addEventListener('scroll',()=>{if(sel)place()},{passive:true,capture:true});
+  addEventListener('resize',()=>{if(sel)place()});
+  const shell=document.getElementById('shell');
+  new MutationObserver(()=>{if(sel)clear()}).observe(shell||B,{attributes:true,attributeFilter:['data-tab']});
+})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
