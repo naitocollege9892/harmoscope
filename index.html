@@ -19793,7 +19793,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.35';
+var HARMOSCOPE_VERSION='v151.36';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -36063,7 +36063,8 @@ function grPlace(box){const g=grMake();const t=topOf(box)-10;g.style.top=Math.ro
 // 中身に隠れる所を切る：上の帯の下端から、中身が下がった分（はね返りの量＋自前で開けた分）だけ見せる。下がった量が分からない端末では切らない
 // 下がった量：はね返りで scrollTop が負になる端末はその値。ならない端末（Chromium など）は、引く途中だけ指の移動から見積もる（iOS に近い式）
 let grDy=null;
-function grClip(box){const g=gr;if(!g||g.hidden)return;if(!box){g.style.clipPath='';return}
+let grFloat=false; // v151.36：離したあと・ボタンのときは中身の上に浮かせる（切らない・上の帯が隠れたら付いていく）
+function grClip(box){const g=gr;if(!g||g.hidden)return;if(grFloat){if(box)grPlace(box);g.style.clipPath='';return}if(!box){g.style.clipPath='';return}
   const st=box.scrollTop,gap=gBox===box?gH:0,H0=box.clientHeight||600;
   let dn=st<0?-st+gap:(grDy!=null?(1-1/(grDy*0.55/H0+1))*H0+gap:gap);
   if(dn<=0.5&&g.dataset.st!=='pull'){g.style.clipPath='';return} // 回り始めた後は、下がった量が読めなくても見せる
@@ -36083,8 +36084,8 @@ function grayRing(box,fromPull){grPlace(box);clearTimeout(grFl);
   gr.hidden=false;grClip(box);grLoop(box,0)}
 // 終わった：その場で緑の✓（約0.5秒）
 function okRing(box){if(!gr||gr.hidden)return Promise.resolve();grState('done');gr.style.clipPath='';return new Promise(f=>setTimeout(f,500))}
-function hideGray(){clearTimeout(grFl);if(gr){gr.hidden=true;gr.dataset.st='';gr.style.clipPath=''}cancelAnimationFrame(grClipT);grClipT=0}
-function showBlock(msg,box){const r=ringEl();clearTimeout(ringT);r.className='blk';r.textContent=msg;place(topOf(box),box);r.hidden=false;ringT=setTimeout(()=>{r.hidden=true},3200)}
+function hideGray(){grFloat=false;clearTimeout(grFl);if(gr){gr.hidden=true;gr.dataset.st='';gr.style.clipPath=''}cancelAnimationFrame(grClipT);grClipT=0}
+let blkT=0;function showBlock(msg,box){hideRing();showMsg(msg,true,box,false);clearTimeout(blkT);blkT=setTimeout(()=>{if(!R.busy)hideMsg()},3200)} // v151.36：一言と同じ白い札（茶の字）
 function hideRing(){if(ring){clearTimeout(ringT);ring.hidden=true}}
 
 // ---------- 読み込み直せないとき ----------
@@ -36155,9 +36156,8 @@ async function reload(box,fromBtn){
   const why=blocked();if(why){showBlock(why,box||mainBox());return}
   R.busy=true;box=box||mainBox();
   const btn=document.getElementById('rlBtn');if(btn)btn.classList.add('rl-go');
-  const inGap=!!box&&box.scrollTop<=1;
-  if(fromBtn&&inGap)openGap(box,false);
-  if(inGap&&(!gr||gr.hidden||gr.dataset.st==='pull'))grayRing(box,false);
+  const inGap=!!box; // v151.36：隙間は開けない。輪はいつも上の帯の下に出す（ボタンのときは初めから浮かせる）
+  if(inGap&&(!gr||gr.hidden||gr.dataset.st==='pull')){if(fromBtn)grFloat=true;grayRing(box,false)}
   saveNow();const t0=Date.now();
   // ① 同期をすぐ（10秒で見切る）
   let sy=null;
@@ -36182,8 +36182,8 @@ async function reload(box,fromBtn){
   else if(sy&&sy.changed)text='✓ 同期・読み込み直し';
   if(inGap&&!warn)await okRing(box); // v151.18：輪がその場で緑の✓に変わってから字に替わる
   hideGray();
-  showMsg(text,warn,box,inGap);
-  setTimeout(()=>{hideMsg();closeGap();R.busy=false;if(btn)btn.classList.remove('rl-go')},warn?2400:MSG_MS);
+  showMsg(text,warn,box,false);
+  setTimeout(()=>{hideMsg();R.busy=false;if(btn)btn.classList.remove('rl-go')},warn?2400:MSG_MS);
 }
 // 新しい版を取り込んで読み込み直したあと：起動が終わったら「✓ vNN にしました」
 function afterBoot(){
@@ -36191,9 +36191,9 @@ function afterBoot(){
   if(!m)return;
   const t0=Date.now();
   const go=()=>{if(document.getElementById('hsSplash')&&Date.now()-t0<15000){setTimeout(go,200);return}
-    setTimeout(()=>{if(R.busy)return;R.busy=true;const box=mainBox();const inGap=!!box&&box.scrollTop<=1;if(inGap)openGap(box,false);
-      const v=window.__hsVer||'新しい版';showMsg('✓ '+v+' にしました'+(m==='sync'?'・同期':''),false,box,inGap);
-      setTimeout(()=>{hideMsg();closeGap();R.busy=false},2600)},400)};
+    setTimeout(()=>{if(R.busy)return;R.busy=true;const box=mainBox();
+      const v=window.__hsVer||'新しい版';showMsg('✓ '+v+' にしました'+(m==='sync'?'・同期':''),false,box,false);
+      setTimeout(()=>{hideMsg();R.busy=false},2600)},400)};
   go();
 }
 window.__hsReload=()=>reload(null,true);
@@ -36285,7 +36285,7 @@ document.addEventListener('touchmove',e=>{
   if(dy>=TH){commit();return} // v151.18：そろったらすぐ読み込み直す
   pullRing(S.box,dy<P0?0:Math.min(8,Math.ceil((dy-P0)/(TH-P0)*8)),dy);
 },{capture:true,passive:true});
-const end=()=>{grDy=null;if(S&&S.done)keep(S.box);else if(S&&gr&&!gr.hidden&&gr.dataset.st==='pull'&&S.box.scrollTop<0){const b=S.box;S=null;grLoop(b,450);setTimeout(()=>{if(!R.busy&&gr&&gr.dataset.st==='pull')gr.hidden=true},460);return}S=null;cancelHold()};
+const end=()=>{grDy=null;if(S&&S.done){grFloat=true;if(gr&&!gr.hidden)grLoop(S.box,0)}else if(S&&gr&&!gr.hidden&&gr.dataset.st==='pull'&&S.box.scrollTop<0){const b=S.box;S=null;grLoop(b,450);setTimeout(()=>{if(!R.busy&&gr&&gr.dataset.st==='pull')gr.hidden=true},460);return}S=null;cancelHold()};
 document.addEventListener('touchend',end,{capture:true,passive:true});
 document.addEventListener('touchcancel',end,{capture:true,passive:true});
 
@@ -37363,6 +37363,8 @@ html.hs-dev-phone body #hjHow#hjHow>p{margin:8px 0 0!important}
 `;
   document.head.appendChild(st);
 })();
+/* ===================== v151.36：引いて読み込み直すを Goodnotes 風に（案G3・全端末、2026-12-16 内藤さん決定） ===================== */
+(function(){if(document.getElementById('v5136Css'))return;const st=document.createElement('style');st.id='v5136Css';st.textContent='#rlGray{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 3px #fff)}#rlMsg.pill{white-space:normal;text-overflow:clip;line-height:18px}';(document.head||document.documentElement).appendChild(st)})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
