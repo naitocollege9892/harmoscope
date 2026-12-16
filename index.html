@@ -2757,11 +2757,11 @@ html.v151p:not(#v1a):not(#v1b) #v1Ttl{display:flex;align-items:center;gap:6px;ma
 
 /* 下の箱：つまみ・再生の帯・譜面と鍵盤 */
 #v1BB,#v1Fd{display:none}
-html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB{display:block;position:fixed;left:0;right:0;top:var(--v1bt,calc(100vh - 128px));bottom:calc(48px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;background:#a9c3bd;border-top:1px solid #8fb0a9;z-index:30}
+html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB{display:block;position:fixed;left:0;right:0;top:var(--v1bt,calc(100vh - 120px));bottom:calc(48px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;background:#a9c3bd;border-top:1px solid #8fb0a9;z-index:30}
 html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB.anim{transition:top .26s cubic-bezier(.2,.8,.2,1)}
 html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB.open{padding-bottom:28px}
-#v1Grip{position:sticky;top:0;z-index:3;height:7px;display:flex;align-items:center;justify-content:center;background:#cfdcd8;border-bottom:1px solid #a3b4b1;cursor:ns-resize;touch-action:none}
-#v1Grip>i{display:block;width:30px;height:3px;border-radius:2px;background:#6f8a84}
+#v1Grip{position:sticky;top:0;z-index:3;height:6px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:#d1dbd9;box-shadow:0 3px 6px -3px rgba(30,60,58,.15);cursor:ns-resize;touch-action:none}
+#v1Grip>i{display:block;width:44px;height:2px;border-radius:1px;background:#8d9f9c}
 #v1Grip>b{position:absolute;left:0;right:0;top:-12px;height:32px}
 #v1Hero{position:sticky;top:8px;z-index:2;margin:0;padding:8px 10px;background:#a9c3bd}
 #v1Play{display:flex;align-items:center;gap:0;height:50px;box-sizing:border-box;padding:0 10px 0 0;border:1px solid #6f9d92;border-radius:12px;overflow:hidden;background:linear-gradient(90deg,#1f6f62 0,#1f6f62 46px,#f3f8f6 46px);box-shadow:0 6px 18px -4px rgba(20,50,45,.35),0 0 0 1px rgba(20,50,45,.06);cursor:default}
@@ -3698,9 +3698,9 @@ html body #zT#zT#zT#zT td button.listen::after{content:'';position:absolute;inse
 
 /* ===== v151.11：下の箱の境目を固定・引いて読み込み直すの見た目 ===== */
 /* ① 境目（#v1Grip）を下の箱の外に出して固定する（下の箱がはね返っても中身だけが下がる）。
-   箱は境目の下（9px 下）から始め、箱の上の線は境目が持つ。中の貼り付く帯（再生の帯など）は箱の上端（0）に貼り付く。並ぶ位置は前と同じ */
-html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB{top:calc(var(--v1bt,calc(100vh - 128px)) + 9px);border-top:0}
-html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB>#v1Grip{position:fixed;left:0;right:0;top:var(--v1bt,calc(100vh - 128px));border-top:1px solid #8fb0a9}
+   箱は境目のすぐ下（v151.23 で 9px→6px。境目は線なしの6px）から始める。中の貼り付く帯（再生の帯など）は箱の上端（0）に貼り付く。並ぶ位置は前と同じ */
+html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB{top:calc(var(--v1bt,calc(100vh - 120px)) + 6px);border-top:0}
+html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB>#v1Grip{position:fixed;left:0;right:0;top:var(--v1bt,calc(100vh - 120px))}
 html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB.anim>#v1Grip{transition:top .26s cubic-bezier(.2,.8,.2,1),background-color .15s,border-color .15s}
 html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB>#v1Hero,html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB>#v1FgBand,html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB>#v1ScK1,html.v151p.v1bb:not(#v1a):not(#v1b) #v1BB>#v1ChBand{top:0}
 /* ② スマホ縦の上の箱：引いて開いた所をすぐ下の帯と同じ色に（ふだんは上の帯の下に隠れている色の板） */
@@ -19765,7 +19765,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.22';
+var HARMOSCOPE_VERSION='v151.23';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -35013,7 +35013,7 @@ function tabSync(){if(!isP())return;const t=curTab(),dr=t==='tabDrone',fg=t==='t
 V1.tabHooks=[];
 
 // ---------- 大きさ：下の箱の高さ（bh）・送る枠の高さ ----------
-const BAR=80;let bh=BAR;
+const BAR=72;let bh=BAR; // v151.23：80→72（境目6px＋帯のカードの上下8px）
 function tabsH(){const n=$('nav.v150-tabs');return n&&isP()?n.getBoundingClientRect().height||48:48}
 function avail(){return innerHeight-tabsH()-40}
 function maxBh(){return Math.max(BAR,avail()-120)}
@@ -36309,7 +36309,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const V516grip=(()=>{try{
     const css=document.createElement('style');css.id='v516Css';
     css.textContent='html.v151p #v1Grip{z-index:4}#v1Grip{transition:background-color .15s,border-color .15s}#v1Grip>i{transition:background-color .15s}'+
-      'html.v151p #v1Grip.v1on{background:var(--accent,#0a6f66);border-bottom-color:var(--accent,#0a6f66)}html.v151p #v1Grip.v1on>i{background:#fff}';
+      'html.v151p #v1Grip.v1on{background:var(--accent,#0a6f66)}html.v151p #v1Grip.v1on>i{background:#fff}';
     (document.head||document.documentElement).appendChild(css);
     const g=t=>t&&t.closest&&t.closest('#v1Grip');
     const off=()=>{const el=document.getElementById('v1Grip');if(el)el.classList.remove('v1on')};
@@ -36617,7 +36617,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const S='html.v151p.v1bb:not(#v1a):not(#v1b)';
     const css=document.createElement('style');css.id='v5113Css';
     css.textContent='body>#v1Grip{display:none}'+
-      S+' body>#v1Grip{display:flex;position:fixed;left:0;right:0;top:var(--v1bt,calc(100vh - 128px));z-index:31;border-top:1px solid #8fb0a9}'+
+      S+' body>#v1Grip{display:flex;position:fixed;left:0;right:0;top:var(--v1bt,calc(100vh - 120px));z-index:31}'+
       S+' #v1BB.anim~#v1Grip{transition:top .26s cubic-bezier(.2,.8,.2,1),background-color .15s,border-color .15s}';
     (document.head||document.documentElement).appendChild(css);
     const fix=()=>{const g=document.getElementById('v1Grip'),bb=document.getElementById('v1BB');
