@@ -36050,7 +36050,7 @@ V1.__chN=0;V1.syncs.push(()=>{if(isC())V1.__chN++});
 (function(){
 'use strict';
 const H=document.documentElement,$=s=>document.querySelector(s);
-let TH=+(localStorage.getItem('hsRlTH')||220);if(![200,220,240].includes(TH))TH=220;const HOLD=44,P0=40;window.__hsSetTH=v=>{TH=v;try{localStorage.setItem('hsRlTH',v)}catch(e){}};window.__hsGetTH=()=>TH; // v151.18：P0＝線が出始める指の移動
+let TH=+(localStorage.getItem('hsRlTH')||240);if(![200,220,240].includes(TH))TH=240;const HOLD=44,P0=40;window.__hsSetTH=v=>{TH=v;try{localStorage.setItem('hsRlTH',v)}catch(e){}};window.__hsGetTH=()=>TH; // v151.18：P0＝線が出始める指の移動
 const R={busy:false};
 const web=location.protocol==='https:'||(location.protocol==='http:'&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 
@@ -36084,7 +36084,7 @@ function grState(st,n){const g=grMake();g.dataset.st=st;
 function grLoop(box,ms){grBox=box;const t0=performance.now();cancelAnimationFrame(grClipT);
   const f=()=>{if(!gr||gr.hidden){grClipT=0;return}grClip(grBox);if(ms&&performance.now()-t0>ms){grClipT=0;return}grClipT=requestAnimationFrame(f)};grClipT=requestAnimationFrame(f)}
 // 引く途中：n 本（0 で隠す）
-function pullRing(box,n,dy){if(R.busy)return;grDy=dy;n=0;if(n<=0){if(gr&&gr.dataset.st==='pull')gr.hidden=true;return}
+function pullRing(box,n,dy){if(R.busy)return;grDy=dy;if(n<=0){if(gr&&gr.dataset.st==='pull')gr.hidden=true;return}
   grPlace(box);grState('pull',n);gr.hidden=false;grClip(box);if(!grClipT)grLoop(box,0)}
 // 読み込み直しが始まった：そろった瞬間に一度濃く（引いたとき）→ 回る
 let grFl=0;
