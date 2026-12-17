@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.64';
+var HARMOSCOPE_VERSION='v151.65';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -28673,6 +28673,7 @@ function hsOmrWorker(){
       for(const e of part.getElementsByTagName('duration')){const p=e.parentElement&&e.parentElement.tagName;if(p==='note'||p==='backup'||p==='forward')e.textContent=String(Number(e.textContent)*f)}
     }
     function applyOp(doc,op,mark){
+      if(op&&typeof op.t==='string'&&op.t[0]==='x'){if(!window.hsNoteFixX)throw failText('この直しは、この版では読めません。');return window.hsNoteFixX(doc,op,mark,{index,kid,kids,num,mk,putBefore,pitchOf,setPitch,plainAlter,keyAlter,staffOf,failText,STEPS})}
       const x=index(doc).get(op.id);if(!x)throw failText('直す音が見つかりませんでした。');
       const n=x.el,p=pitchOf(n);
       if(op.t==='step'||op.t==='acc'||op.t==='add'){if(!p)throw failText('休符は、ここでは直せません。')}
@@ -28870,6 +28871,7 @@ function hsOmrWorker(){
 
     // v149.122：同期・読み込みで、開いている曲の直した所の一覧を入れ替える
     window.hsNoteFix={rec:()=>FX.rec&&FX.rec.hash===FX.hash?FX.rec:null,
+      op:(o,k)=>{FX.lastMsg=null;return doOp(o,!!k)},cid:()=>FX.cid,close:()=>cardClose(),lastMsg:()=>FX.lastMsg,
       async clear(){const r=FX.rec&&FX.rec.hash===FX.hash?FX.rec:null;if(!r||FX.busy)return false;r.ops=[];r.dots=[];r.n=0;r.at=Date.now();FX.showOrig=false;FX.cmp=false;FX.resetArm=0;try{await recPut(r)}catch(e){return false}return true},
       async setOps(ops){
         if(!score.data||FX.hash!==score.data.hash||FX.busy)return false;
@@ -28888,7 +28890,7 @@ function hsOmrWorker(){
       FX.busy=true;cardBusy(true);cardMsg('');
       let b=null;
       try{b=ops.length?await build(rec,ops,ops.length-1):null}
-      catch(e){FX.busy=false;cardBusy(false);const t=e&&e.fx?e.message:'直せませんでした。';if(!(e&&e.fx))console.error('v149.107',e);if(FX.card)cardMsg(t);else flash(t);return}
+      catch(e){FX.busy=false;cardBusy(false);const t=e&&e.fx?e.message:'直せませんでした。';FX.lastMsg=t;if(!(e&&e.fx))console.error('v149.107',e);if(FX.card)cardMsg(t);else flash(t);return}
       rec.ops=ops;rec.at=Date.now();FX.showOrig=false;
       if(b){Object.assign(rec,{edited:b.buf,editedHash:b.raw,editedKey:JSON.stringify(ops),dots:b.dots,n:b.n});mapAdd(b.raw,rec.hash)}else Object.assign(rec,{dots:[],n:0});
       try{await recPut(rec)}catch(e){console.error('v149.107 直した所を残せませんでした',e)}
@@ -39014,6 +39016,371 @@ html.fx-on:not(.hs-dev-phone) #sv>.fx-modebar{min-height:26px;padding:2px 6px 2p
   new MutationObserver(mbTip).observe(H,{attributes:true,attributeFilter:['class']});
   setInterval(()=>{mbTip();watch()},500);
   mbTip();watch();
+})();
+// ===================== v151.65: 音を直すモードで音部記号・調号・拍子を直す（案C1・C4） =====================
+// 決めた所：記録8節「音を直すモードの帯を低くし、「別の楽譜として直す」を札に入れる」の (5)（2026-12-17、見本 harmoscope-fix-marks-lyrics の見本1・4）。
+// ・音を直すモードの間、譜面の音部記号・調号・拍子を押すと、その記号のカードが出る（PC・iPad。スマホは前のまま）。
+//   音のカードには「この音に足す：音部記号・調号・拍子」の1行を足し、その音の所に音部記号を入れる・その小節から調号・拍子を変えられる。
+// ・音部記号（C1）：ト音・ト音（8低い）・ヘ音・アルト・テノール。「音は」で2つから選ぶ：
+//     譜面の位置のまま＝写真の読み違いを直すとき。玉は動かず、次の音部記号までのその段の音の高さが変わる。
+//     高さのまま＝書き方だけ変える。音の高さは変わらず、玉が動く。
+//   写真から開いた楽譜（読み取りの札がある）は「位置のまま」、ほかは「高さのまま」を初めの選択にする。
+//   途中で変えた音部記号は「この記号を消す」で消せる（前の記号に戻る。消すときも「音は」の選び方に従う）。
+// ・調号（C4）：その小節から、全パートで（移調楽器も同じだけずらす）次の調号まで。「音は」の2つも同じ：
+//     位置のまま＝臨時記号の付いていない音が新しい調号に従う（高さが変わる）。高さのまま＝高さは変えず、要る所に臨時記号を付ける。
+// ・拍子：その小節から全パートの拍子の記号を変える。小節の区切り（音の入り方）は変えない（写真の読み違い用）。
+// ・直しは今の音の直しと同じ一覧に入る（↶ で戻せる・比べる・直す前に戻す・別の楽譜に・同期も同じ）。直した所の丸は、高さが変わった音
+//   （変わった音がなければ記号のすぐ後ろの音）に付く。描き直しは音の直しと同じく裏で行い、和声は「終わる」で直す。
+(function(){
+  const $=id=>document.getElementById(id),H=document.documentElement;
+  const st=document.createElement('style');st.id='v15165Css';
+  st.textContent=`
+html.fx-on:not(.hs-dev-phone) #svInner :is(g.clef,g.keySig,g.meterSig){cursor:pointer}
+html.fx-on:not(.hs-dev-phone).hs-hov #svInner :is(g.clef,g.keySig,g.meterSig):hover{fill:#c0602a;color:#c0602a}
+.fx65-card{width:340px}
+.fx65-card .fx-seg button.fx-b{padding:0 10px}
+.fx65-help{font-size:11.5px;color:#55686a;line-height:1.5;margin:-2px 0 8px 66px}
+.fx65-help b{font-weight:700;color:#3d5154}
+.fx65-card .fx-note{margin-top:2px}
+.fx65-sel{position:absolute;border:2px solid #c0602a;border-radius:5px;box-shadow:0 0 0 3px rgba(217,137,74,.18);pointer-events:none}
+#fx65Layer{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:3}
+#fxCard .fx65-add{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 8px;padding:6px 8px;border:1px dashed #e0ad85;border-radius:8px;background:#fffaf5}
+#fxCard .fx65-add>span{font-size:12px;color:#55686a;width:58px;flex:none}
+#fxCard .fx65-add button.fx-b{height:30px;padding:0 10px;font-size:12.5px}
+`;
+  document.head.append(st);
+
+  // ---------- 楽譜（MusicXML）の書き換え：音の直しの一覧に入る x の付く直し ----------
+  const CLEFS=[['G',2,0,'ト音記号'],['G',2,-1,'ト音記号（8低い・テノール用）'],['F',4,0,'ヘ音記号'],['C',3,0,'アルト記号（ヴィオラ）'],['C',4,0,'テノール記号']];
+  const BOT={G:4*7+4,F:3*7+3,C:4*7}; // 記号の音（G4・F3・C4）の段の中の番号
+  const bottomDia=c=>BOT[c.sign]+7*(c.oc||0)-(c.line-1)*2; // いちばん下の線の音
+  const ATTR_AFTER_KEY=['time','staves','part-symbol','instruments','clef','staff-details','transpose','for-part','directive','measure-style'];
+  const ATTR_AFTER_TIME=ATTR_AFTER_KEY.slice(1);
+  const ATTR_AFTER_CLEF=['staff-details','transpose','for-part','directive','measure-style'];
+  const ACC={'-2':'flat-flat','-1':'flat','0':'natural','1':'sharp','2':'double-sharp'};
+  const ACCV={'flat-flat':-2,flat:-1,natural:0,sharp:1,'double-sharp':2,'sharp-sharp':2};
+  function clefOf(e,L){const s=L.kid(e,'sign');if(!s)return null;return {sign:s.textContent.trim(),line:L.num(e,'line',s.textContent.trim()==='F'?4:s.textContent.trim()==='C'?3:2),oc:L.num(e,'clef-octave-change',0)}}
+  const clefNum=e=>(e.getAttribute('number')||'1').trim();
+  const sameClef=(a,b)=>a&&b&&a.sign===b.sign&&a.line===b.line&&(a.oc||0)===(b.oc||0);
+  // 楽譜の順にその段の要素をたどる
+  function* walk(part){for(const m of part.children){if(m.tagName!=='measure')continue;for(const e of m.children)yield [m,e]}}
+  // その音の直前までで効いている音部記号（{c,el}）
+  function clefBefore(part,stop,staff,L){let r={c:{sign:'G',line:2,oc:0},el:null};for(const [,e] of walk(part)){if(e===stop)break;if(e.tagName==='attributes')for(const c of L.kids(e,'clef'))if(clefNum(c)===staff){const v=clefOf(c,L);if(v)r={c:v,el:c}}}return r}
+  // その音の所で変えている音部記号（その小節で、同じ段の前の音より後ろにあるもの）
+  function clefAtPoint(m,anchor,staff,L){let cand=null;for(const e of m.children){if(e===anchor)break;if(e.tagName==='note'&&L.staffOf(e)===staff)cand=null;if(e.tagName==='attributes')for(const c of L.kids(e,'clef'))if(clefNum(c)===staff)cand=c}return cand}
+  // 小節の頭の attributes（なければ作る）
+  function leadAttr(m,L,make){
+    for(const e of m.children){if(e.tagName==='attributes')return e;if(['note','backup','forward'].includes(e.tagName))break}
+    if(!make)return null;
+    const a=L.mk(m.ownerDocument,'attributes');
+    const first=[...m.children].find(e=>!(e.tagName==='print'||(e.tagName==='barline'&&e.getAttribute('location')==='left')));
+    if(first)m.insertBefore(a,first);else m.append(a);return a;
+  }
+  const firstOfStaff=(m,anchor,staff,L)=>{for(const e of m.children){if(e===anchor)return true;if(e.tagName==='note'&&L.staffOf(e)===staff)return false}return true};
+  function dropEmpty(a){if(a&&a.tagName==='attributes'&&!a.children.length)a.remove()}
+  function setPitchKeepAcc(n,step,oct,L,x){
+    const a=L.kid(n,'accidental'),t=a?a.textContent.trim():'';
+    if(a&&t in ACCV){L.setPitch(n,step,oct,ACCV[t],t);return}
+    L.setPitch(n,step,oct,L.plainAlter(x,step,oct),null);
+  }
+  function applyX(doc,op,mark,L){
+    const x=L.index(doc).get(op.id);if(!x)throw L.failText('記号の場所が見つかりませんでした。');
+    const anchor=x.el,staff=L.staffOf(anchor);
+    if(op.t==='xclef'){
+      const part=x.part,m=x.m;
+      const before=clefBefore(part,anchor,staff,L);
+      const at=clefAtPoint(m,anchor,staff,L);
+      const oldC=at?clefOf(at,L):before.c;
+      let newC;
+      if(op.del){
+        if(!at)throw L.failText('ここで変えている音部記号はありません。');
+        const prev=clefBefore(part,at.parentElement,staff,L);if(!prev.el)throw L.failText('曲の初めの音部記号は消せません。ほかの記号に変えてください。');
+        newC=prev.c;const pa=at.parentElement;at.remove();dropEmpty(pa);
+      }else{
+        newC={sign:op.sign,line:op.line,oc:op.oc||0};
+        if(sameClef(newC,oldC))throw L.failText('いまと同じ音部記号です。');
+        if(!BOT[newC.sign])throw L.failText('この音部記号には変えられません。');
+        let el=at;
+        if(!el){
+          const multi=[...part.getElementsByTagName('clef')].some(c=>c.hasAttribute('number'))||[...part.getElementsByTagName('staves')].some(s=>Number(s.textContent)>1);
+          el=L.mk(doc,'clef');if(multi||staff!=='1')el.setAttribute('number',staff);
+          let a=firstOfStaff(m,anchor,staff,L)?leadAttr(m,L,true):null;
+          if(!a){a=L.mk(doc,'attributes');m.insertBefore(a,anchor)}
+          L.putBefore(a,el,ATTR_AFTER_CLEF);
+        }
+        for(const at2 of [...el.attributes])if(at2.name!=='number')el.removeAttribute(at2.name);
+        el.replaceChildren(L.mk(doc,'sign',newC.sign),L.mk(doc,'line',newC.line));
+        if(newC.oc)el.append(L.mk(doc,'clef-octave-change',newC.oc));
+      }
+      let changed=0;
+      if(op.keep==='pos'){
+        const d=bottomDia(newC)-bottomDia(oldC);
+        if(d){
+          let on=false;
+          for(const [mm,e] of walk(part)){
+            if(e===anchor)on=true;if(!on)continue;
+            if(e!==anchor&&e.tagName==='attributes'&&L.kids(e,'clef').some(c=>clefNum(c)===staff&&mm.compareDocumentPosition&&(anchor.compareDocumentPosition(c)&4)))break;
+            if(e.tagName!=='note'||L.staffOf(e)!==staff)continue;
+            const p=L.pitchOf(e);if(!p)continue;
+            const nd=p.octave*7+L.STEPS.indexOf(p.step)+d,q={step:L.STEPS[((nd%7)+7)%7],octave:Math.floor(nd/7)};
+            setPitchKeepAcc(e,q.step,q.octave,L,{el:e,part,m:mm});mark(e);changed++;
+          }
+        }
+      }
+      if(!changed)mark(anchor);
+      return anchor;
+    }
+    if(op.t==='xkey'||op.t==='xtime'){
+      const parts=[...doc.documentElement.children].filter(c=>c.tagName==='part');
+      const mi=[...x.part.children].filter(c=>c.tagName==='measure').indexOf(x.m);
+      // 調号：そのパートの、この小節の頭で効いている値
+      const keyInfo=part=>{
+        const ms=[...part.children].filter(c=>c.tagName==='measure'),m=ms[mi];if(!m)return null;
+        let prev=0;for(let i=0;i<mi;i++)for(const e of ms[i].children)if(e.tagName==='attributes')for(const k of L.kids(e,'key'))if(L.kid(k,'fifths')&&!k.hasAttribute('number'))prev=L.num(k,'fifths');
+        const a=leadAttr(m,L,false),at=a&&L.kids(a,'key').find(k=>L.kid(k,'fifths')&&!k.hasAttribute('number'));
+        return {ms,m,prev,at,cur:at?L.num(at,'fifths'):prev};
+      };
+      let changed=0;
+      if(op.t==='xkey'){
+        const me=keyInfo(x.part);if(!me)throw L.failText('小節が見つかりませんでした。');
+        const delta=op.fifths-me.cur;if(!delta)throw L.failText('いまと同じ調号です。');
+        for(const part of parts){
+          const k=keyInfo(part);if(!k)continue;
+          const nf=Math.max(-7,Math.min(7,k.cur+delta));if(nf===k.cur)continue;
+          if(mi>0&&nf===k.prev&&k.at){const pa=k.at.parentElement;k.at.remove();dropEmpty(pa)}
+          else{let ke=k.at;if(!ke){ke=L.mk(doc,'key');ke.append(L.mk(doc,'fifths',nf));L.putBefore(leadAttr(k.m,L,true),ke,ATTR_AFTER_KEY)}else L.kid(ke,'fifths').textContent=String(nf);
+            for(const c of [...ke.children])if(!['cancel','fifths','mode'].includes(c.tagName))c.remove()}
+          // 次の調号まで
+          let on=false;
+          for(const [mm,e] of walk(part)){
+            if(mm===k.m)on=true;if(!on)continue;
+            if(mm!==k.m&&e.tagName==='attributes'&&L.kids(e,'key').some(q=>L.kid(q,'fifths')))break;
+            if(e.tagName!=='note')continue;const p=L.pitchOf(e);if(!p)continue;
+            const acc=L.kid(e,'accidental');if(acc)continue;
+            const xx={el:e,part,m:mm};
+            if(op.keep==='pos'){
+              if(p.alter===L.keyAlter(k.cur,p.step)){const na=L.keyAlter(nf,p.step);if(na!==p.alter){L.setPitch(e,p.step,p.octave,na,null);mark(e);changed++}}
+            }else{
+              const pa=L.plainAlter(xx,p.step,p.octave);
+              if(pa!==p.alter){L.setPitch(e,p.step,p.octave,p.alter,ACC[String(p.alter)]||'natural');mark(e);changed++}
+            }
+          }
+        }
+      }else{
+        const beats=String(op.beats),bt=String(op.beatType);
+        if(!/^\d+(\+\d+)*$/.test(beats)||!/^\d+$/.test(bt))throw L.failText('拍子が分かりませんでした。');
+        let same=true;
+        for(const part of parts){
+          const ms=[...part.children].filter(c=>c.tagName==='measure'),m=ms[mi];if(!m)continue;
+          let cur=null;for(let i=0;i<=mi;i++)for(const e of ms[i].children){if(i===mi&&['note','backup','forward'].includes(e.tagName))break;if(e.tagName==='attributes')for(const t of L.kids(e,'time'))cur=t}
+          if(!cur||L.kid(cur,'beats')?.textContent.trim()!==beats||L.kid(cur,'beat-type')?.textContent.trim()!==bt||cur.hasAttribute('symbol'))same=false;
+          const a=leadAttr(m,L,true);let te=L.kids(a,'time')[0];
+          if(!te){te=L.mk(doc,'time');L.putBefore(a,te,ATTR_AFTER_TIME)}
+          for(const at2 of [...te.attributes])te.removeAttribute(at2.name);
+          te.replaceChildren(L.mk(doc,'beats',beats),L.mk(doc,'beat-type',bt));
+        }
+        if(same)throw L.failText('いまと同じ拍子です。');
+      }
+      if(!changed)mark(anchor);
+      return anchor;
+    }
+    throw L.failText('直し方が分かりませんでした。');
+  }
+  window.hsNoteFixX=applyX;
+
+  // ---------- いまの楽譜から、記号の所の値を読む ----------
+  let XD=null,XS=null;
+  function curDoc(){if(typeof score.xml!=='string')return null;if(XS!==score.xml){XD=new DOMParser().parseFromString(score.xml,'application/xml');XS=score.xml}return XD}
+  const LK={kid:(e,n)=>{if(!e)return null;for(const c of e.children)if(c.tagName===n)return c;return null},kids:(e,n)=>e?[...e.children].filter(c=>c.tagName===n):[],
+    num:(e,n,d=0)=>{const c=LK.kid(e,n);return c?Number(c.textContent):d},staffOf:n=>(LK.kid(n,'staff')?.textContent||'1').trim()};
+  function info(id){
+    const doc=curDoc();if(!doc)return null;const n=doc.querySelector('note[id="'+id+'"]');if(!n)return null;
+    const part=n.closest('part'),m=n.closest('measure'),staff=LK.staffOf(n);
+    const at=clefAtPoint(m,n,staff,LK),before=clefBefore(part,at?at.parentElement:n,staff,LK);
+    const ms=[...part.children].filter(c=>c.tagName==='measure'),mi=ms.indexOf(m);
+    let fifths=0,time=null;
+    for(let i=0;i<=mi;i++)for(const e of ms[i].children){if(i===mi&&['note','backup','forward'].includes(e.tagName))break;if(e.tagName==='attributes'){for(const k of LK.kids(e,'key'))if(LK.kid(k,'fifths')&&!k.hasAttribute('number'))fifths=LK.num(k,'fifths');for(const t of LK.kids(e,'time'))time=t}}
+    const d=score.data,pi=[...n.ownerDocument.documentElement.children].filter(c=>c.tagName==='part').indexOf(part),pn=d&&d.parts[pi]?d.parts[pi].name:'';
+    const multi=[...part.getElementsByTagName('staves')].some(s=>Number(s.textContent)>1);
+    return {n,part,m,staff,multi,clef:at?clefOf(at,LK):before.c,atClef:!!at,firstClef:!before.el,fifths,
+      beats:time?LK.kid(time,'beats')?.textContent.trim():'4',beatType:time?LK.kid(time,'beat-type')?.textContent.trim():'4',
+      where:`第${m.getAttribute('number')||(mi+1)}小節`+(pn?'・'+pn:'')+(multi?`・${staff==='1'?'上':staff==='2'?'下':staff+'つ目'}の段`:'')};
+  }
+
+  // ---------- 押した記号 → その記号のすぐ後ろの音（楽譜の音の番号） ----------
+  const IDRE=/^n\d+_\d+_\d+$/;
+  function anchorOf(sym){
+    const stf=sym.closest('g.staff');if(!stf)return null;
+    const after=el=>[...el.querySelectorAll('[id]')].find(e=>IDRE.test(e.id)&&(sym.compareDocumentPosition(e)&4));
+    let a=after(stf);if(a)return a.id;
+    const meas=stf.closest('g.measure'),si=[...meas.children].filter(c=>c.classList&&c.classList.contains('staff')).indexOf(stf);
+    const all=[...document.querySelectorAll('#svInner g.measure')];
+    for(let i=all.indexOf(meas)+1;i<all.length;i++){const s=[...all[i].children].filter(c=>c.classList&&c.classList.contains('staff'))[si];if(!s)continue;const f=[...s.querySelectorAll('[id]')].find(e=>IDRE.test(e.id));if(f)return f.id}
+    return null;
+  }
+  function symHit(e){
+    const inner=$('svInner');if(!inner)return null;const pad=e.pointerType==='touch'?8:4;let best=null,bd=1e9;
+    for(const g of inner.querySelectorAll('g.clef,g.keySig,g.meterSig')){
+      const q=g.getBoundingClientRect();if(!q.width)continue;
+      if(e.clientX<q.left-pad||e.clientX>q.right+pad||e.clientY<q.top-pad||e.clientY>q.bottom+pad)continue;
+      const dd=Math.hypot(q.left+q.width/2-e.clientX,q.top+q.height/2-e.clientY);if(dd<bd){bd=dd;best=g}
+    }
+    return best;
+  }
+
+  // ---------- カード ----------
+  const C={card:null,kind:null,id:null,sym:null,keep:null,busy:false,hash:null};
+  const phone=()=>H.classList.contains('hs-dev-phone');
+  const fxOn=()=>H.classList.contains('fx-on');
+  function keepDefault(){
+    const h=score.data&&score.data.hash;if(C.hash!==h){C.hash=h;C.keep=null}
+    if(C.keep)return C.keep;return $('omrTagRow')?'pos':'pitch';
+  }
+  const KEYN=['変ハ長調・変イ短調','変ト長調・変ホ短調','変ニ長調・変ロ短調','変イ長調・ヘ短調','変ホ長調・ハ短調','変ロ長調・ト短調','ヘ長調・ニ短調','ハ長調・イ短調','ト長調・ホ短調','ニ長調・ロ短調','イ長調・嬰ヘ短調','ホ長調・嬰ハ短調','ロ長調・嬰ト短調','嬰ヘ長調・嬰ニ短調','嬰ハ長調・嬰イ短調'];
+  const keyLabel=f=>(f>0?'♯'+f+'つ':f<0?'♭'+(-f)+'つ':'なし')+'（'+KEYN[f+7]+'）';
+  const TIMES=['2/4','3/4','4/4','5/4','6/4','2/2','3/2','3/8','6/8','9/8','12/8'];
+  const KEEPHTML=`<div class="fx-row"><span class="fx-h">音は</span><span class="fx-seg" id="fx65Keep"><button type="button" class="fx-b" data-k="pos">譜面の位置のまま</button><button type="button" class="fx-b" data-k="pitch">高さのまま</button></span></div>`;
+  function cardClose(){if(C.card){C.card.remove();C.card=null}C.id=null;C.sym=null;C.kind=null;layer()}
+  function cardOpen(kind,id,sym){
+    if(phone()||!fxOn())return;
+    const inf=info(id);if(!inf)return;
+    try{window.hsNoteFix.close()}catch(e){}
+    cardClose();C.kind=kind;C.id=id;C.sym=sym||null;
+    const c=document.createElement('div');c.className='fx-card fx65-card';c.id='fx65Card';c.setAttribute('role','dialog');
+    if(kind==='clef'){
+      c.setAttribute('aria-label','音部記号を直す');
+      c.innerHTML=`<h3></h3><button type="button" class="fx-x" aria-label="閉じる" title="閉じる">×</button><p class="fx-where"></p>
+<div class="fx-row"><span class="fx-h">記号</span><select id="fx65Clef" aria-label="音部記号"></select></div>${KEEPHTML}
+<p class="fx65-help"><b>位置のまま</b>＝写真の読み違いを直すとき（玉は動かず、音の高さが変わる）<br><b>高さのまま</b>＝書き方だけ変える（玉が動く）</p>
+<p class="fx-msg" role="status"></p><p class="fx-busy">直しています…</p>
+<div class="fx-acts"><button type="button" class="fx-b" id="fx65Del">この記号を消す（前の記号に戻す）</button></div>
+<div class="fx-note">次の音部記号まで、この段だけ変わります。↶ で戻せます。</div>`;
+    }else{
+      c.setAttribute('aria-label','調号・拍子を直す');
+      c.innerHTML=`<h3>調号・拍子を直す</h3><button type="button" class="fx-x" aria-label="閉じる" title="閉じる">×</button><p class="fx-where"></p>
+<div class="fx-row"><span class="fx-h">調号</span><select id="fx65Key" aria-label="調号"></select></div>${KEEPHTML}
+<p class="fx65-help"><b>位置のまま</b>＝臨時記号のない音が新しい調号に従う（高さが変わる）<br><b>高さのまま</b>＝高さは変えず、要る所に臨時記号を付ける</p>
+<div class="fx-row"><span class="fx-h">拍子</span><select id="fx65Time" aria-label="拍子"></select></div>
+<p class="fx-msg" role="status"></p><p class="fx-busy">直しています…</p>
+<div class="fx-note">この小節から、全パートで次の記号まで変わります（移調楽器も同じだけずらす）。拍子を変えても、小節の区切りは変わりません。↶ で戻せます。</div>`;
+    }
+    document.body.append(c);C.card=c;
+    c.querySelector('.fx-x').addEventListener('click',cardClose);
+    for(const b of c.querySelectorAll('#fx65Keep button'))b.addEventListener('click',()=>{C.keep=b.dataset.k;fill()});
+    if(kind==='clef'){
+      const s=c.querySelector('#fx65Clef');
+      s.addEventListener('change',()=>{const [sg,ln,oc]=s.value.split(':');run({t:'xclef',id:C.id,sign:sg,line:Number(ln),oc:Number(oc),keep:keepDefault()})});
+      c.querySelector('#fx65Del').addEventListener('click',()=>run({t:'xclef',id:C.id,del:true,keep:keepDefault()}));
+    }else{
+      const k=c.querySelector('#fx65Key'),t=c.querySelector('#fx65Time');
+      k.addEventListener('change',()=>run({t:'xkey',id:C.id,fifths:Number(k.value),keep:keepDefault()}));
+      t.addEventListener('change',()=>{const [b,bt]=t.value.split('/');run({t:'xtime',id:C.id,beats:b,beatType:bt})});
+    }
+    fill();place();layer();
+  }
+  function fill(){
+    const c=C.card;if(!c)return;const inf=info(C.id);if(!inf){cardClose();return}
+    c.querySelector('.fx-where').textContent=inf.where+(C.kind==='clef'?(inf.atClef&&!inf.firstClef?'（途中の変更）':inf.firstClef&&inf.atClef?'（曲の初め）':''):'');
+    const keep=keepDefault();for(const b of c.querySelectorAll('#fx65Keep button'))b.setAttribute('aria-pressed',String(b.dataset.k===keep));
+    if(C.kind==='clef'){
+      c.querySelector('h3').textContent=inf.atClef?'この音部記号を直す':'この音の前に音部記号を入れる';
+      const s=c.querySelector('#fx65Clef');s.replaceChildren();
+      let hit=false;for(const [sg,ln,oc,lab] of CLEFS){const o=document.createElement('option');o.value=sg+':'+ln+':'+oc;o.textContent=lab;if(sameClef(inf.clef,{sign:sg,line:ln,oc})){o.selected=true;hit=true}s.append(o)}
+      if(!hit){const o=document.createElement('option');o.value='';o.textContent='（'+inf.clef.sign+' '+inf.clef.line+'線）';o.selected=true;o.disabled=true;s.prepend(o)}
+      const del=c.querySelector('#fx65Del');del.hidden=!(inf.atClef&&!inf.firstClef);
+    }else{
+      const k=c.querySelector('#fx65Key');k.replaceChildren();
+      for(let f=-7;f<=7;f++){const o=document.createElement('option');o.value=f;o.textContent=keyLabel(f);if(f===inf.fifths)o.selected=true;k.append(o)}
+      const t=c.querySelector('#fx65Time');t.replaceChildren();const cur=inf.beats+'/'+inf.beatType;
+      const list=TIMES.includes(cur)?TIMES:[cur,...TIMES];
+      for(const v of list){const o=document.createElement('option');o.value=v;o.textContent=v.replace('/',' / ')+'拍子';if(v===cur)o.selected=true;t.append(o)}
+    }
+    busy(C.busy);
+  }
+  function busy(v){const c=C.card;if(!c)return;c.classList.toggle('is-busy',v);for(const b of c.querySelectorAll('button:not(.fx-x),select'))b.disabled=v}
+  function msg(t){const m=C.card&&C.card.querySelector('.fx-msg');if(m)m.textContent=t}
+  async function run(op){
+    if(C.busy)return;const api=window.hsNoteFix;if(!api||!api.op)return;
+    C.busy=true;busy(true);msg('');
+    const before=api.rec()?JSON.stringify(api.rec().ops):'[]';
+    try{await api.op(op)}catch(e){console.error('v151.65',e)}
+    C.busy=false;
+    const after=api.rec()?JSON.stringify(api.rec().ops):'[]';
+    if(!C.card)return;
+    if(after===before){const t=api.lastMsg&&api.lastMsg();msg(t||'直せませんでした。');fill();return}
+    // 描き直したあと、記号の絵は作り直されるので、すぐ後ろの音から探し直す
+    C.sym=null;fill();setTimeout(()=>{place();layer()},60);
+  }
+  function symEl(){
+    if(C.sym&&C.sym.isConnected)return C.sym;
+    // 音の前の記号（同じ段で、その音より前にある一番近い記号）
+    const el=SV.el&&SV.el.get(C.id),stf=el&&el.closest('g.staff');if(!stf)return null;
+    const sel=C.kind==='clef'?'g.clef':'g.keySig,g.meterSig';
+    const c=[...stf.querySelectorAll(sel)].filter(g=>g.compareDocumentPosition(el)&4);
+    return c.length?c[c.length-1]:null;
+  }
+  function boxOf(){
+    const s=symEl();if(s){const q=s.getBoundingClientRect();if(q.width)return q}
+    const el=SV.el&&SV.el.get(C.id);if(!el)return null;const q=(el.querySelector('.notehead')||el).getBoundingClientRect();return q.width?q:null;
+  }
+  function place(){
+    const c=C.card;if(!c)return;const q=boxOf();if(!q)return;
+    const w=c.offsetWidth,h=c.offsetHeight;let x=q.right+14,y=q.bottom+10;
+    if(x+w>innerWidth-8)x=Math.max(8,q.left-14-w);if(y+h>innerHeight-8)y=Math.max(8,q.top-10-h);if(x<8)x=8;
+    c.style.left=Math.round(x)+'px';c.style.top=Math.round(y)+'px';
+  }
+  function layer(){
+    const inner=$('svInner');let L=$('fx65Layer');
+    if(!C.card||!inner){if(L)L.replaceChildren();return}
+    if(!L||L.parentElement!==inner){L=document.createElement('div');L.id='fx65Layer';inner.append(L)}
+    const s=symEl(),base=inner.getBoundingClientRect();if(!s){L.replaceChildren();return}
+    const q=s.getBoundingClientRect();if(!q.width){L.replaceChildren();return}
+    const b=document.createElement('i');b.className='fx65-sel';Object.assign(b.style,{left:(q.left-base.left-4)+'px',top:(q.top-base.top-4)+'px',width:(q.width+4)+'px',height:(q.height+4)+'px'});
+    L.replaceChildren(b);
+  }
+
+  // ---------- 押す ----------
+  let down=null,eat=0;
+  const inScore=t=>t&&t.closest&&t.closest('#svInner');
+  document.addEventListener('pointerdown',e=>{
+    if(C.card&&!C.card.contains(e.target)){const s=fxOn()&&inScore(e.target)&&symHit(e);if(!s||s!==C.sym)cardClose()}
+    if(!fxOn()||phone()||e.button!==0||!inScore(e.target)||$('fxSplit')&&$('fxSplit').disabled)return;
+    if(document.querySelector('#fxTagRow .is-cmp'))return;
+    const s=symHit(e);if(!s)return;
+    e.stopImmediatePropagation();if(e.pointerType!=='touch')e.preventDefault();
+    down={s,x:e.clientX,y:e.clientY,t:Date.now()};
+  },true);
+  document.addEventListener('pointerup',e=>{
+    if(!down)return;const d=down;down=null;e.stopImmediatePropagation();eat=Date.now();
+    if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>=10||Date.now()-d.t>900)return;
+    const id=anchorOf(d.s);if(!id)return;
+    cardOpen(d.s.classList.contains('clef')?'clef':'key',id,d.s);
+  },true);
+  document.addEventListener('click',e=>{if(eat&&Date.now()-eat<400&&inScore(e.target)){e.stopImmediatePropagation();e.preventDefault();eat=0}},true);
+  document.addEventListener('pointercancel',()=>{down=null},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&C.card){cardClose();e.stopPropagation()}},true);
+  {const sc=()=>{if(C.card){place();layer()}};addEventListener('resize',sc);document.addEventListener('scroll',sc,true)}
+
+  // ---------- 音のカードに「この音に足す」の1行 ----------
+  function addRow(){
+    const fc=$('fxCard');if(!fc||phone())return;
+    let r=fc.querySelector('.fx65-add');
+    if(!r){
+      r=document.createElement('div');r.className='fx65-add';
+      r.innerHTML='<span>この音に足す</span><button type="button" class="fx-b" data-k="clef" title="この音の前に音部記号を入れます（もう入っていれば直します）">音部記号</button><button type="button" class="fx-b" data-k="key" title="この小節から、調号・拍子を変えます">調号・拍子</button>';
+      for(const b of r.querySelectorAll('button'))b.addEventListener('click',()=>{const id=window.hsNoteFix&&window.hsNoteFix.cid();if(id)cardOpen(b.dataset.k,id,null)});
+      const acts=fc.querySelector('.fx-acts');if(acts)acts.after(r);else fc.append(r);
+    }
+  }
+  new MutationObserver(()=>addRow()).observe(document.body,{childList:true});
+  // モードを出た・楽譜が変わった・タブを移ったら閉じる。開いている間は位置を合わせる
+  setInterval(()=>{
+    if(!C.card)return;
+    const tab=$('shell')?.dataset.tab;
+    if(!fxOn()||phone()||tab!=='score'||!score.data){cardClose();return}
+    if(!C.busy){if(!SV.el||!SV.el.get(C.id)){if(!info(C.id))cardClose();return}place();layer()}
+  },700);
+  new MutationObserver(()=>{if(C.card&&!fxOn())cardClose()}).observe(H,{attributes:true,attributeFilter:['class']});
 })();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
