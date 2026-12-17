@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.75';
+var HARMOSCOPE_VERSION='v151.76';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -40416,6 +40416,18 @@ html.v151p:not(#q1):not(#q2):not(#q3) body #chordAddSection #chordAddNameField l
 html.v151p:not(#q1):not(#q2):not(#q3) body #chordAddSection #chordAddDegreeField label::after{content:"音度（根音から）"}
 html.v151p:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7) body #chordAddSection .chord-add-fields:has(#chordAddDegreeField:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
 `;(document.head||document.documentElement).appendChild(st);}catch(e){}})();
+// ===================== v151.76: スマホ縦 和音タブ「自分で入力」の構成音の表の崩れを直す（2026-12-18 内藤さん決定：案B＋N1） =====================
+// ・スマホ縦（html.hs-dev-phone）だけ。横・iPad・PC は変えない。
+// ・表の左右の余白を6pxずつに（.chord-scroll の max-width:100% で右へ広がれず、左6px・右30pxだった）。ライブラリ・保存した和音の表も同じく広がる。
+// ・自分で入力の音名の選択欄（.voice-cell .chord-mini）を字の幅・高さ26pxに（v151.51 の「鳴らす高さ」用の幅50pxが効いて比の列に重なっていた）。
+// ・「比と補正¢を直接入力」を見出し「構成音」の行の右へ（高さ26px）。
+// ・直接入力の数値の窓を 72×36 → 比42×26・補正¢56×26（字13px）、比の窓は左寄せ。
+// ・大きさと並びだけを変える。押す（.k227-down）・開く（aria-expanded）・選ぶ（is-current）の見た目（地・枠・影）には触れない。
+(function(){
+  const st=document.createElement('style');st.id='v15176Css';
+  st.textContent="html.hs-dev-phone body #chordPanel #chordWork .card-table .chord-scroll{max-width:none!important}\nhtml.hs-dev-phone body #chordPanel .voice-table .voice-cell .chord-mini{width:auto!important;min-width:0!important;height:26px!important;min-height:0!important;padding:0 6px 0 8px!important;gap:5px!important;font-weight:600!important}\nhtml.hs-dev-phone body #chordPanel .voice-table .voice-cell .chord-mini::after{margin-left:0!important}\nhtml.hs-dev-phone body #chordPanel .card-table .panel-head:has(#exactToggle){flex-direction:row!important;align-items:center!important;justify-content:space-between!important}\nhtml.hs-dev-phone body #chordPanel #exactToggle{height:26px!important;min-height:0!important;font-size:11.5px!important;padding:0 9px!important;margin:0!important}\nhtml.hs-dev-phone body #chordPanel .voice-table input.chord-num{height:26px!important;min-height:0!important;width:42px!important;font-size:13px!important;padding:0 6px!important;border-radius:6px!important;box-sizing:border-box!important}\nhtml.hs-dev-phone body #chordPanel .voice-table td.col-free input.chord-num{width:56px!important}\nhtml.hs-dev-phone body #chordPanel .voice-table .ratio-fields{gap:4px!important;margin-top:4px!important;align-items:center!important}\nhtml.hs-dev-phone body #chordPanel .voice-table .ratio-fields{justify-content:flex-start!important;align-self:flex-start!important;margin-left:0!important}\nhtml.hs-dev-phone body #chordPanel .voice-table tbody td.col-free{padding-top:0!important;padding-bottom:0!important;margin:0!important}";
+  document.head.appendChild(st);
+})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
