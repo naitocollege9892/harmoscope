@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.76';
+var HARMOSCOPE_VERSION='v151.77';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -28872,7 +28872,7 @@ function hsOmrWorker(){
     // v149.122：同期・読み込みで、開いている曲の直した所の一覧を入れ替える
     window.hsNoteFix={rec:()=>FX.rec&&FX.rec.hash===FX.hash?FX.rec:null,
       op:(o,k)=>{FX.lastMsg=null;return doOp(o,!!k)},cid:()=>FX.cid,close:()=>cardClose(),lastMsg:()=>FX.lastMsg,
-      quiet:async o=>{if(FX.busy)return 'busy';if(!score.data||FX.hash!==score.data.hash)return false;const rec=ensureRec();const ops=[...rec.ops,o];let bb=null;FX.busy=true;FX.lastMsg=null;try{bb=await build(rec,ops)}catch(e){FX.busy=false;FX.lastMsg=e&&e.fx?e.message:'直せませんでした。';if(!(e&&e.fx))console.error('v151.66',e);return false}try{rec.ops=ops;rec.at=Date.now();FX.showOrig=false;Object.assign(rec,{edited:bb.buf,editedHash:bb.raw,editedKey:JSON.stringify(ops),dots:bb.dots,n:bb.n});mapAdd(bb.raw,rec.hash);await recPut(rec).catch(()=>{});FX.stale=true}finally{FX.busy=false}try{paintSoon()}catch(e){}const fk=JSON.stringify(ops);for(let i=0;i<40;i++){try{scoreHistSchedule()}catch(e){break}await new Promise(r=>setTimeout(r,i<3?30:150));if(scoreHist.last&&scoreHist.last.fix===fk)break}return true},stale:()=>!!FX.stale,
+      quiet:async o=>{if(FX.busy)return 'busy';if(!score.data||FX.hash!==score.data.hash)return false;const rec=ensureRec();const ops=[...rec.ops,o];let bb=null;FX.busy=true;FX.lastMsg=null;try{bb=await build(rec,ops)}catch(e){FX.busy=false;FX.lastMsg=e&&e.fx?e.message:'直せませんでした。';if(!(e&&e.fx))console.error('v151.66',e);return false}try{rec.ops=ops;rec.at=Date.now();FX.showOrig=false;Object.assign(rec,{edited:bb.buf,editedHash:bb.raw,editedKey:JSON.stringify(ops),dots:bb.dots,n:bb.n});mapAdd(bb.raw,rec.hash);await recPut(rec).catch(()=>{});FX.stale=true}finally{FX.busy=false}try{paintSoon()}catch(e){}const fk=JSON.stringify(ops);for(let i=0;i<40;i++){try{scoreHistSchedule()}catch(e){break}await new Promise(r=>setTimeout(r,i<3?30:150));if(scoreHist.last&&scoreHist.last.fix===fk)break}return true},stale:()=>!!FX.stale,busy:()=>!!FX.busy,
       async clear(){const r=FX.rec&&FX.rec.hash===FX.hash?FX.rec:null;if(!r||FX.busy)return false;r.ops=[];r.dots=[];r.n=0;r.at=Date.now();FX.showOrig=false;FX.cmp=false;FX.resetArm=0;try{await recPut(r)}catch(e){return false}return true},
       async setOps(ops){
         if(!score.data||FX.hash!==score.data.hash||FX.busy)return false;
@@ -29154,7 +29154,7 @@ function hsOmrWorker(){
 <div class="fx-row"><span class="fx-h">長さ</span><select id="fxDur" aria-label="長さ"></select></div>
 <p class="fx-msg" id="fxMsg" role="status"></p><p class="fx-busy">直しています…</p>
 <div class="fx-acts"><button type="button" class="fx-b" id="fxAdd" title="譜面の上で高さを押して、この音と同じ時刻・長さの音を置きます">＋ 音を足す</button><button type="button" class="fx-b" id="fxDel">この音を消す</button></div>
-<div class="fx-note">「＋ 音を足す」は、譜面の上で高さを押して置きます（この音と同じ時刻・長さ）。休符を押すと、その休符を音にできます。直した音は和声の分析にすぐ反映。↶ で1つずつ戻せる。直す前の楽譜は、最初に直したときに自動で残します。</div>`;
+<div class="fx-note">休符を押すと音にできます。和声の帯は「終わる」で付け直します。↶ で戻せます。</div>`;
         document.body.append(c);FX.card=c;
         const sel=c.querySelector('#fxDur');for(const [t,dt,lab] of DURS){const o=document.createElement('option');o.value=t+':'+dt;o.textContent=lab;sel.append(o)}
         c.querySelector('#fxX').addEventListener('click',cardClose);
@@ -40428,6 +40428,37 @@ html.v151p:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7) body #
   st.textContent="html.hs-dev-phone body #chordPanel #chordWork .card-table .chord-scroll{max-width:none!important}\nhtml.hs-dev-phone body #chordPanel .voice-table .voice-cell .chord-mini{width:auto!important;min-width:0!important;height:26px!important;min-height:0!important;padding:0 6px 0 8px!important;gap:5px!important;font-weight:600!important}\nhtml.hs-dev-phone body #chordPanel .voice-table .voice-cell .chord-mini::after{margin-left:0!important}\nhtml.hs-dev-phone body #chordPanel .card-table .panel-head:has(#exactToggle){flex-direction:row!important;align-items:center!important;justify-content:space-between!important}\nhtml.hs-dev-phone body #chordPanel #exactToggle{height:26px!important;min-height:0!important;font-size:11.5px!important;padding:0 9px!important;margin:0!important}\nhtml.hs-dev-phone body #chordPanel .voice-table input.chord-num{height:26px!important;min-height:0!important;width:42px!important;font-size:13px!important;padding:0 6px!important;border-radius:6px!important;box-sizing:border-box!important}\nhtml.hs-dev-phone body #chordPanel .voice-table td.col-free input.chord-num{width:56px!important}\nhtml.hs-dev-phone body #chordPanel .voice-table .ratio-fields{gap:4px!important;margin-top:4px!important;align-items:center!important}\nhtml.hs-dev-phone body #chordPanel .voice-table .ratio-fields{justify-content:flex-start!important;align-self:flex-start!important;margin-left:0!important}\nhtml.hs-dev-phone body #chordPanel .voice-table tbody td.col-free{padding-top:0!important;padding-bottom:0!important;margin:0!important}";
   document.head.appendChild(st);
 })();
+// ===================== v151.77: 音を直すモードを「終わる」と、自動で付けた和声だけを付け直す（案B） =====================
+// 決めた所：2026-12-18 内藤さん「おすすめで」（案B）。前は、モードの間に音を直しても和声の帯（I・ii…）は直す前の推し量りのまま残り、
+// 「✦ 付け直す・消す」を押すまで変わらなかった（帯の説明「和声の帯は「終わる」で直します」と食い違っていた）。
+// ・モードの間に直しがあったときだけ、「終わる」の描き直しが済んだあと、開いたときと同じやり方で自動の和声を付け直す
+//   （手で書いた・直した和声、「和声なし」にした場所、調を固定した小節はそのまま）。↶（Ctrl+Z）で付け直す前に戻せる。
+// ・音のカードの説明を短くする（110字→39字）：「＋ 音を足す」の説明はボタンの説明カードへ、「直す前は自動で残す」は札の説明カードにある。
+(function(){
+  const H=document.documentElement,sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const fxOn=()=>H.classList.contains('fx-on');
+  const opsKey=()=>{try{const r=window.hsNoteFix&&window.hsNoteFix.rec();return r?JSON.stringify(r.ops||[]):'[]'}catch(e){return '[]'}};
+  let was=fxOn(),start=null,run=0;
+  async function after(s){
+    const my=++run;
+    for(let i=0;i<1500&&(H.classList.contains('fx-fz')||(window.hsNoteFix&&window.hsNoteFix.busy&&window.hsNoteFix.busy()));i++)await sleep(100);
+    await sleep(350);
+    if(my!==run||fxOn())return;
+    const d=score.data;if(!d||d.hash!==s.hash)return;
+    if(opsKey()===s.ops)return; // モードの間に直しがなかった（または直す前に戻した＝同じ）
+    if(typeof window.hsK14Redo!=='function')return;
+    try{svStatus('和声を付け直しています',true)}catch(e){}
+    await sleep(30);
+    let n=-1;try{n=window.hsK14Redo()}catch(e){console.error('v151.77',e)}
+    try{svStatus(n>=0?'音を直したので、自動の和声を付け直しました（手書きはそのまま）。Ctrl+Z（⌘＋Z）で戻せます。':'')}catch(e){}
+  }
+  new MutationObserver(()=>{
+    const on=fxOn();if(on===was)return;was=on;
+    if(on){const d=score.data;start=d?{hash:d.hash,ops:opsKey()}:null;run++;return}
+    if(start){const s=start;start=null;after(s)}
+  }).observe(H,{attributes:true,attributeFilter:['class']});
+})();
+
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
@@ -51349,6 +51380,7 @@ html.v151p:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7) body #
     svStatus((r?'第'+a+(a===b?'':'〜'+b)+'小節の':'')+'和声と調を自動で付け直しました（手で書いた和声はそのままです）。Ctrl+Z（⌘＋Z）で戻せます。');
   }
   u8Make=function(scope,fixedKey){k14Make(scope||'all',fixedKey||null)};
+  window.hsK14Redo=function(){const d=score.data;if(!d||MK.hash!==d.hash||MK.loading)return -1;k21Tidy();const kb=new Set(MK.list.filter(m=>m.kind==='har'&&m.kfix).map(m=>m.mi));const n=placeAuto(guessAll(),null,{kfix:mi=>kb.has(mi),skip:k21Skip});mkStep();return n}; /* v151.77: 音を直すモードを終わったら、開いたときと同じやり方で自動の和声だけ付け直す */
   // v147 改21: every score, also one with hand-written marks only (the places without a mark get automatic ones)
   const k20WantAuto=()=>!!score.data;
   function k14OnOpen(h){
