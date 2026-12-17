@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.82';
+var HARMOSCOPE_VERSION='v151.83';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -40946,6 +40946,20 @@ hook();land();
       return res;
     };
   }
+/* ===================== v151.83：スマホ縦の下の箱の境目、上の影を強める（2026-12-18 内藤さん決定「おすすめで」「良きタイミングで実装に勝手にはいって」） =====================
+   v151.47（style#v5147Css）の上の影（::before 14px .12、開いている間だけ）を変える。
+   ・帯だけのとき：18px・きわ .18（U1）。引き出したとき：22px・きわ .24（U2）。
+   ・形は 22px .24 の1枚にして、帯だけのときは scaleY(18/22)＋opacity .75 で 18px .18 と同じにする（0.15秒でなめらかに変わる）。
+   ・下の影（::after 6px .15、開いている間だけ）は変えない。 */
+const V5183shadow=(()=>{try{
+  if(document.getElementById('v5183Css'))return null;
+  const S='html.v151p.v1bb:not(#v1a):not(#v1b):not(#v1c)',C='30,60,58';
+  const css=document.createElement('style');css.id='v5183Css';
+  css.textContent=S+' body>#v1Grip::before{height:22px;background:linear-gradient(to top,rgba('+C+',.24),rgba('+C+',0));transform-origin:50% 100%;transform:scaleY(.8182);opacity:.75;transition:opacity .15s,transform .15s}'+
+    S+' #v1BB.open~#v1Grip::before{transform:none;opacity:1}';
+  (document.head||document.documentElement).appendChild(css);
+  return {css};
+}catch(e){console.error('v151.83',e);return null}})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
