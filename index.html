@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.59';
+var HARMOSCOPE_VERSION='v151.60';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -36059,7 +36059,7 @@ V1.__chN=0;V1.syncs.push(()=>{if(isC())V1.__chN++});
 (function(){
 'use strict';
 const H=document.documentElement,$=s=>document.querySelector(s);
-const TH=110,HOLD=44,P0=40; // v151.18：P0＝線が出始める指の移動
+const TH=240,HOLD=44,P0=40; // v151.60（2026-12-17）：引く長さ 110→240px（Goodnotes より少し抵抗がある手応え） // v151.18：P0＝線が出始める指の移動
 const R={busy:false};
 const web=location.protocol==='https:'||(location.protocol==='http:'&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 
@@ -36089,7 +36089,7 @@ function grClip(box){const g=gr;if(!g||g.hidden)return;if(grFloat){if(box)grPlac
   const top=parseFloat(g.style.top)||0,edge=topOf(box)-10+dn,hid=Math.max(0,Math.min(26,top+26-edge));
   g.style.clipPath=hid>0?'inset(0 0 '+hid.toFixed(1)+'px 0)':''}
 function grState(st,n){const g=grMake();g.dataset.st=st;
-  grSp.forEach((e,k)=>{e.style.opacity=st==='pull'?(k<n?'.45':'0'):st==='flash'?'1':st==='spin'?String(1-((8-k)%8)*0.1):'0'})}
+  grSp.forEach((e,k)=>{e.style.opacity=st==='pull'?(k<n?'.2':'0'):st==='flash'?'1':st==='spin'?String(1-((8-k)%8)*0.1):'0'})}
 function grLoop(box,ms){grBox=box;const t0=performance.now();cancelAnimationFrame(grClipT);
   const f=()=>{if(!gr||gr.hidden){grClipT=0;return}grClip(grBox);if(ms&&performance.now()-t0>ms){grClipT=0;return}grClipT=requestAnimationFrame(f)};grClipT=requestAnimationFrame(f)}
 // 引く途中：n 本（0 で隠す）
