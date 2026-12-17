@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.72';
+var HARMOSCOPE_VERSION='v151.73';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -40216,6 +40216,87 @@ ${H}#v1Sheet .xFs svg{width:16px!important;height:16px!important;display:block!i
 const st=document.createElement('style');st.id='v15172Css';st.textContent=css;
 (document.head||document.documentElement).appendChild(st);
 })();
+  // ===================== v151.73: スマホ縦 和音タブ「構成音どうしの関係」の図と字の大きさ（2026-12-18 内藤さん決定） =====================
+  // (1) 不具合：v150.36 の図の切り詰め（v15036Fit）は見えていない図を飛ばす。和音タブを開いた時は区画が「聴き比べ」で図が隠れているため、
+  //     「音どうしの関係」を押して見えても当たらず、初めだけ縮尺0.36（字約4.7px）になっていた。→ 図の箱の大きさが変わったら（隠れ→見える）当て直す。
+  // (2) 案C（スマホ縦 html.v151p だけ）：音のカードは字を1.25倍・2行の字の間を広げる・離れた音どうし（右の弧）の札を図の下に1行ずつ並べる・拡大は0.72倍まで。
+  //     音の格子は等倍まで・取り方が2つあるときは2枚を縦に並べる。スマホ縦でなくなったら描いたときの形に戻す。
+  // (3) 字：「いまの和音」の行 13.5→12px、「音階にある開放弦は…」の文 13.5→12.5px（ドローンの #v1Strip .sum と同じ）。
+  {const st=document.createElement('style');st.id='v15173css';st.textContent=`
+html.v151p body #hjOpenCard p.hj-line{font-size:12px!important;line-height:1.6!important;padding:7px 10px!important}
+html.v151p body #hjOpenCard p:not(.hj-line){font-size:12.5px!important}
+html.v151p body #hjRelation .hj-rel-body svg.v15173c{margin:0!important}
+html.v151p body #hjRelation .hj-rel-body svg.v15173l{margin:0 auto!important}
+`;document.head.appendChild(st)}
+  (()=>{
+    const D=document.documentElement,NS='http://www.w3.org/2000/svg',K=1.25,CMAX=0.72,LMAX=1.0;
+    const phone=()=>D.classList.contains('hs-dev-phone'),port=()=>D.classList.contains('v151p');
+    const body=()=>document.querySelector('#hjRelation .hj-rel-body');
+    function cardMod(s){
+      s.setAttribute('font-size',String(13*K));
+      for(const t of s.querySelectorAll('text[font-size]')){const f=+t.getAttribute('font-size');if(f<20)t.setAttribute('font-size',String(f*K))}
+      const by={};for(const t of s.querySelectorAll('text')){if(+t.getAttribute('font-size')>=20)continue;const x=t.getAttribute('x');(by[x]=by[x]||[]).push(t)}
+      const leaders=[...s.querySelectorAll('path[stroke-dasharray="2 3"]')];
+      if(leaders.length){
+        const xs=[...s.querySelectorAll('text')].map(t=>+t.getAttribute('x')).filter(x=>x>330);const lx=Math.min(...xs);
+        const labs=[...s.querySelectorAll('text')].filter(t=>+t.getAttribute('x')===lx).sort((a,b)=>a.getAttribute('y')-b.getAttribute('y'));
+        leaders.forEach(l=>l.remove());
+        const bottom=Math.max(...[...s.querySelectorAll('rect')].map(r=>+r.getAttribute('y')+ +r.getAttribute('height')));
+        let y=bottom+34;const head=document.createElementNS(NS,'text');head.setAttribute('x','20');head.setAttribute('y',String(y));head.setAttribute('fill','#5d6f6b');head.textContent='離れた音どうし（右の弧）';s.append(head);y+=13*K+12;
+        for(let i=0;i<labs.length;i+=2){const a=labs[i],b=labs[i+1];a.setAttribute('x','20');a.setAttribute('y',String(y));
+          if(b&&+b.getAttribute('y')-+a.getAttribute('y')<30){const sp=document.createElementNS(NS,'tspan');sp.setAttribute('font-weight','400');sp.textContent='　'+b.textContent;a.append(sp);b.remove()}else if(b){i--}
+          y+=13*K+10}
+        delete by[String(lx)];
+      }
+      const d=13*(K-1)*0.6;
+      for(const a of Object.values(by)){a.sort((p,q)=>p.getAttribute('y')-q.getAttribute('y'));for(let i=0;i<a.length-1;i++){const y1=+a[i].getAttribute('y'),y2=+a[i+1].getAttribute('y');if(y2-y1>=14&&y2-y1<=20){a[i].setAttribute('y',String(y1-d));a[i+1].setAttribute('y',String(y2+d));i++}}}
+    }
+    function latMod(s){
+      const t2=[...s.querySelectorAll('text')].find(t=>/もう一つの取り方/.test(t.textContent));if(!t2||t2.parentNode!==s)return;
+      const kids=[...s.children],i=kids.indexOf(t2);let mx=0;
+      for(const e of kids.slice(0,i)){if(e.tagName==='defs')continue;try{const b=e.getBBox();mx=Math.max(mx,b.y+b.height)}catch(x){}}
+      const g=document.createElementNS(NS,'g');for(const e of kids.slice(i))g.append(e);s.append(g);g.setAttribute('transform',`translate(-450 ${Math.round(mx+10)})`);
+    }
+    function undo(s){
+      if(s.dataset.v15173o!=null){s.innerHTML=s.dataset.v15173o;delete s.dataset.v15173o}
+      if(s.dataset.v15173f!=null){s.setAttribute('font-size',s.dataset.v15173f);delete s.dataset.v15173f}
+      s.style.removeProperty('width');s.classList.remove('v15173c','v15173l');
+    }
+    function fitOne(s){
+      const bb=s.getBBox();if(!bb||!bb.width||!bb.height)return;const pad=6;
+      if(!s.classList.contains('v15036fit')){if(s.dataset.v15036vb==null)s.dataset.v15036vb=s.getAttribute('viewBox')||'';if(s.hasAttribute('height')&&s.dataset.v15036h==null)s.dataset.v15036h=s.getAttribute('height')}
+      const vb=[bb.x-pad,bb.y-pad,bb.width+2*pad,bb.height+2*pad].map(v=>Math.round(v*10)/10).join(' ');
+      if(s.getAttribute('viewBox')!==vb)s.setAttribute('viewBox',vb);s.removeAttribute('height');s.classList.add('v15036fit');
+      return bb;
+    }
+    function run(){
+      const b=body();if(!b)return;
+      for(const s of b.querySelectorAll(':scope svg')){
+        if(s.parentElement&&s.parentElement.closest('svg'))continue;
+        if(!port()){if(s.dataset.v15173o!=null||s.classList.contains('v15173c')||s.classList.contains('v15173l')){undo(s);if(phone()&&s.getClientRects().length)fitOne(s);else if(s.classList.contains('v15036fit')){if(s.dataset.v15036vb)s.setAttribute('viewBox',s.dataset.v15036vb);if(s.dataset.v15036h)s.setAttribute('height',s.dataset.v15036h);s.classList.remove('v15036fit')}}
+          else if(phone()&&s.getClientRects().length)fitOne(s);continue}
+        if(!s.getClientRects().length)continue;
+        const card=s.getAttribute('aria-label')==='構成音どうしの音程';
+        if(s.dataset.v15173o==null){
+          if(!s.classList.contains('v15036fit')){if(s.dataset.v15036vb==null)s.dataset.v15036vb=s.getAttribute('viewBox')||'';if(s.hasAttribute('height')&&s.dataset.v15036h==null)s.dataset.v15036h=s.getAttribute('height')}
+          s.dataset.v15173o=s.innerHTML;s.dataset.v15173f=s.getAttribute('font-size')||'';
+          if(card)cardMod(s);else latMod(s);
+        }
+        const bb=fitOne(s);if(!bb)continue;
+        const avail=s.parentElement.clientWidth;const w=bb.width+12;
+        s.classList.add(card?'v15173c':'v15173l');
+        s.style.setProperty('width',Math.round(Math.min(avail,w*(card?CMAX:LMAX)))+'px','important');
+      }
+    }
+    let q=0;const soon=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{run()}catch(e){console.error(e)}})};
+    let watched=null;const ro=new ResizeObserver(soon),mo=new MutationObserver(soon);
+    const watch=()=>{const b=body();if(b&&b!==watched){watched=b;ro.observe(b);mo.observe(b,{childList:true})}};
+    new MutationObserver(()=>{watch();soon()}).observe(D,{attributes:true,attributeFilter:['class']});
+    document.addEventListener('hs-dev-change',()=>setTimeout(()=>{watch();soon()},0));
+    window.addEventListener('resize',soon);
+    setTimeout(()=>{watch();soon()},0);window.addEventListener('load',()=>setTimeout(()=>{watch();soon()},0));
+  })();
+
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
