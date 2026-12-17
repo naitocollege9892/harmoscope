@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.58';
+var HARMOSCOPE_VERSION='v151.59';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -27035,7 +27035,7 @@ html body #scoreOpen.v9393-press{box-shadow:inset 0 2px 4px rgba(30,60,58,.28)!i
     if(el('omrOpenBig'))return;
     zone.classList.add('omr-z');
     const row=document.createElement('div');row.className='omr-row';
-    row.innerHTML='<button type="button" class="omr-zbtn" id="omrOpenBig"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h3l1.6-2.2h5.8L16.5 7h3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.6" r="3.6"/></svg><span>写真・PDFから読む</span></button><div class="oz-t"><b>本の譜面から</b><br>譜面の写真や PDF（数ページでも）から楽譜を作って開きます。iPad はその場でカメラで撮れます。読み違いがあるので、開く前に確かめる画面が出ます。</div>';
+    row.innerHTML='<button type="button" class="omr-zbtn" id="omrOpenBig"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h3l1.6-2.2h5.8L16.5 7h3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.6" r="3.6"/></svg><span>写真・PDFから読む</span></button><div class="oz-t"><b>本の譜面から</b><br>譜面の写真や PDF から楽譜を作って開きます。<b style="color:#155e56">短い譜例（数小節〜1ページ）向け</b>で、1ページに約1〜2分かかります。</div>';
     zone.appendChild(row);row.querySelector('#omrOpenBig').addEventListener('click',e=>{e.stopPropagation();openDlg()});
   };
   attachZone();
@@ -28301,6 +28301,8 @@ function hsOmrWorker(){
   const S={pages:[],result:null,root:null,rows:[],bitmaps:[],ctl:null,title:''};
   let ctx=null; // v149.103 の窓から渡される {body,setTitle,dlg,setBusy,parts}
   const pick=document.createElement('input');pick.type='file';pick.accept='image/*,application/pdf,.pdf';pick.multiple=true;pick.hidden=true;pick.id='omrPhotoFile'; // v151.58：PDFも選べる
+  // v151.59：短い譜例向けの知らせ（はじめはくわしく、ページを入れたあとは1行）
+  const NOTEF='<div class="omr-short"><b class="h">向いているのは、短い譜例です</b>和声の課題や数小節のモティーフを読むための機能です。長い曲は時間がかかり、読み違いも増えます。使う所のページだけを選んでください。<div class="t"><span>数小節：<i>30秒〜1分</i></span><span>1ページ：<i>約1〜2分</i></span><span>10ページ：<i>15分以上</i></span><span style="color:#6b7a76">（PCでの目安）</span></div></div>',NOTE1='<div class="omr-short one"><b class="h">短い譜例向けです</b>1ページで約1〜2分。長い曲は使う所のページだけにしてください。</div>';
   const ICAM='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h3l1.6-2.2h5.8L16.5 7h3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.6" r="3.6"/></svg>',IPIC='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.7"/><path d="M4 17l5-5 4 4 3-3 4.5 4.5"/></svg>';
   const cam=document.createElement('input');cam.type='file';cam.accept='image/*';cam.setAttribute('capture','environment');cam.hidden=true;cam.id='omrCameraFile';
   document.body.append(pick,cam);
@@ -28318,16 +28320,17 @@ function hsOmrWorker(){
     if(!ctx)return;const {body,setTitle}=ctx;setTitle('');
     const n=S.pages.length;
     const anySrc=S.pages.some(p=>p.src);
-    const pg=S.pages.map((p,i)=>`<div class="omr-pg"><img src="${esc(p.url)}" alt="${i+1}ページ目の写真"><span>${i+1}ページ目</span>${anySrc?'<span class="omr-src">'+esc(p.src||'写真')+'</span>':''}<span class="omr-pgb"><button type="button" data-mv="${i},-1" aria-label="前へ" title="前へ" ${i?'':'disabled'}>◀</button><button type="button" data-mv="${i},1" aria-label="後ろへ" title="後ろへ" ${i<n-1?'':'disabled'}>▶</button><button type="button" data-rm="${i}" aria-label="外す" title="外す">✕</button></span></div>`).join('');
-    body.innerHTML=(err?'<p class="omr-note err">'+esc(err)+'</p>':'')+
-      '<p class="omr-lead">'+(n?'ページの順に並べてください。数ページは、続けて1つの楽譜にします。':'譜面の写真か PDF を選んでください。数ページ選ぶと、続けて1つの楽譜にします。')+'</p>'+
+    const pg=S.pages.map((p,i)=>`<div class="omr-pg"><button type="button" class="omr-im" data-zm="${i}" aria-label="${i+1}ページ目を大きく見る"><img src="${esc(p.url)}" alt="${i+1}ページ目の写真">${window.hsOmrZoom?'<span class="omr-zm" aria-hidden="true">'+window.hsOmrZoom.ZM+'</span>':''}</button><span>${i+1}ページ目</span>${anySrc?'<span class="omr-src">'+esc(p.src||'写真')+'</span>':''}<span class="omr-pgb"><button type="button" data-mv="${i},-1" aria-label="前へ" title="前へ" ${i?'':'disabled'}>◀</button><button type="button" data-mv="${i},1" aria-label="後ろへ" title="後ろへ" ${i<n-1?'':'disabled'}>▶</button><button type="button" data-rm="${i}" aria-label="外す" title="外す">✕</button></span></div>`).join('');
+    body.innerHTML=(err?'<p class="omr-note err">'+esc(err)+'</p>':'')+(n?NOTE1:NOTEF)+
+      '<p class="omr-lead">'+(n?'ページの順に並べてください。写真を押すと大きく見られます。':'譜面の写真か PDF を選んでください。数ページ選ぶと、続けて1つの楽譜にします。')+'</p>'+
       (n?'<div class="omr-pages">'+pg+'<div class="omr-pg"><button type="button" class="omr-add" id="omrAddPg">＋<br>ページを<br>足す</button></div></div>':'')+
       '<div class="omr-acts" style="margin-bottom:12px"><button type="button" class="button" id="omrPickBtn">'+IPIC+'写真・PDFを選ぶ</button>'+(touch()?'<button type="button" class="button" id="omrCamBtn">'+ICAM+'カメラで撮る</button>':'')+'</div>'+
       '<details class="hs34-tip"><summary>うまく読むには<small>真上から・縦向き・明るい所で</small></summary><div class="omr-tip">ページを平らにして<b>真上から</b>・<b>縦向き</b>で、譜面全体が入るように、明るい所で撮ってください。斜め・曲がったページ・横向き・小さい写真は、調号や拍子が崩れます。画面の写しやPDFは、そのままで大丈夫です。写真はこの端末の中で読み取り、どこにも送りません。<div class="hs34-parts"><button type="button" class="omr-link" id="omrParts">読み取りの部品のこと</button></div></div></details>'+
       '<div class="omr-acts"><button type="button" class="button primary" id="omrRun" '+(n?'':'disabled')+'>'+(n?n+'ページを読み取る':'読み取る')+'</button><button type="button" class="button" id="omrCancel">やめる</button></div>'+
-      '<p class="omr-small">1ページ（6段ほど）で約1〜2分。待つ間もほかの操作ができます。</p>';
+      (n>=5?'<p class="omr-small warn"><b>'+n+'ページ：PCで約'+n+'〜'+(2*n)+'分</b>。長いので、使う所のページだけにするのがおすすめです。</p>':n?'<p class="omr-small"><b>'+n+'ページ</b>：PCで約'+n+'〜'+(2*n)+'分。待つ間もほかの操作ができます。</p>':'<p class="omr-small">1ページ（6段ほど）で約1〜2分。待つ間もほかの操作ができます。</p>');
     body.querySelectorAll('[data-mv]').forEach(b=>b.addEventListener('click',()=>{const [i,d]=b.dataset.mv.split(',').map(Number);const j=i+d;if(j<0||j>=S.pages.length)return;const t=S.pages[i];S.pages[i]=S.pages[j];S.pages[j]=t;viewPick()}));
     body.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',()=>{const i=Number(b.dataset.rm);try{URL.revokeObjectURL(S.pages[i].url)}catch(e){}S.pages.splice(i,1);viewPick()}));
+    body.querySelectorAll('[data-zm]').forEach(b=>b.addEventListener('click',()=>{if(window.hsOmrZoom)window.hsOmrZoom.pages(ctx,S.pages,Number(b.dataset.zm),()=>viewPick())})); // v151.59 大きく見る
     const openPick=()=>{pick.value='';pick.click()};
     $('omrPickBtn').addEventListener('click',openPick);if($('omrAddPg'))$('omrAddPg').addEventListener('click',openPick);
     if($('omrCamBtn'))$('omrCamBtn').addEventListener('click',()=>{cam.value='';cam.click()});
@@ -29746,7 +29749,7 @@ html.hs-pc .k227-ha::after{display:none!important}
   fb.innerHTML='<svg width="16" height="16" style="vertical-align:-3px;margin-right:6px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2.1 2.3h8.7A1.5 1.5 0 0 1 21 9.8v8.7a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>'+LBL;fb.classList.remove('primary');fb.classList.add('k116-g');
   fb.dataset.tip='MusicXMLを開く\n楽譜ファイル（.mxl／.musicxml）を選んで開きます。\nスコアの画面へファイルをドラッグしても開けます。';
   const ph=document.createElement('button');ph.type='button';ph.className='button k116-w';ph.id='k116Photo';ph.innerHTML='<svg width="16" height="16" style="vertical-align:-3px;margin-right:6px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h3l1.6-2.2h5.8L16.5 7h3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="12.6" r="3.6"/></svg>写真・PDFから読む';
-  ph.dataset.tip='写真・PDFから読む\n譜面の写真や PDF（数ページでも）から楽譜を作って開きます。\n読み違いがあるので、開く前に確かめる画面が出ます。\niPad はその場でカメラで撮れます。';
+  ph.dataset.tip='写真・PDFから読む\n譜面の写真や PDF（数ページでも）から楽譜を作って開きます。\n短い譜例（数小節〜1ページ）向けで、1ページに約1〜2分かかります。\n読み違いがあるので、開く前に確かめる画面が出ます。\niPad はその場でカメラで撮れます。';
   const two=document.createElement('div');two.className='k116-two';two.append(fb,ph);
   (lead||dlg.querySelector('h2')).after(two);
   // 下の行：チェックと「やめる」
@@ -38641,9 +38644,9 @@ html.fx-dragging #fxFreeze .fx-fz-pill{display:none}
       cur=d;
       const n=d.doc.numPages;let sel=new Set([1]);
       body.innerHTML='<div class="pdf-file">'+DOC+'<b>'+esc(f.name||'PDF')+'</b><small>'+n+'ページ</small></div>'+
-        '<p class="omr-lead" style="margin-bottom:8px">読むページを押して選んでください（はじめは1ページ目だけ）。</p>'+
+        '<p class="omr-lead" style="margin-bottom:8px">読むページを押して選んでください（はじめは1ページ目だけ）。虫めがねで大きく見られます。</p>'+
         '<div class="pdf-sel"><label for="pdfPgIn">ページ番号で</label><input id="pdfPgIn" inputmode="numeric" autocomplete="off" value="1" placeholder="例 1-2, 5"><button type="button" class="omr-link" id="pdfAll">全部</button><button type="button" class="omr-link" id="pdfNone">選ぶのをやめる</button></div>'+
-        '<div class="pdf-grid" id="pdfGrid">'+Array.from({length:n},(_,i)=>'<button type="button" class="pdf-gp" data-p="'+(i+1)+'" aria-pressed="false"><span class="im"><span class="ck"></span></span><span>'+(i+1)+'</span></button>').join('')+'</div>'+
+        '<div class="pdf-grid" id="pdfGrid">'+Array.from({length:n},(_,i)=>'<button type="button" class="pdf-gp" data-p="'+(i+1)+'" aria-pressed="false"><span class="im"><span class="ck"></span>'+(window.hsOmrZoom?'<span class="omr-zm" data-zoom title="大きく見る">'+window.hsOmrZoom.ZM+'</span>':'')+'</span><span>'+(i+1)+'</span></button>').join('')+'</div>'+
         '<p class="pdf-est" id="pdfEst"></p>'+
         '<div class="omr-acts" style="margin-top:10px"><button type="button" class="button primary" id="pdfAdd"></button><button type="button" class="button" id="pdfBack">もどる</button></div>';
       const grid=$('pdfGrid'),inp=$('pdfPgIn'),est=$('pdfEst'),addB=$('pdfAdd');
@@ -38652,13 +38655,19 @@ html.fx-dragging #fxFreeze .fx-fz-pill{display:none}
         const k=sel.size;if(!fromInput){const v=fmt([...sel].sort((a,b)=>a-b));if(inp.value!==v)inp.value=v}
         const eh=k?'選んだ <b>'+k+'ページ</b>：約'+k+'〜'+(2*k)+'分（PCでの目安）':'読むページを選んでください。';if(est.innerHTML!==eh)est.innerHTML=eh;
         const at=k?k+'ページを足す':'ページを足す';if(addB.textContent!==at)addB.textContent=at;if(addB.disabled!==!k)addB.disabled=!k};
-      grid.addEventListener('click',e=>{const b=e.target.closest('.pdf-gp');if(!b)return;const p=+b.dataset.p;sel.has(p)?sel.delete(p):sel.add(p);show()});
+      const zc=new Map();const zfree=()=>{for(const u of zc.values())try{URL.revokeObjectURL(u)}catch(_){}zc.clear()};
+      const Z=window.hsOmrZoom;const openZ=k=>Z.zoom(ctx,{n:()=>n,i:k,
+        url:async i=>{if(zc.has(i))return zc.get(i);const pg=await d.doc.getPage(i+1);const cv=await draw(pg,1600,4e6);try{pg.cleanup()}catch(e){}const bl=await new Promise(r=>cv.toBlob(r,'image/png'));cv.width=cv.height=0;const u=URL.createObjectURL(bl);zc.set(i,u);return u},
+        title:i=>(i+1)+'ページを大きく見る',hint:i=>(f.name||'PDF')+' の '+(i+1)+'ページ。',
+        foot:api=>{const on=sel.has(api.idx()+1);return [Z.btn(on?'✓ 選んでいる':'このページを選ぶ',on?'on':'',()=>{const p=api.idx()+1;sel.has(p)?sel.delete(p):sel.add(p);show();api.refresh()}),Z.spc(),Z.btn('一覧へ戻る','primary',()=>api.back())]},
+        back:()=>show()});
+      grid.addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if(z&&Z){e.preventDefault();openZ(+z.closest('.pdf-gp').dataset.p-1);return}const b=e.target.closest('.pdf-gp');if(!b)return;const p=+b.dataset.p;sel.has(p)?sel.delete(p):sel.add(p);show()});
       inp.addEventListener('input',()=>{sel=new Set(parse(inp.value,n));show(true)});
       inp.addEventListener('change',()=>show());
       $('pdfAll').addEventListener('click',()=>{sel=new Set(Array.from({length:n},(_,i)=>i+1));show()});
       $('pdfNone').addEventListener('click',()=>{sel=new Set();show()});
-      $('pdfBack').addEventListener('click',()=>{live++;closeDoc(d);next()});
-      addB.addEventListener('click',async()=>{const pages=[...sel].sort((a,b)=>a-b);if(!pages.length)return;live++;const me=live;
+      $('pdfBack').addEventListener('click',()=>{live++;zfree();closeDoc(d);next()});
+      addB.addEventListener('click',async()=>{const pages=[...sel].sort((a,b)=>a-b);if(!pages.length)return;live++;const me=live;zfree();
         body.innerHTML='<p class="omr-lead" id="pdfMk">ページを画像にしています（0／'+pages.length+'）</p><div class="omr-bar"><i id="pdfMkI" style="width:0%"></i></div>';
         const items=[];
         try{for(let i=0;i<pages.length;i++){
@@ -38687,6 +38696,127 @@ html.fx-dragging #fxFreeze .fx-fz-pill{display:none}
   window.hsOmrPdf={choose};
   // 窓を閉じたら、作りかけをやめる
   const dl=$('omrDialog');if(dl)dl.addEventListener('close',()=>{live++;const d=cur;cur=null;closeDoc(d)});
+})();
+
+// ===================== v151.59 写真・PDFの窓：大きく見る（Z1）・短い譜例向けの知らせ（N1） =====================
+// 決定事項の記録 8節「PDFの楽譜も読み取る・並べる画面で大きく見る・短い譜例向けの知らせ」④⑥（2026-12-17 内藤さん、見本2・4・5）。
+// ・並べる画面の小さな絵（v149.105）と、PDFのページを選ぶ画面（v151.58）の虫めがねを押すと、同じ窓の中で大きく見る。
+//   上の行：‹ 3 / 3 ›・－ 160% ＋・幅に合わせる。PC はホイールで拡大・ドラッグで動かす、指は2本指で拡大・1本指で動かす。
+//   下の行：並べる画面は「前へ移す・後ろへ移す・外す・一覧へ戻る」、PDF は「このページを選ぶ（選んでいる）・一覧へ戻る」。
+//   一覧の画面は消さずに隠すだけなので、戻ると選んだ所・小さな絵はそのまま。
+// ・知らせの中身（文）は build5159.py で v149.105 の画面に入れる。ここは見た目と大きく見る画面。
+(()=>{
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const touch=()=>{try{return matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0}catch(e){return false}};
+  const st=document.createElement('style');st.id='v151-59-style';
+  st.textContent=`
+  .omr-dlg .omr-short{margin:0 0 12px;padding:9px 12px;border:1px solid #cfdcd8;border-radius:10px;background:#f4f8f7;font-size:13px;line-height:1.65;color:#33433f}
+  .omr-dlg .omr-short b.h{display:block;font-size:13.5px;color:#1d2b2f;margin-bottom:2px}
+  .omr-dlg .omr-short .t{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:5px;font-size:12.5px;color:#40565a}
+  .omr-dlg .omr-short .t span{white-space:nowrap}
+  .omr-dlg .omr-short .t i{font-style:normal;font-weight:700;color:#155e56}
+  .omr-dlg .omr-short.one{padding:7px 12px}
+  .omr-dlg .omr-short.one b.h{display:inline;margin:0 6px 0 0}
+  .omr-dlg .omr-small b{color:#1d2b2f}
+  .omr-dlg .omr-small.warn,.omr-dlg .omr-small.warn b{color:#8a3f0e}
+  .omr-dlg .omr-im{position:relative;display:block;padding:0;margin:0;border:0;background:none;cursor:zoom-in;border-radius:6px}
+  .omr-dlg .omr-im img{display:block}
+  .omr-dlg .omr-im:where(.hs-hov *):hover img{border-color:#2f7d6d;box-shadow:0 0 0 3px rgba(47,125,109,.14)}
+  .omr-dlg .omr-zm{position:absolute;right:4px;bottom:4px;width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.92);border:1px solid #a3b4b1;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(0,0,0,.15);box-sizing:border-box;cursor:zoom-in}
+  .omr-dlg .pdf-gp .omr-zm{width:26px;height:26px}
+  .omr-dlg .pdf-gp .omr-zm::after{content:'';position:absolute;inset:-6px}
+  .omr-dlg .omr-zm:where(.hs-hov *):hover{border-color:#2f7d6d}
+  .omr-dlg .omr-zoom{display:flex;flex-direction:column;gap:8px}
+  .omr-dlg .omr-zoom .zbar,.omr-dlg .omr-zoom .zfoot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .omr-dlg .omr-zoom .sp{flex:1}
+  .omr-dlg .omr-zoom .zbar button{height:32px;min-width:34px;border:1px solid #a3b4b1;border-radius:8px;background:#fff;font:inherit;font-size:13.5px;color:#1f3b36;cursor:pointer;padding:0 9px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .omr-dlg .omr-zoom .zbar button:where(.hs-hov *):hover:not(:disabled){border-color:#2f7d6d}
+  .omr-dlg .omr-zoom .zbar button:disabled{opacity:.35;cursor:default}
+  .omr-dlg .omr-zoom .pc{font-size:13.5px;font-weight:700;color:#1d2b2f;min-width:56px;text-align:center}
+  .omr-dlg .omr-zoom .zl{font-size:12.5px;color:#5b6b70;min-width:42px;text-align:center}
+  .omr-dlg .omr-zoom .zview{position:relative;height:min(62vh,640px);overflow:hidden;background:#eef1f0;border:1px solid #d6dedc;border-radius:8px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+  html.hs-dev-phone .omr-dlg .omr-zoom .zview{height:max(240px,calc(100dvh - 330px))}
+  .omr-dlg .omr-zoom .zview.drag{cursor:grabbing}
+  .omr-dlg .omr-zoom .zview img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none;-webkit-user-drag:none;background:#fff}
+  .omr-dlg .omr-zoom .zwait{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:13px;color:#5b6b70}
+  .omr-dlg .omr-zoom .zhint{font-size:12px;color:#6b7a76;line-height:1.5}
+  .omr-dlg .omr-zoom .zfoot .button{height:34px;min-height:0;padding:0 12px;font-size:13.5px}
+  .omr-dlg .omr-zoom .zfoot .rm{color:#a23b2f}
+  .omr-dlg .omr-zoom .zfoot .on{border-color:#1f6f63;color:#155e56;font-weight:700}
+  `;
+  document.head.appendChild(st);
+  const ZM='<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.6" fill="none" stroke="#1f3b36" stroke-width="1.7"/><path d="M10 10l4 4M4.5 6.5h4M6.5 4.5v4" stroke="#1f3b36" stroke-width="1.7" stroke-linecap="round"/></svg>';
+
+  // ---- 大きく見る（同じ窓の中） ----
+  // o = {n:()=>数, i:はじめ, url:i=>Promise<URL文字列>, title:i=>題, hint:i=>出どころ, foot:(api)=>[要素…], back:()=>{}}
+  function zoom(ctx,o){
+    const body=ctx.body,title=$('omrTitle');const keepTitle=title.innerHTML;
+    const hid=[...body.children];hid.forEach(e=>{e.dataset.z159=e.style.display||'';e.style.display='none'});
+    const box=document.createElement('div');box.className='omr-zoom';
+    box.innerHTML='<div class="zbar"><button type="button" data-z="prev" aria-label="前のページ">‹</button><span class="pc"></span><button type="button" data-z="next" aria-label="次のページ">›</button><span class="sp"></span>'+
+      '<button type="button" data-z="out" aria-label="小さく">－</button><span class="zl"></span><button type="button" data-z="in" aria-label="大きく">＋</button><button type="button" data-z="fit">幅に合わせる</button></div>'+
+      '<div class="zview"><img alt=""><span class="zwait">読み込んでいます…</span></div><div class="zhint"></div><div class="zfoot"></div>';
+    body.appendChild(box);
+    const view=box.querySelector('.zview'),img=box.querySelector('img'),wait=box.querySelector('.zwait');
+    let i=o.i,s=1,fit=1,tx=0,ty=0,iw=0,ih=0,tok=0,closed=false;
+    const clamp=()=>{const vw=view.clientWidth,vh=view.clientHeight,w=iw*s,h=ih*s;
+      tx=w<=vw?(vw-w)/2:Math.min(0,Math.max(vw-w,tx));ty=h<=vh?(vh-h)/2:Math.min(0,Math.max(vh-h,ty))};
+    const apply=()=>{clamp();img.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';box.querySelector('.zl').textContent=Math.round(s/fit*100)+'%'};
+    const setS=(ns,cx,cy)=>{ns=Math.max(fit*0.5,Math.min(fit*8,ns));if(cx==null){cx=view.clientWidth/2;cy=view.clientHeight/2}
+      tx=cx-(cx-tx)*ns/s;ty=cy-(cy-ty)*ns/s;s=ns;apply()};
+    const doFit=()=>{fit=iw?view.clientWidth/iw:1;s=fit;tx=0;ty=0;apply()};
+    const api={idx:()=>i,go:k=>show(k),back,refresh:()=>foot()};
+    const foot=()=>{const f=box.querySelector('.zfoot');f.replaceChildren(...o.foot(api))};
+    async function show(k){
+      const n=o.n();if(!n){back();return}i=Math.max(0,Math.min(n-1,k));const my=++tok;
+      box.querySelector('.pc').textContent=(i+1)+' / '+n;
+      box.querySelector('[data-z=prev]').disabled=i<=0;box.querySelector('[data-z=next]').disabled=i>=n-1;
+      title.textContent=o.title(i);box.querySelector('.zhint').textContent=(touch()?'2本指で拡大・1本指で動かす。':'ホイールで拡大・ドラッグで動かす。')+(o.hint(i)||'');
+      foot();wait.hidden=false;img.style.visibility='hidden';
+      let u;try{u=await o.url(i)}catch(e){u=null}
+      if(my!==tok||closed)return;
+      if(!u){wait.textContent='このページを出せませんでした。';return}
+      img.onload=()=>{if(my!==tok||closed)return;iw=img.naturalWidth;ih=img.naturalHeight;wait.hidden=true;img.style.visibility='';doFit()};
+      img.src=u;
+    }
+    function back(){if(closed)return;closed=true;tok++;box.remove();ro.disconnect();window.removeEventListener('resize',onRs);hid.forEach(e=>{e.style.display=e.dataset.z159;delete e.dataset.z159});title.innerHTML=keepTitle;o.back()}
+    box.querySelector('.zbar').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b||b.disabled)return;const z=b.dataset.z;
+      if(z==='prev')show(i-1);else if(z==='next')show(i+1);else if(z==='in')setS(s*1.25);else if(z==='out')setS(s/1.25);else doFit()});
+    view.addEventListener('wheel',e=>{if(!iw)return;e.preventDefault();const r=view.getBoundingClientRect();setS(s*Math.exp(-e.deltaY*(e.deltaMode?0.05:0.0015)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+    // 指・マウス：1本で動かす、2本で拡大
+    const P=new Map();let last=null;
+    const mid=()=>{const a=[...P.values()];return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}};
+    view.addEventListener('pointerdown',e=>{try{view.setPointerCapture(e.pointerId)}catch(_){}const r=view.getBoundingClientRect();P.set(e.pointerId,{x:e.clientX-r.left,y:e.clientY-r.top});last=P.size>1?mid():null;view.classList.add('drag')});
+    view.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!iw)return;const r=view.getBoundingClientRect();const p={x:e.clientX-r.left,y:e.clientY-r.top};const q=P.get(e.pointerId);
+      if(P.size===1){tx+=p.x-q.x;ty+=p.y-q.y;P.set(e.pointerId,p);apply();return}
+      P.set(e.pointerId,p);const m=mid();if(last&&last.d>0){tx+=m.x-last.x;ty+=m.y-last.y;setS(s*m.d/last.d,m.x,m.y)}last=m});
+    const up=e=>{P.delete(e.pointerId);last=P.size>1?mid():null;if(!P.size)view.classList.remove('drag')};
+    view.addEventListener('pointerup',up);view.addEventListener('pointercancel',up);
+    view.addEventListener('dblclick',e=>{const r=view.getBoundingClientRect();if(s>fit*1.05)doFit();else setS(fit*2,e.clientX-r.left,e.clientY-r.top)});
+    // 背の低い画面（スマホ横など）：下の行が窓の外に出るときは、見る所の高さを詰める
+    const fitH=()=>{if(closed)return;view.style.height='';const D=ctx.dlg;const over=Math.max(D.scrollHeight-D.clientHeight,(D.getBoundingClientRect().bottom-(window.innerHeight-8))*(D.offsetHeight/(D.getBoundingClientRect().height||1)));if(over>0)view.style.height=Math.max(140,view.clientHeight-over)+'px'};
+    const onRs=()=>fitH();window.addEventListener('resize',onRs);requestAnimationFrame(fitH);
+    const ro=new ResizeObserver(()=>{if(!iw)return;const k=s/fit;fit=view.clientWidth/iw;s=fit*k;apply()});ro.observe(view);
+    ctx.dlg.addEventListener('close',()=>{closed=true;tok++;ro.disconnect();window.removeEventListener('resize',onRs)},{once:true});
+    show(i);
+    return api;
+  }
+  const btn=(t,cls,fn,dis)=>{const b=document.createElement('button');b.type='button';b.className='button'+(cls?' '+cls:'');b.textContent=t;if(dis)b.disabled=true;b.addEventListener('click',fn);return b};
+  const spc=()=>{const s=document.createElement('span');s.className='sp';return s};
+
+  // 並べる画面から：前へ移す・後ろへ移す・外す・一覧へ戻る
+  function pages(ctx,arr,i0,rerender){
+    zoom(ctx,{n:()=>arr.length,i:i0,url:i=>Promise.resolve(arr[i].url),title:i=>(i+1)+'ページ目を大きく見る',
+      hint:i=>arr[i]&&arr[i].src?arr[i].src+'。':'',
+      foot:api=>{const i=api.idx(),n=arr.length;
+        return [btn('◀ 前へ移す','',()=>{const j=api.idx();if(j<1)return;const t=arr[j];arr[j]=arr[j-1];arr[j-1]=t;api.go(j-1)},i<1),
+          btn('後ろへ移す ▶','',()=>{const j=api.idx();if(j>=arr.length-1)return;const t=arr[j];arr[j]=arr[j+1];arr[j+1]=t;api.go(j+1)},i>=n-1),
+          btn('外す','rm',()=>{const j=api.idx();try{URL.revokeObjectURL(arr[j].url)}catch(e){}arr.splice(j,1);if(!arr.length)api.back();else api.go(Math.min(j,arr.length-1))}),
+          spc(),btn('一覧へ戻る','primary',()=>api.back())]},
+      back:rerender});
+  }
+  window.hsOmrZoom={zoom,pages,ZM,btn,spc};
 })();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
