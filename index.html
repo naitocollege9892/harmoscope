@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.79';
+var HARMOSCOPE_VERSION='v151.80';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -40623,6 +40623,126 @@ function watch(id){const box=document.getElementById(id);if(!box||box.__v79)retu
 function init(){watch('droneHow');watch('hjHow')}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 setTimeout(init,0);setTimeout(init,1500);
+})();
+/* ===================== v151.80：スマホ縦「旋律的と比べる」の板を詰めて見やすく（2026-12-17〜18 内藤さん決定「良きタイミングで実装に勝手にはいって」） =====================
+   板（mlMock が描く .mlx）を描き直すたびに、あとから形を整える。
+   ・見出し〜カードを詰める、切り替え28px、ドローン行の字12px、図を縦に短く（--xk 0.30・丸24px）。
+   ・上行・下行の説明は 12px・400、「第N音」だけ太字。半音の幅は各列の ▶ の下へ（数直線から外す）。
+   ・▶ と丸の説明を2行の絵つきに。
+   ・ずれの見せ方：3列を右に18px余白を残して寄せ、和声的の丸と動かした丸の左右に縁の色の線（縁から7px）、
+     その間を点線（2pxの帯 #cad7d4）。札は影つきで丸の少し下（+13px・左へ4px）。
+   ・ずらし方：見出しの行だけ黄色、1行「変えた値は「3つを比べる」の ▶ で鳴ります」＋2行の表、戻すボタンは右下だけ。
+   再生▶の形は v151.72 のまま（ここでは書かない）。 */
+(function(){
+'use strict';
+if(document.getElementById('v15180Css'))return;
+const st=document.createElement('style');st.id='v15180Css';st.textContent=`/* 1 見出し〜カードの間 */
+#v1Sheet.v10ml .v10Grab{height:14px!important}
+#v1Sheet.v10ml > .sh{height:40px!important}
+#v1Sheet.v10ml .sb{padding-top:4px!important}
+.mlx{padding-top:0!important}
+/* 2 切り替えを細く */
+.mlx .xSeg{padding:2px!important;height:32px!important}
+.mlx .xSeg button{height:28px!important;min-height:0!important;font-size:12.5px!important;padding:0 6px!important}
+/* 3 ドローン音の行 */
+.mlx .xOpt{padding-bottom:4px!important;margin-bottom:2px!important;min-height:0!important}
+.mlx .xOpt label{min-height:30px!important;height:30px!important;font-size:12px!important;gap:7px!important}
+.mlx .xSw{width:30px!important;height:18px!important;border-radius:9px!important}
+.mlx .xSw:after{width:14px!important;height:14px!important;top:2px!important;right:2px!important;border-radius:7px!important}
+.mlx .xFs{height:30px!important}
+/* 4 図を縦に短く */
+:root{--xk:0.30}
+.mlx .xDot{width:24px!important;height:24px!important;margin:-12px 0 0 -12px!important;font-size:10px!important}
+.mlx .xCh{padding-bottom:2px!important}
+/* 7 説明を見出しの帯の中へ */
+.mlx .xAdjH{padding-bottom:4px!important}
+.mlx .xAdj>.xNote{background:inherit}
+.mlx .xAdj>.xNote>div{padding:0 14px 10px!important;font-size:11.5px!important;line-height:1.55!important}
+/* 8 元の値に */
+.mlx .xFootA{display:flex!important;flex-direction:column-reverse;align-items:flex-start;gap:8px;padding:10px 14px 12px!important}
+.mlx .xFootA button{height:30px!important;min-height:0!important;font-size:12px!important;padding:0 12px!important}
+.mlx .xFootA span{font-size:11.5px!important;line-height:1.55!important}
+/* 上行・下行の説明：太字をやめ、音だけ太く・行間を広く */
+.mlx .xRule{gap:6px!important}
+.mlx .xRule div{align-items:flex-start!important;gap:8px!important}
+.mlx .xRule span.k{margin-top:2px}
+.mlx .xRule b{font-weight:400!important;font-size:13px!important;line-height:1.6!important;color:#26413c!important}
+.mlx .xRule b em{font-style:normal;font-weight:700;color:#152a32}
+/* 切り替え：S1 28px */
+.mlx .xSeg{height:28px!important;padding:2px!important;border-radius:8px!important}
+.mlx .xSeg button{height:24px!important;font-size:12px!important;border-radius:6px!important}
+/* ドローン音の行：字を小さく・細く */
+.mlx .xOpt label{font-size:12px!important;font-weight:500!important;height:26px!important;min-height:0!important;letter-spacing:0!important}
+.mlx .xSw{width:28px!important;height:16px!important;border-radius:8px!important}
+.mlx .xSw:after{width:12px!important;height:12px!important;top:2px!important;right:2px!important}
+.mlx .xFs{height:26px!important;font-size:11.5px!important}
+.mlx .xOpt{padding-bottom:6px!important;margin-bottom:0!important}
+/* 列の見出しを区切り線から離す */
+.mlx .xCols{padding-top:10px!important}
+/* 数直線の数字と札 */
+.mlx .xGap.s{font-size:9.5px!important;font-weight:600!important;color:#3d5550!important}
+.mlx .xOff{font-size:9.5px!important;font-weight:700!important;padding:0 4px!important;line-height:14px!important;border-radius:5px!important}
+.mlx .xAx{font-size:9px!important;color:#a3b0ad!important}
+
+.mlx .xCh .semi b{font-weight:700;color:#26413c}
+html.v151p body #v1Sheet .mlx .xTopP .xRule b{font-size:12px!important;line-height:1.6!important}
+/* ずらし方の見出しの帯：説明1行＋表、上下そろえる */
+.mlx .keepNote{background:inherit;padding:0 14px 6px!important;line-height:1.4;white-space:nowrap}
+.mlx .xAdj>.xNote>div{padding:2px 14px 10px!important}
+.newHint .ic{width:22px!important;height:18px!important;border-radius:5px!important;background:#e1efec!important;border-color:#afcfc9!important}
+
+/* ずらし方：見出しの行だけ黄色、説明と表は白っぽい地 */
+html.v151p body #v1Sheet .mlx .xAdjH{padding:11px 14px!important}
+html.v151p body #v1Sheet .mlx .keepNote,html.v151p body #v1Sheet .mlx .xAdj>.xNote,html.v151p body #v1Sheet .mlx .xAdj>.xNote>div{background:#fffdf8!important}
+html.v151p body #v1Sheet .mlx .keepNote{padding:10px 14px 4px!important;color:#5d6d6a!important}
+html.v151p body #v1Sheet .mlx .xAdj>.xNote>div{padding:2px 14px 10px!important}
+html.v151p body #v1Sheet .mlx .xAdj>.xNote{border-bottom:1px solid #efe3c6}
+
+.newHint{margin-top:6px;display:grid;gap:3px;font-size:11.5px;color:#3d4f4b}.newHint>div{display:flex;align-items:center;gap:7px}.newHint .ic{width:22px;height:18px;border-radius:5px;border:1px solid #afcfc9;background:#e1efec;display:grid;place-items:center;flex:none;box-shadow:inset 0 1px 0 #fff}.newHint .ic::after{content:"";border-left:7px solid #152a32;border-top:4px solid transparent;border-bottom:4px solid transparent;margin-left:1px}
+.mlx .xOff{box-shadow:0 1px 3px rgba(60,40,0,.22)}
+.mlx .keepNote{font-size:11px;color:#7a5a1c}
+`;document.head.append(st);
+const q=(r,s)=>r.querySelector(s),qa=(r,s)=>[...r.querySelectorAll(s)];
+function text(X){
+  // ▶ と丸の説明（2行の絵つき）
+  const L=q(X,'.xLeg2');if(L&&!q(X,'.newHint')){const w=document.createTreeWalker(L,NodeFilter.SHOW_TEXT);let n;const hits=[];while(n=w.nextNode())if(/その列を下から順に/.test(n.textContent))hits.push(n);
+    hits.forEach(n=>{const el=n.parentElement;const box=document.createElement('div');box.className='newHint';box.innerHTML='<div><b class="ic" aria-hidden="true"></b><span>その取り方の音階を、低い音から順に鳴らす</span></div><div><span style="width:16px;height:16px;border-radius:50%;border:1.5px solid #1f6b5a;background:#eef7f4;flex:none;margin:0 1px;box-sizing:border-box"></span><span>丸を押すと、その1音だけ鳴らす</span></div>';n.textContent=n.textContent.replace(/▶ ?その列を下から順に.*$/,'');(el===L?L:el).after(box)});
+    qa(L,'span').forEach(sp=>{if(/半音の幅/.test(sp.textContent)&&!sp.querySelector('span'))sp.remove()})}
+  // 上行・下行：音の部分だけ太字
+  qa(X,'.xRule b').forEach(b=>{if(b.dataset.m)return;b.dataset.m=1;b.innerHTML=b.textContent.replace(/(第[0-9・]+音)/g,'<em>$1</em>')});
+  // ずらし方の説明を2行の表に
+  const N=q(X,'.xAdj>.xNote>div');if(N&&!N.dataset.m){N.dataset.m=1;N.innerHTML='<div style="display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:2px;align-items:baseline"><span style="color:#7a5a1c;font-size:11px">半音の幅</span><span><b style="color:#26413c">90.22¢</b>（全音9:8を積むので狭い）</span><span style="color:#7a5a1c;font-size:11px">和声的との差</span><span><b style="color:#26413c">21.51¢</b>（シントニック・コンマ）</span></div>'}
+  // 下の説明を見出しの下へ1行、戻すボタンだけ右下
+  const F=q(X,'.xFootA'),sp=F&&q(F,'span'),Hd=q(X,'.xAdjH');
+  if(sp&&Hd&&!F.dataset.m){F.dataset.m=1;const s=document.createElement('div');s.className='keepNote';s.textContent='変えた値は「3つを比べる」の ▶ で鳴ります';Hd.after(s);sp.remove();F.style.cssText+='flex-direction:row!important;justify-content:flex-end;padding:8px 14px 10px!important'}
+}
+function semis(X){
+  const P=q(X,'.xPlot');if(!P||P.dataset.s)return;P.dataset.s=1;
+  const K=+getComputedStyle(document.documentElement).getPropertyValue('--xk')||0.45;
+  const xs=qa(P,'.xLn').map(l=>parseFloat(l.style.left)+1);const per=xs.map(()=>[]);
+  qa(P,'.xGap.s').forEach(g=>{const v=parseFloat(g.textContent);const x=parseFloat(g.style.left)+45;const ci=xs.findIndex(t=>Math.abs(t-x)<3);if(ci>=0&&!per[ci].includes(v.toFixed(1)))per[ci].push(v.toFixed(1));g.style.display='none'});
+  qa(X,'.xCh').forEach((c,i)=>{if(q(c,'.semi')||!per[i]||!per[i].length)return;const s=document.createElement('span');s.className='semi';s.innerHTML='半音 <b>'+per[i].slice().sort((a,b)=>b-a).join('¢<br>')+'¢</b>';s.style.cssText='order:2;font-size:10px;color:#3d5550;margin-top:2px;line-height:1.3;text-align:center';const pb=q(c,'.xPb');c.insertBefore(s,pb)});
+}
+function marks(X){
+  const P=q(X,'.xPlot');if(!P||P.dataset.d)return;const W=P.clientWidth;if(!W)return;P.dataset.d=1;
+  const R=18,L=34,sx=x=>L+(x-L)*(W-L-R)/(W-L);
+  [...P.children].forEach(e=>{if(e.classList.contains('xGl')||e.classList.contains('xAx'))return;const l=parseFloat(e.style.left);if(isNaN(l))return;
+    if(e.classList.contains('xLn'))e.style.left=(sx(l+1)-1)+'px';else if(e.classList.contains('xOff'))e.style.left=(sx(l-15)+15)+'px';else e.style.left=sx(l)+'px'});
+  const C=q(X,'.xCols');if(C)C.style.paddingRight=R+'px';
+  const dots=qa(P,'.xDot');const xs=[...new Set(dots.map(d=>d.style.left))];const cols=xs.map(x=>dots.filter(d=>d.style.left===x));
+  const first=()=>q(P,'.xDot');const mk=css=>{const e=document.createElement('div');e.className='x80m';e.setAttribute('aria-hidden','true');e.style.cssText='position:absolute;pointer-events:none;'+css;P.insertBefore(e,first());return e};
+  const T=7,r=12;const tk=(cx,cy,col)=>mk(`left:${cx-r-T}px;width:${2*(r+T)}px;top:${cy-1}px;height:2px;background:${col};border-radius:1px`);
+  const done=new Set();
+  cols.forEach((col,ci)=>{if(!ci)return;col.forEach((d,i)=>{if(!d.classList.contains('mv'))return;const h=cols[0][i];if(!h)return;
+    const x0=parseFloat(h.style.left),x=parseFloat(d.style.left),yh=parseFloat(h.style.top),ym=parseFloat(d.style.top);
+    mk(`left:${x0+r+T}px;width:${Math.max(0,x-x0-2*(r+T))}px;top:${yh-1}px;height:2px;background:repeating-linear-gradient(90deg,#cad7d4 0 4px,transparent 4px 7px)`);
+    if(!done.has(h)){done.add(h);tk(x0,yh,getComputedStyle(h).borderTopColor)}tk(x,ym,getComputedStyle(d).borderTopColor)})});
+  qa(P,'.xOff').forEach(o=>{o.style.top=(parseFloat(o.style.top)+13)+'px';o.style.left=(parseFloat(o.style.left)-4)+'px';o.style.zIndex=3});
+}
+function apply(){qa(document,'#v1Sheet .mlx').forEach(X=>{try{text(X);semis(X);marks(X)}catch(e){console.error('v151.80',e)}})}
+let pend=0;const later=()=>{if(pend)return;pend=requestAnimationFrame(()=>{pend=0;apply()})};
+new MutationObserver(ms=>{for(const m of ms){if(m.target.closest&&m.target.closest('#v1Sheet')){later();return}}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+addEventListener('resize',later);
 })();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
