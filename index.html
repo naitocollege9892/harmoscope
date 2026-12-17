@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.73';
+var HARMOSCOPE_VERSION='v151.74';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -40297,6 +40297,66 @@ html.v151p body #hjRelation .hj-rel-body svg.v15173l{margin:0 auto!important}
     setTimeout(()=>{watch();soon()},0);window.addEventListener('load',()=>setTimeout(()=>{watch();soon()},0));
   })();
 
+// v151.74：スマホ縦 和音タブ「構成音の比」の説明を、開け閉めの帯から表の見出し「鳴らす比」の ⓘ に（2026-12-18 内藤さん決定・案A）。
+// ・スマホ縦（html.v151p）だけ。PC・iPad・スマホ横は今の帯（details.diff-help）のまま。
+// ・ⓘ と欄の形はドローンの「12平均律との差 ⓘ」（v151.9 の .v519I／.v519Info）と同じ。押すと見出しのすぐ下に短い説明、もう一度押すと閉じる。
+// ・文は短く（240字→約146字）。比の決め方の行は音律で替わる（#chordDescription から作る）。自分で入力のときの「根音を…に変えると…」は残す。
+(function(){
+  const H=document.documentElement,$=s=>document.querySelector(s);
+  const st=document.createElement('style');st.id='v15174Css';
+  st.textContent=[
+   '/* 帯を出さない（スマホ縦だけ） */',
+   'html.v151p details.v5174Band{display:none!important}',
+   '/* ⓘ：ドローンの .v519I と同じ形 */',
+   '.v5174I{display:none}',
+   'html.v151p .v5174I{display:inline-grid;place-items:center;width:16px;height:16px;margin:0 0 0 4px;padding:0;border-radius:8px;border:1.2px solid #8fa7a1;background:#fff;color:#4f6b65;font:800 10px/1 inherit;font-family:inherit;vertical-align:1px;cursor:pointer;position:relative;box-shadow:none;min-height:0;min-width:0}',
+   'html.v151p .v5174I::after{content:"";position:absolute;inset:-12px -10px}',
+   'html.v151p .v5174I[aria-expanded=true]{background:#4f6b65;color:#fff;border-color:#4f6b65}',
+   '/* 説明の欄：ドローンの .v519Info と同じ地・字 */',
+   '.v5174Info{display:none}',
+   'html.v151p .v5174Info.on{display:block;background:#f3f7f6;border-top:1px solid #d6e1df;border-bottom:1px solid #d6e1df;padding:10px 12px;margin:0 0 2px;font-size:12.5px;color:#3d4d49;line-height:1.65;text-align:left;font-weight:400;white-space:normal}',
+   'html.v151p .v5174Info b{color:#152a32}'
+  ].join('\n');
+  document.head.appendChild(st);
+  let on=false;
+  const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  function howLine(){
+    const d=$('#chordDescription');const t=d?d.textContent.trim():'';
+    if(/^和声に従う純正律：和音の読み方/.test(t))return '調と度数に従い、本の表13・14の比。根音は調の中の位置、3度・5度は根音から純正。';
+    const m=t.match(/^[^：]{1,12}：(.+)$/);return m?m[1]:t;
+  }
+  function text(){
+    const a4=(document.getElementById('a4')||{}).value||'442';
+    let h='<b>●の比</b>：自動で選ばれる比。押すと自動に戻る。<br>'+
+      '<b>平均律との差</b>：12平均律（ピアノ）の同じ音より何セント高いか低いか。チューナー（A4 = '+esc(a4)+' Hz）で測る値と同じ。<br>'+
+      '<b>比の決め方</b>：'+esc(howLine())+'<br>'+
+      '＋は高い（緑）、−は低い（茶）。';
+    const n=$('#chordTemplateNote');const nt=n?n.textContent.trim():'';
+    if(/^根音を.+に変えると/.test(nt))h+='<br>'+esc(nt);
+    return h;
+  }
+  function sync(){
+    const help=$('#chordDiffHelp');const band=help&&help.closest('details');
+    if(band&&!band.classList.contains('v5174Band'))band.classList.add('v5174Band');
+    const th=[...document.querySelectorAll('#chordWork thead th')].find(e=>/^鳴らす比/.test(e.textContent.trim()));
+    if(!th)return;
+    let b=th.querySelector('.v5174I');
+    if(!b){b=document.createElement('button');b.type='button';b.className='v5174I';b.textContent='i';
+      b.setAttribute('aria-label','「12平均律との差」の見方と、比の決め方');
+      b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();on=!on;sync()});th.append(b)}
+    if(b.getAttribute('aria-expanded')!==String(on))b.setAttribute('aria-expanded',String(on));
+    const tr=th.parentElement;let box=tr.nextElementSibling;
+    if(!box||!box.classList||!box.classList.contains('v5174Info')){box=document.createElement('div');box.className='v5174Info';tr.after(box)}
+    if(box.classList.contains('on')!==on)box.classList.toggle('on',on);
+    if(on){const t=text();if(box.innerHTML!==t)box.innerHTML=t}
+  }
+  let q=false;const later=()=>{if(q)return;q=true;requestAnimationFrame(()=>{q=false;sync()})};
+  function start(){sync();
+    const w=$('#chordWork');if(w)new MutationObserver(ms=>{for(const m of ms){if(m.target.closest&&m.target.closest('.v5174Info'))continue;later();return}}).observe(w,{childList:true,subtree:true,characterData:true});
+    const t=document.getElementById('tuningSelect');if(t)t.addEventListener('change',later);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,0));else setTimeout(start,0);
+})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
