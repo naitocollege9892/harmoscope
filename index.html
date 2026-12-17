@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.78';
+var HARMOSCOPE_VERSION='v151.79';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -40582,6 +40582,47 @@ renderChordPins=(function(){return function(){
   box.style.setProperty('--v78n',available.length+1);box.classList.toggle('v78many',available.length+1>4);
   return available.length;
 }})();
+})();
+/* ===================== v151.79：「いまの高さの決め方」のカードをそろえて見やすく（2026-12-18 内藤さん決定：K1・H2・全端末でそろえる・F1・S2、「良きタイミングで実装に勝手にはいって」） =====================
+   ドローンタブ（#droneHow）と和音タブ（#hjHow）の両方、PC・iPad・スマホ同じ形：
+   ① K1：カードを地 #f1f5f4＋細い枠 #c9d6d3（角10px）で囲む（改203・改210 の「外枠なし・左に4pxの線」を変える）。
+   ② H2：見出し「いまの高さの決め方：〜」をカードの上の帯（地 #dfe9e6・下に線）にする。「：」の後ろはひとかたまりで折る。
+   ③ F1：図（.how-flow）を白地＋細い枠 #d5e0dd の箱に入れ、下の説明文と分ける。
+   ④ スマホ縦：ドローンの「いま：」の札（.v1Sub）をなくし（帯の見出しが同じことを言う）、図の中の札を平らに（主役だけ #e3efeb）。
+      字はドローン・和音で同じ大きさ S2：見出し・値 12.5px、説明・矢印 10.5px、本文 11.5px。 */
+(function(){
+'use strict';
+if(document.getElementById('v15179Css'))return;
+const N=':not(#b79a):not(#b79b):not(#b79c):not(#b79d):not(#b79e):not(#b79f):not(#b79g):not(#b79h)';
+const H='html'+N+' body ';
+const T='html.v151p'+N+' body ';
+const B=s=>[H+'#droneHow'+s,H+'#hjHow'+s].join(',');
+const P=s=>[T+'#droneHow'+s,T+'#hjHow'+s].join(',');
+const css=`
+${B('')}{background:#f1f5f4!important;border:1px solid #c9d6d3!important;border-radius:10px!important;padding:0 10px 8px!important;overflow:hidden!important;box-shadow:none!important}
+${B('::before')},${B('::after')}{content:none!important;display:none!important}
+${B('>h3')}{display:block!important;margin:0 -10px 8px!important;padding:8px 12px!important;background:#dfe9e6!important;border:0!important;border-bottom:1px solid #c9d6d3!important;border-radius:0!important;color:#0b4f49!important;font-weight:700!important;white-space:normal!important;line-height:1.35!important;letter-spacing:-.01em!important}
+${B('>h3::before')},${B('>h3::after')}{content:none!important;display:none!important}
+${B('>h3>.v79v')}{display:inline-block}
+${B('>.how-flow')}{background:#fff!important;border:1px solid #d5e0dd!important;border-radius:8px!important;padding:6px 8px!important;margin:0 0 8px!important;box-shadow:none!important}
+/* ④ スマホ縦 */
+${T}#v1How>.v1Sub{display:none!important}
+${P('>h3')}{font-size:12.5px!important}
+${P(' .how-chip')}{background:transparent!important;border:0!important;box-shadow:none!important}
+${P(' .how-chip.is-main')}{background:#e3efeb!important}
+${P(' .how-flow b')},${P(' .how-flow b *')}{font-size:12.5px!important;font-weight:700!important}
+${P(' .how-flow small')},${P(' .how-flow small *')},${P(' .how-arrow')},${P(' .how-arrow *')}{font-size:10.5px!important}
+${P('>p')},${P('>p *')}{font-size:11.5px!important;line-height:1.55!important}
+`;
+const st=document.createElement('style');st.id='v15179Css';st.textContent=css;
+(document.head||document.documentElement).appendChild(st);
+// 見出しを「いまの高さの決め方：」と中身に分け、狭い幅では「：」の後ろで折れるようにする
+function split(box){const h=box&&box.querySelector(':scope>h3');if(!h||h.querySelector('.v79v'))return;const t=h.textContent,i=t.indexOf('：');if(i<0)return;
+  const a=document.createElement('span');a.textContent=t.slice(0,i+1);const b=document.createElement('span');b.className='v79v';b.textContent=t.slice(i+1);h.replaceChildren(a,b)}
+function watch(id){const box=document.getElementById(id);if(!box||box.__v79)return;box.__v79=1;split(box);new MutationObserver(()=>split(box)).observe(box,{childList:true})}
+function init(){watch('droneHow');watch('hjHow')}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+setTimeout(init,0);setTimeout(init,1500);
 })();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
