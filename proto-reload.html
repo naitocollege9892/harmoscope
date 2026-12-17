@@ -36050,7 +36050,7 @@ V1.__chN=0;V1.syncs.push(()=>{if(isC())V1.__chN++});
 (function(){
 'use strict';
 const H=document.documentElement,$=s=>document.querySelector(s);
-let TH=+(localStorage.getItem('hsRlTH')||180);if(![180,260,320].includes(TH))TH=180;const HOLD=44,P0=40;window.__hsSetTH=v=>{TH=v;try{localStorage.setItem('hsRlTH',v)}catch(e){}};window.__hsGetTH=()=>TH; // v151.18：P0＝線が出始める指の移動
+let TH=+(localStorage.getItem('hsRlTH')||220);if(![200,220,240].includes(TH))TH=220;const HOLD=44,P0=40;window.__hsSetTH=v=>{TH=v;try{localStorage.setItem('hsRlTH',v)}catch(e){}};window.__hsGetTH=()=>TH; // v151.18：P0＝線が出始める指の移動
 const R={busy:false};
 const web=location.protocol==='https:'||(location.protocol==='http:'&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 
@@ -54651,7 +54651,7 @@ html:root[data-theme] body #chordPanel .mode-strip,html:root[data-theme] body #f
 #rlTry b{color:#fff;background:#d9480f;border-radius:6px;padding:2px 4px;text-align:center;font-size:10px}
 #rlTry button{font:inherit;min-width:46px;min-height:36px;border:1px solid #a3b4b1;border-radius:8px;background:#fff;color:#26413c}
 #rlTry button.on{background:#1f6b5a;border-color:#1f6b5a;color:#fff}</style>
-<div id="rlTry" aria-label="引く長さの試し"><b>試作</b><button type="button" data-v="180">180</button><button type="button" data-v="260">260</button><button type="button" data-v="320">320</button></div>
+<div id="rlTry" aria-label="引く長さの試し"><b>試作</b><button type="button" data-v="200">200</button><button type="button" data-v="220">220</button><button type="button" data-v="240">240</button></div>
 <script>(function(){var w=document.getElementById('rlTry');function sync(){var v=window.__hsGetTH?window.__hsGetTH():0;w.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',+b.dataset.v===v)})}
 w.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!window.__hsSetTH)return;window.__hsSetTH(+b.dataset.v);sync()});setTimeout(sync,0);setTimeout(sync,3000)})();</script>
 </body>
