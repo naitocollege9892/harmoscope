@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.70';
+var HARMOSCOPE_VERSION='v151.71';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -40119,6 +40119,50 @@ new MutationObserver(qDim).observe(document.documentElement,{attributes:true,att
 new MutationObserver(ms=>{if(!phone())return;for(const m of ms)for(const n of m.addedNodes){if(n.nodeType===1&&n.classList.contains('hj-panel'))queueMicrotask(()=>requestAnimationFrame(()=>build(n)))}}).observe(document.body,{childList:true,subtree:true});
 })();
 
+/* ===================== v151.71：閉じる（×）の形をアプリ全体でそろえる（M2、2026-12-17 内藤さん決定「おすすめで」「良きタイミングで実装に勝手にはいって」） =====================
+   ① どこも同じ線の×（16px・線2.2）を丸に入れる。丸は指の端末 40px、PC 32px。
+   ② 丸の地は置く場所で決める：色のついた地 → 白い丸＋細い枠 #d3ddda＋薄い影／白い地 → 灰の丸 #eef3f2／濃い地（弦の長さの茶・分析の浮き窓の緑）→ 半透明の白の丸＋白い×。
+   ③ 例外：スマホ和音タブの「和音の種類」「調と度数」の窓は灰の丸 24px（K5）。和音の種類の見出しの行は 30→38px。
+   変えない：下の行の字の「閉じる」ボタン、「名札を閉じる ×」の字のボタン、閉じるでない×（入力した音の削除・ミュート解除・一覧から外す・外す）、楽譜の絵を見る窓の道具の並び（◀▶−＋✕）。
+   ふだんの見た目だけを書く。押している間（.k227-down の内側の影）は除いて、v150.29 の 9% 暗くが効くようにする。PC のカーソルは地をうっすら濃くするだけ（v151.61）。キーボードの印（:focus-visible）には触れない。 */
+(function(){
+'use strict';
+if(document.getElementById('v15171Css'))return;
+const H='html:not(#b71a):not(#b71b):not(#b71c):not(#b71d):not(#b71e):not(#b71f):not(#b71g) ';
+const HV='html.hs-hov:not(.hs-touch):not(#b71a):not(#b71b):not(#b71c):not(#b71d):not(#b71e):not(#b71f):not(#b71g) ';
+const X=c=>'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>')+'")';
+const TINT=['#v1Sheet .sh button','#v150Sheet .top .x','#v150Sheet .top .dwX','.sl-x','#helpDialog .v152-drw .hd button'];
+const WHITE=['#xL .bar .x','#zT .bar .x','#v1Land .bar .x','.v155x','#helpClose','#omrClose','#k225SetPanel .hd .x','.k16-x','.v96-x','.fx-x','.f17-x','.v157 .hd .x'];
+const DARK=['.fg-x','#scoreFloatClose'];
+const SMALL=['#typePanel .v49-x','#hjRead .v70-x'];
+const sel=(pre,list,suf)=>list.map(s=>pre+s+(suf||'')).join(',');
+const ALL=[...TINT,...WHITE,...DARK,...SMALL];
+const css=`
+/* 形（大きさ・丸・×の絵） */
+${sel(H,ALL)}{box-sizing:border-box!important;padding:0!important;border-radius:50%!important;font-size:0!important;line-height:0!important;color:transparent!important;text-indent:0!important;letter-spacing:0!important;background-repeat:no-repeat!important;background-position:center!important;background-size:16px 16px!important;flex:none!important}
+${sel(H,ALL,'>*')}{display:none!important}
+${sel(H,[...TINT,...WHITE,...DARK])}{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;max-width:40px!important;max-height:40px!important}
+${sel('html.hs-dev-pc:not(#b71a):not(#b71b):not(#b71c):not(#b71d):not(#b71e):not(#b71f):not(#b71g) ',[...TINT,...WHITE,...DARK])}{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;max-width:32px!important;max-height:32px!important;background-size:14px 14px!important}
+${sel(H,SMALL)}{width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;max-width:24px!important;max-height:24px!important;background-size:12px 12px!important}
+/* 地（押している間は除く） */
+${sel(H,TINT,':not(.k227-down)')}{background-color:#fff!important;background-image:${X('#1f2d2b')}!important;border:1px solid #d3ddda!important;box-shadow:0 1px 3px rgba(20,50,45,.16)!important}
+${sel(H,[...WHITE,...SMALL],':not(.k227-down)')}{background-color:#eef3f2!important;background-image:${X('#1f2d2b')}!important;border:0!important;box-shadow:none!important}
+${sel(H,DARK,':not(.k227-down)')}{background-color:rgba(255,255,255,.22)!important;background-image:${X('#ffffff')}!important;border:0!important;box-shadow:none!important}
+/* 押している間：地と×の絵は同じまま（暗くするのは v150.29 の内側の影） */
+${sel(H,TINT,'.k227-down')}{background-color:#fff!important;background-image:${X('#1f2d2b')}!important;border:1px solid #d3ddda!important}
+${sel(H,[...WHITE,...SMALL],'.k227-down')}{background-color:#eef3f2!important;background-image:${X('#1f2d2b')}!important;border:0!important}
+${sel(H,DARK,'.k227-down')}{background-color:rgba(255,255,255,.22)!important;background-image:${X('#ffffff')}!important;border:0!important}
+/* PC のカーソル：地をうっすら濃くするだけ（輪は付けない） */
+${sel(HV,TINT,':hover:not(.k227-down)')}{background-color:#eef4f2!important;border-color:#c3d0cd!important;box-shadow:0 1px 3px rgba(20,50,45,.16)!important}
+${sel(HV,[...WHITE,...SMALL],':hover:not(.k227-down)')}{background-color:#e1eae8!important;box-shadow:none!important}
+${sel(HV,DARK,':hover:not(.k227-down)')}{background-color:rgba(255,255,255,.34)!important;box-shadow:none!important}
+/* 調と度数の × の位置（24px にしたぶん）、和音の種類の見出しの行 30→38px */
+${H}#hjRead>.hj-panel.v70 .v70-x{top:9px!important;right:7px!important}
+${H}#typePanel .v49-hd{height:38px!important}
+`;
+const st=document.createElement('style');st.id='v15171Css';st.textContent=css;
+(document.head||document.documentElement).appendChild(st);
+})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
