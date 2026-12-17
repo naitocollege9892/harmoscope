@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.63';
+var HARMOSCOPE_VERSION='v151.64';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -28870,6 +28870,7 @@ function hsOmrWorker(){
 
     // v149.122：同期・読み込みで、開いている曲の直した所の一覧を入れ替える
     window.hsNoteFix={rec:()=>FX.rec&&FX.rec.hash===FX.hash?FX.rec:null,
+      async clear(){const r=FX.rec&&FX.rec.hash===FX.hash?FX.rec:null;if(!r||FX.busy)return false;r.ops=[];r.dots=[];r.n=0;r.at=Date.now();FX.showOrig=false;FX.cmp=false;FX.resetArm=0;try{await recPut(r)}catch(e){return false}return true},
       async setOps(ops){
         if(!score.data||FX.hash!==score.data.hash||FX.busy)return false;
         const rec=ensureRec();let b=null;FX.busy=true;scoreHist.lock=true;
@@ -38906,6 +38907,113 @@ html.fx-dragging #fxFreeze .fx-fz-pill{display:none}
   addEventListener('resize',()=>requestAnimationFrame(fx63Place));
   setInterval(()=>{fx63Watch();fx63Place()},500);
   fx63Watch();fx63Place();
+})();
+// ===================== v151.64: 音を直すモードの帯を低くし、説明はカードへ／「直した音」の札に「⧉ 別の楽譜に」 =====================
+// 決めた所：記録8節「音を直すモードの帯を低くし、「別の楽譜として直す」を札に入れる」(1)〜(4)（2026-12-17、見本 harmoscope-fix-marks-lyrics の見本6・6b・8）。
+// (4) 帯（v151.56 の M1、#fxModeBar）を 33px→27px、「✓ 終わる」を 26px→22px に（案B1）。帯の場所と「終わる」の位置は今のまま。
+// (3) 帯の説明文（.fx-mb-s「音を押すと直せます…」）は帯から見えなくし（読み上げには残す）、「✎ 音を直すモード」にカーソルを当てた
+//     （指は長押しした）ときの説明のカードに出す。カーソルのある PC は「選んだ音は上下に引けます」も入れる（v151.57 の mbText と同じ分け方）。
+// (2) モードの間の場所取り（#fxTagPh）は v151.63 で外れた（札が題名の行に入り、行が増えない）。ここでは触らない。
+// (1) 「直した音 Nか所」の札（v151.63 で題名の行の右端）の中に「⧉ 別の楽譜に」を足す。押すと：
+//     ・いまの直しを当てた楽譜の題名に「（書き換えN）」を付け（書き換えた楽譜からもう一度分けたときは付け替える）、元とは別の楽譜として開き、「保存したスコア」に入れる（N は保存したスコアの中で空いている一番小さい数）。
+//     ・元の楽譜は、直す前のまま（直した所の一覧を空に）にする。元の楽譜が「保存したスコア」に入っていなければ、先に直す前の形で入れる。
+//       元の楽譜の和声・区切りはそのまま残る（楽譜の印は楽譜ごとなので、新しい楽譜には写さない。新しい楽譜は開いたときの自動の和声から）。
+//     ・音を直すモードの中で押したら、新しい楽譜でもモードのまま続ける。
+//     ・比べている間（橙の札）には出さない。押している間は札のボタンを押せなくする。
+(function(){
+  const $=id=>document.getElementById(id),H=document.documentElement;
+  const st=document.createElement('style');st.id='v15164Css';
+  st.textContent=`
+html.fx-on:not(.hs-dev-phone) #sv>.fx-modebar{min-height:26px;padding:2px 6px 2px 12px}
+#sv>.fx-modebar button{height:22px;padding:0 11px;font-size:12px}
+#sv>.fx-modebar .fx-mb-s{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#sv>.fx-modebar>b[data-tip]{cursor:default}
+.fx-tag button.fx64-split{color:#8a3f0e;border-color:#e0ad85;background:#fff8f1}
+.fx-tag button.fx64-split:where(.hs-hov *):hover{border-color:#c0602a;box-shadow:0 0 0 2px rgba(217,137,74,.16)}
+.fx-tag button.fx64-split[disabled]{opacity:.55;cursor:progress}
+.fx-tag.fx64-busy button{pointer-events:none}
+`;
+  document.head.append(st);
+
+  // ---- (3) 帯の説明をカードへ ----
+  function mbTip(){
+    const b=document.querySelector('#fxModeBar>b');if(!b)return;
+    const t='音を直すモード\n音を押すと直せます。'+(H.classList.contains('hs-hov')?'選んだ音は上下に引けます。':'')+'和声の帯は「終わる」で直します。';
+    if(b.dataset.tip!==t)b.dataset.tip=t;
+  }
+
+  // ---- (1) 札の中の「⧉ 別の楽譜に」 ----
+  const TIP='別の楽譜として残す\nいまの直しを、元とは別の楽譜（例「題名（書き換え1）」）に移して「保存したスコア」に入れます。元の楽譜と和声・区切りは直す前のまま残ります。';
+  let busy=false;
+  function splitBtn(){
+    const tag=document.querySelector('#fxTagRow>.fx-tag');if(!tag)return;
+    if(tag.classList.contains('is-cmp')){const x=tag.querySelector('.fx64-split');if(x)x.remove();return}
+    let b=tag.querySelector('.fx64-split');
+    if(!b){
+      b=document.createElement('button');b.type='button';b.className='fx64-split';b.id='fxSplit';b.textContent='⧉ 別の楽譜に';b.dataset.tip=TIP;
+      b.addEventListener('click',split);
+      const rs=tag.querySelector('#fxReset');(rs||tag.lastElementChild).after(b);
+    }
+    b.disabled=busy;tag.classList.toggle('fx64-busy',busy);
+  }
+  const say=t=>{const s=$('scoreLoad');if(s)s.textContent=t};
+  async function storedTitles(){
+    try{
+      const db=await new Promise((res,rej)=>{const r=indexedDB.open('harmoscope-scores',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('meta',{keyPath:'id'});d.createObjectStore('files')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+      const all=await new Promise((res,rej)=>{const q=db.transaction('meta','readonly').objectStore('meta').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)});
+      db.close();return all.map(m=>[m.title||'',m.name||'']);
+    }catch(e){return []}
+  }
+  async function keepNow(){
+    const k=$('scoreKeep');if(!k||k.hidden||k.disabled)return;
+    k.click();for(let i=0;i<60&&!k.disabled;i++)await new Promise(r=>setTimeout(r,50));
+  }
+  async function split(){
+    const api=window.hsNoteFix,d=score.data;
+    if(busy||!api||!d)return;
+    const rec=api.rec();if(!rec||!rec.ops||!rec.ops.length||!rec.edited)return;
+    if(rec.editedKey!==JSON.stringify(rec.ops)){say('直したところを描き終わってから、もう一度押してください。');return}
+    busy=true;splitBtn();
+    const wasOn=H.classList.contains('fx-on');
+    try{
+      // 直しを当てた楽譜（build の出力は圧縮していない MusicXML）に「（書き換えN）」を付ける
+      const doc=new DOMParser().parseFromString(new TextDecoder().decode(rec.edited),'application/xml');
+      if(doc.getElementsByTagName('parsererror').length)throw new Error('parse');
+      const top=doc.documentElement,kid=(e,n)=>e?[...e.children].find(c=>c.tagName===n)||null:null;
+      const cut=t=>String(t).trim().replace(/（書き換え\d+）$/,'');
+      const stem=cut(String(d.file||'楽譜').replace(/\.(musicxml|mxl|xml)$/i,''));
+      const base=cut(d.title||'')||stem;
+      const used=await storedTitles();
+      let n=1;while(used.some(([t,f])=>t.includes(base+'（書き換え'+n+'）')||f.includes(stem+'（書き換え'+n+'）')))n++;
+      const add='（書き換え'+n+'）';
+      const work=kid(top,'work'),wt=kid(work,'work-title'),mt=kid(top,'movement-title');
+      let tgt=null,was='';
+      if(mt&&mt.textContent.trim())tgt=mt;else if(wt&&wt.textContent.trim())tgt=wt;
+      if(tgt){was=tgt.textContent.trim();tgt.textContent=cut(was)+add}
+      else{const e=doc.createElementNS(top.namespaceURI,'movement-title');e.textContent=base+add;
+        const after=kid(top,'movement-number')||work;if(after)after.after(e);else top.prepend(e)}
+      // 譜面に描く題名（credit-words）も同じ文なら合わせる
+      if(was)for(const cw of doc.getElementsByTagName('credit-words'))if(cw.textContent.trim()===was){cw.textContent=cut(was)+add;break}
+      let xml=new XMLSerializer().serializeToString(doc);if(!xml.startsWith('<?xml'))xml='<?xml version="1.0" encoding="UTF-8"?>\n'+xml;
+      const buf=new TextEncoder().encode(xml).buffer;
+      const name=stem+add+'.musicxml';
+      // 元の楽譜：保存していなければ直す前の形で入れ（保存は元の楽譜を書く）、直した所の一覧を空にする
+      await keepNow();
+      const ok=await api.clear();if(!ok)throw new Error('clear');
+      // 新しい楽譜を開いて保存
+      const r=await openScoreBuffer(buf,name);
+      if(!r||!score.data)throw new Error('open');
+      await keepNow();
+      say('「'+(score.data.title||name)+'」として保存しました。元の楽譜は直す前のまま残っています。');
+      if(wasOn&&!H.classList.contains('fx-on')){const e=$('fxEdit');if(e&&!e.hidden)e.click()}
+    }catch(e){console.error('v151.64',e);say('別の楽譜にできませんでした。直した所はそのまま残っています。')}
+    finally{busy=false;splitBtn()}
+  }
+  let wr=null;
+  function watch(){const r=$('fxTagRow');if(r&&wr!==r){wr=r;new MutationObserver(splitBtn).observe(r,{childList:true})}splitBtn()}
+  new MutationObserver(mbTip).observe(H,{attributes:true,attributeFilter:['class']});
+  setInterval(()=>{mbTip();watch()},500);
+  mbTip();watch();
 })();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
