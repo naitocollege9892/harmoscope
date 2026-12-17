@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.62';
+var HARMOSCOPE_VERSION='v151.63';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -38838,6 +38838,75 @@ html.fx-dragging #fxFreeze .fx-fz-pill{display:none}
   V1.tabHooks.push(t=>{if(t==='tabChord')init(null,false)});
 })();
 
+// ===================== v151.63: 「✎ 直した音 Nか所」の札を小さくして題名の行の右端へ（案A） =====================
+// 決めた所：記録8節「直した音の札を小さくして題名の行の右端へ」（2026-12-17、見本 harmoscope-fix-tag-compact の見本1〜6）。
+// ・v149.107 の札の行（#fxTagRow、row() が題名の欄 .score-file のすぐ後ろに置く）はそのまま作らせ、置き場所と見た目だけ変える。
+//   題名の欄が見えている間は、札を題名の欄の親（.score-block-b）の中で浮かせ（position:absolute）、題名の行の右端に重ねる。
+//   題名とファイル名が2行の形（PC）は題名の右に、1行に並ぶ形（タブレットの並び：iPad・スマホ横・PCの狭い窓）はその行の右端に置く。
+//   札の幅の分だけ、2行の形は題名の右、1行の形はファイル名の右を空けて、字が札の下にもぐらないようにする（入らない分は「…」）。
+//   行が増えないので、直しても譜面は下がらない（前は25px下がった）。
+// ・札の中身は「✎ 直した音 Nか所｜比べる｜直す前に戻す」の高さ20px。「直す前は自動で残しています」は見えなくし（読み上げには残す）、
+//   札の「✎ 直した音 Nか所」にカーソルを当てた（指は長押しした）ときの説明のカードに回す。比べている間の橙の札もそのまま同じ場所。
+// ・v151.56 の「直すモードに入ったときから場所を取っておく」見えない行（#fxTagPh）は、行が増えなくなったので出さない。
+// ・題名の欄が見えないとき（スマホ縦・全画面など）は何もしない（札は前のまま）。写真から読んだ楽譜の札（#omrTagRow）の行は変えない。
+(function(){
+  const $=id=>document.getElementById(id);
+  const TIP='直す前の楽譜は、この端末に自動で残しています。「比べる」でいつでも見比べられ、「直す前に戻す」で全部元に戻せます。';
+  const st=document.createElement('style');st.id='v15163Css';
+  st.textContent=`
+#fxTagPh{display:none!important}
+#fxTagRow.fx63{position:absolute;margin:0;z-index:2;display:flex;max-width:calc(100% - 24px)}
+#fxTagRow.fx63 .fx-tag{height:20px;box-sizing:border-box;padding:0 2px 0 7px;gap:4px;line-height:18px}
+#fxTagRow.fx63 .fx-tag b{flex:none;white-space:nowrap}
+#fxTagRow.fx63 .fx-tag button{line-height:15px;padding:0 6px}
+#fxTagRow.fx63 .fx-long{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.score-file.fx63-two>#scoreTitle{padding-right:var(--fx63w,0px)}
+.score-file.fx63-one>small{margin-right:var(--fx63w,0px)}
+`;
+  document.head.append(st);
+  let ro=null,roOn=new WeakSet(),busy=false;
+  function fx63Clear(sf,r){
+    if(r){r.classList.remove('fx63');r.style.left=r.style.top=''}
+    if(sf){sf.classList.remove('fx63-one','fx63-two');sf.style.removeProperty('--fx63w')}
+  }
+  function fx63Place(){
+    if(busy)return;busy=true;
+    try{
+      const t=$('scoreTitle'),sf=t&&t.closest('.score-file'),r=$('fxTagRow');
+      document.querySelectorAll('.score-file.fx63-one,.score-file.fx63-two').forEach(e=>{if(e!==sf||!r)fx63Clear(e,null)});
+      if(!r||!sf){if(r)fx63Clear(null,r);return}
+      const par=r.parentElement;
+      if(!sf.offsetParent||!par||sf.parentElement!==par){fx63Clear(sf,r);return}
+      const lab=r.querySelector('.fx-tag>b');if(lab&&lab.dataset.tip!==TIP){lab.dataset.tip=TIP}
+      if(getComputedStyle(par).position==='static')par.style.position='relative';
+      r.classList.add('fx63');
+      const w=Math.ceil(r.getBoundingClientRect().width),h=r.offsetHeight;
+      sf.style.setProperty('--fx63w',(w+10)+'px');
+      const sm=sf.querySelector(':scope>small');
+      // 題名とファイル名が同じ行か（タブレットの並び）
+      const tr=t.getBoundingClientRect(),one=!!(sm&&sm.offsetParent&&Math.abs(sm.getBoundingClientRect().top-tr.top)<tr.height*0.8);
+      sf.classList.toggle('fx63-one',one);sf.classList.toggle('fx63-two',!one);
+      const pr=par.getBoundingClientRect(),sr=sf.getBoundingClientRect(),tr2=t.getBoundingClientRect();
+      const left=Math.round(sr.right-pr.left-par.clientLeft-w),top=Math.round(tr2.top+tr2.height/2-pr.top-par.clientTop+par.scrollTop-h/2);
+      if(r.style.left!==left+'px')r.style.left=left+'px';
+      if(r.style.top!==top+'px')r.style.top=top+'px';
+      if(window.ResizeObserver){if(!ro)ro=new ResizeObserver(()=>requestAnimationFrame(fx63Place));for(const e of [sf,r,par])if(!roOn.has(e)){roOn.add(e);ro.observe(e)}}
+    }catch(e){}finally{busy=false}
+  }
+  // 札の行が出入りした・中身が書き換わった（数・比べる・もう一度押すと戻します）ときに置き直す
+  let wp=null,wr=null;
+  function fx63Watch(){
+    const t=$('scoreTitle'),sf=t&&t.closest('.score-file'),par=sf&&sf.parentElement;
+    if(par&&wp!==par){wp=par;new MutationObserver(()=>{fx63Watch();fx63Place()}).observe(par,{childList:true})}
+    const r=$('fxTagRow');
+    if(r&&wr!==r){wr=r;new MutationObserver(()=>fx63Place()).observe(r,{childList:true,subtree:true})}
+  }
+  new MutationObserver(()=>requestAnimationFrame(fx63Place)).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(()=>requestAnimationFrame(fx63Place)).observe(document.body,{attributes:true,attributeFilter:['class']});
+  addEventListener('resize',()=>requestAnimationFrame(fx63Place));
+  setInterval(()=>{fx63Watch();fx63Place()},500);
+  fx63Watch();fx63Place();
+})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
