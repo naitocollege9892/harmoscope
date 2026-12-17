@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.85';
+var HARMOSCOPE_VERSION='v151.86';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -41151,6 +41151,29 @@ const V5183shadow=(()=>{try{
     const r126=ex126Render;ex126Render=function(){try{ex85Pills(EX126.dlg)}catch(e){}return r126.apply(this,arguments)};
     const r127=ex127Render;ex127Render=function(){try{ex85Pills(EX127.dlg)}catch(e){}return r127.apply(this,arguments)};
   }
+/* ===================== v151.86：スマホ縦の下の箱で貼り付いた再生の帯の下にぼかし（2026-12-18 内藤さん決定「おすすめで」＝案B「良きタイミングで実装に勝手にはいって」） =====================
+   4タブの帯（#v1Hero・#v1ChBand・#v1ScK1・#v1FgBand、v151.27 で z7）の ::after に 18px のぼかし。
+   ・色は帯の地をそのまま使う（background-color:inherit＋マスク 1→.6(40%)→0）。テーマやスコアの #b3cbc5 にも合う。
+   ・ぼかしは指を通す（pointer-events:none）。下の中身はぼかしの所でも押せる。
+   ・下の箱を送っていないとき（scrollTop≦2）は出さない（帯の下のカードの上端を薄くしないため）。0.15秒で出し入れ。
+   ・下の箱の境目の影（v151.83）と引き出しの上限・タップの動きには触らない。 */
+const V5186fade=(()=>{try{
+  if(document.getElementById('v5186Css'))return null;
+  const S='html.v151p.v1bb:not(#v1a):not(#v1b):not(#v1c) #v1BB>';
+  const B=['#v1Hero','#v1ChBand','#v1ScK1','#v1FgBand'];
+  const M='linear-gradient(to bottom,#000,rgba(0,0,0,.6) 40%,rgba(0,0,0,0))';
+  const css=document.createElement('style');css.id='v5186Css';
+  css.textContent=B.map(b=>S+b+'::after').join(',')+'{content:"";position:absolute;left:0;right:0;top:100%;height:18px;background-color:inherit;-webkit-mask-image:'+M+';mask-image:'+M+';pointer-events:none;opacity:0;transition:opacity .15s}'+
+    B.map(b=>'html.v151p.v1bb:not(#v1a):not(#v1b):not(#v1c) #v1BB.v5186s>'+b+'::after').join(',')+'{opacity:1}';
+  (document.head||document.documentElement).appendChild(css);
+  let bb=null,raf=0;
+  const upd=()=>{raf=0;if(bb)bb.classList.toggle('v5186s',bb.scrollTop>2)};
+  const on=()=>{if(!raf)raf=requestAnimationFrame(upd)};
+  const hook=()=>{const e=document.getElementById('v1BB');if(!e||e===bb)return;if(bb)bb.removeEventListener('scroll',on);bb=e;bb.addEventListener('scroll',on,{passive:true});upd()};
+  hook();
+  if(!bb){const mo=new MutationObserver(()=>{hook();if(bb)mo.disconnect()});mo.observe(document.documentElement,{childList:true,subtree:true})}
+  return {css,upd};
+}catch(e){console.error('v151.86',e);return null}})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
