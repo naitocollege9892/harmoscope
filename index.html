@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.86';
+var HARMOSCOPE_VERSION='v151.87';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -35106,14 +35106,14 @@ V1.tabHooks=[];
 const BAR=72;let bh=BAR; // v151.23：80→72（境目6px＋帯のカードの上下8px）
 function tabsH(){const n=$('nav.v150-tabs');return n&&isP()?n.getBoundingClientRect().height||48:48}
 function avail(){return innerHeight-tabsH()-40}
-function maxBh(){return Math.max(BAR,avail())}/* v151.35：上の箱を残さずロゴの帯のすぐ下まで（もとは avail()-120） */
+function maxBh(){return Math.max(BAR,avail()+40)}/* v151.87：画面の上端まで（ロゴの帯の上にも重ねる） *//* v151.35：上の箱を残さずロゴの帯のすぐ下まで（もとは avail()-120） */
 function halfBh(){return Math.round(avail()*((H.classList.contains("v1dr")||H.classList.contains("v1ch"))?0.5:0.6))}
 V1.bh=()=>bh;V1.BAR=BAR;V1.halfBh=()=>halfBh();
 function layout(anim){if(!isP())return;const dr=H.classList.contains('v1bb');const nt=innerHeight-tabsH();
   bh=Math.max(BAR,Math.min(maxBh(),Math.round(bh)));
   H.style.setProperty('--v1sh',(nt-(dr?bh:0))+'px');H.style.setProperty('--v1bt',(nt-bh)+'px');
   const bb=$('#v1BB');if(bb){bb.classList.toggle('anim',!!anim);bb.classList.toggle('open',bh>BAR)}
-  const fd=$('#v1Fd');if(fd)fd.classList.toggle('on',dr&&bh>BAR)}
+  const fd=$('#v1Fd');if(fd)fd.classList.toggle('on',dr&&bh>BAR);H.classList.toggle('v1top',dr&&bh>avail()+0.5)/* v151.87 */}
 V1.layout=layout;
 V1.setBh=(h,anim)=>{if(V1.sprStop)V1.sprStop();bh=h;layout(anim)};
 
@@ -35148,13 +35148,13 @@ function build(){if(built)return;built=true;
   // 下の箱
   const bb=el('div',{id:'v1BB'});const grip=el('div',{id:'v1Grip',html:'<i></i><b></b>'});bb.appendChild(grip);
   const hero=el('div',{id:'v1Hero'});bb.appendChild(hero);document.body.appendChild(bb);document.body.appendChild(el('div',{id:'v1Fd'}));
-  let y0=null,h0=0,moved=false;
+  let y0=null,h0=0,moved=false,tdir=1;/* v151.87：タップで進む向き（1＝上へ） */
   let hist=[],sprRaf=0;const sprStop=()=>{if(sprRaf)cancelAnimationFrame(sprRaf);sprRaf=0};V1.sprStop=sprStop;/* v151.47：はじいた速さを覚える・ばねを止める */
   grip.addEventListener('pointerdown',e=>{sprStop();y0=e.clientY;h0=bh;moved=false;hist=[[performance.now(),e.clientY]];try{grip.setPointerCapture(e.pointerId)}catch(x){}});
   grip.addEventListener('pointermove',e=>{if(y0==null)return;const dy=y0-e.clientY;if(Math.abs(dy)>4)moved=true;hist.push([performance.now(),e.clientY]);if(hist.length>24)hist.shift();if(moved){bh=h0+dy;layout(false)}});
   /* v151.47 案1：はじいたら次の止まる所へ。x(t)=to+(d+(v0+ωd)t)e^{-ωt}（減衰比1、v0＝離したときの指の速さ）。行き過ぎない */
   const spring=(to,v0)=>{sprStop();const from=bh,d=from-to,W=0.0184,t0=performance.now(),tab=curTab();const step=now=>{if(curTab()!==tab||!isP()){sprRaf=0;return}const t=now-t0;let x=to+(d+(v0+W*d)*t)*Math.exp(-W*t);if((d>0&&x<to)||(d<0&&x>to))x=to;bh=x;layout(false);if(t<700&&Math.abs(x-to)>0.5)sprRaf=requestAnimationFrame(step);else{sprRaf=0;bh=to;layout(false)}};sprRaf=requestAnimationFrame(step)};
-  const end=()=>{if(y0==null)return;y0=null;if(!moved){bh=bh<=BAR+4?halfBh():BAR;layout(true);return}const now=performance.now(),rec=hist.filter(p=>now-p[0]<100);let v=0;if(rec.length>1){const a=rec[0],b=rec[rec.length-1];v=(a[1]-b[1])/Math.max(1,b[0]-a[0])}if(Math.abs(v)>0.5){const h0b=bh,st=[BAR,halfBh(),maxBh()];let to=v>0?st.find(x=>x>h0b+1):st.slice().reverse().find(x=>x<h0b-1);if(to==null)to=v>0?maxBh():BAR;spring(to,v);return}let h=bh;if(h<BAR+40)h=BAR;else if(h>maxBh()-30)h=maxBh();bh=h;layout(true)};
+  const end=()=>{if(y0==null)return;y0=null;if(!moved){/* v151.87：下→半分→上→半分→下 */const st=[BAR,halfBh(),maxBh()];if(bh<=BAR+4)tdir=1;else if(bh>=maxBh()-4)tdir=-1;const nx=d=>d>0?st.find(x=>x>bh+4):st.slice().reverse().find(x=>x<bh-4);let to=nx(tdir);if(to==null){tdir=-tdir;to=nx(tdir)}if(to==null)to=BAR;bh=to;layout(true);return}const now=performance.now(),rec=hist.filter(p=>now-p[0]<100);let v=0;if(rec.length>1){const a=rec[0],b=rec[rec.length-1];v=(a[1]-b[1])/Math.max(1,b[0]-a[0])}if(Math.abs(v)>0.5){tdir=v>0?1:-1;const h0b=bh,st=[BAR,halfBh(),maxBh()];let to=v>0?st.find(x=>x>h0b+1):st.slice().reverse().find(x=>x<h0b-1);if(to==null)to=v>0?maxBh():BAR;spring(to,v);return}if(Math.abs(bh-h0)>4)tdir=bh>h0?1:-1;let h=bh;if(h<BAR+40)h=BAR;else if(h>maxBh()-30)h=maxBh();bh=h;layout(true)};
   grip.addEventListener('pointerup',end);grip.addEventListener('pointercancel',end);
   for(const f of V1.builds||[])try{f()}catch(e){console.error('v151 build',e)}
   addEventListener('resize',()=>{if(isP())layout(false)});
@@ -41174,6 +41174,8 @@ const V5186fade=(()=>{try{
   if(!bb){const mo=new MutationObserver(()=>{hook();if(bb)mo.disconnect()});mo.observe(document.documentElement,{childList:true,subtree:true})}
   return {css,upd};
 }catch(e){console.error('v151.86',e);return null}})();
+// v151.87：スマホ縦の下の箱を画面の上端まで。ロゴの帯の線より上に出ている間（html.v1top）だけ、箱と境目をロゴの帯（60）・貼り付いたモードの行（61）より手前へ。
+(function(){const st=document.createElement('style');st.id='v15187Css';st.textContent='html.v151p.v1top:not(#v1a):not(#v1b) #v1BB{z-index:62!important}html.v151p.v1top:not(#v1a):not(#v1b) body>#v1Grip{z-index:63!important}';document.head.append(st)})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
