@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.83';
+var HARMOSCOPE_VERSION='v151.84';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -26993,21 +26993,62 @@ html body #scoreOpen.v9393-press{box-shadow:inset 0 2px 4px rgba(30,60,58,.28)!i
     }
     H=null;ortP=null;cvP=null;
   }
+  // v151.84：取得が15秒進まなければ知らせて「やり直す」を出す。取り終えたファイルは1つずつ端末（IndexedDB 'dl:版:名前'）に残し、
+  // やり直しのときはそこから使う（iPhone で 1/59MB のまま止まった件、12-18）。全部入ったら残した分は消す。
+  let dlGen=0;
+  const DL_SIZES={'harmoscope-omr-1.bin':24000064,'harmoscope-omr-2.bin':24000064,'harmoscope-omr-3.bin':10782871};
+  const dlKey=n=>'dl:'+VER+':'+n;
+  async function dlGet(n){try{const b=await tx('readonly',s=>s.get(dlKey(n)));if(b instanceof Blob&&b.size===DL_SIZES[n]&&/^HSOMRPART /.test(await txt(b.slice(0,10))))return b}catch(e){}return null}
+  const dlPut=(n,b)=>tx('readwrite',s=>s.put(b,dlKey(n))).catch(()=>{});
+  const dlClear=()=>tx('readwrite',s=>{for(const n of FILES)s.delete(dlKey(n))}).catch(()=>{});
   async function fetchParts(){
-    busy=true;viewBusy('部品を取ってきています…');
+    const gen=++dlGen;busy=true;viewBusy('部品を取ってきています…');
+    const total=24000064*2+10782871;let got=0,done=0,lastGot=0,lastAt=Date.now(),ac=null;
+    const dlShow=()=>prog(got/total,Math.round(got/1e6)+' / '+Math.round(total/1e6)+' MB');
+    const stallOff=()=>{const d=el('omrStall');if(d)d.remove()};
+    const stallOn=()=>{
+      if(el('omrStall')||!body.isConnected)return;
+      const d=document.createElement('div');d.id='omrStall';
+      d.innerHTML='<p class="omr-note">15秒ほど進んでいません。画面をつけたまま、もう少し待つか、やり直してください。<small>'+
+        (done?'取れたファイル（'+done+' / 3）は残ります。':'画面を消したり、ほかのアプリに切り替えたりすると止まります。')+'</small></p>'+
+        '<div class="omr-acts"><button type="button" class="button primary" id="omrRetry">やり直す</button><button type="button" class="button" id="omrStallCancel">やめる</button></div>';
+      body.append(d);
+      el('omrRetry').addEventListener('click',()=>{dlGen++;try{ac&&ac.abort()}catch(e){}fetchParts()});
+      el('omrStallCancel').addEventListener('click',()=>{dlGen++;try{ac&&ac.abort()}catch(e){}busy=false;dlg.close()});
+    };
+    const watch=setInterval(()=>{
+      if(gen!==dlGen){clearInterval(watch);return}
+      if(got!==lastGot){lastGot=got;lastAt=Date.now();stallOff();return}
+      if(Date.now()-lastAt>=15000)stallOn();
+    },1000);
     try{
-      const blobs=[];let got=0;const total=24000064*2+10782871;
+      const blobs=[];
       for(const name of FILES){
-        let res;try{res=await fetch(new URL(name,location.href).href,{cache:'no-store'})}catch(e){throw new Error('ネットにつながらず、部品を取ってこられませんでした。')}
+        const kept=await dlGet(name);
+        if(gen!==dlGen)return;
+        if(kept){got+=kept.size;done++;blobs.push(kept);dlShow();continue}
+        ac=typeof AbortController==='function'?new AbortController():null;
+        let res;try{res=await fetch(new URL(name,location.href).href,{cache:'no-store',signal:ac?ac.signal:undefined})}catch(e){if(gen!==dlGen)return;throw new Error('ネットにつながらず、部品を取ってこられませんでした。')}
+        if(gen!==dlGen)return;
         if(!res.ok)throw new Error('部品のファイル（'+name+'）が見つかりませんでした（'+res.status+'）。アプリと同じ場所に3つ置いてあるか確かめてください。');
-        const rd=res.body&&res.body.getReader?res.body.getReader():null;
-        if(!rd){const b=await res.blob();got+=b.size;blobs.push(b);prog(got/total,Math.round(got/1e6)+' / '+Math.round(total/1e6)+' MB');continue}
-        const chunks=[];for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;prog(got/total,Math.round(got/1e6)+' / '+Math.round(total/1e6)+' MB')}
-        blobs.push(new Blob(chunks));
+        const rd=res.body&&res.body.getReader?res.body.getReader():null;let blob;
+        if(!rd){blob=await res.blob();if(gen!==dlGen)return;got+=blob.size;dlShow()}
+        else{
+          const chunks=[];const base=got;
+          for(;;){let r;try{r=await rd.read()}catch(e){if(gen!==dlGen)return;throw new Error('部品を取ってくる途中で止まりました。もう一度「取ってくる」を押してください。')}
+            if(gen!==dlGen){try{rd.cancel()}catch(e){}return}
+            if(r.done)break;chunks.push(r.value);got+=r.value.length;dlShow()}
+          blob=new Blob(chunks);got=base+blob.size;
+        }
+        blobs.push(blob);done++;
+        if(blob.size===DL_SIZES[name])await dlPut(name,blob);
       }
+      if(gen!==dlGen)return;
+      clearInterval(watch);stallOff();
       prog(1,'中身を確かめています…');
-      await store(await join(blobs));busy=false;viewReady();
-    }catch(e){busy=false;console.error('v149.103',e);viewNeed(e&&e.message||String(e))}
+      await store(await join(blobs));await dlClear();busy=false;viewReady();
+    }catch(e){if(gen!==dlGen)return;clearInterval(watch);busy=false;console.error('v149.103',e);viewNeed(e&&e.message||String(e))}
+    finally{if(gen!==dlGen)clearInterval(watch)}
   }
   pick.addEventListener('change',async()=>{
     const fs=[...pick.files];if(!fs.length)return;
@@ -40960,6 +41001,31 @@ const V5183shadow=(()=>{try{
   (document.head||document.documentElement).appendChild(css);
   return {css};
 }catch(e){console.error('v151.83',e);return null}})();
+// v151.84：スマホ縦のスコアタブをドローン・和音にそろえる（2026-12-18 内藤さん「すべておすすめで」）。
+// ① 見出し「スコア分析」（v151.26 の .scT）を、ほかの3タブの見出し（#v1ChTN .t など）と同じ高さ24px・800・#2f5f56・字間.06em に（文字の真ん中が8px上がる）。
+// ② 「撮る」「写真・PDFを選ぶ」を44→36px に。指で押せる範囲は ::after で上下4pxずつ広げて44pxのまま。
+// ③ 写真・PDFから読むの窓の見出しの小見出し（部品を入れる（初めての1回だけ）など）を、スマホでは2行目に。
+// ⑤ スコアタブだけ送る枠（#shell）の地が灰色だったのを白にし、中身の地（main.work）を灰色に。引いたとき・端ではね返ったとき、
+//    和音・ドローンと同じく上下に白が見える。止まっている時の見た目は変えない（main.work を枠の高さいっぱいにする）。
+// 部品の取得が止まったときの知らせ・やり直し・取れたファイルを残す処理は、build5184.py が fetchParts を書き換えて入れる。
+(function(){
+  const X=':not(#v84a):not(#v84b):not(#v84c):not(#v84d):not(#v84e)';
+  const P='html.v151p'+X+' body ';
+  const st=document.createElement('style');st.id='v15184Css';
+  st.textContent=[
+   P+'#v1ScList .scT{height:24px;margin:0 0 10px -2px;color:#2f5f56;font-weight:800;letter-spacing:.06em;gap:6px}',
+   P+'#v1ScList .scT .ic,'+P+'#v1ScList .scT .ic svg{width:19px;height:19px;color:#2f5f56}',
+   P+'#v1ScList .act button{height:36px;position:relative}',
+   P+'#v1ScList .act button::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px}',
+   'html.v151p.v1sc'+X+':not(.v1dr) body #shell{background:#fff!important}',
+   'html.v151p.v1sc'+X+':not(.v1dr) body #shell>main.work{background:linear-gradient(#fff 0 40px,#f1f4f3 40px)!important;min-height:100%!important;box-sizing:border-box}',
+   'html.hs-dev-phone'+X+' .omr-dlg .omr-head h2 small{display:block;margin:3px 0 0}',
+   '.omr-dlg #omrStall{margin:14px 0 0}',
+   '.omr-dlg #omrStall .omr-note{margin:0 0 10px}',
+   '.omr-dlg #omrStall .omr-note small{display:block;font-size:12px;opacity:.85}'
+  ].join('\n');
+  document.head.append(st);
+})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
