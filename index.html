@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.68';
+var HARMOSCOPE_VERSION='v151.69';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -39967,6 +39967,27 @@ if(V1){V1.builds=V1.builds||[];V1.builds.push(b68Attach)}
 document.addEventListener('DOMContentLoaded',()=>setTimeout(b68Attach,0));
 new MutationObserver(()=>{b68Tab();if(!H.classList.contains('v1hid')&&H.classList.contains('v1modefix'))b68Off()}).observe(H,{attributes:true,attributeFilter:['class']});
 addEventListener('resize',()=>{if(b68On())b68Fix()});
+})();
+// v151.69：スマホ縦ドローン「高さの決め方」。①くわしくを常に開く（ボタンをなくし、区切り線の下に説明をいつも出す）②「いま：」の札の枠を消して「音階との関係」の札と同じ25pxに。
+(function(){const V1=window.__v151;
+  const st=document.createElement('style');st.id='v15169Css';
+  st.textContent=[
+   '/* v151.69 ① くわしくのボタンを出さない（k63-shut の display:flex!important より強く） */',
+   'html.v151p.v1dr:not(#v1a):not(#v1b):not(#v5169) #v1How #droneHow>.more,html.v151p.v1dr:not(#v1a):not(#v1b):not(#v5169) #v1How #droneHow.k63-shut>.more{display:none!important}',
+   '/* 説明の上に区切り線（ボタンが持っていた線の代わり） */',
+   'html.v151p.v1dr:not(#v1a):not(#v1b):not(#v5169) #v1How.more #droneHow>p:first-of-type{border-top:1px solid #dfe7e5;margin-top:8px!important;padding-top:10px!important}',
+   'html.v151p.v1dr:not(#v1a):not(#v1b):not(#v5169) #v1How.more #droneHow>p:first-of-type::before{top:calc(10px + .62em)}',
+   '/* ② 「いま：」の札の枠をなくす（読むだけの札、押せない） */',
+   '#v1How .v1Sub .v1Pill{border:0}'
+  ].join('\n');
+  document.head.appendChild(st);
+  // 開いた状態（#v1How.more）をいつも保つ
+  function keep(){const h=document.getElementById('v1How');if(!h)return;if(!h.classList.contains('more'))h.classList.add('more');
+    const m=h.querySelector('.more');if(m)m.setAttribute('aria-expanded','true')}
+  keep();
+  if(V1){V1.syncs.push(keep);V1.hooks.push(keep)}
+  new MutationObserver(keep).observe(document.documentElement,{childList:true,subtree:false});
+  document.addEventListener('DOMContentLoaded',keep);
 })();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
