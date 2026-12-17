@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.53';
+var HARMOSCOPE_VERSION='v151.54';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -37956,7 +37956,7 @@ addEventListener('load',v50soon);setTimeout(v50build,0);
     if(!card){if((tries||0)<400)setTimeout(()=>k5152((tries||0)+1),25);return}
     const D=document.documentElement;
     const K={open:false,busy:false};
-    const phone=()=>D.classList.contains('hs-dev-phone');
+    const phone=()=>D.classList.contains('hs-dev-phone')&&!D.classList.contains('v151p'); // v151.54: スマホ縦は組み替える
     const st=document.createElement('style');st.id='k5152-style';
     st.textContent=`
 #ckRel.k52{font-size:13px;color:#24423b}
@@ -38159,6 +38159,26 @@ function paint5153(){const fix=H.classList.contains('v1secfix');const s=document
   s.style.setProperty('background-image','linear-gradient('+c+','+c+')','important');s.style.setProperty('background-color',w,'important');on=true;s0=s}
  else if(!fix&&on){if(s0){s0.style.removeProperty('background-image');s0.style.removeProperty('background-color')}on=false;s0=null}}
 new MutationObserver(paint5153).observe(H,{attributes:true,attributeFilter:['class']});})();
+
+  // ===================== v151.54: スマホ縦 和音タブ「純正かを見るカード」(#ckRel) を PC の形（v151.52）にそろえる（12-17 内藤さん「おすすめで」＝案B） =====================
+  // v151.52 の組み替え（block5152.js）はスマホ（hs-dev-phone）を除いていた。build5154.py でその phone() を「スマホ横だけ除く」に書き換え、スマホ縦（v151p）でも組み替える。
+  // ここではスマホ縦の大きさと並びだけを足す：v150 の table{min-width:530px} と表の zoom で ▶ がはみ出すのを止め、列の幅を 名前23%・札28% にして音程を1行に収める（案B）。
+  // カードが330px未満（幅320）は v151.52 の狭い形（k52-nw：音程を名前の下へ）のまま。
+  // !important は大きさと並び（min-width・zoom・width）だけ。押した・開いた・選んだ見た目は上書きしない（12-16 の決まり）。
+  (()=>{
+    if(document.getElementById('v15154css'))return;
+    const st=document.createElement('style');st.id='v15154css';
+    st.textContent=`
+html.v151p #ckRel.k52 .k52-grp table{min-width:0!important;zoom:1!important;width:100%!important}
+html.v151p #ckRel.k52 .k52-grp td{white-space:normal}
+html.v151p #ckRel.k52 .k52-grp td.who{white-space:nowrap}
+html.v151p #ckRel.k52 .ck-chip{white-space:nowrap;padding:2px 7px}
+html.v151p #ckRel.k52:not(.k52-nw) .k52-grp td.who{width:23%}
+html.v151p #ckRel.k52:not(.k52-nw) .k52-grp td.ch{width:28%}
+html.v151p #ckRel.k52:not(.k52-nw) .k52-grp td.iv,html.v151p #ckRel.k52:not(.k52-nw) .k52-grp td.iv small{white-space:nowrap}
+`;
+    document.head.append(st);
+  })();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
