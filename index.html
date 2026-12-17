@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.80';
+var HARMOSCOPE_VERSION='v151.81';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -40743,6 +40743,121 @@ function apply(){qa(document,'#v1Sheet .mlx').forEach(X=>{try{text(X);semis(X);m
 let pend=0;const later=()=>{if(pend)return;pend=requestAnimationFrame(()=>{pend=0;apply()})};
 new MutationObserver(ms=>{for(const m of ms){if(m.target.closest&&m.target.closest('#v1Sheet')){later();return}}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 addEventListener('resize',later);
+})();
+/* ===================== v151.81：横で見る（スマホ縦・横）と PC・タブレットの図に、ずれの見せ方を入れる（2026-12-18 内藤さん決定「良きタイミングで実装に勝手にはいって」） =====================
+   ・横で見るのスマホ縦（#xL.port）：iPad縦と同じ並び（名前を段の上、段108px、丸22px、数字9px）にし、左右に送らない（v151.30「縦は720×320を送る」を変更）。
+     札は丸の真上（右へずらさない）・影つき、右の端の札は枠の中へ。下に ▶ と丸の説明2行＋「スマホを横にすると、送らずに全体が見えます」。
+   ・ずれの見せ方：和声的の丸と動かした丸に、丸から上下に生える線（縁の色、2px）。間を縦の点線（2pxの帯 #cad7d4）。
+     スマホ縦：上6px・下4px（丸の半径11）、札は丸の上に6px上げる。スマホ横：上下7px、札は右上。
+   ・PC・タブレットの図（#mlFig）も同じ線と点線。PCだけ下の線5px。札は影つき、右上へ（iPad縦は真上のまま）。段の名前の字の後ろは地の色。
+   再生▶の形は v151.72 のまま（ここでは書かない）。 */
+(function(){
+'use strict';
+if(document.getElementById('v15181Css'))return;
+const st=document.createElement('style');st.id='v15181Css';st.textContent=`
+/* 横で見る：スマホ縦は送らない */
+#xL.port{overflow-x:hidden!important}
+#xL.port>.body{width:auto!important;min-width:0!important;flex:none!important}
+#xL.port>.bar .hint{display:none!important}
+#xL.port .lab{transform:none!important;z-index:3;background:#fff;padding-right:6px}
+#xL.port .lab div{flex-direction:row!important;align-items:baseline;gap:8px}
+#xL.port .lab b{font-size:13px}
+#xL.port .lab small{font-size:10.5px}
+#xL.port .dot{width:22px!important;height:22px!important;margin:-11px 0 0 -11px!important;font-size:9.5px!important}
+#xL.port .gap{font-size:9px!important}
+#xL.port .off{font-size:9.5px!important}
+#xL .off{box-shadow:0 1px 3px rgba(60,40,0,.22)}
+#xL .x81m{position:absolute;pointer-events:none;z-index:1}
+#xL .hx{padding:4px 16px 0;font-size:11.5px;color:#3d4f4b;display:grid;gap:4px}
+#xL .hx>div{display:flex;align-items:center;gap:7px}
+#xL .hx .ic{width:22px;height:18px;border-radius:5px;border:1px solid #afcfc9;background:#e1efec;display:grid;place-items:center;flex:none;box-shadow:inset 0 1px 0 #fff}
+#xL .hx .ic::after{content:"";border-left:7px solid #152a32;border-top:4px solid transparent;border-bottom:4px solid transparent;margin-left:1px}
+#xL .hx .dt{width:16px;height:16px;border-radius:50%;border:1.5px solid #1f6b5a;background:#eef7f4;flex:none;margin:0 1px}
+#xL .hx .rot{margin-top:6px;color:#5d6d6a}
+/* PC・タブレットの図 */
+#mlFig .ml-dv{box-shadow:0 1px 3px rgba(60,40,0,.22);margin-left:22px}
+@media (orientation:portrait){html.hs-dev-tablet #mlFig .ml-dv{margin-left:0}}
+#mlFig .ml-r .lab{position:relative;z-index:2}
+#mlFig .x81f{position:absolute;inset:0;pointer-events:none;z-index:0}
+#mlFig .x81f>div{position:absolute}
+`;document.head.append(st);
+const DC='#cad7d4';
+const num=v=>parseFloat(v)||0;
+/* ---------- 横で見る ---------- */
+function relayout(L,B){ // スマホ縦：iPad縦の並び
+  const ln0=B.querySelector('.ln');if(!ln0)return;
+  const W=B.clientWidth,ox0=num(ln0.style.left),oK=num(ln0.style.width)/1200,nx0=18,nK=(W-36)/1200,mx=x=>nx0+(x-ox0)/oK*nK;
+  const RH=108,TOP=8,ny=ri=>TOP+ri*RH+66;
+  B.style.height=(TOP+3*RH+18)+'px';
+  const rowOf=t=>Math.max(0,Math.min(2,Math.round((t-55)/100)));
+  // 元の段の高さ（rh）から段の番号を読む
+  const labs=[...B.querySelectorAll('.lab')].map(e=>num(e.style.top));const rh=labs.length>1?labs[1]-labs[0]:100,y0=labs[0]||55;
+  const ri=t=>Math.max(0,Math.min(2,Math.round((t-y0)/rh)));
+  [...B.children].forEach(e=>{const c=e.classList,l=num(e.style.left),t=num(e.style.top);
+    if(c.contains('gl')||c.contains('ax')){e.style.left=mx(l)+'px';return}
+    if(c.contains('lab')){e.style.left='12px';e.style.top=(TOP+ri(t)*RH+6)+'px';return}
+    if(c.contains('ln')){e.style.left=nx0+'px';e.style.width=(1200*nK)+'px';e.style.top=(ny(ri(t+1))-1)+'px';return}
+    if(c.contains('dot')){e.style.left=mx(l)+'px';e.style.top=ny(ri(t))+'px';return}
+    if(c.contains('off')){e.style.left=mx(l)+'px';e.style.top=(ny(ri(t+33))-31)+'px';return}
+    if(c.contains('gap')){e.style.left=mx(l)+'px';e.style.top=(ny(ri(t-15))+13)+'px';return}
+  });
+}
+function landMarks(L,B,port){
+  const R=port?11:13,T=port?6:7,TB=port?4:7;
+  const dots=[...B.querySelectorAll('.dot')];const tops=[...new Set(dots.map(d=>num(d.style.top)))].sort((a,b)=>a-b);const rows=tops.map(t=>dots.filter(d=>num(d.style.top)===t));
+  const first=B.querySelector('.dot');const mk=css=>{const e=document.createElement('div');e.className='x81m';e.setAttribute('aria-hidden','true');e.style.cssText=css;B.insertBefore(e,first);return e};
+  const tk=d=>{const cx=num(d.style.left),cy=num(d.style.top);mk(`left:${cx-1}px;width:2px;top:${cy-R-T}px;height:${2*R+T+TB}px;background:${getComputedStyle(d).borderTopColor};border-radius:1px`)};
+  const done=new Set();
+  rows.forEach((r,ri)=>{if(!ri)return;r.forEach((d,i)=>{if(!d.classList.contains('mv'))return;const h=rows[0][i];if(!h)return;
+    const x0=num(h.style.left),y0=num(h.style.top),y=num(d.style.top);
+    if(!done.has(h)){tk(h);done.add(h)}tk(d);
+    mk(`left:${x0-1}px;width:2px;top:${y0+R+TB}px;height:${Math.max(0,y-R-T-(y0+R+TB))}px;background:repeating-linear-gradient(180deg,${DC} 0 4px,transparent 4px 7px)`)})});
+  const W=B.clientWidth;
+  B.querySelectorAll('.off').forEach(o=>{
+    if(port){o.style.top=(num(o.style.top)-6)+'px';const l=num(o.style.left),w=o.offsetWidth;if(l+w>W-4)o.style.left=(W-4-w)+'px'}
+    else{o.style.transform='none';o.style.left=(num(o.style.left)+6)+'px';o.style.top=(num(o.style.top)+3)+'px'}});
+}
+function land(){
+  const L=document.getElementById('xL');if(!L)return;const B=L.querySelector(':scope>.body');if(!B||B.dataset.x81||!B.querySelector('.dot'))return;B.dataset.x81=1;
+  const port=L.classList.contains('port');
+  try{
+    if(port)relayout(L,B);
+    landMarks(L,B,port);
+    if(port&&!L.querySelector('.hx')){const hx=document.createElement('div');hx.className='hx';hx.innerHTML='<div><b class="ic" aria-hidden="true"></b><span>その取り方の音階を、低い音から順に鳴らす</span></div><div><span class="dt" aria-hidden="true"></span><span>丸を押すと、その1音だけ鳴らす</span></div><div class="rot">⟳ スマホを横にすると、送らずに全体が見えます</div>';L.append(hx)}
+  }catch(e){console.error('v151.81 land',e)}
+}
+/* ---------- PC・タブレットの図 ---------- */
+function bgOf(el){while(el&&el!==document.documentElement){const c=getComputedStyle(el).backgroundColor;if(c&&c!=='transparent'&&!/rgba\(.*,\s*0\)$/.test(c))return c;el=el.parentElement}return '#fff'}
+function fig(){
+  const F=document.getElementById('mlFig');if(!F)return;const host=F.querySelector('#mlRows');if(!host)return;
+  const old=host.querySelector(':scope>.x81f');if(old)old.remove();
+  const hb=host.getBoundingClientRect();if(!hb.width||!hb.height)return;
+  const axs=[...host.querySelectorAll('.ml-ax')];if(!axs.length)return;
+  if(getComputedStyle(host).position==='static')host.style.position='relative';
+  axs.forEach(a=>{if(getComputedStyle(a).position==='static')a.style.position='relative';a.style.zIndex=1});
+  const bg=bgOf(host);host.querySelectorAll('.ml-r .lab>span').forEach(s=>{s.style.background=bg;s.style.paddingRight='4px'});
+  const rows=axs.map(a=>[...a.querySelectorAll('.ml-dot')]);
+  const T=7,R=13,TB=document.documentElement.classList.contains('hs-dev-pc')?5:7;
+  const O=document.createElement('div');O.className='x81f';O.setAttribute('aria-hidden','true');host.prepend(O);
+  const c=d=>{const r=d.getBoundingClientRect();return [r.left+r.width/2-hb.left,r.top+r.height/2-hb.top]};
+  const mk=css=>{const e=document.createElement('div');e.style.cssText=css;O.append(e)};
+  const tk=d=>{const [x,y]=c(d);mk(`left:${x-1}px;width:2px;top:${y-R-T}px;height:${2*R+T+TB}px;background:${getComputedStyle(d).borderTopColor};border-radius:1px`)};
+  const done=new Set();
+  rows.forEach((r,ri)=>{if(!ri)return;r.forEach((d,i)=>{if(!/\bmv\b/.test(d.className))return;const h=rows[0][i];if(!h)return;if(!done.has(h)){tk(h);done.add(h)}tk(d);const [x0,y0]=c(h),[,y]=c(d);
+    mk(`left:${x0-1}px;width:2px;top:${y0+R+TB}px;height:${Math.max(0,y-R-T-(y0+R+TB))}px;background:repeating-linear-gradient(180deg,${DC} 0 4px,transparent 4px 7px)`)})});
+}
+let fp=0;const figLater=()=>{if(fp)return;fp=requestAnimationFrame(()=>{fp=0;try{fig()}catch(e){console.error('v151.81 fig',e)}})};
+let hooked=false;
+function hook(){const host=document.getElementById('mlRows');if(!host||hooked)return;hooked=true;
+  new MutationObserver(ms=>{if(ms.some(m=>[...m.addedNodes,...m.removedNodes].some(n=>n.nodeType===1&&!n.classList.contains('x81f'))))figLater()}).observe(host,{childList:true});
+  try{new ResizeObserver(figLater).observe(host)}catch(e){}
+  figLater()}
+new MutationObserver(ms=>{
+  for(const m of ms){const t=m.target;if(t.id==='xL'||t===document.body&&[...m.addedNodes].some(n=>n.id==='xL')){land();break}}
+  if(!hooked)hook();
+}).observe(document.body,{childList:true,subtree:true});
+addEventListener('resize',figLater);
+hook();land();
 })();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
