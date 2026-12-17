@@ -36084,7 +36084,7 @@ function grState(st,n){const g=grMake();g.dataset.st=st;
 function grLoop(box,ms){grBox=box;const t0=performance.now();cancelAnimationFrame(grClipT);
   const f=()=>{if(!gr||gr.hidden){grClipT=0;return}grClip(grBox);if(ms&&performance.now()-t0>ms){grClipT=0;return}grClipT=requestAnimationFrame(f)};grClipT=requestAnimationFrame(f)}
 // 引く途中：n 本（0 で隠す）
-function pullRing(box,n,dy){if(R.busy)return;grDy=dy;if(n<=0){if(gr&&gr.dataset.st==='pull')gr.hidden=true;return}
+function pullRing(box,n,dy){if(R.busy)return;grDy=dy;n=0;if(n<=0){if(gr&&gr.dataset.st==='pull')gr.hidden=true;return}
   grPlace(box);grState('pull',n);gr.hidden=false;grClip(box);if(!grClipT)grLoop(box,0)}
 // 読み込み直しが始まった：そろった瞬間に一度濃く（引いたとき）→ 回る
 let grFl=0;
