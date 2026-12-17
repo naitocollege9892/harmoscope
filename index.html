@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.87';
+var HARMOSCOPE_VERSION='v151.88';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -41176,6 +41176,125 @@ const V5186fade=(()=>{try{
 }catch(e){console.error('v151.86',e);return null}})();
 // v151.87：スマホ縦の下の箱を画面の上端まで。ロゴの帯の線より上に出ている間（html.v1top）だけ、箱と境目をロゴの帯（60）・貼り付いたモードの行（61）より手前へ。
 (function(){const st=document.createElement('style');st.id='v15187Css';st.textContent='html.v151p.v1top:not(#v1a):not(#v1b) #v1BB{z-index:62!important}html.v151p.v1top:not(#v1a):not(#v1b) body>#v1Grip{z-index:63!important}';document.head.append(st)})();
+// ===================== v151.88: スマホ縦 和音タブの譜面と鍵盤に拡大ボタン（案A：ドローンと同じ全画面） =====================
+// 決めた所：2026-12-18 内藤さん「おすすめで」（案A）。見本 /mnt/project-files/harmoscope-v151-chord-zoom/（見本1〜3）。
+// ・和音タブ（スマホ縦）の下の箱で、譜面・鍵盤のカードの右上に拡大ボタン（ドローンの .v1Fs と同じ形・32px）。
+//   和音タブの拡大は v150.3〜v151.87 では初めからなかった（v151.0 の拡大はドローンだけ）。
+// ・押すと、押した方を「譜面と鍵盤」の全画面で開く（ドローンと同じ #v1Land の見た目・上で譜面｜鍵盤を切り替え・✕で閉じる）。
+//   譜面は画面の高さいっぱいに拡大して左右に送る（幅375で五線の間 約2.6倍）。開いたときは音符の所を真ん中に出す。
+//   鍵盤は高さ240pxまで（ドローンと同じ）、開いたときと「和音の位置へ」で和音の範囲を真ん中に。
+//   下に和音の再生の帯（#v1ChBand、「調の中で」付き）をそのまま移す。閉じると全部元の場所へ戻す。
+// ・ドローンの全画面（#v1Land、v151.0 のかたまり）とは別の要素を作る（同じ id・同じ CSS を使う。開くのはどちらか一方だけ）。
+//   ドローンの全画面が開いているときは何もしない。和音から別のタブへ移ったら閉じる。
+// !important は大きさ・並びだけ。押す・開く・選ぶ状態の見た目には触れない（12-16 の決まり）。
+(function(){
+  'use strict';
+  var H=document.documentElement;
+  var on=function(){return H.classList.contains('v151p')&&H.classList.contains('v1ch')};
+  var $=function(s){return document.querySelector(s)};
+  var css=[
+    '.v188Fs{display:none}',
+    'html.v151p.v1ch:not(#v1a):not(#v1b):not(#v188a) #v1BB .v188Fs{display:grid}',
+    'html.v151p.v1ch:not(#v1a):not(#v1b) #v1BB #chordVisualLayout{position:relative}',
+    '#v1Land.v188 #chordStaffViz{height:100%!important;min-height:0!important;max-height:none!important;overflow:visible!important;display:block!important;padding:0!important;width:max-content!important;min-width:100%!important;background:#fff!important}',
+    '#v1Land.v188 #chordPianoViz{overflow:visible!important;height:auto!important;padding:4px!important;width:max-content!important}'
+  ].join('\n');
+  var st=document.createElement('style');st.id='v15188css';st.textContent=css;(document.head||H).appendChild(st);
+  var FS='<svg viewBox="0 0 16 16"><path d="M10 2h4v4M14 2l-5 5M6 14H2v-4M2 14l5-5" fill="none" stroke="#26413b" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  var fsS=null,fsP=null;
+  function mkBtn(lab,k){var b=document.createElement('button');b.type='button';b.className='v1Fs v188Fs';b.setAttribute('aria-label',lab);b.innerHTML=FS;
+    b.addEventListener('click',function(){open(k)});return b}
+  function place(){
+    if(!on())return;var lay=$('#chordVisualLayout'),sv=$('#chordStaffViz'),pv=$('#chordPianoViz');if(!lay||!sv||!pv)return;
+    if(!fsS){fsS=mkBtn('譜面を全画面で見る','s');fsP=mkBtn('鍵盤を全画面で見る','k')}
+    if(fsS.parentNode!==lay)lay.append(fsS);if(fsP.parentNode!==lay)lay.append(fsP);
+    var lr=lay.getBoundingClientRect();if(!lr.width)return;
+    var sr=sv.getBoundingClientRect(),pr=pv.getBoundingClientRect();
+    fsS.style.display=sr.width?'':'none';fsP.style.display=pr.width?'':'none';
+    fsS.style.top=(sr.top-lr.top+6)+'px';fsS.style.right=(lr.right-sr.right+6)+'px';
+    fsP.style.top=(pr.top-lr.top+6)+'px';fsP.style.right=(lr.right-pr.right+6)+'px';
+  }
+  // ---- 全画面 ----
+  var L=null,st0={on:false,k:'s',moved:[],home:null,mo:null};
+  function mk(){
+    L=document.createElement('div');L.id='v1Land';L.className='v188';L.setAttribute('role','dialog');L.setAttribute('aria-modal','true');L.setAttribute('aria-label','譜面と鍵盤');
+    L.innerHTML='<div class="bar"><button type="button" class="x" aria-label="閉じる">✕</button><b>譜面と鍵盤</b><span class="seg"><button type="button" data-v="s">譜面</button><button type="button" data-v="k">鍵盤</button></span></div><div class="body"><div class="pn"></div><button type="button" class="go">和音の位置へ</button><div class="tip"></div><div class="hero"></div></div>';
+    L.querySelector('.x').addEventListener('click',close);
+    L.querySelector('.seg').addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(b&&b.dataset.v!==st0.k){back();st0.k=b.dataset.v;fill()}});
+    L.querySelector('.go').addEventListener('click',goKeys);
+    document.body.appendChild(L);
+  }
+  function move(n,to){st0.moved.push([n,n.parentNode,n.nextSibling]);to.appendChild(n)}
+  function keep(svg){if(svg&&svg.__v188st===undefined)svg.__v188st=svg.getAttribute('style')}
+  function back(){
+    if(st0.mo){st0.mo.disconnect();st0.mo=null}
+    for(var i=st0.moved.length-1;i>=0;i--){var m=st0.moved[i],n=m[0];
+      n.querySelectorAll('svg').forEach(function(s){if(s.__v188st!==undefined){if(s.__v188st===null)s.removeAttribute('style');else s.setAttribute('style',s.__v188st);delete s.__v188st}});
+      n.scrollLeft=0;m[1].insertBefore(n,m[2]&&m[2].parentNode===m[1]?m[2]:null)}
+    st0.moved=[];
+  }
+  function fill(){
+    var pn=L.querySelector('.pn');L.querySelectorAll('.seg button').forEach(function(b){b.classList.toggle('on',b.dataset.v===st0.k)});
+    var src=st0.k==='s'?$('#chordStaffViz'):$('#chordPianoViz');if(src)move(src,pn);
+    L.querySelector('.go').style.display=st0.k==='k'?'':'none';
+    L.querySelector('.tip').textContent=st0.k==='s'?'左右に送れます・開いたときは音符の所を出します':'鍵盤は左右に送れます・開いたときは和音の位置を出します';
+    // 和音が描き直されたら（調の中で・別の和音など）、大きさを合わせ直す
+    if(src){st0.mo=new MutationObserver(function(){requestAnimationFrame(function(){requestAnimationFrame(function(){lay(false)})})});st0.mo.observe(src,{childList:true})}
+    requestAnimationFrame(function(){lay(true)});
+  }
+  function lay(first){
+    if(!L||!st0.on)return;var W=innerWidth,Hh=innerHeight;L.style.width=W+'px';L.style.height=Hh+'px';
+    var pn=L.querySelector('.pn'),hero=L.querySelector('.hero'),heroH=hero.offsetHeight||66;
+    var ph0=Hh-40-14-heroH-14-40;var ph=st0.k==='k'?Math.min(ph0,240):ph0;ph=Math.max(80,ph);
+    pn.style.height=ph+'px';
+    var go=L.querySelector('.go'),tip=L.querySelector('.tip');go.style.top=(14+ph)+'px';tip.style.top=(14+ph+(st0.k==='k'?44:8))+'px';
+    var svg=pn.querySelector('svg');if(!svg)return;keep(svg);
+    if(st0.k==='s'){
+      var vb=(svg.getAttribute('viewBox')||'').split(/[\s,]+/).map(Number);if(vb.length<4||!vb[3])return;
+      var h=ph-8,w=vb[2]*h/vb[3];
+      svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+      svg.style.setProperty('width',w+'px','important');svg.style.setProperty('height',h+'px','important');
+      svg.style.setProperty('max-width','none','important');svg.style.setProperty('max-height','none','important');svg.style.setProperty('margin','4px','important');svg.style.setProperty('display','block','important');
+      if(first)requestAnimationFrame(goNotes);
+    }else{
+      var w0=+svg.getAttribute('width'),h0=+svg.getAttribute('height');if(!w0||!h0)return;var k=(ph-10)/h0;
+      svg.style.setProperty('height',(ph-10)+'px','important');svg.style.setProperty('width',(w0*k)+'px','important');svg.style.setProperty('max-width','none','important');
+      if(first)requestAnimationFrame(goKeys);
+    }
+  }
+  function center(el){var pn=L&&L.querySelector('.pn');if(!pn||!el)return;var r=el.getBoundingClientRect(),q=pn.getBoundingClientRect();
+    pn.scrollLeft=Math.max(0,pn.scrollLeft+(r.left+r.width/2)-(q.left+q.width/2))}
+  function goNotes(){var pn=L&&L.querySelector('.pn');if(!pn)return;var ns=[].slice.call(pn.querySelectorAll('g.staff-note'));if(!ns.length)return;
+    var x0=1e9,x1=-1e9;ns.forEach(function(n){var r=n.getBoundingClientRect();x0=Math.min(x0,r.left);x1=Math.max(x1,r.right)});
+    var q=pn.getBoundingClientRect();pn.scrollLeft=Math.max(0,pn.scrollLeft+(x0+x1)/2-(q.left+q.width/2))}
+  function goKeys(){var pn=L&&L.querySelector('.pn');if(!pn)return;var t=[].slice.call(pn.querySelectorAll('svg text')).filter(function(t){return /^和音/.test(t.textContent.trim())})[0];
+    if(t){center(t);return}
+    var ks=[].slice.call(pn.querySelectorAll('svg [class*="active"],svg [class*="press"]'));if(ks.length)center(ks[0])}
+  function open(k){
+    if(!on())return;var other=document.querySelector('#v1Land.on');if(other&&other!==L)return;
+    if(!L)mk();if(st0.on)close();st0.on=true;st0.k=k;
+    var band=$('#v1ChBand');if(band){st0.home={p:band.parentNode,n:band.nextSibling};var hb=L.querySelector('.hero');hb.style.width=band.getBoundingClientRect().width+'px';hb.appendChild(band)}
+    L.classList.add('on');H.classList.add('v1land');fill();
+  }
+  function close(){
+    if(!st0.on)return;st0.on=false;back();L.classList.remove('on');H.classList.remove('v1land');
+    var band=$('#v1ChBand');if(band&&st0.home){var p=st0.home.p,n=st0.home.n;p.insertBefore(band,n&&n.parentNode===p?n:null)}st0.home=null;
+    requestAnimationFrame(function(){place();var f=$('#chordKeyboardFit');if(f&&on()){try{f.click()}catch(e){}}});
+  }
+  window.__v188close=close;
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&st0.on)close()});
+  addEventListener('resize',function(){if(st0.on)lay(false);place()});
+  // 和音タブでなくなったら（別のタブ・スマホ縦でなくなった）閉じる。ボタンの位置も合わせ直す
+  var q=0;function soon(){if(q)return;q=requestAnimationFrame(function(){q=0;if(st0.on&&!on())close();place()})}
+  function watch(){
+    new MutationObserver(soon).observe(H,{attributes:true,attributeFilter:['class']});
+    var vz=$('#chordVisualizer');if(vz)new MutationObserver(soon).observe(vz,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
+    if(window.ResizeObserver){var ro=new ResizeObserver(soon);['#chordVisualLayout','#chordStaffViz','#chordPianoViz'].forEach(function(s){var e=$(s);if(e)ro.observe(e)})}
+    addEventListener('v151p-change',soon);soon();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
+})();
+
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
