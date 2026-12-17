@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.69';
+var HARMOSCOPE_VERSION='v151.70';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -39989,6 +39989,136 @@ addEventListener('resize',()=>{if(b68On())b68Fix()});
   new MutationObserver(keep).observe(document.documentElement,{childList:true,subtree:false});
   document.addEventListener('DOMContentLoaded',keep);
 })();
+/* ===================== v151.70：スマホ縦 「調と度数」をドローンの「調」にそろえる（2026-12-17 内藤さん決定「おすすめで」「良きタイミングで実装に勝手にはいって」） =====================
+   ① 和音タブの上の4つ（調と度数・根音・和音の種類・最低音の高さ）の値の字を、ドローンの調と同じ #152a32 に（案A）。
+   ② 調と度数を開いている間は、札全体に緑の枠 #4fa797＋輪3px（中の値だけの輪はやめる）、矢印は ▼、後ろを暗くする（K1）。
+   ③ 開く窓は和音の種類の窓と同じ形：上に題名「調と度数」と閉じる ✕、中だけ送る、一覧は2列（K1）。
+   ④ 「一覧｜五度圏」は題名の行の右に、和音のモード切り替えと同じ小さい形（28px）で置く。「表示」の字はなくす（T1）。五度圏の説明は上の1行に。
+   ⑤ ドローンの調の窓の帯を 48→40px、「一覧｜五度圏」「長調｜短調」を 32→26px・字 12.5px に（S1）。
+   ふだんの見た目だけを書く。押す・開く・選ぶの見た目は v151.50 の決まりのまま（②の中の値の輪を消す指定だけは開いている間の指定として書き、v151.50 で集められて効く）。
+   PC・iPad・スマホ横は変えない。 */
+(function(){
+'use strict';
+if(document.getElementById('v15170Css'))return;
+const P='html.v151p.v1ch:not(#v1a):not(#v1b):not(#v70a):not(#v70b) body ';
+const D='html.v151p.v1dr:not(#v1a):not(#v1b):not(#v70a) body ';
+const st=document.createElement('style');st.id='v15170Css';
+st.textContent=`
+/* ① 値の字 */
+${P}#hjRead .hj-read-open,${P}#chordSelectCard .chord-fields .key-open,${P}#v1ChBassV{color:#152a32!important}
+/* ② 開いている間 */
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v70a):not(#v70b):not(#v70c) body #hjRead:has(>.hj-panel){border-color:#4fa797!important;box-shadow:0 0 0 3px #d6eee8!important;z-index:46!important}
+${P}#hjRead .hj-read-open[aria-expanded="true"]{box-shadow:none!important;background:transparent!important;border-color:transparent!important}
+${P}#hjRead .hj-read-open::after{content:"▼"!important;font-size:11px!important;color:#3d5a55!important;transform:translateY(-50%)!important}
+${P}#hjRead>.list-dim{display:none!important}
+#v70Dim{position:fixed;inset:0;z-index:44;background:rgba(30,45,45,.16);display:none;-webkit-tap-highlight-color:transparent}
+#v70Dim.on{display:block}
+/* ③ 窓 */
+${P}#hjRead>.hj-panel.v70{display:flex!important;flex-direction:column!important;padding:0!important;overflow:hidden!important;border:0!important;border-radius:12px!important;
+  box-shadow:0 0 0 1px rgba(40,70,68,.18),0 20px 44px -6px rgba(25,50,48,.45),0 4px 10px 0 rgba(25,50,48,.14)!important;background:#fff!important;height:auto!important}
+${P}#hjRead>.hj-panel.v70>.k60sw{flex:none;position:relative;display:flex!important;align-items:center;gap:8px;height:42px;box-sizing:border-box;margin:0!important;padding:0 42px 0 12px!important;border-bottom:1px solid #dfe6e4;background:#fff;transition:box-shadow .15s}
+${P}#hjRead>.hj-panel.v70>.k60sw.sh{box-shadow:0 3px 6px -2px rgba(20,50,45,.20)}
+${P}#hjRead>.hj-panel.v70>.k60sw>span:first-child{font-size:12.5px;font-weight:700;color:#1d2e2b;white-space:nowrap}
+${P}#hjRead>.hj-panel.v70 .v70-x{position:absolute;top:10px;right:8px;z-index:5;width:22px;height:22px;min-height:0;padding:0;margin:0;border:0;border-radius:50%;background:#eef1f0;color:#3d5a55;font-size:12px;line-height:22px;text-align:center;box-shadow:none}
+${P}#hjRead>.hj-panel.v70 .v70-x::after{content:"";position:absolute;inset:-10px}
+${P}#hjRead>.hj-panel.v70 .v70-sc{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:8px 10px;scrollbar-width:thin}
+${P}#hjRead>.hj-panel.v70 .v70-sc::-webkit-scrollbar{width:4px}
+${P}#hjRead>.hj-panel.v70 .v70-sc::-webkit-scrollbar-thumb{background:#9aa9a6;border-radius:2px}
+${P}#hjRead>.hj-panel.v70 .v70-2c{display:flex;gap:10px;align-items:flex-start}
+${P}#hjRead>.hj-panel.v70 .v70-2c>div{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:10px}
+${P}#hjRead>.hj-panel.v70 h5{margin:0 0 4px!important;padding:4px 8px!important;font-size:13px!important;font-weight:800!important;border-radius:6px!important;background:#e5eeec!important;color:#1e3933!important}
+${P}#hjRead>.hj-panel.v70 h5 small,${P}#hjRead>.hj-panel.v70 h5 .k66-sub{display:none!important}
+${P}#hjRead>.hj-panel.v70 button.hj-item{display:flex!important;align-items:baseline;flex-wrap:wrap;gap:0 8px;width:100%;box-sizing:border-box;padding:3px 8px!important;margin:0!important;min-height:0!important;text-align:left;font-size:12px!important;font-weight:600!important;color:#344642!important;white-space:normal!important;grid-template-columns:none!important}
+${P}#hjRead>.hj-panel.v70 button.hj-item.is-current{margin:2px 0!important;padding-right:28px!important}
+${P}#hjRead>.hj-panel.v70 button.hj-item>span{flex:none;font-size:12px!important;font-weight:600!important;color:inherit!important}
+${P}#hjRead>.hj-panel.v70 button.hj-item>b{font-size:12.5px!important;font-weight:800!important;color:#0f4f46!important;white-space:normal}
+${P}#hjRead>.hj-panel.v70 button.hj-item>small{display:none!important}
+${P}#hjRead>.hj-panel.v70 button.hj-item>em:empty{display:none!important}
+${P}#hjRead>.hj-panel.v70 button.hj-item>em{flex-basis:100%;font-size:10.5px!important}
+${P}#hjRead>.hj-panel.v70 .hj-foot{width:auto!important;min-width:0!important;margin:0!important;padding:4px 8px!important;border:0!important}
+${P}#hjRead>.hj-panel.v70 .hj-foot button.hj-more{text-align:left;line-height:1.5}
+${P}#hjRead>.hj-panel.v70 .hj-note{margin:8px 2px 0!important;padding:0!important;font-size:11.5px!important}
+${P}#hjRead>.hj-panel.v70 .hj-keys{padding:8px 0 4px!important}
+${P}#hjRead>.hj-panel.v70 .v70-fd{position:absolute;left:0;right:0;bottom:0;height:34px;pointer-events:none;z-index:3;background:linear-gradient(rgba(255,255,255,0),#fff 85%);border-radius:0 0 12px 12px;transition:opacity .15s}
+/* 一覧と五度圏の出し分け（もとは窓の直下の子だけを見ていた） */
+${P}#hjRead>.hj-panel.v70.k60list .k59-wrap{display:none!important}
+${P}#hjRead>.hj-panel.v70.k59 .v70-g,${P}#hjRead>.hj-panel.v70.k59 .hj-note{display:none!important}
+${P}#hjRead>.hj-panel.v70.k59 .v70-2c{display:block}
+${P}#hjRead>.hj-panel.v70 .k59-head{display:block!important;margin:0 2px 6px!important;max-width:none!important;font-size:12px!important;font-weight:500!important;line-height:1.5;color:#5d716d!important}
+/* ④ 一覧｜五度圏（和音のモード切り替えと同じ小さい形） */
+${P}#hjRead>.hj-panel.v70>.k60sw .k60sw-seg{margin-left:auto;display:inline-flex!important;gap:2px;padding:2px;height:28px;box-sizing:border-box;background:#e2e7e5!important;border:1px solid #d3dbd9!important;border-radius:9px!important;overflow:visible!important}
+${P}#hjRead>.hj-panel.v70>.k60sw .k60sw-seg button{position:relative;height:22px!important;min-height:0!important;padding:0 10px!important;margin:0!important;border:0!important;border-radius:7px!important;background:transparent!important;font-size:12.5px!important;font-weight:700!important;line-height:22px!important;color:#4a5a57!important;box-shadow:none!important}
+${P}#hjRead>.hj-panel.v70>.k60sw .k60sw-seg button+button{border-left:0!important}
+${P}#hjRead>.hj-panel.v70>.k60sw .k60sw-seg button.on{background:#fff!important;color:#075f58!important;box-shadow:0 1px 2px rgba(30,60,58,.16)!important}
+${P}#hjRead>.hj-panel.v70>.k60sw .k60sw-seg button::after{content:"";position:absolute;left:0;right:0;top:-10px;bottom:-10px}
+/* ⑤ ドローンの調の窓の帯 */
+${D}#v1Kp .hd{padding:7px 10px!important}
+${D}#v1Kp .seg{overflow:visible!important}
+${D}#v1Kp .seg button{position:relative;height:24px!important;padding:0 10px!important;font-size:12.5px!important}
+${D}#v1Kp .seg button:first-child{border-radius:7px 0 0 7px}
+${D}#v1Kp .seg button:last-child{border-radius:0 7px 7px 0}
+${D}#v1Kp .seg button::after{content:"";position:absolute;left:0;right:0;top:-7px;bottom:-7px}
+`;
+document.head.append(st);
+const phone=()=>{const c=document.documentElement.classList;return c.contains('v151p')&&c.contains('v1ch')};
+const bandTop=()=>{const b=document.getElementById('v1ChBand');const r=b&&b.getBoundingClientRect();return r&&r.height?r.top:innerHeight};
+const GROUPS=new Set(['自動で入る読み方','長調の中で','短調の中で','その他']);
+// 「一覧にない調で見る」を押したら、開いた調の並びが見える所まで送る（窓は作り直されるので印で覚える）
+// 閉じる：開いている印（aria-expanded）が外れたまま窓が残っている時（タブを行き来した後、v151.69 以前から）も閉じられるように
+// （印が外れているのに窓だけ残っている時は、窓を取り除くだけ。印は閉じている側なので、押すとかえって開いてしまう）
+function closeHj(){const o=document.querySelector('#hjRead .hj-read-open');const pn=document.querySelector('#hjRead>.hj-panel');
+  if(o&&o.getAttribute('aria-expanded')==='true')o.click();else if(pn)pn.remove();
+  const o2=document.querySelector('#hjRead .hj-read-open');if(o2)o2.focus({preventScroll:true});qDim()}
+let wantKeys=false,wkT=0;
+document.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('#hjRead .hj-more');if(!m||!phone())return;wantKeys=true;clearTimeout(wkT);wkT=setTimeout(()=>{wantKeys=false},600)},true);
+function build(p){
+  if(!phone()||p.classList.contains('v70')||!p.parentElement||p.parentElement.id!=='hjRead')return;
+  const sw=p.querySelector(':scope>.k60sw');if(!sw)return;
+  p.classList.add('v70');
+  const t=sw.querySelector(':scope>span:first-child');if(t)t.textContent='調と度数';
+  const x=document.createElement('button');x.type='button';x.className='v70-x';x.setAttribute('aria-label','閉じる');x.textContent='✕';
+  x.addEventListener('click',e=>{e.stopPropagation();closeHj()});
+  const sc=document.createElement('div');sc.className='v70-sc';
+  const c2=document.createElement('div');c2.className='v70-2c';const L=document.createElement('div'),R=document.createElement('div');c2.append(L,R);
+  const kids=[...p.children].filter(n=>n!==sw);
+  let g=null;const tail=[];let foot=null;const before=[];
+  for(const n of kids){
+    if(n.classList.contains('k59-wrap')){before.push(n);continue}
+    if(n.tagName==='H5'){g=document.createElement('div');g.className='v70-g';L.append(g);g.append(n);continue}
+    if(n.tagName==='BUTTON'&&n.classList.contains('hj-item')){if(!g){g=document.createElement('div');g.className='v70-g';L.append(g)}g.append(n);continue}
+    if(n.classList.contains('hj-foot')){foot=n;continue}
+    tail.push(n);
+  }
+  const head=p.querySelector('.k59-wrap .k59-head');if(head)head.textContent='外の輪＝長調・内の輪＝短調。紫の字＝この調での度数、灰＝この和音が入らない調';
+  before.forEach(n=>sc.append(n));sc.append(c2);
+  p.append(sc);
+  // 2列に振り分け（和音の種類の窓と同じ考え：左が半分を40px超えたら、終わりの組から右へ）
+  const tot=L.offsetHeight;if(tot){while(L.offsetHeight>tot/2+40&&L.children.length>1)R.prepend(L.lastElementChild)}
+  if(foot)R.append(foot);
+  tail.forEach(n=>sc.append(n));
+  p.append(x);
+  const fd=document.createElement('div');fd.className='v70-fd';fd.setAttribute('aria-hidden','true');p.append(fd);
+  const upd=()=>{sw.classList.toggle('sh',sc.scrollTop>2);fd.style.opacity=sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2?'0':'1'};
+  sc.addEventListener('scroll',upd,{passive:true});
+  const fit=()=>{p.style.removeProperty('--v49hh');const h=Math.round(bandTop()-p.getBoundingClientRect().top-8);if(h>120)p.style.setProperty('--v49hh',h+'px');
+    const cur=sc.querySelector('button.hj-item.is-current');sc.scrollTop=0;
+    if(cur&&!p.classList.contains('k59')){const cr=cur.getBoundingClientRect(),sr=sc.getBoundingClientRect();if(cr.bottom>sr.bottom-30)sc.scrollTop=cr.top-sr.top-40}
+    if(wantKeys){const k=sc.querySelector('.hj-keys');if(k){const kr=k.getBoundingClientRect(),sr=sc.getBoundingClientRect();sc.scrollTop+=kr.top-sr.top-56}}
+    upd()};
+  fit();requestAnimationFrame(fit);
+  sw.addEventListener('click',()=>requestAnimationFrame(()=>{sc.scrollTop=0;upd()}));
+}
+let dim=null,dq=0;
+function syncDim(){dq=0;const hp=document.querySelector('#hjRead>.hj-panel');const open=phone()&&!!hp&&hp.getClientRects().length>0;
+  if(!dim){if(!open)return;dim=document.createElement('div');dim.id='v70Dim';(document.getElementById('shell')||document.body).append(dim);
+    dim.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();setTimeout(()=>{if(document.querySelector('#hjRead>.hj-panel'))closeHj();syncDim()},0)})}
+  dim.classList.toggle('on',open)}
+const qDim=()=>{if(!dq){dq=1;requestAnimationFrame(syncDim)}};
+new MutationObserver(qDim).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(qDim).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+new MutationObserver(ms=>{if(!phone())return;for(const m of ms)for(const n of m.addedNodes){if(n.nodeType===1&&n.classList.contains('hj-panel'))queueMicrotask(()=>requestAnimationFrame(()=>build(n)))}}).observe(document.body,{childList:true,subtree:true});
+})();
+
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
