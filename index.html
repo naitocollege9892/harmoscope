@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.77';
+var HARMOSCOPE_VERSION='v151.78';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -40459,6 +40459,130 @@ html.v151p:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7) body #
   }).observe(H,{attributes:true,attributeFilter:['class']});
 })();
 
+/* ===================== v151.78：和音タブ「聴き比べの設定」を見やすく（2026-12-17〜18 内藤さん決定：案A・D1・D4・見出しとの間16px、「良きタイミングで実装に勝手にはいって」） =====================
+   ① 和音の高さの基準：ボタンの名前を変えない（「（主）」と「〜を主にする」をなくす）。並びは灰の入れ物（#e6ecea）にまとめ、選んだ所だけ濃い緑（#0a6f66）。
+      開放弦を2本以上選び、どれを主にするかで音が変わる和音のときだけ、説明の下に「〜を合わせる弦 [G|E]」の行を出す（押すとその弦が主になる）。
+      音が変わらない和音（例 A長三和音の A・E）では行を出さない。5つ以上並ぶときは字を小さくし✓を付けない。
+   ② 見出しの右に小さく：基準は「純正律のとき」、開放弦は「Vn・A4=442Hz・純正5度」（下の調弦の行は消す）。スマホ縦は、見出しと上の見出しの間を16px（PC の並びは2列で横の見出しと高さがそろっているので変えない）。
+   ③ 開放弦を鳴らす▶：アプリ全体の再生 P1 の色（地 #e1efec・枠 #afcfc9・白い内線・薄い影）。鳴っている間（■）は前のまま。
+   ④ 構成音の比の表の「開放弦に合わせた音（主）」から「（主）」を消す（どの弦に合わせたかは③の上の「〜を合わせる弦」の行で分かる）。
+   PC・iPad・スマホ同じ（大きさだけ PC の並びは少し小さい）。 */
+(function(){
+'use strict';
+if(document.getElementById('v15178Css'))return;
+const N=':not(#b78a):not(#b78b):not(#b78c):not(#b78d):not(#b78e):not(#b78f):not(#b78g):not(#b78h)';
+const H='html'+N+' body ';
+const T='html.v151p'+N+' body ';
+const PC='html:not(.v151p)'+N+' body ';
+const HV='html.hs-hov:not(.hs-touch)'+N+' body ';
+const css=`
+${T}#chordBaseField>label{margin-top:16px!important}
+${H}#chordBaseField>label,${H}#openStrings~label,${H}.control:has(>#openStrings)>label{display:flex!important;justify-content:space-between!important;align-items:baseline!important;flex-wrap:wrap!important;gap:0 8px!important}
+${H}.v78lab{font-size:0!important}
+${H}.v78lab::before{content:attr(data-v78t);font-size:14px;font-weight:700}
+${H}.v78lab::after{content:attr(data-v78s);font-size:11.5px;font-weight:400;color:#6f7d79;white-space:nowrap}
+${PC}.v78lab::before{font-size:13px}
+${PC}.v78lab::after{font-size:11px}
+${H}#openStringsHint{display:none!important}
+/* ① 基準：灰の入れ物 */
+${H}#chordPins{display:grid!important;grid-template-columns:repeat(var(--v78n,3),minmax(0,1fr))!important;gap:3px!important;padding:3px!important;background:#e6ecea!important;border:0!important;border-radius:11px!important;height:auto!important;flex-wrap:nowrap!important;box-shadow:none!important}
+${H}#chordPins .pin-main{display:none!important}
+${H}#chordPins button.open-string{height:32px!important;min-height:32px!important;max-height:none!important;width:auto!important;min-width:0!important;margin:0!important;padding:0 4px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;font-size:14px!important;font-weight:700!important;border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;color:#3d5a55!important}
+${PC}#chordPins button.open-string{height:28px!important;min-height:28px!important;font-size:13px!important}
+${H}#chordPins button.open-string.is-active{background:#0a6f66!important;color:#fff!important;box-shadow:0 1px 2px rgba(0,0,0,.18)!important}
+${H}#chordPins:not(.v78many) button.open-string.is-active::before{content:'✓ ';font-weight:700}
+${H}#chordPins.v78many button.open-string{font-size:12.5px!important;letter-spacing:-.02em!important;padding:0 2px!important}
+${PC}#chordPins.v78many button.open-string{font-size:12px!important}
+${H}#chordBaseField{container-type:inline-size}
+@container (max-width:330px){${H}#chordPins.v78many .v78p{display:none}${H}#chordPins.v78many{grid-template-columns:1.35fr repeat(calc(var(--v78n,5) - 1),minmax(0,1fr))!important}${H}#chordPins.v78many button.open-string{font-size:13px!important;padding:0!important}${H}#chordPins.v78many button.open-string:first-child{font-size:12px!important}}
+${HV}#chordPins button.open-string:not(.is-active):hover{background:rgba(255,255,255,.6)!important}
+${H}#chordBaseHint{line-height:1.55!important;margin-top:8px!important}
+/* 合わせる弦の行 */
+${H}.v78main{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:10px;font-size:12.5px;color:#3d4f4b}
+${H}.v78main .v78seg{display:inline-flex;border:1px solid #b9c7c4;border-radius:9px;overflow:hidden;background:#fff}
+${H}.v78main .v78seg button{border:0;margin:0!important;border-radius:0;min-width:40px;height:30px;min-height:30px;padding:0 12px!important;font-size:13px!important;font-weight:700!important}
+${H}.v78main .v78seg button:not(.k227-down){border:0!important;border-radius:0!important;background:#fff!important;box-shadow:none!important;color:#24423b!important}
+${T}.v78main .v78seg button{height:34px;min-height:34px;min-width:44px}
+${H}.v78main .v78seg button+button:not(.k227-down){border-left:1px solid #b9c7c4!important}
+${H}.v78main .v78seg button+button.k227-down{border-left:1px solid #b9c7c4}
+${H}.v78main .v78seg button[aria-pressed=true]:not(.k227-down){background:#0a6f66!important;color:#fff!important}
+${H}.v78main .v78seg button[aria-pressed=true].k227-down{background-color:#0a6f66;color:#fff}
+${HV}.v78main .v78seg button[aria-pressed=false]:hover{background:#eef4f2!important}
+/* ③ 開放弦の▶を P1 の色に（鳴っている間・押している間は除く） */
+${H}#openStrings .open-string:not(.is-active):not([aria-pressed=true]):not(.k227-down){background:#e1efec!important;border:1px solid #afcfc9!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 2px rgba(30,60,58,.16)!important;color:#174a41!important}
+${HV}#openStrings .open-string:not(.is-active):not([aria-pressed=true]):not(.k227-down):hover{background:#d5e8e3!important}
+`;
+const st=document.createElement('style');st.id='v15178Css';st.textContent=css;
+(document.head||document.documentElement).appendChild(st);
+
+// 主をそれぞれの開放弦にしたときの根音の高さ（セント）。差が 0.05¢ 以上なら「主で音が変わる和音」
+function v78MainSpread(){
+  if(chordPins.length<2)return 0;
+  const keep=chordPins.slice();const vals=[];
+  try{
+    const eq=Number(els.a4.value)*Math.pow(2,(chordRootMidi()-69)/12);
+    for(const nm of keep){chordPins=[nm,...keep.filter(x=>x!==nm)];vals.push(1200*Math.log2(chordRootHz()/eq))}
+  }catch(e){return 0}finally{chordPins=keep}
+  return Math.max(...vals)-Math.min(...vals);
+}
+function v78Labels(){
+  try{
+    const lb=document.querySelector('#chordBaseField>label');
+    if(lb){lb.classList.add('v78lab');lb.dataset.v78t='和音の高さの基準';lb.dataset.v78s='純正律のとき';lb.setAttribute('aria-label','和音の高さの基準（純正律のとき）')}
+    const box=document.getElementById('openStrings'),l2=box&&box.parentElement.querySelector('label');
+    if(l2){
+      let sh='Vn',tune='純正5度';
+      try{if(V147X){const k=V147X.getInst(),inst=V147X.DRONE_INSTS[k];sh={vn:'Vn',va:'Va',vc:'Vc',cb:'Cb'}[k]||inst.name;tune=inst.tune}}catch(e){}
+      const a4=String(els.a4.value).replace(/\.0+$/,'');
+      l2.classList.add('v78lab');l2.dataset.v78t='開放弦を重ねて鳴らす';l2.dataset.v78s=sh+'・A4='+a4+'Hz・'+tune;
+      l2.setAttribute('aria-label','開放弦を重ねて鳴らす（'+sh+'・A4 '+a4+' Hz・'+tune+'で調弦）');
+    }
+  }catch(e){}
+}
+const v78Hints0=renderChordListenHints;
+renderChordListenHints=function(pinChoices){
+  v78Hints0.apply(this,arguments);
+  try{
+    const field=document.getElementById('chordBaseField'),hint=document.getElementById('chordBaseHint');
+    const old=field&&field.querySelector('.v78main');if(old)old.remove();
+    const box=document.getElementById('chordPins');
+    if(box){const n=box.querySelectorAll('button.open-string').length;box.style.setProperty('--v78n',n);box.classList.toggle('v78many',n>4)}
+    if(hint&&chordPins.length>1){
+      const ord=OPEN_STRINGS.map(o=>o[0]);const pins=chordPins.slice().sort((a,b)=>ord.indexOf(a)-ord.indexOf(b));
+      const J=a=>a.join(a.length>2?'・':'と');
+      const others=[...new Set(chordVoices.filter(v=>!pins.includes(v.note)).map(v=>v.note))];
+      const spread=v78MainSpread();
+      if(spread>=0.05&&others.length){
+        const c=Math.round(spread);
+        hint.textContent=`${J(pins)}を開放弦に合わせます。開放弦どうしの音程は純正と${c}¢ずれるため、${others.join('・')}は${pins.length>2?'どれか1本':'どちらか一方'}に純正に合わせます。`;
+        const row=document.createElement('div');row.className='v78main';
+        const lab=document.createElement('span');lab.textContent=(others.length>2?'ほかの音':others.join('・'))+'を合わせる弦';
+        const seg=document.createElement('span');seg.className='v78seg';seg.setAttribute('role','group');seg.setAttribute('aria-label',lab.textContent);
+        for(const nm of pins){const b=document.createElement('button');b.type='button';b.textContent=nm;const on=nm===chordPins[0];b.setAttribute('aria-pressed',String(on));
+          b.addEventListener('click',()=>{if(chordPins[0]!==nm)makeMainPin(nm)});seg.appendChild(b)}
+        row.append(lab,seg);hint.after(row);
+      }else{
+        hint.textContent=`${J(pins)}を開放弦に合わせます。`+(others.length?`${others.join('・')}も${pins.join('・')}と純正に響く高さにします。`:'');
+      }
+    }
+  }catch(e){console.error(e)}
+  // 構成音の比の表：「開放弦に合わせた音（主）」の「（主）」を消す（12-18 内藤さん「おすすめで」）
+  try{document.querySelectorAll('.chord-ratio.chord-nonjust').forEach(r=>{if(r.textContent==='開放弦に合わせた音（主）')r.textContent='開放弦に合わせた音'})}catch(e){}
+  v78Labels();
+};
+renderChordPins=(function(){return function(){
+  const available=OPEN_STRINGS.map(o=>o[0]).filter(name=>chordVoices.some(v=>v.note===name));
+  chordPins=chordPins.filter(name=>available.includes(name));
+  const box=document.getElementById('chordPins');box.replaceChildren();
+  const add=(label,active,onClick)=>{const b=document.createElement('button');b.type='button';b.className='open-string'+(active?' is-active':'');b.textContent=label;b.setAttribute('aria-pressed',String(active));b.addEventListener('click',onClick);box.appendChild(b)};
+  add('12平均律',!chordPins.length,()=>{chordPins=[];clearChordSolo();renderChord();syncChordPlayingNotes()});
+  for(const name of available){add('開放弦'+name,chordPins.includes(name),()=>toggleChordPin(name));
+    // 狭い欄で5つ並ぶときは「開放弦」を隠せるように包む（読み上げの名前は「開放弦G」のまま）
+    const b=box.lastChild;b.innerHTML='<span class="v78p">開放弦</span>'+name;b.setAttribute('aria-label','開放弦'+name)}
+  box.style.setProperty('--v78n',available.length+1);box.classList.toggle('v78many',available.length+1>4);
+  return available.length;
+}})();
+})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
