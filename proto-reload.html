@@ -36080,7 +36080,7 @@ function grClip(box){const g=gr;if(!g||g.hidden)return;if(grFloat){if(box)grPlac
   const top=parseFloat(g.style.top)||0,edge=topOf(box)-10+dn,hid=Math.max(0,Math.min(26,top+26-edge));
   g.style.clipPath=hid>0?'inset(0 0 '+hid.toFixed(1)+'px 0)':''}
 function grState(st,n){const g=grMake();g.dataset.st=st;
-  grSp.forEach((e,k)=>{e.style.opacity=st==='pull'?(k<n?'.45':'0'):st==='flash'?'1':st==='spin'?String(1-((8-k)%8)*0.1):'0'})}
+  grSp.forEach((e,k)=>{e.style.opacity=st==='pull'?(k<n?String(window.__hsPullOp||.3):'0'):st==='flash'?'1':st==='spin'?String(1-((8-k)%8)*0.1):'0'})}
 function grLoop(box,ms){grBox=box;const t0=performance.now();cancelAnimationFrame(grClipT);
   const f=()=>{if(!gr||gr.hidden){grClipT=0;return}grClip(grBox);if(ms&&performance.now()-t0>ms){grClipT=0;return}grClipT=requestAnimationFrame(f)};grClipT=requestAnimationFrame(f)}
 // 引く途中：n 本（0 で隠す）
@@ -54651,8 +54651,8 @@ html:root[data-theme] body #chordPanel .mode-strip,html:root[data-theme] body #f
 #rlTry b{color:#fff;background:#d9480f;border-radius:6px;padding:2px 4px;text-align:center;font-size:10px}
 #rlTry button{font:inherit;min-width:46px;min-height:36px;border:1px solid #a3b4b1;border-radius:8px;background:#fff;color:#26413c}
 #rlTry button.on{background:#1f6b5a;border-color:#1f6b5a;color:#fff}</style>
-<div id="rlTry" aria-label="引く長さの試し"><b>試作</b><button type="button" data-v="200">200</button><button type="button" data-v="220">220</button><button type="button" data-v="240">240</button></div>
-<script>(function(){var w=document.getElementById('rlTry');function sync(){var v=window.__hsGetTH?window.__hsGetTH():0;w.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',+b.dataset.v===v)})}
-w.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!window.__hsSetTH)return;window.__hsSetTH(+b.dataset.v);sync()});setTimeout(sync,0);setTimeout(sync,3000)})();</script>
+<div id="rlTry" aria-label="引く長さの試し"><b>試作</b><span style="font-size:10px;text-align:center">長さ</span><button type="button" data-v="200">200</button><button type="button" data-v="220">220</button><button type="button" data-v="240">240</button><span style="font-size:10px;text-align:center;margin-top:4px">線の濃さ</span><button type="button" data-o=".45">いま</button><button type="button" data-o=".3">薄</button><button type="button" data-o=".2">もっと薄</button></div>
+<script>(function(){var w=document.getElementById('rlTry');try{var o=localStorage.getItem('hsRlOp');if(o)window.__hsPullOp=+o}catch(e){}function sync(){var v=window.__hsGetTH?window.__hsGetTH():0;w.querySelectorAll('button[data-v]').forEach(function(b){b.classList.toggle('on',+b.dataset.v===v)});w.querySelectorAll('button[data-o]').forEach(function(b){b.classList.toggle('on',+b.dataset.o===(window.__hsPullOp||.3))})}
+w.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.dataset.o){window.__hsPullOp=+b.dataset.o;try{localStorage.setItem('hsRlOp',b.dataset.o)}catch(x){}sync();return}if(!b||!window.__hsSetTH)return;window.__hsSetTH(+b.dataset.v);sync()});setTimeout(sync,0);setTimeout(sync,3000)})();</script>
 </body>
 </html>
