@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.56';
+var HARMOSCOPE_VERSION='v151.57';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -38189,6 +38189,8 @@ html.v151p #ckRel.k52:not(.k52-nw) .k52-grp td.iv,html.v151p #ckRel.k52:not(.k52
   const on=()=>H.classList.contains('fx-on');
   const phone=()=>H.classList.contains('hs-dev-phone');
   const V={fz:null,anchor:null,ax:0,ay:0,move:0,q:[],qid:null,wait:0};
+  // v151.57：ドラッグ（block5157）から写しを使う
+  window.hsNoteFixView={V,make:()=>fzMake(),move:d=>fzMove(d),done:()=>fzDone(),flush:()=>flushQ()};
   const css=document.createElement('style');css.id='v151-56-style';
   css.textContent=`
 html.fx-on #sv{box-shadow:0 0 0 2px #d9894a;border-radius:10px}
@@ -38396,7 +38398,7 @@ html.fx-fz #scoreLoad{display:none!important}
     if(!q.length||!id||!window.hsNoteFix)return;
     const card=$('fxCard');
     for(let i=0;i<100&&card&&card.classList.contains('is-busy');i++)await new Promise(r=>setTimeout(r,150));
-    const rec=hsNoteFix.rec();if(!rec){fzDone();return}
+    const rec=hsNoteFix.rec()||{ops:[]}; // v151.57：まだ直していない曲でも当てる
     // 写しが無ければ作り直す（ふつうは前の描き直しの写しをそのまま使う。ためた分はもう写しの中で動かしてある）
     if(!V.fz){const b=posOf(id);if(b){V.anchor=id;V.ax=b.x;V.ay=b.y}if(fzMake()){V.anchor=id;let s=0;for(const d of q)s+=d;V.move=0;fzMove(s)}}
     let ok=false;try{ok=await hsNoteFix.setOps([...rec.ops,...q.map(d=>({t:'step',id,d}))])}catch(e){}
@@ -38412,6 +38414,135 @@ html.fx-fz #scoreLoad{display:none!important}
   new MutationObserver(()=>{if(!on()){V.q=[];V.qid=null}}).observe(H,{attributes:true,attributeFilter:['class']});
   // 曲を替えたら写しを外す
   addEventListener('resize',()=>{if(V.fz){const sc=$('svScroll');if(sc)Object.assign(V.fz.w.style,{left:sc.offsetLeft+'px',top:sc.offsetTop+'px',width:sc.clientWidth+'px',height:sc.clientHeight+'px'})}});
+})();
+
+// ===================== v151.57: 音を直すモードで、カーソルを当てた音に緑の輪と音名（H1）・選んだ音を上下に引いて直す（D） =====================
+// 決めた所：記録8節「スコアの音を直す操作の作り直し」(3)(4)（2026-12-17、見本 harmoscope-note-fix-ux の見本4・5）。版1は v151.56。
+// ・H1：直すモードの間、カーソル（マウス）を当てた音に緑の輪（2px #2f7d6d＋薄い外の輪）と、右上に音名の札を出す。PC のカーソルだけ（指・ペンでは出さない）。
+//   選んでいる音（カードの音）に当てたときは、札に「↕」を付け、カーソルを上下の矢印にする（引けることを知らせる）。
+// ・D：選んでいる音からだけ、マウスで上下に引ける。引いている間は v151.56 の写しの中でその音を緑で動かし、カーソルの横に「↑ 3つ上」などを出す。
+//   離したときに1回だけ直す（線や間の数だけ ▲▼ を押したのと同じ。描き直しは1回）。動かさずに離したとき・Esc では直さない。
+//   ほかの音を押すと、今までどおりその音を選ぶ（ほかの音を引いても動かない＝誤ってつかまない）。指（スマホ・iPad の指）は今までどおり ▲▼ だけ。
+(function(){
+  const H=document.documentElement,$=id=>document.getElementById(id);
+  const on=()=>H.classList.contains('fx-on');
+  const view=()=>window.hsNoteFixView;
+  const busy=()=>{const c=$('fxCard');return !!(c&&c.classList.contains('is-busy'))};
+  const css=document.createElement('style');css.id='v151-57-style';
+  css.textContent=`
+#fxHover{position:fixed;z-index:60;pointer-events:none;border:2px solid #2f7d6d;border-radius:50%;box-shadow:0 0 0 3px rgba(47,125,109,.15);box-sizing:border-box}
+.fx-htag{position:fixed;z-index:61;pointer-events:none;padding:0 6px;border-radius:6px;background:#2f7d6d;color:#fff;font-size:12px;font-weight:700;line-height:18px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+html.fx-cangrab #svScroll{cursor:ns-resize}
+html.fx-dragging,html.fx-dragging #svScroll,html.fx-dragging #fxFreeze{cursor:ns-resize}
+html.fx-dragging #fxFreeze .fx-fz-pill{display:none}
+`;
+  document.head.append(css);
+
+  // ---- 音を見つける（音符の玉の上か、そのすぐそばだけ） ----
+  function headOf(el){return el&&(el.querySelector('.notehead')||el)}
+  function noteAt(x,y){
+    const offs=[[0,0],[0,-3],[0,3],[-3,0],[3,0],[0,-6],[0,6]];
+    for(const [dx,dy] of offs){
+      const t=document.elementFromPoint(x+dx,y+dy);if(!t||!t.closest)continue;
+      if(!t.closest('#svStage'))continue;
+      const g=t.closest('g.note[id]');if(!g)continue;
+      const r=headOf(g).getBoundingClientRect();if(!r.width)continue;
+      if(x<r.left-6||x>r.right+6||y<r.top-6||y>r.bottom+6)continue;
+      return {id:g.id,el:g,r};
+    }
+    return null;
+  }
+  function selBox(){const b=document.querySelector('#fxLayer .fx-selbox:not(.is-place)');if(!b)return null;const r=b.getBoundingClientRect();return r.width?r:null}
+  function onSel(x,y){const r=selBox();if(!r)return false;const p=Math.max(3,8-r.width/2);return x>=r.left-p&&x<=r.right+p&&y>=r.top-p&&y<=r.bottom+p}
+  function nameOf(id){try{const e=score.data.byId.get(id);return e?(e.w||(e.note+e.octave)):''}catch(e){return ''}}
+  function staffSp(el){
+    const staff=el&&el.closest('g.staff');if(!staff)return 0;
+    const ys=[...staff.querySelectorAll(':scope > path')].map(p=>p.getBoundingClientRect()).filter(r=>r.height<2&&r.width>4).map(r=>r.top+r.height/2).sort((a,b)=>a-b);
+    return ys.length>1?(ys[ys.length-1]-ys[0])/(ys.length-1):0;
+  }
+
+  // ---- H1：当てた音の緑の輪と音名 ----
+  let ring=null,tag=null,hovId=null,raf=0,last=null;
+  function hoverHide(){if(ring)ring.remove();if(tag)tag.remove();ring=tag=null;hovId=null;H.classList.remove('fx-cangrab')}
+  function hoverShow(n,sel){
+    if(!ring){ring=document.createElement('div');ring.id='fxHover';ring.setAttribute('aria-hidden','true');document.body.append(ring)}
+    if(!tag){tag=document.createElement('div');tag.className='fx-htag';tag.id='fxHoverTag';tag.setAttribute('aria-hidden','true');document.body.append(tag)}
+    const r=n.r,pad=5;
+    Object.assign(ring.style,{left:(r.left-pad)+'px',top:(r.top-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});
+    tag.textContent=nameOf(n.id)+(sel?'　↕':'');
+    Object.assign(tag.style,{left:(r.right+6)+'px',top:(r.top-18)+'px'});
+    hovId=n.id;H.classList.toggle('fx-cangrab',!!sel);
+  }
+  function hoverCan(e){
+    return on()&&H.classList.contains('hs-hov')&&e.pointerType==='mouse'&&!D&&!(view()&&view().V.fz)&&!busy()
+      &&!H.classList.contains('fx-placing')&&!H.classList.contains('hs-dev-phone')&&e.target&&e.target.closest&&e.target.closest('#svScroll');
+  }
+  addEventListener('pointermove',e=>{
+    if(D)return;
+    if(!hoverCan(e)){if(ring||tag)hoverHide();return}
+    last={x:e.clientX,y:e.clientY};
+    if(raf)return;
+    raf=requestAnimationFrame(()=>{raf=0;if(!last||D)return;const n=noteAt(last.x,last.y);if(!n){hoverHide();return}hoverShow(n,onSel(last.x,last.y))});
+  },{passive:true});
+  for(const t of ['pointerdown','wheel'])addEventListener(t,()=>{if(ring||tag)hoverHide()},{capture:true,passive:true});
+  addEventListener('scroll',()=>{if(ring||tag)hoverHide()},{capture:true,passive:true});
+  document.addEventListener('pointerleave',hoverHide);
+  new MutationObserver(()=>{if(!on()&&(ring||tag))hoverHide()}).observe(H,{attributes:true,attributeFilter:['class']});
+
+  // ---- D：選んだ音を上下に引く ----
+  let D=null,eatClick=0;
+  function dTag(){
+    if(!D.tag){D.tag=document.createElement('div');D.tag.className='fx-htag';D.tag.id='fxDragTag';D.tag.setAttribute('role','status');document.body.append(D.tag)}
+    const n=D.n;D.tag.textContent=n>0?'↑ '+n+'つ上':n<0?'↓ '+(-n)+'つ下':'そのまま';
+    Object.assign(D.tag.style,{left:(D.cx+14)+'px',top:(D.cy-24)+'px'});
+  }
+  function dEnd(apply){
+    const d=D;D=null;H.classList.remove('fx-dragging');if(d.tag)d.tag.remove();
+    if(!d.started)return;
+    const v=view();if(!v)return;
+    if(!apply||!d.n){v.done();return}
+    // ▲▼ を |n| 回押したのと同じ。写しを出したまま1回で描き直す（v151.56 のためた分の当て方を使う）
+    v.V.q=Array(Math.abs(d.n)).fill(d.n>0?1:-1);v.V.qid=v.V.anchor;v.flush();
+  }
+  addEventListener('pointerdown',e=>{
+    if(!e.isTrusted||e.button!==0||e.pointerType==='touch'||!on()||D)return;
+    if(!$('fxCard')||busy()||H.classList.contains('fx-placing')||!view()||view().V.fz)return;
+    if(!e.target.closest||!e.target.closest('#svScroll')||!onSel(e.clientX,e.clientY))return;
+    // 選んでいる音の上：FX（音を選ぶ・譜面を引いて送る）には渡さない
+    e.stopImmediatePropagation();e.preventDefault();
+    D={x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,n:0,started:false,pid:e.pointerId,sp:0};
+    try{e.target.setPointerCapture&&e.target.setPointerCapture(e.pointerId)}catch(_){}
+  },true);
+  addEventListener('pointermove',e=>{
+    if(!D||e.pointerId!==D.pid)return;
+    e.stopImmediatePropagation();D.cx=e.clientX;D.cy=e.clientY;
+    const dy=e.clientY-D.y;
+    if(!D.started){
+      if(Math.abs(dy)<4)return;
+      const v=view();if(!v||busy()){D.dead=true;return}
+      if(!v.make()){D.dead=true;return}
+      if(v.V.fz)v.V.fz.started=true; // 離すまで写しを外さない
+      const el=v.V.anchor&&SV.el&&SV.el.get(v.V.anchor);
+      D.sp=staffSp(el)||(el?headOf(el).getBoundingClientRect().height:0)||6;
+      D.started=true;H.classList.add('fx-dragging');hoverHide();
+    }
+    if(D.dead)return;
+    // 1つ（線から間）に引く量は、譜面の半間か 6px の大きい方（小さく表示した交響曲でも引き過ぎないように）
+    const n=Math.max(-14,Math.min(14,Math.round(-dy/Math.max(D.sp/2,6))));
+    if(n!==D.n){view().move(n-D.n);D.n=n}
+    dTag();
+  },true);
+  addEventListener('pointerup',e=>{
+    if(!D||e.pointerId!==D.pid)return;
+    e.stopImmediatePropagation();eatClick=Date.now();dEnd(!D.dead);
+  },true);
+  addEventListener('pointercancel',e=>{if(D&&e.pointerId===D.pid)dEnd(false)},true);
+  addEventListener('keydown',e=>{if(D&&e.key==='Escape'){e.stopImmediatePropagation();dEnd(false)}},true);
+  addEventListener('click',e=>{if(eatClick&&Date.now()-eatClick<400){eatClick=0;e.stopImmediatePropagation();e.preventDefault()}},true);
+  new MutationObserver(()=>{if(!on()&&D)dEnd(false)}).observe(H,{attributes:true,attributeFilter:['class']});
+  // モードの帯の説明に、引けることを足す（カーソルのある PC だけ）
+  function mbText(){const m=document.querySelector('#fxModeBar .fx-mb-s');if(!m)return;const t=H.classList.contains('hs-hov')?'音を押すと直せます。選んだ音は上下に引けます。和声の帯は「終わる」で直します':'音を押すと直せます。和声の帯は「終わる」で直します';if(m.textContent!==t)m.textContent=t}
+  new MutationObserver(mbText).observe(H,{attributes:true,attributeFilter:['class']});setInterval(mbText,1000);mbText();
 })();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
