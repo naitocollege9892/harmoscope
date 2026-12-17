@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.55';
+var HARMOSCOPE_VERSION='v151.56';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -38172,6 +38172,248 @@ html.v151p #ckRel.k52:not(.k52-nw) .k52-grp td.iv,html.v151p #ckRel.k52:not(.k52
   })();
 
 (function(){const st=document.createElement('style');st.id='v15155Css';st.textContent='/* 区画の行の地の色をいつも白にし、行の色は同じ色の絵（linear-gradient）で塗る。見た目は変わらない。\n   iOS 26 は上の端の近くにある貼り付き・固定の物の background-color で時刻の帯を塗るため、\n   貼り付く手前（ロゴの帯が隠れる途中）でも帯が行の色にならないようにする。v151.53 の JS（固定の間だけ）を置きかえる。 */\nhtml.v151p.v1dr:not(#v1a):not(#v1b):not(#v1c) #v1Sec{background:linear-gradient(#d9e6f5,#d9e6f5) #fff}\nhtml.v151p.v1dr:not(#v1a):not(#v1b):not(#v1c) #v1Sec.how{background:linear-gradient(#f8e3d2,#f8e3d2) #fff}\n';document.head.append(st)})();
+// ===================== v151.56: 音を直すたびの描き直しで譜面が消えたり飛んだりしないように（案A′・M1・K1） =====================
+// 決めた所：記録8節「スコアの音を直す操作の作り直し」（2026-12-17、見本 harmoscope-note-fix-ux の見本1〜6）。
+// ・音を直す処理（v149.107〜108 の FX）は、直すたびに曲を開き直して描き直す（reopen → openScoreBuffer）。そのしくみは変えず、
+//   開き直している間は、直す前の譜面の写し（#fxFreeze）を同じ場所に重ねて見せておく。描き終わったら、直した音が同じ画面位置に来るように
+//   譜面の枠を送ってから写しを外す（前は譜面が空になり、終わると見えていた所からずれた）。
+// ・▲▼ を押した瞬間に、写しの中のその音だけを緑で上・下へ動かして見せる。描いている間に ▲▼ を続けて押した分はためておき、
+//   描き終わったら一度に当てて1回で描く。
+// ・題名の下の「✎ 直した音 Nか所」の行は、直すモードに入ったときから場所を取っておく（初めて直したときに譜面が下がらないように）。
+// ・M1：直すモードの間は譜面の枠を橙（2px #d9894a）、地を #fff8f1 にし、譜面の上の帯の下に「✎ 音を直すモード … ✓ 終わる」の帯（スマホの直す画面は
+//   自分の上の帯があるので出さない）。「✓ 終わる」は帯の「✎ 音を直す」をもう一度押すのと同じ。
+// ・K1：直すモードの間は、和声の帯・譜面の上の印（テンポの札など）を薄い灰色にして残す（場所は変えない）。終わると色が戻る。
+//   和声の分析は、音の番号を描いた譜面と合わせるため、開き直すたびに裏で行う（約1秒）。帯の色が戻るのは「✓ 終わる」のとき。
+(function(){
+  const H=document.documentElement,$=id=>document.getElementById(id);
+  const on=()=>H.classList.contains('fx-on');
+  const phone=()=>H.classList.contains('hs-dev-phone');
+  const V={fz:null,anchor:null,ax:0,ay:0,move:0,q:[],qid:null,wait:0};
+  const css=document.createElement('style');css.id='v151-56-style';
+  css.textContent=`
+html.fx-on #sv{box-shadow:0 0 0 2px #d9894a;border-radius:10px}
+html.fx-on #svScroll{background-color:#fff8f1}
+html.fx-on #svMarks,html.fx-on #svBands,html.fx-on #svPreBands,html.fx-on #svInner .u16-tempo,
+html.fx-on .fx-fz-inner .mk-layer,html.fx-on .fx-fz-inner .sv-bands,html.fx-on .fx-fz-inner .u16-tempo{opacity:.3;filter:grayscale(1)}
+.fx-modebar{display:none}
+html.fx-on:not(.hs-dev-phone) #sv>.fx-modebar{display:flex;align-items:center;gap:10px;min-height:32px;box-sizing:border-box;padding:3px 6px 3px 12px;background:#fbe9da;border-bottom:1px solid #e3b48d;color:#7a3c10;font-size:13px;line-height:1.3}
+.fx-modebar b{font-weight:800;white-space:nowrap}
+.fx-modebar .fx-mb-s{color:#8a5a36;font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-modebar .fx-mb-g{flex:1}
+.fx-modebar button{flex:none;min-height:0;height:26px;padding:0 12px;border:1px solid #c9773d;border-radius:999px;background:#fff;color:#8a3f0e;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.fx-modebar button:where(.hs-hov *):hover{border-color:#a3501b;box-shadow:0 0 0 3px rgba(217,137,74,.18)}
+#fxFreeze{position:absolute;overflow:hidden;z-index:8;cursor:progress;touch-action:none}
+#fxFreeze .fx-fz-inner{position:absolute;pointer-events:none}
+#fxFreeze .fx-fz-pill{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap;padding:3px 12px;border-radius:999px;background:rgba(32,40,42,.82);color:#fff;font-size:12px;line-height:20px;pointer-events:none}
+#fxTagPh{visibility:hidden}
+html.fx-fz #svStatus{visibility:hidden}
+/* 直したときの開き直しでは、題名の上の「読み込み中」の帯を出さない（出ると譜面が約28px下がって戻る。写しの札で知らせる） */
+html.fx-fz #scoreLoad{display:none!important}
+`;
+  document.head.append(css);
+
+  // ---- M1：モードの帯 ----
+  function modeBar(){
+    const sv=$('sv'),bar=sv&&sv.querySelector(':scope>.sv-bar');if(!bar)return;
+    let m=$('fxModeBar');
+    if(!m){
+      m=document.createElement('div');m.className='fx-modebar';m.id='fxModeBar';m.setAttribute('role','status');
+      m.innerHTML='<b>✎ 音を直すモード</b><span class="fx-mb-s">音を押すと直せます。和声の帯は「終わる」で直します</span><span class="fx-mb-g"></span><button type="button" id="fxModeEnd" title="音を直すのを終わる">✓ 終わる</button>';
+      m.querySelector('#fxModeEnd').addEventListener('click',()=>{const b=$('fxEdit');if(b&&on())b.click()});
+    }
+    if(m.previousElementSibling!==bar)bar.after(m);
+  }
+  // ---- 「直した音 Nか所」の行の場所を取っておく ----
+  function tagPh(){
+    let ph=$('fxTagPh');
+    const want=on()&&!$('fxTagRow')&&$('scoreTitle');
+    if(!want){if(ph)ph.remove();return}
+    const sf=$('scoreTitle').closest('.score-file');if(!sf)return;
+    if(!ph){ph=document.createElement('div');ph.className='fx-tagrow';ph.id='fxTagPh';ph.setAttribute('aria-hidden','true');
+      ph.innerHTML='<span class="fx-tag"><b>✎ 直した音 0か所</b><span class="fx-long">直す前は自動で残しています</span><button type="button" tabindex="-1">比べる</button><button type="button" tabindex="-1">直す前に戻す</button></span>'}
+    const at=$('omrTagRow')&&$('omrTagRow').previousElementSibling===sf?$('omrTagRow'):sf;
+    if(ph.previousElementSibling!==at)at.after(ph);
+  }
+  // 帯や行を足し引きして譜面の枠が上下に動いた分は、枠の中を同じだけ送って、見えている音を画面の同じ所に保つ
+  function tick(noComp){
+    const sc=$('svScroll'),inn=$('svInner');let t0=sc&&inn&&sc.offsetParent?inn.getBoundingClientRect().top:null;
+    // モードの出入りの直前に測った高さ（帯はクラスが変わった時点で出入りするので、その前の値で合わせる）
+    if(V.pre!=null&&t0!==null&&Date.now()-V.preT<300){t0=V.pre}V.pre=null;
+    try{modeBar()}catch(e){}try{tagPh()}catch(e){}
+    if(!noComp&&t0!==null&&sc.offsetParent){
+      // 譜面の枠の中で送れなければ（短い曲）、その外の送れる枠で送る
+      for(let e=sc;e&&e!==document.body;e=e.parentElement){
+        const d=inn.getBoundingClientRect().top-t0;if(Math.abs(d)<1)break;
+        if(e!==sc){const o=getComputedStyle(e).overflowY;if(o!=='auto'&&o!=='scroll')continue}
+        e.scrollTop+=d;
+      }
+    }
+    watchFile();
+  }
+  // 「直した音」の行が出入りしたときは、すぐ（描く前に）取っておいた場所と入れ替える（高さは同じなので送らない）
+  let wf=null;
+  function watchFile(){const sf=$('scoreTitle')&&$('scoreTitle').closest('.score-file'),par=sf&&sf.parentNode;if(!par||wf===par)return;wf=par;new MutationObserver(ms=>{for(const m of ms)for(const n of [...m.addedNodes,...m.removedNodes])if(n.id==='fxTagRow'){tick(true);return}}).observe(par,{childList:true})}
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#fxEdit,#fxModeEnd')){const sc=$('svScroll');const inn=$('svInner');V.pre=sc&&inn&&sc.offsetParent?inn.getBoundingClientRect().top:null;V.preT=Date.now()}},true);
+  new MutationObserver(()=>tick()).observe(H,{attributes:true,attributeFilter:['class']});
+  setInterval(()=>tick(),400);tick();
+
+  // ---- 直す前の譜面の写し ----
+  function headOf(el){return el&&(el.querySelector('.notehead')||el)}
+  // その音の段の線の間（sp）と一番上の線の高さ（画面の y）
+  function staffOf(el){
+    const staff=el&&el.closest('g.staff');if(!staff)return null;
+    const ys=[...staff.querySelectorAll(':scope > path')].map(p=>p.getBoundingClientRect()).filter(r=>r.height<2&&r.width>4).map(r=>r.top+r.height/2).sort((a,b)=>a-b);
+    if(ys.length<2)return null;return {top:ys[0],sp:(ys[ys.length-1]-ys[0])/(ys.length-1)};
+  }
+  function posOf(id){const el=SV.el&&SV.el.get(id);if(!el)return null;const q=headOf(el).getBoundingClientRect();if(!q.width)return null;const st=staffOf(el);return {x:q.left+q.width/2,y:st?st.top:q.top+q.height/2,st:!!st}}
+  function anchorNow(){
+    // 選んでいる音（カードの音）＝直す音の枠のまん中に一番近い音
+    const box=document.querySelector('#fxLayer .fx-selbox:not(.is-place)')||document.querySelector('#fxLayer .fx-selbox');
+    if(!box||!SV.el||!SV.el.size)return null;
+    const b=box.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;let best=null,bd=40;
+    for(const [id,el] of SV.el){const q=headOf(el).getBoundingClientRect();if(!q.width)continue;const d=Math.hypot(q.left+q.width/2-cx,q.top+q.height/2-cy);if(d<bd){bd=d;best=id}}
+    if(!best)return null;const p=posOf(best);return p&&{id:best,...p};
+  }
+  function fzMake(){
+    if(V.fz)return true;
+    const sc=$('svScroll'),inner=$('svInner'),sv=$('sv');
+    if(!sc||!inner||!sv||!SV.pages||!$('svStage')||!$('svStage').querySelector('svg'))return false;
+    // 選んでいる音が無いとき（元に戻す など）は、前に直した音で合わせる
+    const a=anchorNow()||(V.last&&(p=>p&&{id:V.last,...p})(posOf(V.last)));V.anchor=a?a.id:null;V.ax=a?a.x:0;V.ay=a?a.y:0;V.move=0;if(a)V.last=a.id;
+    const w=document.createElement('div');w.id='fxFreeze';w.setAttribute('aria-hidden','true');
+    Object.assign(w.style,{left:sc.offsetLeft+'px',top:sc.offsetTop+'px',width:sc.clientWidth+'px',height:sc.clientHeight+'px',backgroundColor:getComputedStyle(sc).backgroundColor});
+    const c=inner.cloneNode(true);c.removeAttribute('id');c.classList.add('fx-fz-inner');
+    for(const e of c.querySelectorAll('[id]')){const id=e.id;if(/^n\d+_\d+_\d+$/.test(id)){e.dataset.fz=id;e.removeAttribute('id')}else if(/^(sv|fx)/.test(id))e.removeAttribute('id')}
+    Object.assign(c.style,{left:(-sc.scrollLeft)+'px',top:(-sc.scrollTop)+'px',width:inner.offsetWidth+'px',height:inner.offsetHeight+'px'});
+    const pill=document.createElement('div');pill.className='fx-fz-pill';pill.textContent='譜面を整えています…';
+    w.append(c,pill);sc.after(w);H.classList.add('fx-fz');
+    // 写しを出している間は、譜面の枠を指やホイールで送らない（写しと本物がずれないように）
+    w.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
+    V.fz={w,c,t:Date.now(),started:false};
+    // 押しても直さなかった（同じ臨時記号・消すの確かめなど）ときは、写しを外す
+    const me=V.fz;
+    (async()=>{for(let i=0;i<240;i++){await new Promise(r=>setTimeout(r,i<4?150:500));if(V.fz!==me||me.started)return;const cd=$('fxCard');if(!(cd&&cd.classList.contains('is-busy'))&&!V.q.length&&i>=3){fzDone();return}}})();
+    return true;
+  }
+  function fzDone(){
+    if(!V.fz)return;V.fz.w.remove();V.fz=null;H.classList.remove('fx-fz');
+  }
+  // 写しの中の音を、線や間の数だけ上（+）下（−）へ動かして見せる
+  function fzMove(d){
+    if(!V.fz||!V.anchor)return;
+    const g=V.fz.c.querySelector('[data-fz="'+V.anchor+'"]');if(!g)return;
+    const h=g.querySelector('.notehead');if(!h)return;
+    const st=staffOf(g);let sp=st?st.sp:0;
+    if(!sp)sp=headOf(g).getBoundingClientRect().height||6;
+    V.move+=d;
+    const ctm=h.getScreenCTM();const k=ctm&&ctm.d?1/ctm.d:1;
+    if(h.dataset.fzT===undefined)h.dataset.fzT=h.getAttribute('transform')||'';
+    // 譜面の CSS が音符の形に transform を当てていることがあるので、style でも !important で当てる
+    const ty=-V.move*sp/2*k;h.setAttribute('transform',(h.dataset.fzT+' translate(0,'+ty+')').trim());h.style.setProperty('transform','translate(0px,'+ty+'px)','important');h.style.setProperty('transform-box','view-box','important');
+    for(const e of [h,...h.querySelectorAll('*')]){e.style.setProperty('fill','#2f9a6a','important');e.style.setProperty('stroke','#2f9a6a','important')}
+  }
+  // 描き終わるのを待って、直した音を同じ画面位置へ送ってから写しを外す
+  async function fzWait(){
+    const my=++V.wait,t0=Date.now(),data=score.data;
+    const frame=()=>new Promise(r=>requestAnimationFrame(()=>r()));
+    while(Date.now()-t0<120000){
+      if(my!==V.wait)return;
+      if(score.data!==data)break;
+      const st=$('svStage');
+      const drawn=SV.pages&&!SV.planning&&st&&st.querySelector('svg');
+      const el=V.anchor&&SV.el&&SV.el.get(V.anchor);
+      if(drawn&&(!V.anchor||el&&headOf(el).getBoundingClientRect().width||Date.now()-t0>60000))break;
+      await new Promise(r=>setTimeout(r,120));
+    }
+    if(my!==V.wait)return;
+    await frame();await frame();
+    try{
+      const sc=$('svScroll');
+      if(V.anchor&&sc){
+        for(let i=0;i<3;i++){
+          const q=posOf(V.anchor);if(!q)break;
+          // 段の線で合わせる（音の高さを変えた分は動いて見えるまま）
+          const dx=q.x-V.ax,dy=q.y-V.ay;
+          if(Math.abs(dx)<1&&Math.abs(dy)<1)break;
+          sc.scrollLeft+=dx;sc.scrollTop+=dy;
+          // 譜面の枠で送りきれない分（短い曲・枠に合わせる）は、外の送れる枠で送る
+          for(let e=sc.parentElement;e&&e!==document.body;e=e.parentElement){
+            const r=posOf(V.anchor);if(!r)break;const ry=r.y-V.ay;if(Math.abs(ry)<1)break;
+            const o=getComputedStyle(e).overflowY;if(o==='auto'||o==='scroll')e.scrollTop+=ry;
+          }
+          await frame();
+        }
+      }
+    }catch(e){}
+    refit();
+    // 描いている間にためた ▲▼ があれば、写しを出したまま、まとめて1回で当てる
+    if(V.q.length){flushQ();return}
+    fzDone();
+  }
+  const osb0=openScoreBuffer;
+  openScoreBuffer=async function(buf,name,restore){
+    const mine=!!(restore&&score.data&&restore.hash===score.data.hash&&on());
+    if(!mine)return osb0.apply(this,arguments);
+    fzMake();if(V.fz)V.fz.started=true;
+    // 「枠に合わせる」のときも、直している間は今の縮尺のまま描く（枠の高さが少し変わっても縮尺と段の並びが変わらないように）。描き終わったら戻す
+    if(restore.fit){restore.fit=false;restore.zoom=SV.zoom;V.refit=true}
+    let r;
+    try{r=await osb0.apply(this,arguments)}catch(e){fzDone();refit();throw e}
+    if(!r){fzDone();refit();return r}
+    fzWait();
+    return r;
+  };
+
+  function refit(){
+    if(!V.refit)return;V.refit=false;
+    try{SV.fit=true;SV.fitH=svAvailH();SV.fitW=$('svScroll').clientWidth;svZoomLabel()}catch(e){}
+  }
+  // ---- ▲▼：押した瞬間に動かして見せる・描いている間に押した分はためる ----
+  document.addEventListener('click',e=>{
+    const b=e.target.closest&&e.target.closest('#fxUp,#fxDown');if(!b||!on())return;
+    const d=b.id==='fxUp'?1:-1,card=$('fxCard');
+    if(card&&card.classList.contains('is-busy')){
+      // 描いている間：ためておく
+      e.stopImmediatePropagation();e.preventDefault();
+      if(!V.anchor)return;
+      if(V.qid&&V.qid!==V.anchor){V.q=[]}
+      V.qid=V.anchor;V.q.push(d);fzMove(d);return;
+    }
+    if(fzMake())fzMove(d);
+  },true);
+  // カードのほかのボタン・長さの一覧・音を消す：FX がカードを閉じる前に写しを作る（どの音で合わせるかを覚えるため）
+  const early=e=>{if(!on()||V.fz)return;const t=e.target;if(!t.closest)return;
+    if(t.closest('#fxCard')&&(e.type==='change'||t.closest('button'))&&!t.closest('#fxUp,#fxDown,#fxAdd,.fx-close,[aria-label="閉じる"]'))fzMake()};
+  document.addEventListener('click',early,true);document.addEventListener('change',early,true);
+  // ↶（元に戻す）：戻す前に写しを作り、見ていた所で合わせる（戻した拍子に見えている所が飛ばないように）
+  document.addEventListener('click',e=>{if(on()&&!V.fz&&V.last&&e.target.closest&&e.target.closest('#undoBtn,#redoBtn'))fzMake()},true);
+  document.addEventListener('keydown',e=>{if(on()&&!V.fz&&V.last&&(e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key))fzMake()},true);
+  // 描いている間も ▲▼ は押せるようにしておく（ほかのボタンは今までどおり止める）
+  new MutationObserver(()=>{const c=$('fxCard');if(!c||!c.classList.contains('is-busy'))return;for(const id of ['fxUp','fxDown']){const b=c.querySelector('#'+id);if(b&&b.disabled)b.disabled=false}})
+    .observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','disabled']});
+  async function flushQ(){
+    const q=V.q,id=V.qid;V.q=[];V.qid=null;
+    if(!q.length||!id||!window.hsNoteFix)return;
+    const card=$('fxCard');
+    for(let i=0;i<100&&card&&card.classList.contains('is-busy');i++)await new Promise(r=>setTimeout(r,150));
+    const rec=hsNoteFix.rec();if(!rec){fzDone();return}
+    // 写しが無ければ作り直す（ふつうは前の描き直しの写しをそのまま使う。ためた分はもう写しの中で動かしてある）
+    if(!V.fz){const b=posOf(id);if(b){V.anchor=id;V.ax=b.x;V.ay=b.y}if(fzMake()){V.anchor=id;let s=0;for(const d of q)s+=d;V.move=0;fzMove(s)}}
+    let ok=false;try{ok=await hsNoteFix.setOps([...rec.ops,...q.map(d=>({t:'step',id,d}))])}catch(e){}
+    if(!ok){fzDone();return}
+    // カードを付け直す（その音を押したのと同じ）
+    for(let i=0;i<300;i++){const el=SV.el&&SV.el.get(id);if(el&&headOf(el).getBoundingClientRect().width&&!V.fz)break;await new Promise(r=>setTimeout(r,150))}
+    const el=SV.el&&SV.el.get(id);if(!el||!on())return;
+    const q2=headOf(el).getBoundingClientRect(),x=q2.left+q2.width/2,y=q2.top+q2.height/2,t=document.elementFromPoint(x,y)||el;
+    const o={bubbles:true,cancelable:true,composed:true,clientX:x,clientY:y,button:0,buttons:1,pointerId:1,pointerType:'mouse',isPrimary:true};
+    t.dispatchEvent(new PointerEvent('pointerdown',o));t.dispatchEvent(new PointerEvent('pointerup',{...o,buttons:0}));
+  }
+  // モードを終えたら、写しとためた分を片付ける
+  new MutationObserver(()=>{if(!on()){V.q=[];V.qid=null}}).observe(H,{attributes:true,attributeFilter:['class']});
+  // 曲を替えたら写しを外す
+  addEventListener('resize',()=>{if(V.fz){const sc=$('svScroll');if(sc)Object.assign(V.fz.w.style,{left:sc.offsetLeft+'px',top:sc.offsetTop+'px',width:sc.clientWidth+'px',height:sc.clientHeight+'px'})}});
+})();
+
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
