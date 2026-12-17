@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.67';
+var HARMOSCOPE_VERSION='v151.68';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -39891,6 +39891,82 @@ html.fx-on:not(.hs-dev-phone).hs-hov #svInner :is(g.dir,g.tempo,g.dynam,g.syl):h
       'html.v151p.v1ch:not(#h67a):not(#h67b):not(#h67c):not(#h67d):not(#h67e):not(#h67f):not(#h67g) body #chordWork > section:not(#chordSelectCard) > .panel-head{margin-top:4px!important}';
     document.head.appendChild(st);
   }catch(e){console.error('v151.67',e)}
+})();
+/* ===================== v151.68：スマホ縦 和音・スコア・指板でも、送るとロゴの帯を隠す（案A、2026-12-17 内藤さん「おすすめで」） =====================
+   v151.0 から、送った量と同じだけロゴの帯（40px）を隠すのはドローンだけだった（a_frame.js の onScroll が v1dr のときだけ動く）。
+   ほかの3タブは送る枠（#shell）を帯の下 40px から始めていた。これをドローンと同じ形にする。
+   ・#shell を上0から（中身の上に40pxの空き）。貼り付くモードの行は top 40−隠した量、区画の行は 78−隠した量。
+   ・隠す量は a_frame と同じ式（はね返りは数えない・上では0・タブを替えたら0に戻す）。
+   ・iOS 26 の時刻の帯（v151.45・.55 の教訓）：行の地はいつも白、行の色は同じ色の絵（linear-gradient）。
+     ロゴの帯が隠れてモードの行が上に貼り付いた間だけ、行を fixed にして元の場所に同じ高さの空き箱を置く（ドローンの v151.45 と同じ）。
+   見た目の色・押す・開く・選ぶの見た目は変えない（位置・地の塗り方だけ）。 */
+(function(){
+'use strict';
+const H=document.documentElement;
+const X=':not(#v1a):not(#v1b):not(#v1c):not(#v1d):not(#v1e)';
+const TABS=['v1ch','v1fg','v1sc'];
+let css='#v1ModePh{display:none;overflow-anchor:none}';
+for(const t of TABS){const h='html.v151p.'+t+':not(.v1dr)'+X;
+  css+=h+' body #shell{top:0!important;height:var(--v1sh,calc(100vh - 48px))!important}'
+     +h+' body #shell>main.work{padding-top:40px!important}';}
+css+='html.v151p.v1ch'+X+' #v1ChMode,html.v151p.v1fg'+X+' #v1FgMode{top:calc(40px - 1px * var(--v1bo,0))}'
+   +'html.v151p.v1ch'+X+' #v1ChSec,html.v151p.v1fg'+X+' #v1FgSec{top:calc(78px - 1px * var(--v1bo,0))}';
+/* 地は白・色は絵（色はいまと同じ） */
+const G=c=>'{background:linear-gradient('+c+','+c+') #fff}';
+css+='html.v151p.v1ch'+X+' #v1ChMode,html.v151p.v1fg'+X+' #v1FgMode'+G('#eff1f0')
+   +'html.v151p.v1ch'+X+' #v1ChSec'+G('#fbe5d4')
+   +'html.v151p.v1ch'+X+' #v1ChSec[data-v="r"]'+G('#d9e6f5')
+   +'html.v151p.v1ch'+X+' #v1ChSec[data-v="x"]'+G('#dcefe3')
+   +'html.v151p.v1fg'+X+' #v1FgSec'+G('#d9e6f5')
+   +'html.v151p.v1fg'+X+' #v1FgSec[data-v="s"]'+G('#ece2f5')
+   +'html.v151p.v1fg'+X+' #v1FgSec[data-v="t"]'+G('#f6e9c9');
+/* 貼り付いた間の固定（v151.45 と同じ式） */
+css+='html.v151p.v1modefix'+X+' body #v1ModePh{display:block!important;padding:0!important;border:0!important;background:none!important}'
+   +'html.v151p.v1modefix.v1ch'+X+' body #v1ChMode,html.v151p.v1modefix.v1fg'+X+' body #v1FgMode{position:fixed!important;top:calc(var(--v1modeT,0px) + 40px - 1px * var(--v1bo,40))!important;left:0!important;right:0!important;margin:0!important;z-index:61!important}';
+const st=document.createElement('style');st.id='v15168Css';st.textContent=css;document.head.append(st);
+
+const b68On=()=>H.classList.contains('v151p')&&!H.classList.contains('v1dr')&&TABS.some(c=>H.classList.contains(c));
+const b68Shell=()=>document.getElementById('shell');
+let bo=0,lastY=0,tab='';
+function b68SetBo(v){bo=Math.max(0,Math.min(40,v));H.style.setProperty('--v1bo',String(bo));H.classList.toggle('v1hid',bo>=39.5)}
+/* --- モードの行の固定 --- */
+let ph=null;
+function b68Row(){return H.classList.contains('v1ch')?document.getElementById('v1ChMode'):H.classList.contains('v1fg')?document.getElementById('v1FgMode'):null}
+function b68Off(){if(H.classList.contains('v1modefix'))H.classList.remove('v1modefix');if(ph&&ph.parentNode)ph.remove()}
+function b68Fix(){
+  const m=b68Row();
+  if(!b68On()||!m||!m.isConnected||!H.classList.contains('v1hid')||getComputedStyle(m).display==='none'){b68Off();return}
+  if(!ph){ph=document.createElement('div');ph.id='v1ModePh';ph.setAttribute('aria-hidden','true')}
+  const fixed=H.classList.contains('v1modefix');
+  if(fixed&&(ph.parentNode!==m.parentNode||ph.nextElementSibling!==m)){b68Off();return}
+  const sh=b68Shell();const top0=sh?sh.getBoundingClientRect().top:0;
+  const ref=(fixed?ph:m).getBoundingClientRect();
+  const want=ref.top<=top0+0.5;
+  if(want&&!fixed){const cs=getComputedStyle(m);ph.style.height=m.offsetHeight+'px';ph.style.marginTop=cs.marginTop;ph.style.marginBottom=cs.marginBottom;
+    m.before(ph);H.style.setProperty('--v1modeT',top0+'px');H.classList.add('v1modefix')}
+  else if(!want&&fixed)b68Off();
+}
+function b68Scroll(){
+  if(!b68On())return;const sh=b68Shell();if(!sh)return;
+  const y=sh.scrollTop,max=Math.max(0,sh.scrollHeight-sh.clientHeight);const cl=v=>Math.min(Math.max(v,0),max);
+  b68SetBo(bo+cl(y)-cl(lastY));if(y<=0)b68SetBo(0);lastY=y;b68Fix();
+}
+function b68Tab(){
+  const t=H.classList.contains('v151p')?(['v1dr','v1ch','v1fg','v1sc'].find(c=>H.classList.contains(c))||''):'';
+  if(t===tab)return;tab=t;b68Off();
+  if(b68On()){const sh=b68Shell();lastY=sh?sh.scrollTop:0;b68SetBo(0)}
+}
+let attached=false;
+function b68Attach(){if(attached)return;const sh=b68Shell();if(!sh)return;attached=true;
+  /* a_frame の見張りより後に動かす（ドローンから来たとき a_frame が一度0に戻すので、その後で正しい量にする） */
+  sh.addEventListener('scroll',b68Scroll,{passive:true});
+  sh.addEventListener('click',e=>{const m=b68Row();if(m&&e.target.closest&&e.target.closest('#v1ChMode,#v1FgMode'))b68Off()},true);
+}
+const V1=window.__v151;
+if(V1){V1.builds=V1.builds||[];V1.builds.push(b68Attach)}
+document.addEventListener('DOMContentLoaded',()=>setTimeout(b68Attach,0));
+new MutationObserver(()=>{b68Tab();if(!H.classList.contains('v1hid')&&H.classList.contains('v1modefix'))b68Off()}).observe(H,{attributes:true,attributeFilter:['class']});
+addEventListener('resize',()=>{if(b68On())b68Fix()});
 })();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
