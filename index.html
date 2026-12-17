@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.66';
+var HARMOSCOPE_VERSION='v151.67';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -39873,6 +39873,24 @@ html.fx-on:not(.hs-dev-phone).hs-hov #svInner :is(g.dir,g.tempo,g.dynam,g.syl):h
     if(Lz.box){if(!noteG(Lz.id))lyrClose(true);else lyrPlace()}
   },700);
   new MutationObserver(()=>{if(!fxOn()){if(D.card)dirClose();if(Lz.box)lyrClose(true)}}).observe(H,{attributes:true,attributeFilter:['class']});
+})();
+// ===================== v151.67: スマホ縦 ドローン・和音の下の箱の見出しの太さと区画の行からの間をそろえる（案C、12-17） =====================
+/* 5か所の見出し（音階音とドローン音の関係・ドローン音の高さの決め方・聴き比べの設定・この調と開放弦・構成音）を
+   太さ700・字間-0.01em・区画の行の下端から16pxにそろえる。字の大きさ17pxと左の棒の色は変えない。
+   前：ドローン2つと聴き比べは800・12px、この調と開放弦・構成音は700・24px（.panel-head に上12pxが付いていた）。
+   スマホ縦（html.v151p.v1dr / .v1ch）だけ。見出しは押せる物ではないので、押す・開く・選ぶの見た目には触らない。 */
+(function v15167HeadAlign(){
+  try{
+    if(document.getElementById('v15167css'))return;
+    const st=document.createElement('style');st.id='v15167css';
+    st.textContent=
+      'html.v151p.v1dr:not(#h67a):not(#h67b):not(#h67c):not(#h67d):not(#h67e):not(#h67f):not(#h67g) #v1Rel .v1H,html.v151p.v1dr:not(#h67a):not(#h67b):not(#h67c):not(#h67d):not(#h67e):not(#h67f):not(#h67g) #v1How .v1H,'+
+      'html.v151p.v1ch:not(#h67a):not(#h67b):not(#h67c):not(#h67d):not(#h67e):not(#h67f):not(#h67g) body #chordWork > section.sc-amber > h2{font-weight:700!important;letter-spacing:-0.01em!important}'+
+      'html.v151p.v1dr:not(#h67a):not(#h67b):not(#h67c):not(#h67d):not(#h67e):not(#h67f):not(#h67g) #v1Rel.on,html.v151p.v1dr:not(#h67a):not(#h67b):not(#h67c):not(#h67d):not(#h67e):not(#h67f):not(#h67g) #v1How.on{padding-top:16px!important}'+
+      'html.v151p.v1ch:not(#h67a):not(#h67b):not(#h67c):not(#h67d):not(#h67e):not(#h67f):not(#h67g) body #chordWork > section.sc-amber{padding-top:16px!important}'+
+      'html.v151p.v1ch:not(#h67a):not(#h67b):not(#h67c):not(#h67d):not(#h67e):not(#h67f):not(#h67g) body #chordWork > section:not(#chordSelectCard) > .panel-head{margin-top:4px!important}';
+    document.head.appendChild(st);
+  }catch(e){console.error('v151.67',e)}
 })();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
