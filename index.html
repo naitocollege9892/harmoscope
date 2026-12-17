@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.71';
+var HARMOSCOPE_VERSION='v151.72';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -36457,7 +36457,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  document.querySelectorAll('#mlCmp .ml-dot').forEach(d=>{const a=d.getAttribute('aria-label');const ri=lab.findIndex(l=>a.startsWith(l));const m=a.match(/ ([A-G][♯♭]?)\d .*?([\d.]+) Hz/);const dv=d.nextElementSibling&&d.nextElementSibling.classList.contains('ml-dv')?d.nextElementSibling.textContent.trim():'';rows[ri].push({n:m[1],hz:+m[2],fx:d.classList.contains('fx'),mv:d.classList.contains('mv'),dv})});
  const c=hz=>1200*Math.log2(hz/rows[0][0].hz);
  const F=h('div','xFig'+(mode==='h'?' xH':''));X.append(F);
- F.append(h('div','xOpt','<label><span class="xSw"></span>ドローン音も一緒に鳴らす</label><button class="xFs"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>横で見る</button>'));
+ F.append(h('div','xOpt','<label><span class="xSw"></span>ドローン音も一緒に鳴らす</label><button class="xFs" type="button" aria-label="横で見る" title="横で見る"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>横で見る</button>'));
  F.append(h('div','xHint',mode==='h'?'▶ その行を順に（1音0.6秒）・ 点を押すと その音だけ':'▶ その列を下から順に（1音0.6秒）・ 点を押すと その音だけ'));
  const subs=[...document.querySelectorAll('#mlCmp .ml-rp')].map(b=>{const sm=b.parentElement.querySelector('small');return sm?sm.textContent.trim():''});const names=[['和声的（いま）',subs[0]||''],['上行 ↗',(subs[1]||'').replace('・','・<br>')],['下行 ↘',subs[2]||'純正律から<br>2音をずらす']];
  if(mode!=='h'){
@@ -40161,6 +40161,59 @@ ${H}#hjRead>.hj-panel.v70 .v70-x{top:9px!important;right:7px!important}
 ${H}#typePanel .v49-hd{height:38px!important}
 `;
 const st=document.createElement('style');st.id='v15171Css';st.textContent=css;
+(document.head||document.documentElement).appendChild(st);
+})();
+/* ===================== v151.72：再生▶と横表示のボタンの形をそろえる（P1・F1、2026-12-17〜18 内藤さん決定「38*30くらいが良い」「そろえてよい」「良きタイミングで実装に勝手にはいって」） =====================
+   ① 再生▶＝P1：薄緑の札（地 #e1efec・枠 #afcfc9・上に白い内線・薄い影）に、塗りの▶を2px右へ。
+      スマホ縦の並び（v151p）は 38×30（角8px、▶ 幅10×高さ12）：旋律的と比べるの板・横で見る・ドローンの表の行（#v1Tbl）・関係の表を横で（#zT）。
+      PC の並び（PC・iPad・スマホ横）は 28×24（角6px、▶ 幅8×高さ10）：旋律的と比べる（.ml-rp）・ドローンの表の行（#rows .listen）。
+      鳴っている間の形（■・色）は前のまま（.on・.is-active・aria-pressed を除いて書く）。和音タブの▶は変えない。
+   ② 横表示＝F1：旋律的と比べるの「横で見る」を、白い四角32px（枠 #a3b4b1・角9px・影）に斜めの矢印の線の絵だけにする（字は読み上げの名前と説明へ）。
+   ふだんの見た目だけを書く。押している間（.k227-down の内側の影）は除く。PC のカーソルは地をうっすら濃くするだけ。 */
+(function(){
+'use strict';
+if(document.getElementById('v15172Css'))return;
+const N=':not(#b72a):not(#b72b):not(#b72c):not(#b72d):not(#b72e):not(#b72f):not(#b72g)';
+const H='html'+N+' ';
+const PC='html:not(.v151p)'+N+' ';   // PC の並び（PC・iPad・スマホ横）
+const T='html.v151p'+N+' ';          // スマホ縦の並び（板・横で見る・関係の表を横でも）
+const HV='html.hs-hov:not(.hs-touch)'+N+' ';
+const j=(pre,list,suf)=>list.map(s=>pre+s+(suf||'')).join(',');
+// 指の端末の▶（いつも 38×30）
+const F_SP=['.xPb:not(.on)','#xL .pb:not(.on)'];                       // span、▶は ::after
+const F_PL=['#v1Tbl .pl:not([aria-pressed=true])','#zT td button.listen:not([aria-pressed=true]):not(.is-active)']; // ▶は ::before
+const F_RW=[];
+// PC の▶（28×24）
+const P_BT=['#mlCmp .ml-rp:not(.on)','#rows button.listen:not([aria-pressed=true]):not(.is-active)'];
+const P_ON=['#mlCmp .ml-rp.on','#rows button.listen.is-active','#rows button.listen[aria-pressed=true]'];
+const BOX='box-sizing:border-box!important;padding:0!important;margin-top:0!important;margin-bottom:0!important;display:inline-grid!important;place-items:center!important;';
+const LOOK='background-color:#e1efec!important;border:1px solid #afcfc9!important;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(20,50,45,.16)!important;';
+const TRI=(w,h)=>`content:''!important;display:block!important;width:0!important;height:0!important;background:none!important;border-radius:0!important;border-left:${w}px solid #1f2d2b!important;border-top:${h/2}px solid transparent!important;border-bottom:${h/2}px solid transparent!important;border-right:0!important;margin:0 0 0 2px!important;position:static!important;inset:auto!important;`;
+// 字の▶を持つボタン（PC の並び）は、字を隠して背景の絵で▶を描く（::before だと字と2段に並ぶため）
+const TRIIMG='url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 10"><path d="M0 0L8 5L0 10Z" fill="#1f2d2b"/></svg>')+'")';
+const css=`
+/* ① スマホ縦の並び：38×30 */
+${j(T,[...F_SP,...F_PL,...F_RW])}{width:38px!important;height:30px!important;min-width:38px!important;min-height:30px!important;max-width:38px!important;max-height:30px!important;border-radius:8px!important;${BOX}font-size:0!important;line-height:0!important;color:transparent!important}
+${j(T,[...F_SP,...F_PL,...F_RW],':not(.k227-down)')}{${LOOK}}
+${j(T,[...F_SP,...F_PL],'.k227-down')}{background-color:#e1efec!important;border:1px solid #afcfc9!important}
+${j(T,F_SP,'::after')}{${TRI(10,12)}}
+${j(T,[...F_PL,...F_RW],'::before')}{${TRI(10,12)}}
+/* 鳴っている間も大きさだけはそろえる（色と■は前のまま） */
+${j(T,['.xPb.on','#xL .pb.on','#v1Tbl .pl[aria-pressed=true]','#zT td button.listen[aria-pressed=true]','#zT td button.listen.is-active'])}{width:38px!important;height:30px!important;min-width:38px!important;min-height:30px!important;max-width:38px!important;max-height:30px!important;border-radius:8px!important;${BOX}}
+/* ① PC の並び：28×24 */
+${j(PC,P_BT)}{width:28px!important;height:24px!important;min-width:28px!important;min-height:24px!important;max-width:28px!important;max-height:24px!important;border-radius:6px!important;${BOX}font-size:0!important;line-height:0!important;color:transparent!important}
+${j(PC,P_BT,':not(.k227-down)')}{${LOOK}}
+${j(PC,P_BT)}{background-image:${TRIIMG}!important;background-repeat:no-repeat!important;background-position:calc(50% + 1px) 50%!important;background-size:8px 10px!important}
+${j(PC,P_BT,'::before')}{content:none!important}
+${j(PC,P_BT,'.k227-down')}{background-color:#e1efec!important;border:1px solid #afcfc9!important}
+${j(PC,P_ON)}{width:28px!important;height:24px!important;min-width:28px!important;min-height:24px!important;max-width:28px!important;max-height:24px!important;border-radius:6px!important;${BOX}font-size:10px!important;line-height:1!important}
+${j(HV,P_BT,':hover:not(.k227-down)')}{background-color:#d5e8e3!important;border-color:#afcfc9!important;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(20,50,45,.16)!important}
+/* ② 横で見る：白い四角32px に斜めの矢印だけ */
+${H}#v1Sheet .xFs{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;max-width:32px!important;max-height:32px!important;padding:0!important;gap:0!important;border-radius:9px!important;display:inline-grid!important;place-items:center!important;font-size:0!important;color:#2f6f62!important;flex:none!important}
+${H}#v1Sheet .xFs:not(.k227-down){background:#fff!important;border:1px solid #a3b4b1!important;box-shadow:0 1px 2px rgba(20,50,45,.16)!important}
+${H}#v1Sheet .xFs svg{width:16px!important;height:16px!important;display:block!important}
+`;
+const st=document.createElement('style');st.id='v15172Css';st.textContent=css;
 (document.head||document.documentElement).appendChild(st);
 })();
 // Undo: one history for the whole app. Each settled change stores the state before it.
