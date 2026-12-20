@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.94';
+var HARMOSCOPE_VERSION='v151.95';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -41659,6 +41659,25 @@ ${P} .score-timbre .sv-seg button{font-weight:600!important;height:auto!importan
   try{new MutationObserver(brk).observe(c,{childList:true,characterData:true,subtree:true});brk()}catch(e){console.error('v151.94',e)}
 })();
 
+/* ===================== v151.95：右上の閉じる×を浮かせない・旋律的の「横で見る」の記号を真ん中に（2026-12-20 内藤さん決定 案A「良きタイミングで実装に勝手にはいって」） =====================
+   ① 色のついた地の×（v151.71 の TINT 5か所：旋律的の板・下から出る一覧・☰の一覧・音階の聴き比べ・使い方の目次）の影をなくす。白い丸＋細い枠 #d3ddda は v151.71 のまま。
+      ふだんとPCのカーソルの間だけを書き、押している間（.k227-down、v150.29 の内側の影）は除く。
+   ② スマホの旋律的の板の「横で見る」（.xFs、v151.72 F1）：隠した字が見えない2行目として残り、記号が上へ3.5pxずれていた。字を同じ行に並べて真ん中にする。 */
+(function(){
+'use strict';
+if(document.getElementById('v15195Css'))return;
+const H='html:not(#b95a):not(#b95b):not(#b95c):not(#b95d):not(#b95e):not(#b95f):not(#b95g):not(#b95h) ';
+const HV='html.hs-hov:not(.hs-touch):not(#b95a):not(#b95b):not(#b95c):not(#b95d):not(#b95e):not(#b95f):not(#b95g):not(#b95h) ';
+const TINT=['#v1Sheet .sh button','#v150Sheet .top .x','#v150Sheet .top .dwX','.sl-x','#helpDialog .v152-drw .hd button'];
+const sel=(pre,list,suf)=>list.map(s=>pre+s+(suf||'')).join(',');
+const css=`
+${sel(H,TINT,':not(.k227-down)')}{box-shadow:none!important}
+${sel(HV,TINT,':hover:not(.k227-down)')}{box-shadow:none!important}
+${H}.mlx .xFs{grid-auto-flow:column!important;justify-content:center!important;align-content:center!important}
+`;
+const st=document.createElement('style');st.id='v15195Css';st.textContent=css;
+(document.head||document.documentElement).appendChild(st);
+})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
