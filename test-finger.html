@@ -2,10 +2,10 @@
 <html lang="ja">
 <head><script>/* 指板のがたつき 試し（検査用、本体には入れない）：モード a=いま / b=帯と下の箱の変数を部品にだけ書く / c=b＋指板の絵を別の層 */
 (function(){
-var M=(function(){try{if(localStorage.getItem('hsJankTestV')!=='2'){localStorage.setItem('hsJankTestV','2');localStorage.setItem('hsJankTest','f')}return localStorage.getItem('hsJankTest')||'f'}catch(e){return 'f'}})();
+var M=(function(){try{if(localStorage.getItem('hsJankTestV')!=='3'){localStorage.setItem('hsJankTestV','3');localStorage.setItem('hsJankTest','g')}return localStorage.getItem('hsJankTest')||'g'}catch(e){return 'g'}})();
 window.__hsJankMode=M;
 var H=document.documentElement;
-if(M==='b'||M==='d'||M==='e'||M==='f'){
+if(M==='b'||M==='d'||M==='e'||M==='f'||M==='g'){
   var MAP={'--v1bo':'.appbar,#v1ChMode,#v1ChSec,#v1FgMode,#v1FgSec,#v1Sec,#v1Mode','--v1sh':'#shell','--v1bt':'#v1BB,#v1Grip'};
   var orig=CSSStyleDeclaration.prototype.setProperty;
   var hs=H.style;
@@ -16,9 +16,9 @@ if(M==='b'||M==='d'||M==='e'||M==='f'){
 }
 if(M==='c'||M==='d'){var st=document.createElement('style');st.textContent='#fingerPanel svg.fg-base,#fingerPanel svg.fg-marks,#fingerPanel svg.v154ov{will-change:transform;transform:translateZ(0)}';document.head.appendChild(st)}
 function chip(){if(document.getElementById('hsJankChip'))return;var b=document.createElement('button');b.id='hsJankChip';
- var name={a:'試し A：いま',b:'試し B：帯の変数を部品だけ',c:'試し C：指板の絵を別の層',d:'試し D：B＋C',e:'試し E：B＋印を付け替えない',f:'試し F：E＋上の端は送った量で'};b.textContent=name[M]+' ⇄';
+ var name={a:'試し A：いま',b:'試し B：帯の変数を部品だけ',c:'試し C：指板の絵を別の層',d:'試し D：B＋C',e:'試し E：B＋印を付け替えない',f:'試し F：E＋上の端は送った量で',g:'試し G：F＋帯が出たら行は貼り付き（CSS）'};b.textContent=name[M]+' ⇄';
  b.style.cssText='position:fixed;left:8px;top:46px;z-index:99999;font:700 12px system-ui;padding:6px 10px;border-radius:14px;border:1px solid #d9480f;background:#fff4ec;color:#d9480f;box-shadow:0 2px 6px rgba(0,0,0,.2)';
- b.onclick=function(){var n={a:'b',b:'e',e:'f',f:'a',c:'a',d:'a'}[M];try{localStorage.setItem('hsJankTest',n)}catch(e){}location.reload()};document.body.appendChild(b)}
+ b.onclick=function(){var n={a:'b',b:'e',e:'f',f:'g',g:'a',c:'a',d:'a'}[M];try{localStorage.setItem('hsJankTest',n)}catch(e){}location.reload()};document.body.appendChild(b)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',chip);else chip();
 })();
 </script>
@@ -39949,22 +39949,22 @@ const st=document.createElement('style');st.id='v15168Css';st.textContent=css;do
 const b68On=()=>H.classList.contains('v151p')&&!H.classList.contains('v1dr')&&TABS.some(c=>H.classList.contains(c));
 const b68Shell=()=>document.getElementById('shell');
 let bo=0,lastY=0,tab='';
-function b68SetBo(v){bo=Math.max(0,Math.min(40,v));H.style.setProperty('--v1bo',String(bo));if(!(window.__hsJankMode==='e'||window.__hsJankMode==='f'))H.classList.toggle('v1hid',bo>=39.5)}
+function b68SetBo(v){bo=Math.max(0,Math.min(40,v));H.style.setProperty('--v1bo',String(bo));if(!(window.__hsJankMode==='e'||window.__hsJankMode==='f'||window.__hsJankMode==='g'))H.classList.toggle('v1hid',bo>=39.5)}
 /* --- モードの行の固定 --- */
 let ph=null;
 function b68Row(){return H.classList.contains('v1ch')?document.getElementById('v1ChMode'):H.classList.contains('v1fg')?document.getElementById('v1FgMode'):null}
 function b68Off(){if(H.classList.contains('v1modefix'))H.classList.remove('v1modefix');document.querySelectorAll('.b68fx').forEach(e=>e.classList.remove('b68fx'));if(ph&&ph.parentNode)ph.remove()}
 function b68Fix(){
   const m=b68Row();
-  if(!b68On()||!m||!m.isConnected||(!(window.__hsJankMode==='e'||window.__hsJankMode==='f')&&!H.classList.contains('v1hid'))||getComputedStyle(m).display==='none'){b68Off();return}
+  if(!b68On()||!m||!m.isConnected||(!(window.__hsJankMode==='e'||window.__hsJankMode==='f'||window.__hsJankMode==='g')&&!(window.__hsJankMode==='g')&&!H.classList.contains('v1hid'))||((window.__hsJankMode==='g')&&bo<39.5)||getComputedStyle(m).display==='none'){b68Off();return}
   if(!ph){ph=document.createElement('div');ph.id='v1ModePh';ph.setAttribute('aria-hidden','true')}
-  const fixed=(window.__hsJankMode==='e'||window.__hsJankMode==='f')?m.classList.contains('b68fx'):H.classList.contains('v1modefix');
+  const fixed=(window.__hsJankMode==='e'||window.__hsJankMode==='f'||window.__hsJankMode==='g')?m.classList.contains('b68fx'):H.classList.contains('v1modefix');
   if(fixed&&(ph.parentNode!==m.parentNode||ph.nextElementSibling!==m)){b68Off();return}
   const sh=b68Shell();const top0=sh?sh.getBoundingClientRect().top:0;
   const ref=(fixed?ph:m).getBoundingClientRect();
   const want=ref.top<=top0+((window.__hsJankMode==='e'||window.__hsJankMode==='f')?40-bo:0)+0.5;
   if(want&&!fixed){const cs=getComputedStyle(m);ph.style.height=m.offsetHeight+'px';ph.style.marginTop=cs.marginTop;ph.style.marginBottom=cs.marginBottom;
-    m.before(ph);if((window.__hsJankMode==='e'||window.__hsJankMode==='f')){ph.style.cssText+=';display:block!important;padding:0;border:0;background:none';m.style.setProperty('--v1modeT',top0+'px');m.classList.add('b68fx')}else{H.style.setProperty('--v1modeT',top0+'px');H.classList.add('v1modefix')}}
+    m.before(ph);if((window.__hsJankMode==='e'||window.__hsJankMode==='f'||window.__hsJankMode==='g')){ph.style.cssText+=';display:block!important;padding:0;border:0;background:none';m.style.setProperty('--v1modeT',top0+'px');m.classList.add('b68fx')}else{H.style.setProperty('--v1modeT',top0+'px');H.classList.add('v1modefix')}}
   else if(!want&&fixed)b68Off();
 }
 function b68Scroll(){
@@ -39986,7 +39986,7 @@ function b68Attach(){if(attached)return;const sh=b68Shell();if(!sh)return;attach
 const V1=window.__v151;
 if(V1){V1.builds=V1.builds||[];V1.builds.push(b68Attach)}
 document.addEventListener('DOMContentLoaded',()=>setTimeout(b68Attach,0));
-new MutationObserver(()=>{b68Tab();if(!(window.__hsJankMode==='e'||window.__hsJankMode==='f')&&!H.classList.contains('v1hid')&&H.classList.contains('v1modefix'))b68Off()}).observe(H,{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>{b68Tab();if(!(window.__hsJankMode==='e'||window.__hsJankMode==='f'||window.__hsJankMode==='g')&&!H.classList.contains('v1hid')&&H.classList.contains('v1modefix'))b68Off()}).observe(H,{attributes:true,attributeFilter:['class']});
 addEventListener('resize',()=>{if(b68On())b68Fix()});
 })();
 // v151.69：スマホ縦ドローン「高さの決め方」。①くわしくを常に開く（ボタンをなくし、区切り線の下に説明をいつも出す）②「いま：」の札の枠を消して「音階との関係」の札と同じ25pxに。
@@ -56918,7 +56918,7 @@ html:root[data-theme] body #chordPanel .mode-strip,html:root[data-theme] body #f
 </style>
 
 <script>/* 試し F：E＋上の端から40px までは、帯を「送った量に合わせて動かす仕組み」（ScrollTimeline）で動かす（検査用） */
-(function(){if(window.__hsJankMode!=='f')return;
+(function(){if(window.__hsJankMode!=='f'&&window.__hsJankMode!=='g')return;
 var H=document.documentElement,anim=null,linked=false,maxSeen=-1;
 function sh(){return document.getElementById('shell')}
 function bar(){return document.querySelector('header.appbar')}
