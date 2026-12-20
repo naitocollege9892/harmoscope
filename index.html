@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.88';
+var HARMOSCOPE_VERSION='v151.89';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -31691,7 +31691,7 @@ html.k91.hs-dev-phone>body>#shell[data-tab=drone]>aside.stage,html.k91.hs-dev-ph
     const t=e.target&&e.target.closest&&e.target.closest('nav.v150-tabs .mode-tab');if(!t||!v150Phone())return;
     const sh=document.getElementById('shell');if(!sh||t.classList.contains('is-current'))return;
     V150.pos[sh.dataset.tab||'']=sh.scrollTop;
-    setTimeout(()=>{sh.scrollTop=V150.pos[sh.dataset.tab||'']||0},0);
+    setTimeout(()=>{sh.scrollTop=(window.__v151&&window.__v151.isP&&window.__v151.isP())?0:(V150.pos[sh.dataset.tab||'']||0)},0); // v151.89：スマホ縦はタブを開くたびにいちばん上
   },true);
   // ===================== v150.1: スマホの共通の設定（下から出る一覧） =====================
   // 決めた所：記録8節「スマホの共通の設定の一覧」①〜⑦（設計C 見本C2・C3・C5・C6・C7、S1 見本7）。
@@ -35097,7 +35097,7 @@ function curTab(){const b=$('nav.v150-tabs .mode-tab.is-current')||$('.mode-tab.
 // v151.1：指板（v1fg）も下の箱を持つ（v1bb）。下の箱の高さはタブごとに覚える
 const BHS={};
 function tabSync(){if(!isP())return;const t=curTab(),dr=t==='tabDrone',fg=t==='tabFinger',sc=t==='tabScore',ch=t==='tabChord';const was=H.classList.contains('v1dr')?'tabDrone':H.classList.contains('v1fg')?'tabFinger':H.classList.contains('v1sc')?'tabScore':H.classList.contains('v1ch')?'tabChord':'';
-  if(H.classList.contains('v1dr')!==dr||H.classList.contains('v1fg')!==fg||H.classList.contains('v1sc')!==sc||H.classList.contains('v1ch')!==ch){if(was)BHS[was]=bh;bh=BHS[t]||BAR;
+  if(H.classList.contains('v1dr')!==dr||H.classList.contains('v1fg')!==fg||H.classList.contains('v1sc')!==sc||H.classList.contains('v1ch')!==ch){if(was)BHS[was]=bh;bh=BAR;/* v151.89：開くたびに帯だけから */
     H.classList.toggle('v1dr',dr);H.classList.toggle('v1fg',fg);H.classList.toggle('v1sc',sc);H.classList.toggle('v1ch',ch);H.classList.toggle('v1bb',dr||fg||sc||ch);setBo(0);lastY=($('#shell')||{}).scrollTop||0;
     if(V1.onTab)V1.onTab(dr);for(const f of V1.tabHooks)try{f(t)}catch(e){console.error('v151 tab',e)}}layout()}
 V1.tabHooks=[];
@@ -41293,6 +41293,22 @@ const V5186fade=(()=>{try{
     addEventListener('v151p-change',soon);soon();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
+})();
+
+// ===================== v151.89: スマホ縦でタブを開くたびに、送った位置と下の箱を初期配置に =====================
+// 決めた所：記録8節「スマホ縦でタブを開くたびに、送った位置と下の箱を初期配置にする」（2026-12-20 内藤さん「どちらもおすすめで」「それでよい」）。
+// 見本 /mnt/project-files/harmoscope-v151-tab-return/ の見本3（案C）。
+// ・ほかのタブから来るたびに、送る箱（#shell）はいちばん上、下の箱の中（#v1BB）も上から。
+//   下の箱の高さは帯だけ（組み立てで a_frame の tabSync の「bh=BHS[t]||BAR」を「bh=BAR」に書き換え）。和音は v151.62 の V1.chInit がモードごとの位置にする。
+// ・下のタブを押したときの v150.0 の位置戻し（V150.pos）は、組み立てで「スマホ縦なら0」に書き換えた（古い戻しと新しい戻しを同時に動かさない）。
+//   ここでは、下のタブ以外（「指板で見る ↗」・元に戻すなど）でタブが替わったときも同じにするため、タブが替わった瞬間に0にする。
+// ・モード・開いた欄・区画の行は残す。PC・タブレット・スマホ横は今までどおり（V1.tabHooks は スマホ縦の tabSync からしか呼ばれない）。
+// ・いちばん上から始まるので、ロゴの帯は出た形で始まる（v151.68 の、位置の差の分だけ帯が隠れたままになる件も起きない）。
+(function(){const V1=window.__v151;if(!V1||!V1.tabHooks)return;
+  V1.tabHooks.push(function b89Top(t){if(!V1.isP())return;
+    const sh=document.getElementById('shell');if(sh&&sh.scrollTop)sh.scrollTop=0;
+    const bb=document.getElementById('v1BB');if(bb&&bb.scrollTop)bb.scrollTop=0;
+    if(V1.resetScroll)V1.resetScroll();});
 })();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
