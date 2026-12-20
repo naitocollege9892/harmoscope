@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.92';
+var HARMOSCOPE_VERSION='v151.94';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -41630,6 +41630,33 @@ const V1=window.__v151;if(V1){V1.builds=V1.builds||[];V1.builds.push(b92Watch)}
 setTimeout(b92Watch,1500);
 new MutationObserver(()=>{if(cur&&!isOn())b92Close()}).observe(H,{attributes:true,attributeFilter:['class']});
 addEventListener('resize',()=>{if(cur){const e=cur;b92Clean();if(e.classList.contains('v155-open'))b92Place(e)}});
+})();
+
+// ===================== v151.94: スコアの設定欄（#scoreTuneBand）のボタンを25px・字600にそろえる（PC・iPad）＋「共通設定：」のあとで改行 =====================
+// 発端：PCで「合奏／独奏」「あり／なし」・一覧ボタンが28px・太字700で、同じ欄の「和声どおり」(25px・600)より太く、Windowsでは字が約1px下に見えた（12-20、cmsg_…TyoFetDyu76H）。
+// 2×2の音色の欄も字600・1行の段25px（2行は37px）。押す・開く・選ぶ状態の色は触らない（高さと字の太さだけ）。
+(()=>{
+  const P='html body #scoreTuneBand#scoreTuneBand';
+  const st=document.createElement('style');st.id='v15194';
+  st.textContent=`
+${P} .sp-v:not(.score-timbre) .sv-seg button, ${P} .orn-onoff button{height:25px!important;min-height:0!important;font-weight:600!important}
+${P} .mini-pick{height:25px!important;min-height:25px!important;font-weight:600!important}
+${P} .score-timbre .sv-seg button{font-weight:600!important;height:auto!important;min-height:25px!important;padding-top:3px!important;padding-bottom:3px!important;line-height:1.3!important}
+`;
+  document.head.appendChild(st);
+  // 「共通設定：〇〇」→「共通設定：」で改行（普通の音色は textContent、録音は v148 改74 の innerHTML で作られる。どちらも後から1回だけ<br>を差す）
+  const c=document.getElementById('scoreTimbreCommon');
+  if(!c)return;
+  const HEAD='共通設定：';
+  const brk=()=>{
+    const f=c.firstChild;
+    if(!f||f.nodeType!==3||!f.nodeValue.startsWith(HEAD))return;
+    if(f.nodeValue.length>HEAD.length){f.splitText(HEAD.length)}
+    const nx=f.nextSibling;
+    if(nx&&nx.nodeName==='BR')return;
+    c.insertBefore(document.createElement('br'),f.nextSibling);
+  };
+  try{new MutationObserver(brk).observe(c,{childList:true,characterData:true,subtree:true});brk()}catch(e){console.error('v151.94',e)}
 })();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
