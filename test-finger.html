@@ -5,7 +5,7 @@
 var M=(function(){try{return localStorage.getItem('hsJankTest')||'a'}catch(e){return 'a'}})();
 window.__hsJankMode=M;
 var H=document.documentElement;
-if(M==='b'||M==='d'){
+if(M==='b'||M==='d'||M==='e'){
   var MAP={'--v1bo':'.appbar,#v1ChMode,#v1ChSec,#v1FgMode,#v1FgSec,#v1Sec,#v1Mode','--v1sh':'#shell','--v1bt':'#v1BB,#v1Grip'};
   var orig=CSSStyleDeclaration.prototype.setProperty;
   var hs=H.style;
@@ -16,9 +16,9 @@ if(M==='b'||M==='d'){
 }
 if(M==='c'||M==='d'){var st=document.createElement('style');st.textContent='#fingerPanel svg.fg-base,#fingerPanel svg.fg-marks,#fingerPanel svg.v154ov{will-change:transform;transform:translateZ(0)}';document.head.appendChild(st)}
 function chip(){if(document.getElementById('hsJankChip'))return;var b=document.createElement('button');b.id='hsJankChip';
- var name={a:'試し A：いま',b:'試し B：帯の変数を部品だけ',c:'試し C：指板の絵を別の層',d:'試し D：B＋C'};b.textContent=name[M]+' ⇄';
+ var name={a:'試し A：いま',b:'試し B：帯の変数を部品だけ',c:'試し C：指板の絵を別の層',d:'試し D：B＋C',e:'試し E：B＋印を付け替えない'};b.textContent=name[M]+' ⇄';
  b.style.cssText='position:fixed;left:8px;top:46px;z-index:99999;font:700 12px system-ui;padding:6px 10px;border-radius:14px;border:1px solid #d9480f;background:#fff4ec;color:#d9480f;box-shadow:0 2px 6px rgba(0,0,0,.2)';
- b.onclick=function(){var n={a:'b',b:'c',c:'d',d:'a'}[M];try{localStorage.setItem('hsJankTest',n)}catch(e){}location.reload()};document.body.appendChild(b)}
+ b.onclick=function(){var n={a:'b',b:'e',e:'a',c:'a',d:'a'}[M];try{localStorage.setItem('hsJankTest',n)}catch(e){}location.reload()};document.body.appendChild(b)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',chip);else chip();
 })();
 </script>
@@ -3780,7 +3780,7 @@ html.v151p #v1BB #v1Hero,html.v151p #v1BB #v1ChBand,html.v151p #v1BB #v1ScK1,htm
 /* v151.41（2026-12-16）：スマホ縦ドローンの送る枠（#shell）の地を白に。下の端のはね返りで後ろの body #f1f4f3（灰）が見えていた。和音（v1ch）・指板（v1fg）と同じ形 */
 html.v151p.v1dr:not(#v1a):not(#v1b) body #shell{background:#fff!important;background-image:none!important}
 </style>
-</head>
+<style id=g1220>html.v151p:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5) body #v1ChMode.b68fx,html.v151p:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5) body #v1FgMode.b68fx{position:fixed!important;top:calc(var(--v1modeT,0px) + 40px - 1px * var(--v1bo,40))!important;left:0!important;right:0!important;margin:0!important;z-index:61!important}</style></head>
 <body>
 <!-- v149 改40：起動画面。ページを読み込むたびに、アプリの準備ができるまで出す（本体のプログラムが動く前の作りかけの画面を隠す）。
      本体のプログラムより前に描かれる必要があるので、ここ（body の先頭）に置く。消す処理もここにあり、本体のプログラムが止まっても残らない。 -->
@@ -39949,22 +39949,22 @@ const st=document.createElement('style');st.id='v15168Css';st.textContent=css;do
 const b68On=()=>H.classList.contains('v151p')&&!H.classList.contains('v1dr')&&TABS.some(c=>H.classList.contains(c));
 const b68Shell=()=>document.getElementById('shell');
 let bo=0,lastY=0,tab='';
-function b68SetBo(v){bo=Math.max(0,Math.min(40,v));H.style.setProperty('--v1bo',String(bo));H.classList.toggle('v1hid',bo>=39.5)}
+function b68SetBo(v){bo=Math.max(0,Math.min(40,v));H.style.setProperty('--v1bo',String(bo));if(!(window.__hsJankMode==='e'))H.classList.toggle('v1hid',bo>=39.5)}
 /* --- モードの行の固定 --- */
 let ph=null;
 function b68Row(){return H.classList.contains('v1ch')?document.getElementById('v1ChMode'):H.classList.contains('v1fg')?document.getElementById('v1FgMode'):null}
-function b68Off(){if(H.classList.contains('v1modefix'))H.classList.remove('v1modefix');if(ph&&ph.parentNode)ph.remove()}
+function b68Off(){if(H.classList.contains('v1modefix'))H.classList.remove('v1modefix');document.querySelectorAll('.b68fx').forEach(e=>e.classList.remove('b68fx'));if(ph&&ph.parentNode)ph.remove()}
 function b68Fix(){
   const m=b68Row();
-  if(!b68On()||!m||!m.isConnected||!H.classList.contains('v1hid')||getComputedStyle(m).display==='none'){b68Off();return}
+  if(!b68On()||!m||!m.isConnected||(!(window.__hsJankMode==='e')&&!H.classList.contains('v1hid'))||getComputedStyle(m).display==='none'){b68Off();return}
   if(!ph){ph=document.createElement('div');ph.id='v1ModePh';ph.setAttribute('aria-hidden','true')}
-  const fixed=H.classList.contains('v1modefix');
+  const fixed=(window.__hsJankMode==='e')?m.classList.contains('b68fx'):H.classList.contains('v1modefix');
   if(fixed&&(ph.parentNode!==m.parentNode||ph.nextElementSibling!==m)){b68Off();return}
   const sh=b68Shell();const top0=sh?sh.getBoundingClientRect().top:0;
   const ref=(fixed?ph:m).getBoundingClientRect();
-  const want=ref.top<=top0+0.5;
+  const want=ref.top<=top0+((window.__hsJankMode==='e')?40-bo:0)+0.5;
   if(want&&!fixed){const cs=getComputedStyle(m);ph.style.height=m.offsetHeight+'px';ph.style.marginTop=cs.marginTop;ph.style.marginBottom=cs.marginBottom;
-    m.before(ph);H.style.setProperty('--v1modeT',top0+'px');H.classList.add('v1modefix')}
+    m.before(ph);if((window.__hsJankMode==='e')){ph.style.cssText+=';display:block!important;padding:0;border:0;background:none';m.style.setProperty('--v1modeT',top0+'px');m.classList.add('b68fx')}else{H.style.setProperty('--v1modeT',top0+'px');H.classList.add('v1modefix')}}
   else if(!want&&fixed)b68Off();
 }
 function b68Scroll(){
@@ -39986,7 +39986,7 @@ function b68Attach(){if(attached)return;const sh=b68Shell();if(!sh)return;attach
 const V1=window.__v151;
 if(V1){V1.builds=V1.builds||[];V1.builds.push(b68Attach)}
 document.addEventListener('DOMContentLoaded',()=>setTimeout(b68Attach,0));
-new MutationObserver(()=>{b68Tab();if(!H.classList.contains('v1hid')&&H.classList.contains('v1modefix'))b68Off()}).observe(H,{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>{b68Tab();if(!(window.__hsJankMode==='e')&&!H.classList.contains('v1hid')&&H.classList.contains('v1modefix'))b68Off()}).observe(H,{attributes:true,attributeFilter:['class']});
 addEventListener('resize',()=>{if(b68On())b68Fix()});
 })();
 // v151.69：スマホ縦ドローン「高さの決め方」。①くわしくを常に開く（ボタンをなくし、区切り線の下に説明をいつも出す）②「いま：」の札の枠を消して「音階との関係」の札と同じ25pxに。
