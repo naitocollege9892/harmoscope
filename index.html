@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.98';
+var HARMOSCOPE_VERSION='v151.99';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -32145,7 +32145,7 @@ html.hs-kbd .v152-bar .mn:focus-visible,html.hs-kbd .v152-nav button:focus-visib
     const lab=b=>{if(!b)return '';const [n,t]=v152Parts(b);return n+' '+t};
     if(cur){const [n,t]=v152Parts(cur);const el=V152.bar.querySelector('.t');el.innerHTML='';const s=document.createElement('span');s.className='v152-n';s.textContent=n;el.append(s,document.createTextNode(t))}
     const pv=V152.nav.querySelector('.pv'),nx=V152.nav.querySelector('.nx');
-    pv.disabled=i<=0;nx.disabled=i>=bs.length-1;pv.querySelector('span').textContent=lab(bs[i-1]);nx.querySelector('span').textContent=lab(bs[i+1]);
+    pv.disabled=i<=0;nx.disabled=i>=bs.length-1;const L5199=(sp,b)=>{sp.textContent='';if(!b)return;const [n,t]=v152Parts(b);const x=document.createElement('i');x.className='v5199n';x.textContent=n;const y=document.createElement('b');y.className='v5199t';y.textContent=t;sp.append(x,document.createTextNode(' '),y)};/* v151.99 F2 */L5199(pv.querySelector('span'),bs[i-1]);L5199(nx.querySelector('span'),bs[i+1]);
     if(V152.drw.classList.contains('on')){
       const ls=V152.drw.querySelector('.ls');ls.innerHTML='';let k=0;
       for(const el of document.querySelectorAll('#helpNav > *')){
@@ -35639,50 +35639,27 @@ function push(id){
     });
   }))});
 }
-// 戻る（案E、12-11 内藤さん「おすすめで」）：上の帯はその場に止め、‹ の丸が ☰ の位置へ動きながら絵が ‹→☰ に変わる
-// 押す 0.1秒（丸が明るく 1.12倍）→ページは 0.4秒 cubic-bezier(.25,.9,.3,1) で右へ、下は -30%→0。見出しは0.22秒でぼやけて消え、ロゴ・↶↷は0.06秒後から0.32秒でぼやけから浮かぶ
-// 丸は popover（最前面）で出す：dialog の中に置くと dialog の枠で切れて見えない
-const PRESS=100,DUR=400,END=440;
-const cl=x=>Math.min(Math.max(x,0),1),ez=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+// 戻る（v151.99 案1、2026-12-20 内藤さん「おすすめで」）：使い方の画面を上の帯ごと右へ抜く、ふつうの戻る。
+// 押す 0.1秒（‹ が半分の濃さに）→ 0.4秒 cubic-bezier(.25,.9,.3,1) で右へ、下の画面は -30%→0。12-11 案E の「‹ の丸が ☰ へ動いて変わる」はやめた（目立ちすぎるため）
+const PRESS=100,DUR=400,END=400;
+const cl=x=>Math.min(Math.max(x,0),1),ez=x=>1-Math.pow(1-cl(x),3);
 function bz(x1,y1,x2,y2,x){let lo=0,hi=1,s=.5;for(let i=0;i<30;i++){s=(lo+hi)/2;const bx=3*(1-s)**2*s*x1+3*(1-s)*s*s*x2+s**3;if(bx<x)lo=s;else hi=s}return 3*(1-s)**2*s*y1+3*(1-s)*s*s*y2+s**3}
 const IMP=(e,k,v)=>e.style.setProperty(k,v,'important');
 function pop(){
   const d=dlg();if(!d||!d.open||busy)return;busy=true;
-  const hd=d.querySelector('.help-head'),bk=d.querySelector('.hpBack'),bar=document.querySelector('header.appbar'),mn=document.getElementById('v1Menu');
+  const bk=d.querySelector('.hpBack');
   const touched=new Set(),S=(e,k,v)=>{if(!e)return;touched.add(e);IMP(e,k,v)};
-  const W=innerWidth,b0=bk.getBoundingClientRect(),m0=mn?mn.getBoundingClientRect():b0;
-  let o=null;
-  if(HTMLElement.prototype.showPopover){o=document.createElement('div');o.id='hpMo';o.setAttribute('popover','manual');
-    o.innerHTML='<svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="#26413c" stroke-width="2" stroke-linecap="round"><line class="a"/><line class="b"/><line class="c"/></svg>';
-    o.style.cssText='position:fixed;inset:auto;margin:0;padding:0;border:0;display:grid;place-items:center;border-radius:50%;pointer-events:none;overflow:visible;background:transparent';
-    H.append(o);o.showPopover()}
-  // ロゴ・↶↷：外の箱に filter を付けると「試作」の札の位置の基準が変わって跳ぶので、中の部品に付ける
-  const others=bar?[...bar.children].filter(c=>!(mn&&c.contains(mn))).flatMap(c=>c.children.length?[...c.children]:[c]):[];
-  const ln=(c,x1,y1,x2,y2,op)=>{const e=o.querySelector('.'+c);e.setAttribute('x1',x1);e.setAttribute('y1',y1);e.setAttribute('x2',x2);e.setAttribute('y2',y2);e.setAttribute('opacity',op)};
+  const W=innerWidth;
   function frame(t){
     const q=t>0?bz(.25,.9,.3,1,Math.min(1,t/DUR)):0;
     S(d,'transform','translateX('+(q*W)+'px)');
-    const bt=-(1-q)*0.30*W;under().forEach(e=>S(e,'translate',(e===document.body?bt:bt)+'px 0'));
-    if(bar)S(bar,'translate',(-bt)+'px 0');
-    S(hd,'transform','translateX('+(-q*W)+'px)');
-    const f=t<=0?0:ez(t/220);S(hd,'background','rgba(255,255,255,'+(1-f)+')');S(hd,'border-color','transparent');
-    [...hd.children].forEach(c=>{if(c===bk)return;S(c,'opacity',String(1-f));S(c,'filter','blur('+(f*8)+'px)')});
-    if(o){S(bk,'opacity','0');
-      const pr=t<=0?ez((t+PRESS)/PRESS):1,m=eio(t/300),fade=t<=300?1:1-ez((t-300)/140);
-      o.style.left=(b0.left+(m0.left-b0.left)*m)+'px';o.style.top=(b0.top+(m0.top-b0.top)*m)+'px';
-      o.style.width=(b0.width+(m0.width-b0.width)*m)+'px';o.style.height=(b0.height+(m0.height-b0.height)*m)+'px';
-      o.style.background='rgba(227,236,234,'+(0.95*pr*fade)+')';o.style.transform='scale('+(1+0.12*pr*(1-m*0.6))+')';
-      const k=eio((t-40)/280),L=(a,b)=>a+(b-a)*k;
-      ln('a',L(13.5,3.5),L(4.5,6.5),L(7,18.5),L(11,6.5),1);ln('b',L(7,3.5),L(11,15.5),L(13.5,18.5),L(17.5,15.5),1);ln('c',L(7,3.5),11,L(7,18.5),11,k);
-      o.firstChild.style.transform='scale('+(1-0.2*k)+')';
-      if(mn)S(mn,'opacity',t>=END?'1':'0');
-    }
-    const g=t<=0?0:ez((t-60)/320);others.forEach(c=>{S(c,'opacity',String(g));S(c,'filter','blur('+((1-g)*8)+'px)');S(c,'transform','scale('+(0.82+0.18*g)+')')});
+    const bt=-(1-q)*0.30*W;under().forEach(e=>S(e,'translate',bt+'px 0'));
+    const pr=t<=0?ez((t+PRESS)/PRESS):1;S(bk,'opacity',String(1-0.5*pr));
   }
-  const KEYS=['transform','translate','opacity','filter','background','border-color'];
+  const KEYS=['transform','translate','opacity'];
   const t0=performance.now()+PRESS;
   const step=now=>{const t=now-t0;frame(t);if(t<END+20){requestAnimationFrame(step);return}
-    d.close();if(o){o.hidePopover();o.remove()}touched.forEach(e=>KEYS.forEach(k=>e.style.removeProperty(k)));busy=false};
+    d.close();touched.forEach(e=>KEYS.forEach(k=>e.style.removeProperty(k)));busy=false};
   frame(-PRESS);requestAnimationFrame(step);
 }
 // ☰の「使い方」「参考文献」：今の「☰を閉じてから0.32秒後に開く」を止めて、☰の上へ押し込む
@@ -41870,6 +41847,97 @@ const st=document.createElement('style');st.id='v15195Css';st.textContent=css;
     };
   }catch(e){console.error('v151.98',e)}},0);
 }catch(e){console.error('v151.98',e)}})();
+
+/* ===================== v151.99：スマホ縦の「使い方」の字・目次・戻る（2026-12-20 設計で決定、記録8節） =====================
+   ①字を小さく・余白を詰める（案B2）：本文13px・行間1.6、項目の余白10/14px、詳しくの行6px、上の帯は「使い方と説明＋版」1行48px、
+     目次の帯と前後の帯40px、☰ 32×28（押せる範囲は44pxのまま）。字の大きさは前の大きさを B の表で写した（22→17、17→14.5、15→13、13→11.5 など）。
+   ②目次は ☰ の一覧と同じ形：画面の上の端から下の端まで、幅300px、影なし。目次の項目13px・行40px・区切りの名前10.5px。選んでいる章の見た目は 12-11 案B2 のまま。
+   ③戻る動きは上の帯ごと右へ抜けるふつうの形（v151.99 で 12-11 案E の pop() を置き換えた。組み立て build5199.py）。
+   ④前後の帯（F2）：番号を目次と同じ札に入れ、‹ › を線の絵に（数字＝欧文の書体と字＝和文の書体で高さがずれ、‹ › も字だったため）。
+   ・指定はすべて html.v151p（スマホ縦）の #helpDialog の中だけ。PC・iPad・スマホ横は変えない。
+   ・押している間・開いた・選んだ見た目は変えない（☰ の影を消す指定は .k227-down・aria-expanded を除く）。 */
+(function(){
+'use strict';
+const P='html.v151p #helpDialog#helpDialog';
+const AL="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' viewBox='0 0 10 14' fill='none' stroke='%23155e56' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 2 2.5 7 7 12'/%3E%3C/svg%3E\")";
+const AR="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' viewBox='0 0 10 14' fill='none' stroke='%23155e56' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 2 7.5 7 3 12'/%3E%3C/svg%3E\")";
+const css=`
+/* ---- 上の帯：「使い方と説明」＋版の札を1行、48px ---- */
+${P} .help-head{height:48px!important;min-height:48px!important;box-sizing:border-box}
+${P} #helpTitle{display:flex!important;align-items:center!important;gap:8px!important;justify-content:flex-start!important;flex:1 1 auto!important;min-width:0;text-align:left!important;flex-wrap:nowrap!important;white-space:nowrap!important;font-size:13px!important;line-height:1.35!important}
+${P} #helpTitle .v5199br{display:none}
+${P} #helpTitle .k226-ver{font-size:11px!important;line-height:1.3!important;vertical-align:0!important}
+/* ---- 章の頭 ---- */
+${P} .k73-eye{font-size:10.5px!important;line-height:1.45!important;padding:12px 14px 0!important}
+${P} .help-ch>h3{font-size:17px!important;line-height:1.35!important;padding:2px 14px 14px!important}
+${P} #help-ch0>h3{padding-top:20px!important}
+${P} .help-ch>h3>span{font-size:13.5px!important}
+${P} .help-ch>.help-lead{font-size:13px!important;line-height:1.6!important}
+/* ---- 項目 ---- */
+${P} .help-item{padding:10px 14px!important;margin-bottom:6px!important}
+${P} .help-item h4{font-size:14.5px!important;line-height:1.35!important;margin-bottom:2px!important}
+${P} .help-item h4 .help-num{font-size:11px!important;line-height:1.45!important;margin-bottom:0!important}
+${P} .help-item p,${P} .help-item li,${P} .help-lead{font-size:13px!important;line-height:1.6!important}
+${P} .help-item li .k78-use{font-size:11px!important}
+${P} .help-item :is(.help-note,.formula){font-size:11.5px!important;line-height:1.6!important}
+${P} .help-item h5.help-sub{font-size:12.5px!important;line-height:1.6!important}
+${P} .help-item h5.help-sub .k90-all{font-size:11px!important}
+${P} .help-item .hlAll{font-size:12px!important;width:calc(100% + 28px)!important;margin:0 -14px -10px!important}
+${P} .help-card h4{font-size:13.5px!important}
+${P} .help-card p{font-size:12px!important;line-height:1.6!important}
+${P} .term-entry dt{font-size:12px!important;line-height:1.6!important}
+${P} .term-entry dt small{font-size:10.5px!important}
+${P} .term-entry dd{font-size:11.5px!important;line-height:1.6!important}
+${P} .term-entry dd .term-meta{font-size:11px!important}
+${P} .k84-dl>div{font-size:12.5px!important;line-height:1.6!important}
+${P} .k84-why{font-size:12px!important}
+${P} .help-item td{font-size:11px!important;line-height:1.5!important}
+${P} .help-item th{font-size:10px!important;line-height:1.5!important}
+${P} .help-license summary{font-size:12.5px!important;line-height:1.6!important}
+${P} .help-license pre{font-size:10px!important;line-height:1.5!important}
+/* ---- 詳しくの行（上下6px） ---- */
+${P} .k90-tab{margin:10px -14px 0!important}
+${P} .k90-row{padding:6px 40px 6px 14px!important}
+${P} .k90-row::after{top:9px!important;right:18px!important}
+${P} .k90-row.hlOpen::after{top:13px!important}
+${P} .k90-k{font-size:13px!important;line-height:1.35!important}
+${P} .k90-k .k67-n{font-size:12px!important}
+${P} .k90-k .type-tag{font-size:10px!important}
+${P} .k90-v{font-size:11.5px!important;line-height:1.45!important;padding-top:1px!important}
+${P} .k90-d{margin:8px -40px -6px -14px!important;padding:8px 14px 10px!important}
+${P} .k90-d li{font-size:12.5px!important;line-height:1.6!important}
+/* ---- 目次の帯（40px）と ☰（32×28、押せる範囲は44px） ---- */
+${P} .v152-bar{height:40px!important;min-height:40px!important;padding:0 8px!important;box-sizing:border-box}
+${P} .v152-bar .mn{position:relative;width:32px!important;height:28px!important;min-height:0!important;font-size:15px!important;line-height:26px!important;border-radius:7px!important}
+${P} .v152-bar .mn:not(.k227-down):not([aria-expanded=true]){box-shadow:none!important}
+${P} .v152-bar .mn::after{content:'';position:absolute;inset:-8px -6px}
+${P} .v152-bar .t{font-size:12.5px!important}
+${P} .v152-bar .t .v152-n{font-size:11px!important}
+/* ---- 前後の帯（40px、F2：番号を札に、‹ › を線の絵に） ---- */
+${P} .v152-nav{height:40px!important;min-height:40px!important}
+${P} .v152-nav button{height:40px!important;min-height:0!important}
+${P} .v152-nav button span{display:flex!important;align-items:center!important;gap:5px!important;min-width:0;font-size:12px!important}
+${P} .v152-nav .v5199n{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;background:#e4eeeb;color:#1f6f62;font-size:11px;font-style:normal;line-height:1}
+${P} .v152-nav .v5199t{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:inherit;line-height:16px}
+${P} .v152-nav .pv::before{content:''!important;flex:none;width:10px;height:14px;margin:0 2px 0 0!important;background:${AL} center/contain no-repeat;align-self:center}
+${P} .v152-nav .nx::after{content:''!important;flex:none;width:10px;height:14px;margin:0 0 0 2px!important;background:${AR} center/contain no-repeat;align-self:center}
+/* ---- 目次：☰ の一覧と同じく上の端から下の端まで・幅300・影なし ---- */
+${P} .v152-dim.on{position:fixed!important;inset:0!important;z-index:20!important}
+${P} .v152-drw.on{position:fixed!important;top:0!important;bottom:0!important;left:0!important;height:auto!important;width:300px!important;max-width:100vw;box-shadow:none!important;z-index:21!important}
+${P} .v152-drw .hd{height:47px!important;min-height:47px!important;flex:none!important;font-size:14px!important}
+${P} .v152-drw .ls{flex:1 1 auto!important;min-height:0!important;overflow:auto!important;height:auto!important}
+${P} .v152-drw .gp{font-size:10.5px!important;padding:14px 16px 5px!important}
+${P} .v152-drw .it{font-size:13px!important;min-height:40px!important}
+${P} .v152-drw .it:first-child{margin-top:10px!important}
+${P} .v152-drw .it .v152-n{font-size:11.5px!important}
+${P} .v152-drw .it.cur .v152-n{font-size:11px!important;width:20px!important;height:20px!important}
+`;
+const st=document.createElement('style');st.id='v5199Css';st.textContent=css;document.head.appendChild(st);
+// 題名：スマホ縦だけ「HarmoScope（ハモスコープ）」を隠して「使い方と説明＋版」の1行にする（文の中身は変えない）
+const t=document.getElementById('helpTitle');
+if(t&&!t.querySelector('.v5199br')){const n=[...t.childNodes].find(x=>x.nodeType===3&&/使い方と説明/.test(x.textContent));
+  if(n){const i=n.textContent.indexOf('使い方と説明');if(i>0){const s=document.createElement('span');s.className='v5199br';s.textContent=n.textContent.slice(0,i);n.textContent=n.textContent.slice(i);t.insertBefore(s,n)}}}
+})();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
