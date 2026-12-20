@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.97';
+var HARMOSCOPE_VERSION='v151.98';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -41772,6 +41772,104 @@ const st=document.createElement('style');st.id='v15195Css';st.textContent=css;
     };
   }catch(e){console.error('v151.97',e)}},0);
 }catch(e){console.error('v151.97',e)}})();
+
+/* ===================== v151.98：録音の合唱の声で曲を再生するとき、音の区切りをなめらかにつなぐ（2026-12-20 内藤さん決定、記録 8節「合唱の声の録音を新しい声にする」） =====================
+   聴き比べの台本 leg.py と同じ形：声部ごとに2チャンネルを交互に使い、前の音が休みなしで次の音に続くときは、
+   ・次の音を前の音の終わりから鳴らし始め、0.14秒かけて音量を入れ替える（前は消え、次は入る）。
+   ・その間に高さを前の音から次の音へ0.09秒ですべらせる（すべる幅は80セントまで。大きな跳躍で口の響きまで動いて風の音に聞こえるのを防ぐ）。
+   ・続かない音（休符の前・スタッカート・スラーのあるパートではスラーの終わり）は、終わりの0.25秒でゆっくり消える。
+   ・つなぐのは、そのパートで同時に1音だけ鳴っている所。和音の所・ほかの音色・「この和音を聴く」・ドローンなどは今までどおり。
+   ・速い音（0.3秒より短い）では重ねる時間を音の長さの45％までにする。 */
+(function(){try{
+  const CH=new Set([52,54,85,86,91]),X=.14,G=.09,GMAX=80,FADE=.25;
+  // the links between the notes of each part, made once per score line
+  const LINKS=new WeakMap();
+  function links(L){
+    let m=LINKS.get(L);if(m)return m;m={byKey:new Map(),info:new Map()};LINKS.set(L,m);
+    const sd=sdGet(),byPart=new Map();
+    for(const n of L.notes){if(!byPart.has(n.part))byPart.set(n.part,[]);byPart.get(n.part).push(n);{const key=n.part+'|'+n.q0.toFixed(6);if(!m.byKey.has(key))m.byKey.set(key,[]);m.byKey.get(key).push(n)}}
+    for(const [p,list] of byPart){
+      const slurred=!!(sd&&list.some(n=>sd.legato.has(n.idEnd||n.id)));
+      const mono=list.map((n,i)=>!list.some((o,j)=>j!==i&&o.t0<n.t1-1e-4&&o.t1>n.t0+1e-4));
+      let lane=0;
+      list.forEach((n,i)=>{
+        const inf={lane:0,pv:null,nx:null};m.info.set(n,inf);
+        const pv=i>0?list[i-1]:null,pi=m.info.get(pv);
+        const ok=pv&&mono[i]&&mono[i-1]&&Math.abs(pv.t1-n.t0)<1e-3&&!(sd&&sd.stacc.has(pv.id))&&(!slurred||sd.legato.has(pv.idEnd||pv.id));
+        if(ok){inf.pv=pv;pi.nx=n;lane=1-pi.lane}else lane=0;
+        inf.lane=lane;
+      });
+    }
+    return m;
+  }
+  const cents=(f,k)=>(69+12*Math.log2(f/440)-k)*100;
+  const bendOf=c=>Math.max(0,Math.min(16383,Math.round(8192+c/200*8192)));
+  const sStep=a=>{a=Math.max(0,Math.min(1,a));return a*a*(3-2*a)};
+  // the second channel of each choir part (counted down from 15, 9 is the drums)
+  setTimeout(()=>{try{
+    const map0=sfMap;
+    sfMap=function(){
+      const r=map0.apply(this,arguments);
+      try{
+        if(r&&!r._v5198){let c=15;for(const x of r.byPart){if(!x||!CH.has(x.prog)||x.ch===9)continue;while(c===9||r.byPart.some(y=>y&&y.ch===c))c--;if(c<=0)break;x.ch2=c;c--}r.need=Math.max(r.need||16,16);r._v5198=1}
+      }catch(e){console.error('v151.98',e)}
+      return r;
+    };
+    const pr0=sfPrepare;
+    sfPrepare=async function(){
+      const res=await pr0.apply(this,arguments);
+      try{const map=sfMap();if(map&&SF.node){const now=[];for(const x of map.byPart){if(!x||x.ch2==null)continue;if(SF.prog.get(x.ch2)!==x.prog){now.push([0,3,x.ch2,x.prog]);SF.prog.set(x.ch2,x.prog)}const cc=SF.cc7.get(x.ch);if(cc!=null&&SF.cc7.get(x.ch2)!==cc){now.push([0,2,x.ch2,7,cc]);SF.cc7.set(x.ch2,cc)}}if(now.length)SF.node.port.postMessage({t:'now',list:now})}}catch(e){console.error('v151.98',e)}
+      return res;
+    };
+    const mx0=sfMix;
+    sfMix=function(){
+      const r=mx0.apply(this,arguments);
+      try{const map=sfMap();if(map&&SF.node){const now=[];for(const x of map.byPart){if(!x||x.ch2==null)continue;const cc=SF.cc7.get(x.ch);if(cc!=null&&SF.cc7.get(x.ch2)!==cc){now.push([0,2,x.ch2,7,cc]);SF.cc7.set(x.ch2,cc)}}if(now.length)SF.node.port.postMessage({t:'now',list:now})}}catch(e){console.error('v151.98',e)}
+      return r;
+    };
+    // one note of 曲を再生 with a choir recording: on its lane, joined to the notes before and after
+    const note0=sfNote;
+    sfNote=function(ev,p,f,t0,t1,q){
+      try{
+        const map=sfMap(),x=map&&map.byPart[p];
+        if(!PB.on||!x||x.ch2==null||!CH.has(x.prog)||!PB.line)return note0.apply(this,arguments);
+        const lk=links(PB.line),cand=lk.byKey.get(p+'|'+q.toFixed(6))||[];
+        const nn=cand.find(o=>Math.abs(pbFreq(o)-f)<=f*1e-6);if(!nn)return note0.apply(this,arguments);
+        const inf=lk.info.get(nn);
+        const pv0=inf&&inf.pv&&inf.pv.t0>=PB.startSong-1e-6?inf.pv:null;
+        if(!inf||(!pv0&&!inf.nx))return note0.apply(this,arguments);
+        const tmp=[],h=note0.call(this,tmp,p,f,t0,t1,q);if(!h){return h}
+        let vel=90;for(const e of tmp)if(e[1]===4)vel=e[4];
+        const ch=inf.lane?x.ch2:x.ch,k=h.k,own=cents(f,k),id=h.id;
+        const T=s=>PB.ctxStart+(s-PB.startSong)/PB.speed;
+        const pv=pv0,nx=inf.nx;
+        const durOf=o=>(o.t1-o.t0)/PB.speed;
+        if(pv){
+          const xs=Math.min(X,durOf(pv)*.45,durOf(nn)*.45),gs=Math.min(G,xs);
+          const pf=pbFreq(pv),diff=Math.max(-GMAX,Math.min(GMAX,1200*Math.log2(pf/f)));
+          const st=t0,steps=Math.max(6,Math.round(xs/.005));
+          ev.push([st,2,ch,11,0],[st,1,ch,bendOf(own+diff),k],[st,4,ch,k,vel,id]);
+          for(let j=1;j<=steps;j++){const a=j/steps,tt=st+a*xs;ev.push([tt,2,ch,11,Math.round(127*Math.sin(a*Math.PI/2))],[tt,1,ch,bendOf(own+diff*(1-sStep((tt-st)/gs))),k])}
+        }else{
+          for(const e of tmp)if(e[1]!==0){const c=e.slice();c[2]=ch;ev.push(c)}
+          if(!tmp.some(e=>e[1]===2&&e[3]===11))ev.push([t0,2,ch,11,127]);
+        }
+        if(nx){
+          const te=Math.max(t0+.01,T(nx.t0)),xs=Math.min(X,durOf(nn)*.45,durOf(nx)*.45),gs=Math.min(G,xs);
+          const nf=pbFreq(nx),diff=Math.max(-GMAX,Math.min(GMAX,1200*Math.log2(nf/f))),steps=Math.max(6,Math.round(xs/.005));
+          for(let j=0;j<=steps;j++){const a=j/steps,tt=te+a*xs;ev.push([tt,2,ch,11,Math.round(127*Math.cos(a*Math.PI/2))],[tt,1,ch,bendOf(own+diff*sStep((tt-te)/gs)),k])}
+          ev.push([te+xs+.01,0,ch,k,0,id]);
+        }else{
+          const fd=Math.min(FADE,Math.max(.03,(t1-t0)*.5));
+          for(let j=0;j<=8;j++)ev.push([t1-fd+j*fd/8,2,ch,11,Math.round(127*Math.pow(1-j/8,1.5))]);
+          ev.push([t1+.01,0,ch,k,0,id]);
+        }
+        SF.cc11.set(ch,0); // the fades leave the channel silent: the next plain note on it sets 127 again
+        return {ch,k,id};
+      }catch(e){console.error('v151.98',e);return note0.apply(this,arguments)}
+    };
+  }catch(e){console.error('v151.98',e)}},0);
+}catch(e){console.error('v151.98',e)}})();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
