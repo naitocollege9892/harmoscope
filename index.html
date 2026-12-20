@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.89';
+var HARMOSCOPE_VERSION='v151.90';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -35283,7 +35283,7 @@ V1.builds.push(function(){
   // 区画の行
   sec=el('div',{id:'v1Sec',class:'v1',role:'tablist'},[el('button',{type:'button',role:'tab','data-s':'rel',text:'音階との関係'}),el('button',{type:'button',role:'tab','data-s':'how',text:'高さの決め方'})]);
   sec.addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b||b.dataset.s===view)return;view=b.dataset.s;try{localStorage.setItem('harmoscope-v151-drone-sec',view)}catch(_){}
-    showView();const sh=$('#shell'),y=top.offsetTop+top.offsetHeight+12-40;if(sh.scrollTop>y)sh.scrollTop=y});
+    showView();/* v151.90：区画の頭へ戻すのは v5190 の処理 */});
   // 音階との関係
   rel=el('div',{id:'v1Rel',class:'v1'});
   strip=el('div',{id:'v1Strip',class:'v1Card'});
@@ -36009,7 +36009,7 @@ V1.builds.push(function(){
   // 区画の行（選ぶ所のすぐ下、貼り付く）
   sec=el('div',{id:'v1ChSec',class:'v1',role:'tablist'},[['l','聴き比べ'],['r','音どうしの関係'],['x','構成音の比']].map(([v,t])=>el('button',{type:'button',role:'tab','data-v':v,text:t})));
   sec.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;const was=view;setView(b.dataset.v);
-    if(was!==view){const sh=$('#shell');const top=sec.offsetTop;if(sh&&sh.scrollTop>top)sh.scrollTop=top}});
+    /* v151.90：区画の頭へ戻すのは v5190 の処理 */});
   card.parentNode.insertBefore(sec,card.nextSibling);
   // 最低音は「A3」だけを見せる（本体の select の上に重ねる字）
   const bs=$('#chordBassOctave');if(bs){bassV=el('span',{id:'v1ChBassV','aria-hidden':'true'});bs.parentNode.insertBefore(bassV,bs.nextSibling);bs.addEventListener('change',()=>V1.sync())}
@@ -36910,9 +36910,7 @@ function build(){const fp=$('#fingerPanel'),tn=$('#v1FgTN');if(!fp||!tn||$('#v1F
     try{localStorage.setItem('harmoscope-v151-finger-sec',view)}catch(_){}
     show();
     // 送ってあったら、選んだ区画の頭（区画の行の元の位置）まで戻す
-    const sh=$('#shell'),ent=fp.querySelector(':scope>.v155ent'),md=$('#v1FgMode');if(!sh||!ent)return;
-    const y=sh.scrollTop+ent.getBoundingClientRect().bottom-sh.getBoundingClientRect().top+14+12-(md?md.offsetHeight:0);
-    if(sh.scrollTop>y)sh.scrollTop=Math.max(0,Math.round(y));V1.sync()});
+    /* v151.90：区画の頭へ戻すのは v5190 の処理 */V1.sync()});
   show();topEnd()}
 V1.builds.push(build);if($('#v1FgTN'))build();
 V1.syncs.push(()=>{if(isF()){show();topEnd()}});
@@ -39992,6 +39990,7 @@ function b68Scroll(){
   const y=sh.scrollTop,max=Math.max(0,sh.scrollHeight-sh.clientHeight);const cl=v=>Math.min(Math.max(v,0),max);
   b68SetBo(bo+cl(y)-cl(lastY));if(y<=0)b68SetBo(0);lastY=y;b68Fix();
 }
+window.__v151&&(window.__v151.b68Reset=()=>{const sh=b68Shell();if(sh)lastY=sh.scrollTop});/* v151.90 */
 function b68Tab(){
   const t=H.classList.contains('v151p')?(['v1dr','v1ch','v1fg','v1sc'].find(c=>H.classList.contains(c))||''):'';
   if(t===tab)return;tab=t;b68Off();
@@ -41309,6 +41308,243 @@ const V5186fade=(()=>{try{
     const sh=document.getElementById('shell');if(sh&&sh.scrollTop)sh.scrollTop=0;
     const bb=document.getElementById('v1BB');if(bb&&bb.scrollTop)bb.scrollTop=0;
     if(V1.resetScroll)V1.resetScroll();});
+})();
+
+// ===================== v151.90：スマホ縦の区画の行の切り替えを NewsPicks 風に（2026-12-20 決定、見本10〜15） =====================
+// ・区画の行（ドローン #v1Sec・和音 #v1ChSec・指板 #v1FgSec）のボタンを押すか、中身を指で左右に払うと、区画が横にすべって入れ替わる
+//   （約0.28秒、cubic-bezier(.35,.1,.65,1)＝NewsPicks の録画で測った曲線）。下線（行の ::after）・行の色・字の色も同じ時間で移る。
+// ・払うときは指についてくる（3割を超えるか速く払えば替わる）。横に送れる物・自前で指を使う物（preventDefault する物・touch-action が none/pan-y）の上では払いにしない。
+// ・下へ送ってあれば（行が上に貼り付いていたら）、古い区画は区画の頭まで縦に送られながら（0.2秒）、約0.05秒遅れて横へ出ていく。
+//   新しい区画は頭から入り、行は上に貼り付いたまま。短い区画は下に空き（#v5190Sp）を足して、行が下へ落ちないようにする（上へ戻せば空きは消える）。
+// ・ロゴの帯は戻さない（NewsPicks との違い）。区画の切り替え・覚える・見出しを開く等は本体（各タブの区画の行の処理）のまま。ここは見た目の動きと位置だけ。
+// ・橙の地（ドローン「高さの決め方」）の選んでいない字を #5f706c → #696766（緑寄りの灰が橙の上で青っぽく見えたため）。
+(function(){
+'use strict';
+const H=document.documentElement;
+const V1=window.__v151;if(!V1)return;
+const DUR=283,EASE='cubic-bezier(.35,.1,.65,1)',SDUR=200,SDELAY=50,SEASE='cubic-bezier(.2,.7,.3,1)',GAP=16;
+const ROWS={
+  v1Sec:{tab:'v1dr',key:'s',g:{rel:['#v1Rel'],how:['#v1How']}},
+  v1ChSec:{tab:'v1ch',key:'v',g:{l:['#chordWork>section.sc-amber'],r:['#hjOpenCard','#hjRelation'],x:['#chordWork>section.sc-blue','#chordWork>.work-foot']}},
+  v1FgSec:{tab:'v1fg',key:'v',g:{b:['#fingerPanel>section.fg-board-card'],s:['#fingerPanel>section.v155staff'],t:['#fingerPanel>section.fg-table-card']}}
+};
+const IDS=Object.keys(ROWS);
+const P='html.v151p:not(#n90a):not(#n90b):not(#n90c):not(#n90d):not(#n90e):not(#n90f):not(#n90g)';
+const st=document.createElement('style');st.id='v5190Css';
+st.textContent=
+  '@property --v90bg{syntax:"<color>";inherits:false;initial-value:transparent}'+
+  'html.v151p #shell{overflow-x:hidden}html.v151p #shell.v90na{overflow-anchor:none!important}'+
+  IDS.map(id=>
+    // 下線は行の ::after（ボタンの inset の影はやめる。字の色は同じ時間で移す）
+    P+' #'+id+' button.on{box-shadow:none!important}'+
+    'html.v151p #'+id+' button{transition:color .283s '+EASE+'}'+
+    'html.v151p #'+id+'{transition:border-color .283s '+EASE+'}'+
+    'html.v151p #'+id+'::after{content:"";position:absolute;bottom:0;left:var(--v90l,0);width:var(--v90w,0);height:3px;border-radius:2px 2px 0 0;background:var(--v90c,transparent);pointer-events:none;'+
+      'transition:left .283s '+EASE+',width .283s '+EASE+',background-color .283s '+EASE+'}'+
+    'html.v151p #'+id+'.v90drag::after,html.v151p #'+id+'.v90now::after{transition:none}'+
+    // 行の色は地の白の上の同じ色の絵（v151.68）。移る間だけ絵の色を --v90bg で動かす
+    P+' #'+id+'.v90bgA{background-image:linear-gradient(var(--v90bg),var(--v90bg))!important}'
+  ).join('')+
+  // 古い区画の見出しの色は、出ていく間は元の色のまま（和音は区画ごとに見出しの色が替わるため）
+  P+' [data-v90old] h2::before{background:var(--v90b)!important}'+
+  // 橙の地の選んでいない字
+  'html.v151p #v1Sec.how button:not(.on){color:#696766}';
+(document.head||document.documentElement).appendChild(st);
+
+const v90Sh=()=>document.getElementById('shell');
+const v90Vis=e=>!!(e&&e.getClientRects().length);
+const v90Btns=row=>[...row.querySelectorAll(':scope>button')].filter(b=>!b.hidden);
+const v90Key=(row,b)=>b&&b.dataset[ROWS[row.id].key];
+const v90On=row=>row.querySelector(':scope>button.on');
+function v90Els(id,k){const g=ROWS[id].g[k];if(!g)return[];const r=[];for(const s of g){const e=document.querySelector(s);if(e)r.push(e)}return r}
+const v90Act=id=>H.classList.contains('v151p')&&H.classList.contains(ROWS[id].tab);
+
+// ---- 下線と行の色 ----
+const CSSV=['--v90l','--v90w','--v90c'];
+function v90UlCol(row,b){row.classList.add('v90read');const p=st.disabled;st.disabled=true;const sh_=getComputedStyle(b).boxShadow;st.disabled=p;row.classList.remove('v90read');
+  const m=/rgba?\([^)]*\)/.exec(sh_||'');return m?m[0]:getComputedStyle(row).borderBottomColor}
+function v90Ul(row,anim){const b=v90On(row);if(!b||!row.offsetWidth)return;
+  if(!anim){row.classList.add('v90now')}
+  row.style.setProperty('--v90l',b.offsetLeft+'px');row.style.setProperty('--v90w',b.offsetWidth+'px');row.style.setProperty('--v90c',v90UlCol(row,b));
+  if(!anim){void row.offsetWidth;row.classList.remove('v90now')}}
+function v90RowBg(row){const cs=getComputedStyle(row);const m=/rgba?\([^)]*\)/.exec(cs.backgroundImage||'');return m?m[0]:cs.backgroundColor}
+function v90Bg(row,from){const to=v90RowBg(row);if(!from||from===to)return;
+  row.classList.add('v90bgA');const a=row.animate([{'--v90bg':from},{'--v90bg':to}],{duration:DUR,easing:EASE,fill:'both'});
+  a.onfinish=a.oncancel=()=>{row.classList.remove('v90bgA');a.cancel()}}
+
+// ---- いま動いているもの ----
+let run=null; // {old:[{e,props}],nw:[e],anims:[]}
+function v90CleanOld(o){for(const a of o.e.getAnimations())a.cancel();for(const k of o.props)o.e.style.removeProperty(k);o.e.removeAttribute('data-v90old');
+  for(const h of o.hs){h.style.removeProperty('color');h.style.removeProperty('--v90b')}}
+function v90Fin(){const c0=v90Sh();if(c0)c0.classList.remove('v90na');if(!run)return;const r=run;run=null;for(const a of r.anims)a.cancel();for(const o of r.old)v90CleanOld(o)}
+
+// 下に足す空き：上へ戻して要らなくなったら消す
+function v90SpDrop(){const s=document.getElementById('v5190Sp');if(s)s.remove()}
+function v90SpChk(){const s=document.getElementById('v5190Sp'),c=v90Sh();if(!s||!c)return;
+  if(c.scrollTop<=c.scrollHeight-s.offsetHeight-c.clientHeight+1)s.remove()}
+
+// 切り替えたあと少しの間（1.5秒）、新しい区画があとから描き直されて短くなっても、行が下へ落ちないよう空きを足して位置を保つ（指で触れたらやめる）
+let holdT=0,holdY=0,holdLast=null;
+function v90Hold(y){holdY=y;const t0=performance.now();const id=++holdT;
+  const v90F=()=>{if(id!==holdT)return;const c=v90Sh();if(!c)return;
+    if(c.scrollTop!==holdY){const max=c.scrollHeight-c.clientHeight;
+      if(max>=holdY){holdT++;return} // ほかの所が送った（指・タブを押し直す等）：それに任せる
+      {let s=document.getElementById('v5190Sp');const need=holdY-max;
+        if(s)s.style.setProperty('height',(s.offsetHeight+need)+'px','important');
+        else{const p=holdLast;if(p&&p.parentNode){s=document.createElement('div');s.id='v5190Sp';s.setAttribute('aria-hidden','true');
+          for(const [k,v] of [['display','block'],['height',need+'px'],['margin','0'],['padding','0'],['border','0'],['overflow-anchor','none']])s.style.setProperty(k,v,'important');
+          p.parentNode.insertBefore(s,p.nextSibling)}}}
+      if(c.scrollTop!==holdY){c.scrollTop=holdY;if(V1.resetScroll)V1.resetScroll();if(V1.b68Reset)V1.b68Reset()}}
+    if(run||performance.now()-t0<1500)requestAnimationFrame(v90F);else holdT++};
+  requestAnimationFrame(v90F)}
+const v90Unhold=()=>{holdT++};
+['touchstart','wheel','keydown','mousedown'].forEach(t=>document.addEventListener(t,v90Unhold,{v90Cap:true,passive:true}));
+
+// ---- 押す前に、いまの区画の位置と形を覚える ----
+let pre=null;
+const KEEP=['display','flex-direction','flex-wrap','align-items','justify-content','row-gap','column-gap','padding-top','padding-right','padding-bottom','padding-left','grid-template-columns','box-sizing'];
+function v90Cap(row,nb,fromX){
+  v90Fin();v90PeekClr();
+  const id=row.id,ok=v90Key(row,v90On(row)),nk=v90Key(row,nb);if(!ok||ok===nk)return null;
+  const c=v90Sh();if(!c)return null;const cTop=c.getBoundingClientRect().top;
+  const rb=row.getBoundingClientRect();
+  const old=v90Els(id,ok).filter(v90Vis).map(e=>{const cs=getComputedStyle(e);const css={};for(const k of KEEP)css[k]=cs.getPropertyValue(k);
+    const hs=[...e.querySelectorAll('h2')].map(h=>({h,c:getComputedStyle(h).color,b:getComputedStyle(h,'::before').backgroundColor}));
+    return {e,r:e.getBoundingClientRect(),css,hs}});
+  // 行が上に貼り付いているか（本来の位置より下へ送ってある）
+  const stuckTop=parseFloat(getComputedStyle(row).top)||0;
+  const stuck=old.length&&rb.top-cTop<=stuckTop+1.5&&old[0].r.top<rb.bottom-0.5;
+  const bs=v90Btns(row);const dir=bs.indexOf(nb)>bs.findIndex(b=>v90Key(row,b)===ok)?1:-1;
+  c.classList.add('v90na'); // 切り替えの間は、ブラウザの「送った位置の自動の合わせ」を止める（古い区画を流れから外すと位置がずれるため）
+  return {id,row,ok,nk,old,y0:c.scrollTop,rowBot:rb.bottom-cTop,stuck,dir,fromX:fromX||0,bg:v90RowBg(row)};
+}
+// ---- 本体が区画を替えたあと：位置を決めて、古い区画を出し、新しい区画を入れる ----
+function v90After(p){
+  const c=v90Sh();const nw=v90Els(p.id,p.nk).filter(v90Vis);if(!nw.length||!p.old.length){c.classList.remove('v90na');v90Ul(p.row,true);v90Bg(p.row,p.bg);return}
+  const cTop=c.getBoundingClientRect().top;
+  v90SpDrop();void c.offsetHeight;
+  let want=p.y0;
+  if(p.stuck)want=Math.round(c.scrollTop+nw[0].getBoundingClientRect().top-cTop-p.rowBot);
+  const max=c.scrollHeight-c.clientHeight;
+  if(want>max){const s=document.createElement('div');s.id='v5190Sp';s.setAttribute('aria-hidden','true');
+    s.style.setProperty('display','block','important');s.style.setProperty('height',(want-max)+'px','important');s.style.setProperty('margin','0','important');s.style.setProperty('padding','0','important');s.style.setProperty('border','0','important');s.style.setProperty('overflow-anchor','none','important');
+    const last=nw[nw.length-1];last.parentNode.insertBefore(s,last.nextSibling);void c.offsetHeight}
+  if(c.scrollTop!==want){c.scrollTop=want;
+    // ロゴの帯は戻さない：帯の見張りの起点を、いま送った位置に合わせる
+    if(V1.resetScroll)V1.resetScroll();if(V1.b68Reset)V1.b68Reset()}
+  holdLast=nw[nw.length-1];v90Hold(want);
+  const dyS=c.scrollTop-p.y0; // 縦に送った量（上へ戻したら負）
+  const W=Math.max(...p.old.map(o=>o.r.width))+GAP;
+  const x0=p.fromX,dur=Math.max(1,DUR*(1-Math.min(1,Math.abs(x0)/W))),dl=dyS?SDELAY:0;
+  const r={old:[],anims:[]};
+  // 古い区画：元の形のまま、元の場所に重ねて置く（流れからは外す）
+  for(const o of p.old){const e=o.e,s=e.style,props=[];const v90Set=(k,v)=>{s.setProperty(k,v,'important');props.push(k)};
+    for(const k of KEEP)v90Set(k,o.css[k]);
+    v90Set('position','absolute');v90Set('margin','0');v90Set('top','0px');v90Set('left','0px');v90Set('width',o.r.width+'px');v90Set('pointer-events','none');v90Set('z-index','1');
+    const r0=e.getBoundingClientRect();
+    v90Set('top',(o.r.top-dyS-r0.top)+'px');v90Set('left',(o.r.left-r0.left)+'px');
+    e.setAttribute('data-v90old','');
+    for(const x of o.hs){x.h.style.setProperty('color',x.c,'important');if(x.b&&x.b!=='rgba(0, 0, 0, 0)')x.h.style.setProperty('--v90b',x.b)}
+    r.old.push({e,props,hs:o.hs.map(x=>x.h)});
+    r.anims.push(e.animate([{transform:`translateX(${x0}px)`},{transform:`translateX(${-p.dir*W}px)`}],{duration:dur,delay:dl,easing:EASE,fill:'both'}));
+    if(dyS)r.anims.push(e.animate([{translate:`0 ${dyS}px`},{translate:'0 0'}],{duration:SDUR,easing:SEASE,fill:'both'}));
+  }
+  for(const e of nw)r.anims.push(e.animate([{transform:`translateX(${x0+p.dir*W}px)`},{transform:'translateX(0)'}],{duration:dur,delay:dl,easing:EASE,fill:'backwards'}));
+  run=r;v90Ul(p.row,true);v90Bg(p.row,p.bg);
+  // 始めの重い描き直し（指板の譜面を初めて開くときなど）でこまが飛んだら、その分だけ動きを戻す（すべりが見えずに終わらないように）。
+  // 戻すのは、まだ動きの始め（0.08秒まで）しか描かれていない間だけ（途中で止まったときに後戻りして見えないように）
+  const a0=r.anims[0];let prev=0,n=0;
+  const v90Back=d=>{for(const a of r.anims){if(a.currentTime!=null)a.currentTime=Math.max(0,a.currentTime-d)}};
+  const v90Lag=()=>{if(run!==r)return;const ct=a0.currentTime||0;
+    if(ct-prev>70&&prev<80){v90Back(ct-prev-17)}prev=a0.currentTime||0;
+    if(++n<40&&prev<DUR+SDELAY)requestAnimationFrame(v90Lag)};requestAnimationFrame(v90Lag);
+  const v90Wait=()=>Promise.all(r.anims.map(a=>a.finished)).then(()=>{if(run!==r)return;
+    if(prev<80){const ct=a0.currentTime||0;prev=80;for(const a of r.anims){a.currentTime=Math.max(0,a.currentTime-(ct-17-(prev-80)));a.play()}v90Wait();return}
+    v90Fin()},()=>{});
+  v90Wait();
+}
+
+// 押した：本体の処理の前に覚え、本体の処理のあと（同じクリックの終わり）に動かす
+document.addEventListener('click',e=>{if(!H.classList.contains('v151p'))return;
+  const b=e.target.closest&&e.target.closest('#v1Sec>button,#v1ChSec>button,#v1FgSec>button');if(!b||b.hidden)return;
+  const row=b.parentNode;if(!v90Act(row.id))return;
+  const fx=row.__v90fx||0;row.__v90fx=0;
+  pre=v90Cap(row,b,fx);},true);
+document.addEventListener('click',e=>{const p=pre;if(!p||!p.row.contains(e.target))return;pre=null;
+  if(v90Key(p.row,v90On(p.row))===p.ok){ // 替わらなかった（またはまだ）：1こま待ってから
+    requestAnimationFrame(()=>{if(v90Key(p.row,v90On(p.row))!==p.ok)v90After(p);else v90Ul(p.row,true)});return}
+  v90After(p);});
+
+// ---- 指で左右に払う ----
+let peek=[];
+function v90PeekClr(){for(const o of peek){for(const k of o.props)o.e.style.removeProperty(k);o.e.style.removeProperty('transform')}peek=[];
+  for(const id of IDS){const row=document.getElementById(id);if(row&&row.classList.contains('v90drag')){row.classList.remove('v90drag')}}
+  for(const e of dragCur)e.style.removeProperty('transform');dragCur=[]}
+let dragCur=[];
+function v90Drag(row,dx){const id=row.id,bs=v90Btns(row),cb=v90On(row),i=bs.indexOf(cb);if(i<0)return;
+  const nb=bs[i+(dx<0?1:-1)];const cur=v90Els(id,v90Key(row,cb)).filter(v90Vis);if(!cur.length)return;
+  row.classList.add('v90drag');
+  if(!dragCur.length)dragCur=cur;
+  const W=Math.max(...cur.map(e=>e.offsetWidth))+GAP;
+  if(!nb){for(const e of cur)e.style.setProperty('transform',`translateX(${dx*0.25}px)`,'important');return}
+  for(const e of cur)e.style.setProperty('transform',`translateX(${dx}px)`,'important');
+  const nk=v90Key(row,nb);
+  if(!peek.length||peek.k!==nk){for(const o of peek){for(const k of o.props)o.e.style.removeProperty(k);o.e.style.removeProperty('transform')}peek=[];peek.k=nk;
+    // 隣の区画をいまの区画の横に並べる（形は今の区画と同じ指定を写す）
+    const r0=cur[0].getBoundingClientRect(),cs=getComputedStyle(cur[0]);let y=0;
+    for(const e of v90Els(id,nk)){const s=e.style,props=[];const v90Set=(k,v)=>{s.setProperty(k,v,'important');props.push(k)};
+      const disp=cs.display==='none'?'block':cs.display;
+      v90Set('display',/flex/.test(disp)?disp:'block');
+      for(const k of KEEP)if(k!=='display')v90Set(k,cs.getPropertyValue(k));
+      v90Set('position','absolute');v90Set('margin','0');v90Set('top','0px');v90Set('left','0px');v90Set('width',r0.width+'px');v90Set('pointer-events','none');
+      const q=e.getBoundingClientRect();v90Set('top',(r0.top+y-q.top)+'px');v90Set('left',(r0.left-q.left)+'px');y+=q.height;
+      peek.push({e,props})}
+    peek.k=nk}
+  const off=dx+(dx<0?W:-W);for(const o of peek)o.e.style.setProperty('transform',`translateX(${off}px)`,'important');
+  // 下線も指に合わせて進める
+  const v90F=Math.min(1,Math.abs(dx)/W);row.style.setProperty('--v90l',(cb.offsetLeft+(nb.offsetLeft-cb.offsetLeft)*v90F)+'px');
+  row.style.setProperty('--v90w',(cb.offsetWidth+(nb.offsetWidth-cb.offsetWidth)*v90F)+'px');
+}
+function v90Rel(row,dx,commit){const bs=v90Btns(row),cb=v90On(row),i=bs.indexOf(cb);const nb=bs[i+(dx<0?1:-1)];
+  const cur=dragCur.slice();v90PeekClr();
+  if(commit&&nb){row.__v90fx=dx;nb.click();return}
+  for(const e of cur)e.animate([{transform:`translateX(${nb?dx:dx*0.25}px)`},{transform:'translateX(0)'}],{duration:200,easing:'cubic-bezier(.2,.7,.3,1)'});
+  v90Ul(row,true)}
+(function(){let sx=0,sy=0,mode=0,dx=0,t0=0,row=null;
+  const v90SX=(n,stop)=>{for(;n&&n!==stop;n=n.parentElement){const cs=getComputedStyle(n);
+    if(/(auto|scroll)/.test(cs.overflowX)&&n.scrollWidth>n.clientWidth+2)return true;
+    if(/^(none|pan-y)/.test(cs.touchAction))return true;
+    if(n.matches('input,select,textarea,[contenteditable="true"],[contenteditable=""]'))return true}return false};
+  document.addEventListener('touchstart',e=>{row=null;if(!H.classList.contains('v151p')||e.touches.length!==1)return;
+    for(const id of IDS){if(!v90Act(id))continue;const r=document.getElementById(id);if(!r||!v90Vis(r))continue;
+      const k=v90Key(r,v90On(r));const cur=v90Els(id,k).filter(v90Vis);const t=e.target;
+      const host=cur.find(x=>x.contains(t));if(!host)continue;
+      if(v90SX(t,host.parentElement))return;
+      v90Fin();row=r;break}
+    if(!row)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;mode=0;dx=0;t0=performance.now()},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!row)return;if(e.defaultPrevented&&mode!==1){row=null;return}
+    const x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy;
+    if(!mode){if(Math.abs(x)>10&&Math.abs(x)>Math.abs(y)*1.2){mode=1;sx+=x>0?10:-10}else if(Math.abs(y)>10){row=null;return}else return}
+    if(e.cancelable)e.preventDefault();dx=e.touches[0].clientX-sx;v90Drag(row,dx)},{passive:false});
+  const v90End=()=>{if(!row){return}const r=row;row=null;if(mode!==1)return;
+    const v=Math.abs(dx)/Math.max(1,performance.now()-t0);const W=(dragCur[0]&&dragCur[0].offsetWidth)||r.offsetWidth;
+    v90Rel(r,dx,Math.abs(dx)>W*0.3||(v>0.5&&Math.abs(dx)>30))};
+  document.addEventListener('touchend',v90End,{passive:true});
+  document.addEventListener('touchcancel',()=>{if(row&&mode===1){const r=row;row=null;v90Rel(r,dx,false)}else row=null},{passive:true});
+})();
+
+// ---- 下線の置き直し（タブ・モード・幅が替わったとき） ----
+function v90UlAll(){for(const id of IDS){const r=document.getElementById(id);if(r&&!r.classList.contains('v90drag'))v90Ul(r,false)}}
+let qd=0;const v90Q=()=>{if(qd)return;qd=requestAnimationFrame(()=>{qd=0;if(!run)v90UlAll()})};
+const hooked=new WeakSet();
+function v90Hook(){for(const id of IDS){const r=document.getElementById(id);if(!r||hooked.has(r))continue;hooked.add(r);
+  new MutationObserver(()=>{if(!run&&!pre)v90Q()}).observe(r,{subtree:true,attributes:true,attributeFilter:['class','hidden']});
+  if(window.ResizeObserver)new ResizeObserver(v90Q).observe(r);v90Ul(r,false)}}
+if(V1.builds)V1.builds.push(()=>{v90Hook();v90Q()});
+if(V1.tabHooks)V1.tabHooks.push(()=>{v90Fin();v90SpDrop();v90Q()});
+v90Hook();
+addEventListener('resize',v90Q);
+document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='shell')v90SpChk()},true);
 })();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
