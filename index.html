@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.95';
+var HARMOSCOPE_VERSION='v151.96';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -36528,11 +36528,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  let g='';document.querySelectorAll('#mlCmp #mlAdjB tr:not(.k5137-w)').forEach((tr,i)=>{const gc=tr.querySelector('.gc');if(gc){g=gc.classList.contains('up')?'up':'dn';A.append(h('div','xGrp '+g,g==='up'?'上行 ↗':'下行 ↘'))}
   const n=tr.querySelector('.n');const sub=n.querySelector('small.sub');const sm=n.querySelector('small:not(.sub)');const nm=[...n.childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent).join('').trim();const hR=tr.querySelector('.rat .h').textContent,mR=tr.querySelector('.rat .mel').textContent;const v=tr.querySelector('input').value;
   const how=tr.querySelector('.how');const tag=how.querySelector(':scope>*:not(.k5137-to)');const howT=how.firstChild.textContent.trim();const toE=tr.querySelector('.to'),toK=how.querySelector('.k5137-to');const to=toE?toE.textContent.trim():toK?toK.textContent.replace(/^→\s*/,'').trim():'—';/* v151.37 */
-  A.append(h('div','xA'+(i===0?' open':''),'<div class="r1"><div class="nm"><b>'+(sub?'<span class="xSub">'+sub.textContent+'</span>':'')+nm+(sm?'<span class="xTag">'+sm.textContent+'</span>':'')+'</b><small>'+hR+' → <em>'+mR+'</em></small></div><div class="xSt"><button>−</button><span>'+v+'¢</span><button>＋</button></div></div><div class="why">決め方・寄る先</div><div class="d2">決め方：'+howT+(tag?'<span class="xTag">'+tag.textContent+'</span>':'')+'<br>寄る先：'+to+'</div>'))});
+  A.append(h('div','xA'/* v151.96 */,'<div class="r1"><div class="nm"><b>'+(sub?'<span class="xSub">'+sub.textContent+'</span>':'')+nm+(sm?'<span class="xTag">'+sm.textContent+'</span>':'')+'</b><small>'+hR+' → <em>'+mR+'</em></small></div><div class="xSt"><button>−</button><span>'+v+'¢</span><button>＋</button></div></div><div class="why">決め方・寄る先</div><div class="d2">決め方：'+howT+(tag?'<span class="xTag">'+tag.textContent+'</span>':'')+'<br>寄る先：'+to+'</div>'))});
  A.append(h('div','xFootA','<button>本の値に戻す</button><span>調整した値は長調・短調ごとにこのブラウザに残ります。表の値は変わりません。</span>'));
 }
 
-  const S={mlOpen:new Set([0]),mlInfo:false,seg:1};
+  const S={mlOpen:new Set()/* v151.96: 全部閉じて始める */,mlInfo:false,seg:1};
   function tidy(m){
     const r=$('.xRule',m);if(r&&!r.parentElement.classList.contains('xTopP')){const w=document.createElement('div');w.className='xTopP';const n=r.nextElementSibling&&r.nextElementSibling.classList.contains('xNote')?r.nextElementSibling:null;r.before(w);w.append(r);
       if(n){w.append(n);n.textContent='和音とは合わなくなるので、比べて学ぶための取り方です（表の値は変わりません）。'}}
@@ -41678,6 +41678,42 @@ ${H}.mlx .xFs{grid-auto-flow:column!important;justify-content:center!important;a
 const st=document.createElement('style');st.id='v15195Css';st.textContent=css;
 (document.head||document.documentElement).appendChild(st);
 })();
+/* ===================== v151.96：スマホ縦「旋律的と比べる」の「本の値に戻す」に説明・状態・出典を足す（2026-12-20 内藤さん決定「おすすめで」「書いて」「良きタイミングで実装に勝手にはいって」） =====================
+   ・左に10.5pxで2行：「±で変えた値を、本の値に戻します」＋状態（どれも本の値＝「いまは本の値のままです」・ボタンを押せなく薄く／変えた＝「Nか所を変えています」琥珀の太字）。
+   ・変えたかは本体の表の判定（#mlReset.disabled）と、行の「本の値 …」の札の数で読む（新しく計算しない）。
+   ・ボタンの下に9pxの薄い字で「『弦楽器の音程』4.13節」。段の上の余白 8→12px。
+   ・「根拠」を全部閉じて始めるのは、組み立てで v151.10 の2か所（S.mlOpen=new Set([0]) と i===0 の open）を書き換える。
+   ・ふだんの見た目だけ。押す・開く・選ぶ状態には !important を書かない。 */
+(function(){try{
+  if(window.V5196)return;window.V5196=1;
+  const H=document.documentElement;
+  const st=document.createElement('style');st.id='v5196Css';
+  st.textContent=
+   'html.v151p #v1Sheet .mlx .xFootA.v5196{display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;gap:10px!important;padding:12px 14px 10px!important}'+
+   'html.v151p #v1Sheet .mlx .xFootA .v5196t{font-size:10.5px;line-height:1.5;color:#6b7b77;min-width:0}'+
+   'html.v151p #v1Sheet .mlx .xFootA .v5196t b{color:#8a5a12;font-weight:700}'+
+   'html.v151p #v1Sheet .mlx .xFootA .v5196r{display:flex;flex-direction:column;align-items:center;gap:3px;flex:none}'+
+   'html.v151p #v1Sheet .mlx .xFootA .v5196s{font-size:9px;line-height:1.2;color:#8a9894;white-space:nowrap}'+
+   'html.v151p #v1Sheet .mlx .xFootA button:disabled{opacity:.45;cursor:default}';
+  document.head.appendChild(st);
+  function changed(){
+    const r=document.getElementById('mlReset');const any=r?!r.disabled:false;
+    const ks=new Set();document.querySelectorAll('#mlCmp #mlAdjB tr[data-k]').forEach(tr=>{if([...tr.querySelectorAll('.tag')].some(t=>/本の値/.test(t.textContent)))ks.add(tr.dataset.k)});const n=ks.size;
+    return {any,n:any?Math.max(n,1):0};
+  }
+  function apply(){
+    const F=document.querySelector('#v1Sheet .mlx .xFootA');if(!F)return;const b=F.querySelector('button');if(!b)return;
+    const c=changed();const msg=c.any?'<b>'+c.n+'か所を変えています</b>':'いまは本の値のままです';const key=c.any+':'+c.n;
+    if(F.dataset.v5196===key)return;F.dataset.v5196=key;F.classList.add('v5196');/* v151.80 が書いた行内の指定（右寄せ・上8px）より強くするため、行内で上書き */['justify-content:space-between','align-items:center','gap:10px','padding:12px 14px 10px','flex-direction:row'].forEach(d=>{const [k,v]=d.split(':');F.style.setProperty(k,v,'important')});
+    let t=F.querySelector('.v5196t');if(!t){t=document.createElement('div');t.className='v5196t';F.prepend(t)}
+    t.innerHTML='±で変えた値を、本の値に戻します<br>'+msg;
+    let R=F.querySelector('.v5196r');if(!R){R=document.createElement('div');R.className='v5196r';b.before(R);R.append(b);const s=document.createElement('div');s.className='v5196s';s.textContent='『弦楽器の音程』4.13節';R.append(s)}
+    b.disabled=!c.any;
+  }
+  let pend=0;const later=()=>{if(pend)return;pend=requestAnimationFrame(()=>{pend=0;try{apply()}catch(e){console.error('v151.96',e)}})};
+  new MutationObserver(ms=>{for(const m of ms){const tg=m.target;if(tg.closest&&(tg.closest('#v1Sheet')||tg.closest('#mlCmp'))){later();return}}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','disabled']});
+}catch(e){console.error('v151.96',e)}})();
+
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
