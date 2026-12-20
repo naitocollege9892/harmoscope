@@ -57792,12 +57792,12 @@ html body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current{box-shadow:in
 html:root[data-theme] body #chordPanel .mode-strip,html:root[data-theme] body #fingerPanel .fg-strip{background:linear-gradient(var(--conn,#f1f4f3) 0,var(--conn,#f1f4f3) 8px,color-mix(in srgb,var(--conn,#f1f4f3) 55%,transparent) 24px)!important}
 </style>
 
-<script>/* ==== 試し（test-sheet）：上へ引き出す取っ手の直し A いま／B ①だけ／C ①＋② ==== */
+<script>/* ==== 試し（test-sheet）：上へ引き出す取っ手の直し A いま／B ①だけ／C2 ①＋②（送りを止めない） ==== */
 (function(){'use strict';
 const K='hsSheetTest';let M=(localStorage.getItem(K)||'a');if(!/^[abc]$/.test(M))M='a';
 const tag=document.createElement('button');tag.type='button';tag.id='tsTag';
 tag.style.cssText='position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 46px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
-const name={a:'A いま',b:'B ①だけ直す',c:'C ①＋②直す'};
+const name={a:'A いま',b:'B ①だけ',c:'C2 ①＋②'};
 const paint=()=>{tag.textContent='試し '+name[M]+' ▸'};paint();
 tag.addEventListener('click',e=>{e.stopPropagation();M=M==='a'?'b':M==='b'?'c':'a';localStorage.setItem(K,M);paint()});
 const add=()=>document.body?document.body.appendChild(tag):setTimeout(add,100);add();
@@ -57807,16 +57807,17 @@ const onGrip=t=>t&&t.closest&&t.closest('#v1Grip');
 let started=null;
 addEventListener('touchstart',e=>{started=(onGrab(e.target)||onGrip(e.target))?e.target:null;if(M!=='a'&&started)hold(started)},{capture:true,passive:true});
 addEventListener('touchend',e=>{if(M==='a'||!started)return;started=null;if(e.cancelable)e.preventDefault()},{capture:true,passive:false});
-// ② 高さが変わる間は中身の送りを止める（iPhoneで送りの位置の直しが1こま遅れてガタつくのを防ぐ）
-let relT=0;
+// ② 板・箱の高さが変わる間（引く間と離してから約0.8秒）、送りの位置を毎こま自分で書き直す（iPhoneの詰め直しの1こま遅れを防ぐ）。送り自体は止めない
+let pinUntil=0,pinRaf=0,pinBox=null;
 function box(t){return t.closest('#v1Grip')?document.getElementById('v1BB'):(document.querySelector('#v1Sheet.on .sb'))}
-function hold(t){if(M!=='c')return;const b=box(t);if(!b)return;clearTimeout(relT);b.style.setProperty('overflow-y','hidden','important');b.__ts=1;window.__tsBox=b}
-function release(ms){if(M!=='c')return;clearTimeout(relT);relT=setTimeout(()=>{const b=window.__tsBox;if(b){b.style.removeProperty('overflow-y');window.__tsBox=null}},ms)}
-addEventListener('touchend',e=>{release(760)},{capture:true,passive:true});
-addEventListener('touchcancel',e=>{release(760)},{capture:true,passive:true});
-// マウスで引いたとき（PC）にも同じ
+function pinLoop(){const b=pinBox;if(!b||performance.now()>pinUntil){pinRaf=0;pinBox=null;return}
+  const max=Math.max(0,b.scrollHeight-b.clientHeight);const y=Math.min(b.scrollTop,max);if(b.scrollTop>=max-1)b.scrollTop=y;pinRaf=requestAnimationFrame(pinLoop)}
+function hold(t){if(M!=='c')return;const b=box(t);if(!b)return;pinBox=b;pinUntil=performance.now()+60000;if(!pinRaf)pinRaf=requestAnimationFrame(pinLoop)}
+function release(ms){if(M!=='c'||!pinBox)return;pinUntil=performance.now()+ms}
+addEventListener('touchend',()=>release(800),{capture:true,passive:true});
+addEventListener('touchcancel',()=>release(800),{capture:true,passive:true});
 addEventListener('mousedown',e=>{if(onGrab(e.target)||onGrip(e.target))hold(e.target)},true);
-addEventListener('mouseup',()=>release(760),true);
+addEventListener('mouseup',()=>release(800),true);
 })();
 </script></body>
 </html>
