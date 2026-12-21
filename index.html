@@ -42661,6 +42661,186 @@ html.hs-dev-phone #v5109zoom .v5109zp .v154hold.v5109b{margin:${BUB}px 0 0!impor
   {let n=0;const t=setInterval(()=>{watch();soon();if(++n>=20)clearInterval(t)},500)}
 })();
 
+/* ---------- v151.110 スマホ縦：音階の聴き比べを新しいページに（2026-12-22 内藤さん「おすすめで」、案A） ----------
+   ・☰→おまけ：音階の聴き比べで、画面いっぱいのページを右から開く（使い方 v151.99 と同じ入り方・戻り方）。
+   ・上の帯48px（‹・題名・おまけ・指板で見る↗）、区画の行44px（旋法・音律・音階・微分音）、下にこのページ専用の再生の帯。
+   ・窓（#slWin）の中身（一覧→譜面→鳴らし方→説明→くわしく、v149.111）はそのまま。見出し（.sl-hd）は隠し、
+     区画の行・指板で見る・下の帯の▶は、隠した元のボタンを押して動かす（処理を二重に持たない）。
+   ・本文の茶色の▶（data-pri）は下の帯へ移す。下の帯の▶は、最後に本文で鳴らした▶、なければ茶色の▶を鳴らす。
+   ・PC・タブレット・スマホ横は今の窓のまま（html.v151p のときだけ）。 */
+(function(){
+'use strict';
+const H=document.documentElement;
+const phone=()=>H.classList.contains('v151p');
+const IN={duration:420,easing:'cubic-bezier(.2,1,.35,1)',fill:'both'};
+const PAR='-30%';
+const NAMES=['旋法','音律','音階','微分音'];
+const W=()=>document.getElementById('slWin');
+const under=()=>[document.body,document.getElementById('v150Sheet'),document.getElementById('v150Dim')].filter(Boolean);
+const P='html.v151p.slPg';
+const st=document.createElement('style');st.id='v51110Css';st.textContent=`
+html.slPrep #slWin{opacity:0!important}
+#slpTop,#slpSec,#slpBar{display:none}
+${P} #slBg{display:none!important}
+${P} #slWin{position:fixed!important;top:0!important;bottom:0!important;left:0!important;right:0!important;width:100%!important;max-width:none!important;height:auto!important;margin:0!important;transform:none!important;translate:none!important;border-radius:0!important;box-shadow:none!important;z-index:2147483000!important;background:#f6f9f8!important;padding-top:env(safe-area-inset-top)!important;box-sizing:border-box!important}
+${P} #slWin>.sl-hd{display:none!important}
+${P} #slpTop{height:48px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px 0 6px;background:#fff;border-bottom:1px solid #e7eeed;box-sizing:border-box}
+${P} #slpTop .bk{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;background:none;padding:0;margin:0;box-shadow:none;border-radius:0;min-height:0;cursor:pointer}
+${P} #slpTop .tt{font-size:13px;font-weight:700;color:#152a32;white-space:nowrap}
+${P} #slpTop .tg{font-size:11px;font-weight:700;color:#2f6f63;background:#e4f0ed;border:1px solid #c3dbd5;border-radius:10px;padding:2px 9px;line-height:1.3;white-space:nowrap}
+${P} #slpTop .go{margin-left:auto;flex:none;font:inherit;font-size:11.5px;font-weight:700;color:#2f7f70;border:1.5px dashed #8fc0b5;border-radius:14px;padding:4px 10px;background:#f2f8f6;white-space:nowrap;min-height:0;box-shadow:none;cursor:pointer;position:relative}
+${P} #slpTop .go::after{content:'';position:absolute;left:-4px;right:-4px;top:-9px;bottom:-9px}
+${P} #slpTop .go.off{opacity:.5}
+${P} #slpTop .go[hidden]{display:none}
+${P} #slpSec{flex:none;display:flex;background:#fff;border-bottom:1px solid #cfdcd8}
+${P} #slpSec button{flex:1 1 0;min-width:0;height:44px;border:0;background:none;font:inherit;font-size:14.5px;font-weight:600;color:#5f706c;position:relative;padding:0;margin:0;border-radius:0;box-shadow:none;min-height:0;cursor:pointer;white-space:nowrap}
+${P} #slpSec button.on{color:#136f63;font-weight:800}
+${P} #slpSec button.on::after{content:'';position:absolute;left:20%;right:20%;bottom:0;height:3px;border-radius:2px 2px 0 0;background:#136f63}
+${P} #slWin .sl-bd{flex-direction:column!important;padding:12px 12px calc(84px + env(safe-area-inset-bottom))!important}
+${P} #slWin .sl-ls{width:auto!important;align-self:stretch!important}
+${P} #slWin .slp-hid{display:none!important}
+${P} #slpBar{display:block;position:absolute;left:0;right:0;bottom:0;background:#a9c3bd;padding:8px 10px calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;z-index:3}
+${P} #slpBar .cd{display:flex;align-items:center;height:50px;border-radius:12px;border:1px solid #6f9d92;box-shadow:0 6px 18px -4px rgba(20,50,45,.35),0 0 0 1px rgba(20,50,45,.06);background:linear-gradient(90deg,#1f6f62 0,#1f6f62 46px,#f3f8f6 46px);padding:0 10px 0 0;box-sizing:border-box;overflow:hidden}
+${P} #slpBar .sd{width:46px;height:48px;flex:none;display:grid;place-items:center}
+${P} #slpBar .sd svg{display:block}
+${P} #slpBar .tx{flex:1;min-width:0;padding-left:10px}
+${P} #slpBar .t{font-size:17px;font-weight:800;color:#152a32;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+${P} #slpBar .t small{margin-left:8px;font-size:12px;font-weight:800;color:#0a4f49}
+${P} #slpBar .t em{display:inline-block;margin-left:6px;padding:0 6px;border-radius:9px;background:#c9ddd7;color:#2a4a45;font-size:10px;font-weight:700;font-style:normal;line-height:11px;vertical-align:2px}
+${P} #slpBar .t em.on{background:#f3d9cf;color:#8a3f2b}
+${P} #slpBar .s{font-size:11px;color:#34494f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:15px}
+${P} #slpBar .big{width:40px;height:40px;flex:none;border-radius:50%;border:0;padding:0;margin:0 5px 0 0;background:#a56249;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 0 rgba(0,0,0,.22),0 5px 10px -3px rgba(0,0,0,.3);cursor:pointer;position:relative;min-height:0}
+${P} #slpBar .big::after{content:'';position:absolute;inset:-4px -6px -4px -6px}
+${P} #slpBar .big:active{filter:brightness(.85)}
+${P} #slpBar .big svg{width:16px;height:16px;fill:#fff}
+${P} #slpBar .big .pl{margin-left:3px}
+`;
+document.head.append(st);
+
+const BACK='<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#26413c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 4.5 7 11l6.5 6.5"/></svg>';
+const BARS='<svg width="22" height="22" viewBox="0 0 22 22"><g stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M3 9v4M7.5 6v10M12 3v16M16.5 6v10M21 9v4" transform="translate(-1 0)"/></g></svg>';
+const PLAY='<svg class="pl" viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg>';
+const STOP='<svg viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="1.5"/></svg>';
+let on=false,busy=false,last='',raf=0;
+
+function build(w){
+  if(w.querySelector('#slpTop'))return;
+  const top=document.createElement('div');top.id='slpTop';
+  top.innerHTML='<button type="button" class="bk" aria-label="戻る">'+BACK+'</button><span class="tt">音階の聴き比べ</span><span class="tg">おまけ</span><button type="button" class="go">指板で見る ↗</button>';
+  const sec=document.createElement('div');sec.id='slpSec';sec.setAttribute('role','tablist');
+  NAMES.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.textContent=n;b.dataset.i=i;sec.append(b)});
+  const bar=document.createElement('div');bar.id='slpBar';
+  bar.innerHTML='<div class="cd"><span class="sd">'+BARS+'</span><div class="tx"><div class="t"><span class="n"></span><small></small><em>停止中</em></div><div class="s"></div></div><button type="button" class="big" aria-label="鳴らす">'+PLAY+'</button></div>';
+  const hd=w.querySelector('.sl-hd');w.insertBefore(top,hd);w.insertBefore(sec,hd);w.append(bar);
+  top.querySelector('.bk').addEventListener('click',e=>{e.stopPropagation();pop()});
+  top.querySelector('.go').addEventListener('click',e=>{e.stopPropagation();const g=w.querySelector('.sl-hd .k115-go');if(g)g.click()});
+  sec.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=document.querySelectorAll('#slTabs button')[+b.dataset.i];if(t&&t.getAttribute('aria-pressed')!=='true')t.click();const bd=document.getElementById('slBd');if(bd)bd.scrollTop=0});
+  bar.querySelector('.big').addEventListener('click',()=>{const t=target();if(t)t.click()});
+  // 本文の▶を押したら、それを「最後に鳴らした▶」にする
+  w.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#slBd .sl-btn[data-play]');if(b)last=b.dataset.label||''},true);
+  new MutationObserver(ms=>{if(ms.every(m=>m.target.closest&&(m.target.closest('#slpTop,#slpSec,#slpBar'))))return;sched()}).observe(w,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','aria-pressed','hidden']});
+}
+function target(){
+  const bd=document.getElementById('slBd');if(!bd)return null;
+  const all=[...bd.querySelectorAll('.sl-btn[data-play]')];
+  return (last&&all.find(b=>b.dataset.label===last))||all.find(b=>b.dataset.pri==='1')||all[0]||null;
+}
+const setT=(e,v)=>{if(e&&e.textContent!==v)e.textContent=v};
+const tog=(e,c,v)=>{if(e&&e.classList.contains(c)!==!!v)e.classList.toggle(c,!!v)};
+function sched(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;sync()})}
+function sync(){
+  const w=W();if(!w||!w.querySelector('#slpTop'))return;
+  const tabs=[...document.querySelectorAll('#slTabs button')],cur=tabs.findIndex(b=>b.getAttribute('aria-pressed')==='true');
+  w.querySelectorAll('#slpSec button').forEach((b,i)=>{tog(b,'on',i===cur);const s=String(i===cur);if(b.getAttribute('aria-selected')!==s)b.setAttribute('aria-selected',s)});
+  // 指板で見る：元の札（v149.115）の出る・押せないをそのまま写す
+  const g=w.querySelector('.sl-hd .k115-go'),gw=g&&g.closest('.k115-wrap'),my=w.querySelector('#slpTop .go');
+  const hid=!g||!!(gw&&gw.hidden)||!!g.hidden;if(my.hidden!==hid)my.hidden=hid;
+  tog(my,'off',g&&g.classList.contains('k115-off'));if(g&&my.title!==(g.title||''))my.title=g.title||'';
+  // 本文の茶色の▶は下の帯へ（行が空になったら行も隠す）
+  const bd=document.getElementById('slBd');
+  if(bd){bd.querySelectorAll('.sl-btn[data-play]').forEach(b=>tog(b,'slp-hid',b.dataset.pri==='1'));
+    bd.querySelectorAll('.sl-row').forEach(r=>{const k=[...r.children];tog(r,'slp-hid',k.length>0&&k.every(c=>c.classList.contains('slp-hid')))})}
+  // 下の帯
+  const t=target(),pl=!!(bd&&bd.querySelector('.sl-btn[data-play].stop'));
+  const sel=bd&&bd.querySelector('.sl-ls button[aria-pressed="true"]');
+  const selName=sel?((sel.childNodes[0]&&sel.childNodes[0].nodeType===3?sel.childNodes[0].textContent:sel.textContent)||'').trim():'';
+  const selSub=sel&&sel.querySelector('small')?sel.querySelector('small').textContent.trim():'';
+  const lab=t?(t.dataset.label||t.textContent).replace(/^▶\s*/,''):'';
+  let n,sm;
+  if(t&&(t.dataset.pri!=='1'||cur===3)){n=lab;sm=selName}else{n=selName||lab;sm=selSub}
+  // 音律：小さい字は「調・種類」（例 C 長音階）。「共通の設定」などの添え書きは出さない
+  if(cur===1&&t&&t.dataset.pri==='1'&&bd){const ks=[...bd.querySelectorAll('.sl-row')].filter(r=>/^(調|種類)/.test((r.querySelector('.sl-lab,label')||{}).textContent||'')).map(r=>{const q=r.querySelector('[aria-pressed="true"]');return q?q.textContent.trim():''}).filter(Boolean);if(ks.length)sm=ks.join(' ')}
+  const bar=w.querySelector('#slpBar');
+  setT(bar.querySelector('.n'),n);setT(bar.querySelector('small'),sm);
+  const em=bar.querySelector('em');setT(em,pl?'再生中':'停止中');tog(em,'on',pl);
+  const cm=document.getElementById('slCm');setT(bar.querySelector('.s'),cm?cm.textContent.replace(/^共通の設定：/,''):'');
+  const big=bar.querySelector('.big');const want=pl?'stop':'play';
+  if(big.dataset.s!==want){big.dataset.s=want;big.innerHTML=pl?STOP:PLAY;big.setAttribute('aria-label',pl?'止める':'鳴らす')}
+  big.disabled=!t;
+}
+// ページの形にする／戻す
+function enter(w){
+  build(w);
+  if(w.parentElement!==H){w.style.fontFamily=getComputedStyle(document.body).fontFamily;H.append(w)}
+  H.classList.add('slPg');on=true;sync();
+}
+function leave(){
+  on=false;H.classList.remove('slPg');const w=W();
+  if(w&&w.parentElement===H){w.style.fontFamily='';document.body.append(w)}
+}
+function watch(w){
+  if(!w||w.__slp)return;w.__slp=1;
+  new MutationObserver(()=>{
+    if(w.hidden){if(on)leave();return}
+    if(!on&&phone()&&!busy)enter(w);
+  }).observe(w,{attributes:true,attributeFilter:['hidden']});
+}
+new MutationObserver(()=>{const w=W();if(w)watch(w)}).observe(document.body,{childList:true});
+// ☰ → おまけ：音階の聴き比べ（使い方 v151.99 と同じ入り方）
+function push(){
+  const K=window.__k64;const it=K&&K.ITEMS&&K.ITEMS.find(x=>x.id==='scale');if(!it)return;
+  busy=true;H.classList.add('slPrep');
+  it.run();
+  const w=W();if(!w){busy=false;H.classList.remove('slPrep');return}
+  watch(w);enter(w);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    H.classList.remove('slPrep');
+    const a=w.animate([{transform:'translateX(100%)'},{transform:'none'}],IN);
+    under().forEach(e=>e.animate([{translate:'0 0'},{translate:PAR+' 0'}],Object.assign({},IN,{fill:'forwards'})));
+    a.finished.then(()=>{a.cancel();
+      H.classList.add('hpNoTr');const x=document.querySelector('#v150Sheet [data-a="close"]');if(x)x.click();
+      under().forEach(e=>e.getAnimations().forEach(an=>an.cancel()));
+      setTimeout(()=>{H.classList.remove('hpNoTr');busy=false},360);
+    });
+  }));
+}
+// 戻る：上の帯ごと右へ抜く（v151.99 案1 と同じ。押す0.1秒で ‹ が半分の濃さ→0.4秒）
+const PRESS=100,DUR=400,END=400;
+const cl=x=>Math.min(Math.max(x,0),1),ez=x=>1-Math.pow(1-cl(x),3);
+function bz(x1,y1,x2,y2,x){let lo=0,hi=1,s=.5;for(let i=0;i<30;i++){s=(lo+hi)/2;const bx=3*(1-s)**2*s*x1+3*(1-s)*s*s*x2+s**3;if(bx<x)lo=s;else hi=s}return 3*(1-s)**2*s*y1+3*(1-s)*s*s*y2+s**3}
+function pop(){
+  const w=W();if(!w||w.hidden||busy)return;busy=true;
+  const bk=w.querySelector('#slpTop .bk');const touched=new Set();
+  const S=(e,k,v)=>{if(!e)return;touched.add(e);e.style.setProperty(k,v,'important')};
+  const Wd=innerWidth;
+  function frame(t){
+    const q=t>0?bz(.25,.9,.3,1,Math.min(1,t/DUR)):0;
+    S(w,'transform','translateX('+(q*Wd)+'px)');
+    const bt=-(1-q)*0.30*Wd;under().forEach(e=>S(e,'translate',bt+'px 0'));
+    const pr=t<=0?ez((t+PRESS)/PRESS):1;S(bk,'opacity',String(1-0.5*pr));
+  }
+  const t0=performance.now()+PRESS;
+  const step=now=>{const t=now-t0;frame(t);if(t<END+20){requestAnimationFrame(step);return}
+    const x=w.querySelector('.sl-x');if(x)x.click();
+    touched.forEach(e=>['transform','translate','opacity'].forEach(k=>e.style.removeProperty(k)));busy=false;if(!w.hidden)leave()};
+  frame(-PRESS);requestAnimationFrame(step);
+}
+addEventListener('click',e=>{if(!phone())return;const b=e.target.closest&&e.target.closest('#v150Sheet [data-dw="scale"]');if(!b)return;
+  e.stopImmediatePropagation();e.preventDefault();if(!busy)push()},true);
+// 向きが変わったら：スマホ縦はページ、横は今の窓
+addEventListener('v151p-change',()=>{const w=W();if(!w||w.hidden)return;if(phone()){if(!on)enter(w)}else if(on)leave()});
+})();
+
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
