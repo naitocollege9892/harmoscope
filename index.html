@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.104';
+var HARMOSCOPE_VERSION='v151.105';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -42152,6 +42152,33 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   for(const ev of ['pointerup','pointercancel','dragstart'])window.addEventListener(ev,v104off,true);
   window.addEventListener('blur',v104off);
 }catch(e){console.warn('v151.104',e)}})();
+
+// v151.105：①起動時の赤字（v151.9 から）を出さない ②スマホ縦「旋律的と比べる」の板は、中身を作り終えてからすべり出す（2026-12-22 内藤さん「どちらも直す」「良きタイミングで実装に勝手にはいって」）
+//   ① V1.mv（部品を動かす共通の処理）で、「この部品の前に入れる」の相手が入れ先の中にないときは最後に置く。
+//      v151.9 で「くわしく」ボタンを #droneHow の中へ動かしたため、#droneHow を高さの決め方の欄へ動かすとき相手が見つからず止まっていた（見た目の影響はなかった）。
+//   ② 板が出る動き（v151.48 のすべり出し・幕）を、板が開いた直後にいったん止め、中身を作る処理（v151.10 の描き直し・v151.80 の書き換え）が終わる3こま後に動かし始める。
+//      動きの作り（ばね・長さ）は変えない。動きを減らす設定のときは何もしない。
+(function(){
+'use strict';
+const V1=window.__v151;if(!V1||V1.__v51105)return;V1.__v51105=1;
+/* ---------- ① ---------- */
+if(typeof V1.mv==='function'){const mv0=V1.mv;V1.mv=function(node,parent,before){if(before&&parent&&before.parentNode!==parent)before=null;return mv0.call(this,node,parent,before)}}
+/* ---------- ② ---------- */
+const WAIT=3,CAP=400;
+const isP=()=>document.documentElement.classList.contains('v151p');
+const calm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+function hold(s){const d=document.getElementById('v1SheetDim');
+  const an=[...s.getAnimations(),...(d?d.getAnimations():[])].filter(a=>a.playState==='running'&&!(a.effect&&a.effect.getComputedTiming&&a.effect.getComputedTiming().progress>0.05));
+  if(!an.length)return;an.forEach(a=>{try{a.pause()}catch(e){}});
+  let n=0,done=false;const go=()=>{if(done)return;done=true;an.forEach(a=>{try{if(a.playState==='paused')a.play()}catch(e){}})};
+  const step=()=>{if(done)return;if(++n<WAIT){requestAnimationFrame(step);return}go()};requestAnimationFrame(step);setTimeout(go,CAP)}
+function hook(){const s=document.getElementById('v1Sheet');if(!s){setTimeout(hook,300);return}
+  let was=s.classList.contains('on');
+  new MutationObserver(()=>{const on=s.classList.contains('on');
+    if(on&&!was&&isP()&&!calm()&&s.querySelector('#mlCmp'))queueMicrotask(()=>hold(s)); // 先に動きを付ける処理（v151.48）のあとで止める
+    was=on}).observe(s,{attributes:true,attributeFilter:['class']})}
+hook();
+})();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
