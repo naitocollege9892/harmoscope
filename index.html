@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.103';
+var HARMOSCOPE_VERSION='v151.104';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -42112,6 +42112,47 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   window.addEventListener('resize',kick);
 })();
 
+/* ===================== v151.104：押している間の見た目をはっきりさせ、全部のボタンでそろえる（2026-12-22 内藤さん決定「おすすめで」＝案A、「良きタイミングで実装に勝手にはいって」） =====================
+   いきさつ：PC は212種類のうち142種類が、押してもカーソルを当てたときと同じ見た目だった（9%暗くは v150.29 の一覧ボタンと v151.61 の細かいボタンだけ）。
+            9%暗く（v148 改227・v150.29 案P1）は白地で色の差6.7と小さい。楽器の札は v148 改173 の押す指定（濃い茶の塗り）が改179 の後も残り、茶の字が消えていた。
+   ・押している間は地を16%暗く（v150.29 の9%を変える）。全端末・全部のボタン。一覧を開いている札の緑の輪（v150.29 案A）は押している間も残す。
+   ・PC もマウスで押したら .k227-down を付け、最低0.12秒残す（指の端末は v148 改227 のしくみがそのまま付ける）。
+   ・地の濃いボタン（再生など、白い字）は暗くする代わりに明るさ84%。
+   ・楽器の札：改173 の古い :active の行は組み立てで消し、押している間は薄い茶 hsl(30 42% 88%)（字とのコントラスト4.1:1）。
+   ・上の帯のボタン（v148 改48 で押すと地が濃くなる）は、地を開いている間の色（v150.29）にしてから16%暗く（重ねて濃くなりすぎないように）。
+   ・他のタブへ行く札（.fg-gob）：押すと濃い緑の塗りになっていたのをやめ、カーソルの見た目＋16%暗くにそろえる。
+   ・ふだん・カーソル・開いている間・選んでいる間の見た目は変えない。 */
+(function(){try{
+  if(window.V51104)return;window.V51104=1;
+  const N=Array.from({length:14},(_,i)=>':not(#v51104z'+i+')').join('');
+  const PRESS='inset 0 0 0 999px rgba(20,50,45,.16)';
+  const RING=':is(.key-open,.hj-read-open,.mini-pick,.chord-mini,.tune-btn,.fg-cselb,.own-btn,.sv-tg,.pk,.v155show)';
+  const st=document.createElement('style');st.id='v51104Css';
+  st.textContent=
+   'html body .k227-down'+N+'{box-shadow:'+PRESS+'!important}'+
+   'html body '+RING+'.k227-down[aria-expanded=true]'+N+'{box-shadow:'+PRESS+',0 0 0 3px #cee4df!important}'+
+   'html body #scoreBeatBtn.k227-down[aria-expanded=true]'+N+'{box-shadow:'+PRESS+',0 0 0 3px #f0e0d9!important}'+
+   'html body .k227-down.v51104dk'+N+'{box-shadow:none!important;filter:brightness(.84)!important}'+
+   'html body .appbar .pick-inst .pick-open:is(.k227-down,:active)'+N+'{background:hsl(30 42% 88%)!important;filter:none!important;box-shadow:none!important}'+
+   'html body .appbar :is(.pick-open:not(#k168InstOpen),.defaults-open,.help-open,.history-btn,.bar-toggle).k227-down'+N+'{background:hsl(var(--th) calc(26% * var(--tk)) 93%)!important}'+
+   'html body .fg-gob:not(:disabled):is(.k227-down,:active)'+N+'{background:#dcefea!important;border-style:solid!important;color:#0f5a51!important}';
+  document.head.appendChild(st);
+  const SEL='button,a[href],[role=button],[role=tab],[role=radio],[role=option],[role=menuitem],[role=switch],label,summary,select,.k225-seg';
+  const v104lum=c=>{const m=(c||'').match(/[\d.]+/g);if(!m||m.length<3)return 1;if(m.length>3&&+m[3]<.5)return 1;
+    const v104f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*v104f(+m[0])+.7152*v104f(+m[1])+.0722*v104f(+m[2])};
+  let cur=null,t0=0;
+  const v104off=()=>{const el=cur;cur=null;if(!el)return;const w=Math.max(0,120-(performance.now()-t0));setTimeout(()=>{el.classList.remove('v51104dk');if(el!==cur)el.classList.remove('k227-down')},w)};
+  window.addEventListener('pointerdown',e=>{
+    const p=e.target&&e.target.closest&&e.target.closest(SEL);if(!p||p.disabled)return;
+    const r=p.getBoundingClientRect();if(r.width>=600||r.height>=240)return;
+    // 地の濃いボタンは明るさで（16%暗くは濃い地では見えないため）
+    if(v104lum(getComputedStyle(p).backgroundColor)<.2)p.classList.add('v51104dk');else p.classList.remove('v51104dk');
+    if(e.pointerType==='mouse'&&e.button===0){if(cur&&cur!==p)cur.classList.remove('k227-down','v51104dk');cur=p;t0=performance.now();p.classList.add('k227-down')}
+  },true);
+  for(const ev of ['pointerup','pointercancel','dragstart'])window.addEventListener(ev,v104off,true);
+  window.addEventListener('blur',v104off);
+}catch(e){console.warn('v151.104',e)}})();
+
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
@@ -58545,7 +58586,7 @@ html[data-k173-inst=vc]{--k173-ic:#73391d}
 html[data-k173-inst=cb]{--k173-ic:#4a2717}
 html[data-k173-inst] .appbar .pick-inst .pick-open{color:#fff!important;font-size:14px!important;font-weight:800!important;padding:0 10px!important;border-radius:999px!important;border:0!important;background:var(--k173-ic)!important;text-shadow:0 1px 0 rgba(0,0,0,.25)}
 html[data-k173-inst] .appbar .pick-inst .pick-open:where(.hs-hov *):hover,html[data-k173-inst] .appbar .pick-inst .pick-open[aria-expanded=true]{background:var(--k173-ic)!important;filter:brightness(1.12)}
-html[data-k173-inst] .appbar .pick-inst .pick-open:not(:disabled):active{background:var(--k173-ic)!important;filter:brightness(.9)}
+/* v151.104: 改173 の押す指定（濃い茶の塗り）は消した */
 html[data-k173-inst] .appbar .pick-inst .pick-open:focus-visible{outline:2px solid var(--k173-ic);outline-offset:2px}
 </style>
 <script>
