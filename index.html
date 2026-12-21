@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.102';
+var HARMOSCOPE_VERSION='v151.103';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -42016,6 +42016,102 @@ function setup(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();
 }catch(e){}})();
+/* ===================== v151.103：メニューの周りの暗さを38%にそろえ、外のタップは閉じるだけにする（2026-12-21 内藤さん決定「おすすめで」＝案1、全端末） =====================
+   ① 暗さ：メニュー・一覧・板・窓の幕をすべて rgba(20,30,28,.38)（v150.29 の #v155Dim と同じ値）。☰の一覧（v151 の黒50%）も38%に。
+      名札の画面（#k65Tags）・指板の拡大表示（.fgz-ov）・スマホの使い方（#helpDialog、押し込む形で幕なし）はメニューではないので変えない。
+   ② 画面全体：これまで送る箱の中だけを暗くしていた幕（ドローンの調の板 #v1Dim・指板の表示 #v192Dim・調と度数 #v70Dim・一覧の .list-dim）は地を透明にし、
+      代わりに画面全体の幕 #v5103Dim（上のロゴの帯・再生の帯・下のタブも含む）を描く。開いている物の所だけ穴をあける（clip-path の evenodd）。
+      楽器を選ぶ一覧（#k168InstPanel、これまで幕なし）も同じ幕で暗くする。
+   ③ 外のタップ：開いている間は、開いている物の外を押しても下の物には届けず（pointerdown〜click を捕まえて止める）、開いている物を閉じるだけにする。
+      幕そのもの（#v1Dim など、もとから閉じるだけの物）を押したときはその幕の処理に任せる。
+      .list-dim は v148 から「外を押すとクリックはそのまま届き、それで閉じる」作りだった（その注記のある処理は残し、ここで止める）。
+   標準の select（最低音の高さなど）は端末の一覧なので変えない。 */
+(function(){
+  const D='rgba(20,30,28,.38)';
+  const Z=':not(#z5103a):not(#z5103b):not(#z5103c):not(#z5103d)';
+  const st=document.createElement('style');st.id='v5103Css';
+  st.textContent=[
+    // ① 画面全体を覆っている幕は色だけそろえる
+    'html'+Z+' #v150Dim{background:'+D+'!important}',
+    'html'+Z+' #v1SheetDim.on{background:'+D+'!important}',
+    'html'+Z+' #v155Dim.on{background:'+D+'!important}',
+    'html'+Z+' #k8TPDim{background:'+D+'!important}',
+    'html.hs-dev-phone'+Z+' body:has(>.hr-edit)::after{background:'+D+'!important}',
+    'html'+Z+' dialog:is(.help-dialog,.save-dialog,.fg-sl-dialog,.k12-dlg,.k16-dlg,.omr-dlg):not(#helpDialog)::backdrop{background:'+D+'}',
+    'html:not(.v151p)'+Z+' #helpDialog::backdrop{background:'+D+'}',
+    // ② 箱の中だけの幕は透明に（押したときの閉じる処理は残す）。代わりに #v5103Dim
+    'html'+Z+' :is(#v1Dim,#v192Dim,#v70Dim,.list-dim){background:transparent!important}',
+    '#v5103Dim{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;background:'+D+';pointer-events:none;z-index:2147482990;opacity:0;transition:opacity .15s ease;-webkit-tap-highlight-color:transparent}',
+    '#v5103Dim.on{opacity:1}',
+    '#v5103Dim[hidden]{display:none}'
+  ].join('\n');
+  document.head.appendChild(st);
+
+  const vis=e=>{if(!e||!e.isConnected)return false;const r=e.getBoundingClientRect();if(r.width<2||r.height<2)return false;const s=getComputedStyle(e);return s.display!=='none'&&s.visibility!=='hidden'&&!e.hidden};
+  let selfFire=false;
+  const fire=el=>{selfFire=true;try{for(const t of ['pointerdown','mousedown','pointerup','mouseup','click']){const E=t.startsWith('pointer')?PointerEvent:MouseEvent;el.dispatchEvent(new E(t,{bubbles:true,cancelable:true,composed:true}))}}finally{selfFire=false}};
+  const bodyClose=()=>fire(document.body);
+  const dimClick=q=>()=>{const d=document.querySelector(q);if(d&&vis(d)){d.click();return true}return false};
+  const esc=()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+  // 開いている物の一覧（部分の幕：穴をあける物）。close は外を押したときに閉じる方法
+  const POP=[
+    {q:'#v1Kp.on',close:()=>{dimClick('#v1Dim')()||bodyClose()}},
+    {q:'#fingerPanel .v155-open',all:true,close:()=>{dimClick('#v192Dim')()||dimClick('#v155Dim.on')()||esc()}},
+    {q:'#rootGrid.k102-pop',close:bodyClose},
+    {q:'#hjRead>.hj-panel',close:()=>{dimClick('#v70Dim.on')()||bodyClose()}},
+    {q:'#typePanel',close:bodyClose},{q:'#keyPanel',close:bodyClose},{q:'#tuningPanel',close:bodyClose},
+    {q:'#timbrePanel',close:bodyClose},{q:'#themePanel',close:bodyClose},{q:'#k168InstPanel',close:bodyClose},
+    {q:'.fg-keypanel',close:bodyClose},
+    // アプリの一覧（mini-list：標準の select の代わり）・スコアの「読み」「表示」・楽器を選ぶ・弾き方などの小窓（これまで幕なし）
+    {q:'.mini-list,.v96-menu,.v97-menu,#svViewMenu,.own-pk,.ps-pop,.u4-pop',all:true,close:()=>{bodyClose();if(cur())esc()}}
+  ];
+  // もとから画面全体を覆い、押すと閉じる幕（ここでは止めない）
+  const OWN='#v1Dim,#v192Dim,#v70Dim,#v155Dim,#v1SheetDim,#v150Dim,#k8TPDim,#k8TPHost';
+  const cur=()=>{for(const p of POP){const els=(p.all?[...document.querySelectorAll(p.q)]:[document.querySelector(p.q)]).filter(vis);if(els.length)return {p,els}}return null};
+  // 全画面の幕（#v150Dim など）やダイアログが出ている間は、その幕に任せる
+  const fullOn=()=>!!document.querySelector('dialog[open]')||vis(document.getElementById('v1SheetDim'))&&document.getElementById('v1SheetDim').classList.contains('on')||document.documentElement.hasAttribute('data-dwo');
+
+  let dim=null,raf=0,open=null;
+  const holePath=els=>{const W=innerWidth,H=Math.max(innerHeight,document.documentElement.clientHeight);let d=`M0 0H${W}V${H}H0Z`;
+    for(const e of els){const r=e.getBoundingClientRect();const cs=getComputedStyle(e);const rr=Math.min(parseFloat(cs.borderTopLeftRadius)||0,r.width/2,r.height/2);
+      const x=r.left,y=r.top,w=r.width,h=r.height;
+      d+=rr>0?`M${x+rr} ${y}H${x+w-rr}A${rr} ${rr} 0 0 1 ${x+w} ${y+rr}V${y+h-rr}A${rr} ${rr} 0 0 1 ${x+w-rr} ${y+h}H${x+rr}A${rr} ${rr} 0 0 1 ${x} ${y+h-rr}V${y+rr}A${rr} ${rr} 0 0 1 ${x+rr} ${y}Z`:`M${x} ${y}h${w}v${h}h${-w}Z`}
+    return `path(evenodd,"${d}")`};
+  const paint=()=>{raf=0;open=fullOn()?null:cur();
+    if(!open){if(dim){dim.classList.remove('on');if(!dim.hidden)setTimeout(()=>{if(!open&&dim)dim.hidden=true},160)}return}
+    if(!dim){dim=document.createElement('div');dim.id='v5103Dim';dim.setAttribute('aria-hidden','true');dim.hidden=true;document.body.appendChild(dim)}
+    if(dim.parentNode!==document.body||dim.nextSibling)document.body.appendChild(dim);
+    const p=holePath(open.els);dim.style.clipPath=p;dim.style.webkitClipPath=p;
+    if(dim.hidden){dim.hidden=false;void dim.offsetWidth}dim.classList.add('on');
+    raf=requestAnimationFrame(paint)};
+  const kick=()=>{if(!raf)raf=requestAnimationFrame(paint)};
+  // 開くのは押した後なので、押した後の数コマで確かめる。念のため0.3秒おきにも
+  for(const t of ['click','pointerup','keydown','transitionend','animationend'])window.addEventListener(t,()=>{kick();setTimeout(kick,60);setTimeout(kick,260)},true);
+  setInterval(kick,300);
+
+  // ③ 外のタップは閉じるだけ
+  let swallow=0;
+  const inside=(t,o)=>o.els.some(e=>e.contains(t))||!!(t.closest&&t.closest('[role=tooltip],.hs-tip'));
+  const check=e=>{if(!e.isTrusted)return false;const o=fullOn()?null:cur();if(!o)return false;const t=e.target;if(!(t instanceof Element))return false;
+    if(inside(t,o))return false;if(t.closest(OWN))return false;return o};
+  const stop=e=>{e.stopImmediatePropagation();if(e.cancelable&&!/^(touchstart|touchend|pointerup|pointerdown)$/.test(e.type))e.preventDefault()};
+  /* touchend・pointerup で preventDefault するとクリックが来なくなり閉じられないので、止めるのは伝わりだけ */
+  let lastDown=null;
+  const down=e=>{if(e.isTrusted&&e.type==='pointerdown')lastDown={t:Date.now(),open:!fullOn()&&!!cur()};const o=check(e);if(!o){if(e.type==='pointerdown'||e.type==='touchstart')swallow=0;return}swallow=Date.now();stop(e)};
+  const mid=e=>{if(e.isTrusted&&swallow&&Date.now()-swallow<1500)stop(e)};
+  window.addEventListener('pointerdown',down,true);window.addEventListener('touchstart',down,{capture:true,passive:true});window.addEventListener('mousedown',e=>{if(check(e)){swallow=swallow||Date.now();stop(e)}else mid(e)},true);
+  for(const t of ['pointerup','mouseup','touchend'])window.addEventListener(t,mid,true);
+  // 外で押し始めたら、そのあとのクリックは（本体が押した瞬間に作る合成のクリック＝v151.22 の下のタブなども）止めて、開いている物を閉じるだけ
+  window.addEventListener('click',e=>{if(selfFire)return;
+    // 押し始めたときに何も開いていなかった（押して開く一覧など）なら、そのクリックは止めない
+    if(e.isTrusted&&lastDown&&Date.now()-lastDown.t<1500&&!lastDown.open)return;
+    const late=swallow&&Date.now()-swallow<1500;const o=e.isTrusted?check(e):null;
+    if(!late&&!o)return;
+    swallow=0;stop(e);const c=o||cur();if(c)c.p.close();kick();setTimeout(kick,60)},true);
+  window.addEventListener('pointercancel',()=>{swallow=0},true);
+  window.addEventListener('resize',kick);
+})();
+
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
