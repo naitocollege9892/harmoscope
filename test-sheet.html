@@ -35113,7 +35113,7 @@ function layout(anim){if(!isP())return;const dr=H.classList.contains('v1bb');con
   bh=Math.max(BAR,Math.min(maxBh(),Math.round(bh)));
   H.style.setProperty('--v1sh',(nt-(dr?bh:0))+'px');H.style.setProperty('--v1bt',(nt-bh)+'px');
   const bb=$('#v1BB');if(bb){bb.classList.toggle('anim',!!anim);bb.classList.toggle('open',bh>BAR)}
-  const fd=$('#v1Fd');if(fd)fd.classList.toggle('on',dr&&bh>BAR);H.classList.remove('v1top')/* v151.100：上端まで出なくなったので印は付けない */}
+  const fd=$('#v1Fd');if(fd)fd.classList.toggle('on',dr&&bh>BAR);if(localStorage.getItem('hsSheetTest')!=='d'||H.classList.contains('v1top'))H.classList.remove('v1top')/* 試しE：無いのに外すと html の class が書き直され、見張り（setNavInk など）が毎こま全体の見た目計算を起こす *//* v151.100：上端まで出なくなったので印は付けない */}
 V1.layout=layout;
 V1.setBh=(h,anim)=>{if(V1.sprStop)V1.sprStop();bh=h;layout(anim)};
 
@@ -58425,7 +58425,7 @@ html:root[data-theme] body #chordPanel .mode-strip,html:root[data-theme] body #f
 const K='hsSheetTest';let M=(localStorage.getItem(K)||'a');if(!/^[abcd]$/.test(M))M='a';
 const tag=document.createElement('button');tag.type='button';tag.id='tsTag';
 tag.style.cssText='position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 46px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
-const name={a:'A いま',b:'B ①だけ',c:'C2 ①＋②',d:'D2 位置で'};
+const name={a:'A いま',b:'B ①だけ',c:'C2 ①＋②',d:'E D2＋軽く'};
 const paint=()=>{tag.textContent='試し '+name[M]+' ▸'};paint();
 tag.addEventListener('click',e=>{e.stopPropagation();M=M==='a'?'b':M==='b'?'c':M==='c'?'d':'a';localStorage.setItem(K,M);paint();window.__tsSync&&window.__tsSync()});
 const add=()=>document.body?document.body.appendChild(tag):setTimeout(add,100);add();
