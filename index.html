@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.107';
+var HARMOSCOPE_VERSION='v151.108';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -42418,6 +42418,25 @@ function setup(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setTimeout(setup,0);
 }catch(e){console.error('v151.107',e)}})();
+/* ===================== v151.108：スマホ縦の和音・指板のモード切り替えを、帯で設定の段から分ける（2026-12-22 内藤さん決定「J1で」、見本19〜24、スマホ縦だけ） =====================
+   ・v151.39 の白い札の小さい形（K2：札24px・字12.5px・入れ物の枠と内影・選んだ札の影と内枠）はそのまま。
+   ・#v1ChMode・#v1FgMode の行全体を帯に：地 #e2e7e5・下に1pxの線 #d0d8d6（v151.68 の白の上の #eff1f0 の絵を置き換える）。
+   ・入れ物の地 #e2e7e5→#d2dad8。選んでいない字 #66706e/700→#4f5a58/400。選んだ所は今のまま（白・#075f58・太字）。
+   ・行の高さは今と同じ38px（下の余白 4→3px＋線1px）。区画の行の貼り付く位置（78px）・固定の空き箱は変えない（送ったときに中身がのぞかない）。
+   ・押している間の暗さ（v151.39 の直し）と、上下に広げた当たり（::after）はそのまま。 */
+(function(){'use strict';
+if(document.getElementById('v51108Css'))return;
+const P='html.v151p:not(#y1):not(#y2):not(#y3):not(#y4):not(#y5) body ';
+const R=(a,b)=>P+'#v1ChMode'+a+','+P+'#v1FgMode'+b;
+const st=document.createElement('style');st.id='v51108Css';
+st.textContent=[
+ R('','')+'{background:#e2e7e5!important;border-bottom:1px solid #d0d8d6!important;padding:4px 12px 3px!important;box-sizing:border-box!important}',
+ R(' .seg',' .chord-mode')+'{background:#d2dad8!important}',
+ R(' .seg button:not(.on)',' .chord-mode button:not(.is-current)')+'{color:#4f5a58!important;font-weight:400!important}'
+].join('\n');
+document.head.appendChild(st);
+})();
+
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
