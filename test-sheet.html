@@ -41492,7 +41492,7 @@ function v90Rel(row,dx,commit){const bs=v90Btns(row),cb=v90On(row),i=bs.indexOf(
     if(/(auto|scroll)/.test(cs.overflowX)&&n.scrollWidth>n.clientWidth+2)return true;
     if(/^(none|pan-y)/.test(cs.touchAction))return true;
     if(n.matches('input,select,textarea,[contenteditable="true"],[contenteditable=""]'))return true}return false};
-  document.addEventListener('touchstart',e=>{row=null;if(!H.classList.contains('v151p')||e.touches.length!==1)return;
+  document.addEventListener('touchstart',e=>{row=null;if(!H.classList.contains('v151p')||e.touches.length!==1)return;if(localStorage.getItem('hsSheetTest')==='d'&&e.target.closest&&e.target.closest('#v1Grip'))return;/* 試しE2：取っ手では区画の行の調べ（約35〜50ms）をしない */
     for(const id of IDS){if(!v90Act(id))continue;const r=document.getElementById(id);if(!r||!v90Vis(r))continue;
       const k=v90Key(r,v90On(r));const cur=v90Els(id,k).filter(v90Vis);const t=e.target;
       const host=cur.find(x=>x.contains(t));if(!host)continue;
@@ -58425,7 +58425,7 @@ html:root[data-theme] body #chordPanel .mode-strip,html:root[data-theme] body #f
 const K='hsSheetTest';let M=(localStorage.getItem(K)||'a');if(!/^[abcd]$/.test(M))M='a';
 const tag=document.createElement('button');tag.type='button';tag.id='tsTag';
 tag.style.cssText='position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 46px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
-const name={a:'A いま',b:'B ①だけ',c:'C2 ①＋②',d:'E D2＋軽く'};
+const name={a:'A いま',b:'B ①だけ',c:'C2 ①＋②',d:'E2 位置ずれ直し'};
 const paint=()=>{tag.textContent='試し '+name[M]+' ▸'};paint();
 tag.addEventListener('click',e=>{e.stopPropagation();M=M==='a'?'b':M==='b'?'c':M==='c'?'d':'a';localStorage.setItem(K,M);paint();window.__tsSync&&window.__tsSync()});
 const add=()=>document.body?document.body.appendChild(tag):setTimeout(add,100);add();
@@ -58508,26 +58508,31 @@ addEventListener('touchcancel',endT,{capture:true,passive:true});
 const H=document.documentElement;const $=s=>document.querySelector(s);
 const onD=()=>M==='d'&&H.classList.contains('v151p')&&H.classList.contains('v1bb')&&window.__v151&&__v151.bh;
 let moving=false,bh0=0,P=0,shPad0=0,bbPad0=0,still=0,lastBh=null,settling=false,down=false;
-const TOP=40; // 一番上まで出したときの箱の上（ロゴの帯の下）
+const TOP=40; // 一番上まで出したときの --v1bt（maxBh＝avail() なので画面の高さによらず40）
+// E2：位置は本体が書く --v1bt の値そのものから決める（innerHeight を自分で測らない：iPhone で止まったあと6pxずれていた）
+let curBt=NaN,offB=6,offG=0,offT=0;
+const rdBt=()=>{const bb=$('#v1BB');return parseFloat(getComputedStyle(bb||H).getPropertyValue('--v1bt'))};/* v151.92 から --v1bt は箱と取っ手に直接書かれる（html の値は最初の1回だけ） */
+function measureOff(){const bb=$('#v1BB'),g=$('body>#v1Grip');const bt=rdBt();if(!bb||!isFinite(bt))return;curBt=bt;offB=bb.getBoundingClientRect().top-bt;if(g)offG=g.getBoundingClientRect().top-bt}
 const nt=()=>{const n=$('nav.mode-tabs');return innerHeight-(n?n.getBoundingClientRect().height:0)};
 const imp=(e,k,v)=>e&&e.style.setProperty(k,v,'important');
 const clr=(e,ks)=>e&&ks.forEach(k=>e.style.removeProperty(k));
 function freeze(){const bb=$('#v1BB'),g=$('body>#v1Grip'),sh=$('#shell');if(!bb)return;moving=true;bh0=lastBh;
   const maxBh=nt()-TOP;P=Math.max(0,maxBh-bh0);
-  bbPad0=parseFloat(getComputedStyle(bb).paddingBottom)||0;imp(bb,'top',(TOP+6)+'px');imp(bb,'padding-bottom',(bbPad0+P)+'px');imp(bb,'transition','none');imp(bb,'will-change','translate');
-  if(g){imp(g,'top',TOP+'px');imp(g,'transition','none');imp(g,'will-change','translate')}
+  bbPad0=parseFloat(getComputedStyle(bb).paddingBottom)||0;imp(bb,'top',(TOP+offB)+'px');imp(bb,'padding-bottom',(bbPad0+P)+'px');imp(bb,'transition','none');imp(bb,'will-change','transform');
+  if(g){imp(g,'top',(TOP+offG)+'px');imp(g,'transition','none');imp(g,'will-change','transform')}
   if(sh){const r=sh.getBoundingClientRect();shPad0=parseFloat(getComputedStyle(sh).paddingBottom)||0;const grow=Math.max(0,bh0-(window.__v151.BAR||66));imp(sh,'height',(r.height+grow)+'px');imp(sh,'padding-bottom',(shPad0+grow)+'px')}
-  move(bh0,false)}
-function move(bh,anim){const bb=$('#v1BB'),g=$('body>#v1Grip');const ty=(nt()-bh)-TOP;const tr=anim?'translate .26s cubic-bezier(.2,.8,.2,1)':'none';
-  [bb,g].forEach(e=>{if(!e)return;imp(e,'transition',tr);e.style.translate='0 '+ty+'px'})}
+  move(bh0,false,isFinite(curBt)?curBt+(__v151.bh()-bh0):NaN)}/* 動き出す前の位置（本体はもう新しい値を書いているので、高さの差で戻す） */
+function move(bh,anim,bt){const bb=$('#v1BB'),g=$('body>#v1Grip');if(!isFinite(bt))bt=curBt;const ty=(isFinite(bt)?bt:(nt()-bh))-TOP;const tr=anim?'transform .26s cubic-bezier(.2,.8,.2,1)':'none';
+  /* E2：translate の代わりに transform（iPhone で動きを画面側に任せやすい形。効くかは未確認） */
+  [bb,g].forEach(e=>{if(!e)return;imp(e,'transition',tr);imp(e,'transform','translate3d(0,'+ty+'px,0)')})}
 // 動く間は html の変数（--v1sh・--v1bt）を書かずにためておき、止まったときに書く（全体の見た目計算を毎こま起こさない）
 const HS=H.style,origSet=HS.setProperty.bind(HS),buf={};
-HS.setProperty=function(k,v,pr){if(moving&&(k==='--v1sh'||k==='--v1bt')){buf[k]=v;return}return origSet(k,v,pr)};
+HS.setProperty=function(k,v,pr){if(k==='--v1bt'){const n=parseFloat(v);if(isFinite(n))curBt=n}if(moving&&(k==='--v1sh'||k==='--v1bt')){buf[k]=v;return}return origSet(k,v,pr)};
 function commit(){for(const k in buf){origSet(k,buf[k]);delete buf[k]}const bb=$('#v1BB'),g=$('body>#v1Grip'),sh=$('#shell');moving=false;settling=false;
   // D2：戻すときも transition は none のまま（#v1BB.anim の top .26s が効くと、一番上から本来の所へ滑って見える）。形を確定してから次のこまで外す
   [bb,g,sh].forEach(e=>imp(e,'transition','none'));
-  clr(bb,['top','padding-bottom','will-change']);if(bb)bb.style.translate='';
-  clr(g,['top','will-change']);if(g)g.style.translate='';
+  clr(bb,['top','padding-bottom','will-change','transform']);
+  clr(g,['top','will-change','transform']);
   clr(sh,['height','padding-bottom']);
   [bb,g,sh].forEach(e=>{if(e){void e.offsetHeight;getComputedStyle(e).top}});
   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!moving)[bb,g,sh].forEach(e=>clr(e,['transition']))}))}
@@ -58542,8 +58547,9 @@ function loop(now){requestAnimationFrame(loop);
   if(!onD()){if(moving)commit();lastBh=null;return}
   const bh=__v151.bh();if(lastBh==null){lastBh=bh;return}
   if(settling)return;
+  if(!moving&&bh===lastBh&&!(++offT%20)){const bb=$('#v1BB');if(bb&&!bb.classList.contains('anim')||offT%60===0)measureOff()}
   if(bh!==lastBh){const bb=$('#v1BB');const anim=!!(bb&&bb.classList.contains('anim'))&&Math.abs(bh-lastBh)>8;
-    if(!moving){freeze();const bb2=$('#v1BB'),g2=$('body>#v1Grip');[bb2,g2].forEach(e=>{if(e)getComputedStyle(e).translate})}move(bh,anim);if(anim)animUntil=now+300;lastBh=bh;still=now;return}
+    if(!moving){freeze();const bb2=$('#v1BB'),g2=$('body>#v1Grip');[bb2,g2].forEach(e=>{if(e)getComputedStyle(e).transform})}move(bh,anim);if(anim)animUntil=now+300;lastBh=bh;still=now;return}
   if(moving&&!down&&now-still>120&&now>animUntil)settleThenCommit()}
 requestAnimationFrame(loop);
 })();
