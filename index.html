@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.100';
+var HARMOSCOPE_VERSION='v151.101';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -35209,7 +35209,7 @@ const txt=e=>e?(e.textContent||'').trim():'';
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let top,keyB,deg,hc,kp,dim,sec,rel,how,strip,tbl,howPill,sheet,sheetDim;
 let view='rel',kpMode='list',kpMi=false;
-try{if(localStorage.getItem('harmoscope-key-view')==='circle')kpMode='circle';const v=localStorage.getItem('harmoscope-v151-drone-sec');if(v==='how')view='how'}catch(e){}
+try{if(localStorage.getItem('harmoscope-key-view')==='circle')kpMode='circle';/* v151.101：区画は覚えない */}catch(e){}
 
 // ===== 調 =====
 const MA=[['C','ハ長調','Cma','なし'],['G','ト長調','Gma','♯1'],['D','ニ長調','Dma','♯2'],['A','イ長調','Ama','♯3'],['E','ホ長調','Ema','♯4'],['B','ロ長調','Bma','♯5'],['F♯','嬰ヘ長調','Fsma','♯6'],['D♭','変ニ長調','Dbma','♭5'],['A♭','変イ長調','Abma','♭4'],['E♭','変ホ長調','Ebma','♭3'],['B♭','変ロ長調','Bbma','♭2'],['F','ヘ長調','Fma','♭1']];
@@ -35282,7 +35282,7 @@ V1.builds.push(function(){
   top.append(keyB,el('div',{class:'lab',text:'ドローン音'}),deg,el('div',{class:'lab',text:'高さ'}),hc,kp,dim);
   // 区画の行
   sec=el('div',{id:'v1Sec',class:'v1',role:'tablist'},[el('button',{type:'button',role:'tab','data-s':'rel',text:'音階との関係'}),el('button',{type:'button',role:'tab','data-s':'how',text:'高さの決め方'})]);
-  sec.addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b||b.dataset.s===view)return;view=b.dataset.s;try{localStorage.setItem('harmoscope-v151-drone-sec',view)}catch(_){}
+  sec.addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b||b.dataset.s===view)return;view=b.dataset.s;
     showView();/* v151.90：区画の頭へ戻すのは v5190 の処理 */});
   // 音階との関係
   rel=el('div',{id:'v1Rel',class:'v1'});
@@ -35341,7 +35341,9 @@ V1.syncs.push(function(){if(!top)return;
   // 開放弦の札
   const body=$('#droneOpenCardBody');const inst=txt($('.k168-inst-note b'))||'ヴァイオリン';
   const rows=$$('#rows tr');
-  const degOf=n=>{for(const r of rows){const c=r.querySelector('.open-rel');const s=c&&c.dataset.v150s||'';if(s.startsWith(n+'線'))return txt(r.querySelector('.degree')).replace(/[◉\s]/g,'')}return ''};
+  /* v151.101：本体（v153Table）が data-v150s を付ける前に描き直しが走ると、札が「合う」・A線の札が消えていたので、なければ字から読む */
+  const v5101s=c=>{if(!c)return '';if(c.dataset.v150s)return c.dataset.v150s;const t=c.textContent.replace(/\u200b/g,'').trim();const m=t.match(/^([A-Z]線)(と同じ|の\s*(\d)オクターヴ(上|下))$/);return m?(m[2]==='と同じ'?m[1]:m[1]+(m[3]==='1'?'':m[3])+(m[4]==='上'?'8va':'8vb')):''};
+  const degOf=n=>{for(const r of rows){const c=r.querySelector('.open-rel');const s=v5101s(c);if(s.startsWith(n+'線'))return txt(r.querySelector('.degree')).replace(/[◉\s]/g,'')}return ''};
   const ss=body?$$('.open-s',body).map(o=>{const n=txt(o.querySelector('b')),t=txt(o.querySelector('span'));const ok=!o.classList.contains('is-none')&&!o.classList.contains('is-down')&&!o.classList.contains('is-up')&&t==='合う';
     const d=ok?degOf(n):'';return {n,t:ok&&d?d+'度と純正':t,ok,no:o.classList.contains('is-none')}}):[];
   const sumP=body&&body.querySelector(':scope>p');const sumH=sumP?(sumP.querySelector(':scope>b')||sumP).innerHTML:'';
@@ -35349,7 +35351,7 @@ V1.syncs.push(function(){if(!top)return;
   if(changed('strip',ssig))strip.innerHTML=`<div class="cap">開放弦（${esc(inst)}）</div><div class="row">${ss.map(s=>`<div class="${s.ok?'':'no'}"><b>${esc(s.n)}</b><span>${esc(s.t)}</span></div>`).join('')}</div>${sumH?`<div class="sum">${sumH}</div>`:''}`;
   // 表
   const data=rows.map((r,i)=>{const td=r.children;const nm=txt(r.querySelector('.note-name')),dg=txt(r.querySelector('.degree'));const et=td[3]&&td[3].querySelector('.num'),iv=td[4]&&td[4].querySelector('.num,.base-tag');const ivk=td[4]?td[4].className+' '+(iv?iv.className:''):'';
-    const orc=r.querySelector('.open-rel');const ln=orc&&/is-exact|is-octave/.test(orc.className)?((orc.dataset.v150s||'').match(/^([A-G][♯♭]?線)/)||[])[1]||'':'';
+    const orc=r.querySelector('.open-rel');const ln=orc&&/is-exact|is-octave/.test(orc.className)?((v5101s(orc)).match(/^([A-G][♯♭]?線)/)||[])[1]||'':'';
     const sel=r.querySelector('select.octave-select'),lb=r.querySelector('.listen');
     return {i:lb?lb.dataset.noteIndex:String(i),nm,dg,dr:r.classList.contains('drone-row'),q:txt(td[1]),hz:txt(td[2]),et:txt(et),etc:et?et.className:'',iv:txt(iv),ivc:iv?(iv.classList.contains('base-tag')?'base':ivk):'',
       or:orc?[...orc.childNodes].map(n=>(n.textContent||'').trim()).filter(Boolean).join('\n'):'',ln,ov:sel?sel.value:'',oo:sel?[...sel.options].map(o=>[o.value,o.textContent]):[],pr:lb?lb.getAttribute('aria-pressed'):'false',lt:lb?lb.title:''}});
@@ -35966,11 +35968,11 @@ const txt=e=>e?(e.textContent||'').replace(/\s+/g,' ').trim():'';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let tn,modeRow,sec,band,under,box,bassV;
 let view='l';
-try{const v=localStorage.getItem('harmoscope-v151-chord-sec');if(v==='r'||v==='x')view=v}catch(e){}
+/* v151.101：区画は覚えない */
 const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="17" r="2.6"/><circle cx="17" cy="15" r="2.6"/><path d="M9.6 17V5.5l10-2.5V15"/></svg>';
 const curMode=()=>{const b=$('#chordModeFree.is-current,#chordModeSaved.is-current');return b?b.id:'chordModeStandard'};
 
-function setView(v){view=v;try{localStorage.setItem('harmoscope-v151-chord-sec',v)}catch(e){}
+function setView(v){view=v;
   H.classList.toggle('v1csl',v==='l');H.classList.toggle('v1csr',v==='r');H.classList.toggle('v1csx',v==='x');
   if(sec){for(const b of sec.querySelectorAll('button'))b.classList.toggle('on',b.dataset.v===v);sec.dataset.v=v}}
 
@@ -36865,7 +36867,7 @@ html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c) #v1FgBox #fingerStage :is(.fg-play
 const H=document.documentElement,{el,$}=V1;
 const isF=()=>H.classList.contains('v151p')&&H.classList.contains('v1fg');
 const SEC=[['b','指板','fg-board-card'],['s','譜面','v155staff'],['t','音ごとの位置','fg-table-card']];
-let view='b';try{const v=localStorage.getItem('harmoscope-v151-finger-sec');if(SEC.some(x=>x[0]===v))view=v}catch(_){}
+let view='b';/* v151.101：区画は覚えない */
 let sec=null;
 const secOf=v=>{const fp=$('#fingerPanel'),c=SEC.find(x=>x[0]===v);return fp&&c?fp.querySelector(':scope>section.'+c[2]):null};
 function show(){const fp=$('#fingerPanel');if(!fp||!sec)return;
@@ -36884,7 +36886,6 @@ function build(){const fp=$('#fingerPanel'),tn=$('#v1FgTN');if(!fp||!tn||$('#v1F
   sec=el('div',{id:'v1FgSec',class:'v1',role:'tablist','aria-label':'指板タブの区画'},SEC.map(([v,t])=>el('button',{type:'button',role:'tab','data-v':v,text:t})));
   fp.insertBefore(sec,fp.querySelector(':scope>section.fg-board-card'));
   sec.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b||b.dataset.v===view)return;view=b.dataset.v;
-    try{localStorage.setItem('harmoscope-v151-finger-sec',view)}catch(_){}
     show();
     // 送ってあったら、選んだ区画の頭（区画の行の元の位置）まで戻す
     /* v151.90：区画の頭へ戻すのは v5190 の処理 */V1.sync()});
@@ -41936,6 +41937,40 @@ const st=document.createElement('style');st.id='v5199Css';st.textContent=css;doc
 const t=document.getElementById('helpTitle');
 if(t&&!t.querySelector('.v5199br')){const n=[...t.childNodes].find(x=>x.nodeType===3&&/使い方と説明/.test(x.textContent));
   if(n){const i=n.textContent.indexOf('使い方と説明');if(i>0){const s=document.createElement('span');s.className='v5199br';s.textContent=n.textContent.slice(0,i);n.textContent=n.textContent.slice(i);t.insertBefore(s,n)}}}
+})();
+
+/* ===================== v151.101：スマホ縦の区画はいつも一番左・音階との関係の表の▶・行のくわしく（2026-12-22 決定、記録8節） =====================
+   ①起動したときも、タブを開くたびにも、区画の行は一番左（ドローン「音階との関係」・和音「聴き比べ」・指板「指板」）。
+     最後に選んだ区画は覚えない（v151.0 の localStorage の読み書きは組み立て build5101.py で外し、残っていた値もここで消す）。
+     タブが替わったとき、いま見えていないタブの区画の行の一番左（隠れていないもの）を押しておく。
+     見えていないタブの行なので v151.90 の横すべりは動かず（v90Act がいまのタブだけ）、次に開いたとき一番左から始まる。
+     v151.89 の「モード・開いた欄は残す」はそのまま（区画の行だけ変える）。
+   ②表の行の▶（.pl）を、行（.m）に付く改227の透明な当たり（::after、行が39pxで44px未満のため付く）より手前に出す。
+     v151.32 から、指の端末では A の行（44px以上）以外の▶が押せず、行のくわしくが開いていた。
+   ③行のくわしく（.x.v10x）：鳴らす高さの± 44×40→30×26（字16px・角8px・間4px）、高さの字の幅 64→48px、
+     見出し（周波数・開放弦・鳴らす高さ）11.5→10px、値 14→11.5px（太さ600）、行の間 6→3px、区切りの破線の下に9px。
+     ±を押したとき約0.1秒、開放弦の札が「合う」・A線の札が消える件は、組み立てで表の描き直しが線の名前を表の字から読むようにした。
+   ・指定はすべて html.v151p（スマホ縦）の #v1Tbl の中だけ。!important は使わない（押している間・開いた見た目を消さない）。 */
+(function(){
+'use strict';
+try{['harmoscope-v151-drone-sec','harmoscope-v151-chord-sec','harmoscope-v151-finger-sec'].forEach(k=>localStorage.removeItem(k))}catch(e){}
+const P='html.v151p:not(#v1a):not(#v1b):not(#v5101)';
+const css=`
+body.k227-touch #v1Tbl .tr>.m>.pl{position:relative;z-index:2}
+${P} #v1Tbl .x.v10x .kv{gap:3px 10px;padding-top:9px}
+${P} #v1Tbl .x.v10x .kv>span{font-size:10px}
+${P} #v1Tbl .x.v10x .kv>b{font-size:11.5px;font-weight:600}
+${P} #v1Tbl .x.v10x .st{gap:4px}
+${P} #v1Tbl .x.v10x .st b{min-width:48px;font-size:11.5px;font-weight:600}
+${P} #v1Tbl .x.v10x .st button{width:30px;height:26px;border-radius:8px;font-size:16px}
+`;
+const st=document.createElement('style');st.id='v5101Css';st.textContent=css;(document.head||document.documentElement).appendChild(st);
+const V1=window.__v151;if(!V1||!V1.tabHooks)return;
+const ROWS={tabDrone:'v1Sec',tabChord:'v1ChSec',tabFinger:'v1FgSec'};
+V1.tabHooks.push(function v5101Left(t){if(!V1.isP())return;
+  for(const [tab,id] of Object.entries(ROWS)){if(tab===t)continue;const r=document.getElementById(id);if(!r)continue;
+    const b=[...r.querySelectorAll(':scope>button')].find(x=>!x.hidden);
+    if(b&&!b.classList.contains('on')&&b.getAttribute('aria-selected')!=='true')try{b.click()}catch(e){console.error('v151.101',e)}}});
 })();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
