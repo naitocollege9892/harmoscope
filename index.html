@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.111';
+var HARMOSCOPE_VERSION='v151.112';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -43035,6 +43035,133 @@ if(document.readyState==='complete')setTimeout(run,0);else addEventListener('loa
 // 使い方を開いたときにも（あとから中身を足す版があっても置き換わるように）
 const hook=()=>{const d=dlg();if(!d){return}new MutationObserver(()=>{if(d.open)run()}).observe(d,{attributes:true,attributeFilter:['open']})};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
+})();
+
+// ===================== v151.112: スマホ縦 開く一覧の板の見出しをそろえる（指板の表示・見る音・自分でつくる音、和音の種類、調と度数）＋弦の長さの窓 =====================
+// 決めた所：記録8節「スマホ縦 開く一覧の板の見出しをそろえる」（2026-12-22 設計で決定。検討 harmoscope-v151-finger-open3/ 見本3〜14）。
+// ・指定はすべて html.v151p（スマホ縦）の下。PC・iPad・スマホ横は変えない。DOM は動かさず、見出しを sticky にして板の中だけ送る（本体の描き直しに強くするため）。
+// ・5枚とも：題の帯36px（字12.5px/700 を上下の真ん中に）、まとまりの帯22px（12px/700・#e4eeeb・角6px）、✕は丸24px・×12px（v151.71 の絵、押せる範囲44pxは k227 のまま）。
+// ・指板の3枚：行37px・字12px/600、板の上の空き（::before）なし、チェックはふつうの形16px・緑。下のぼかしは板の最後まで送ると消す。
+(function(){
+  const H=document.documentElement;
+  const P='html.v151p.v1fg #fingerPanel#fingerPanel';
+  const X8='html'+[1,2,3,4,5,6,7,8].map(i=>':not(#x5112'+i+')').join('')+'.v151p.v1fg #fingerPanel'; // ✕は v151.71 の指定（id 7つ分）に勝つため
+  const K=P+' .fg-pick.v155-open.v192card';      // 見る音・自分でつくる音
+  const S=P+' #fgSet.v155-open.v192card';         // 表示
+  const B=':is(.fg-pick,#fgSet).v155-open.v192card';
+  const D='html'+[1,2,3,4,5,6,7,8].map(i=>':not(#x5112'+i+')').join('')+'.v151p body #fgSlDialog#fgSlDialog';
+  const ROW='min-height:37px!important;box-sizing:border-box!important;border-bottom:1px solid #eef2f1!important';
+  const BAND='display:block!important;height:22px!important;min-height:0!important;line-height:22px!important;padding:0 10px!important;font-size:12px!important;font-weight:700!important;color:#1d2e2b!important;background:#e4eeeb!important;border:0!important;border-radius:6px!important;box-sizing:border-box!important;width:auto!important';
+  const HD='height:36px!important;min-height:36px!important;box-sizing:border-box!important;background:#fff!important;border-bottom:1px solid #dfe6e4!important;font-size:12.5px!important;font-weight:700!important;line-height:1.2!important;color:#1d2e2b!important';
+  const XB='width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;border-radius:50%!important;background-color:#eef3f2!important;background-size:12px 12px!important;background-position:center!important;background-repeat:no-repeat!important;border:0!important;box-shadow:none!important;padding:0!important';
+  const css=`
+/* ---- 3枚に共通：板 ---- */
+${P} ${B}{padding:0!important;overflow-y:auto!important;overscroll-behavior:contain}
+${P} ${B}::before{display:none!important}
+${P} ${B}::after{content:'';display:block;position:sticky;bottom:0;height:46px;margin:-34px 0 0;flex:none;order:99;background:linear-gradient(rgba(255,255,255,0),#fff 63%);pointer-events:none;z-index:2}
+${P} ${B}.v5112end::after{visibility:hidden}
+/* ---- 表示（#fgSet）：題の行を sticky ---- */
+${S}>.fg-set-l{position:sticky!important;top:0!important;z-index:3!important;display:flex!important;align-items:center!important;justify-content:space-between!important;padding:1px 6px 0 12px!important;margin:0 0 8px!important;${HD}}
+${X8} #fgSet.v155-open.v192card>.fg-set-l .v155x{position:relative!important;top:-1px!important;right:auto!important;left:auto!important;margin:0!important;flex:none!important;${XB}}
+${S}>:not(.fg-set-l):not(.v155ext),${S}>.v155ext>*{margin-left:10px!important;margin-right:10px!important}
+${S} .v155band{${BAND};margin-top:8px!important;margin-bottom:2px!important}
+${S}>.v155band:first-of-type{margin-top:0!important}
+${S} label.fg-chip{display:flex!important;align-items:center!important;gap:8px!important;${ROW};height:37px!important;padding:0 4px 0 10px!important;border-top:0!important;border-left:0!important;border-right:0!important;border-radius:0!important;background:#fff!important;box-shadow:none!important;font-size:12px!important;font-weight:600!important}
+${S} label.fg-chip :is(span,b){font-size:12px!important;font-weight:600!important}
+${S} label.fg-chip svg{width:12px!important;height:12px!important;flex:none}
+${S} input[type=checkbox]{appearance:auto!important;-webkit-appearance:checkbox!important;width:16px!important;height:16px!important;min-width:0!important;min-height:0!important;accent-color:#0a6f66;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;margin:0 4px 0 auto!important;transform:none!important;order:9}
+${S} input[type=checkbox]::before,${S} input[type=checkbox]::after{display:none!important}
+${S} .v155rw{display:flex!important;align-items:center!important;${ROW};height:37px!important;padding:0 4px 0 10px!important;border-top:0!important;border-left:0!important;border-right:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;font-size:12px!important;width:auto!important}
+${S} .v155rw :is(.lb,.v){font-size:12px!important}
+${S} .v155rw .v{font-weight:700!important}
+${S} .v155seg{height:30px!important}
+${S} .v155seg button{font-size:12px!important;height:28px!important;min-height:28px!important;padding:0 12px!important}
+/* ---- 見る音・自分でつくる音：題の行と✕を sticky ---- */
+${K}>h2 #fgPickHT{position:sticky!important;top:0!important;z-index:3!important;order:-1!important;display:flex!important;align-items:center!important;gap:6px;padding:1px 44px 0 12px!important;margin:0!important;${HD}}
+${K}>h2 #fgPickHT[data-v155m]::after{content:'● ' attr(data-v155m)!important;font-size:11px!important;font-weight:700!important;color:#6b4fb3!important;margin-left:0!important;vertical-align:0!important}
+${X8} .fg-pick.v155-open.v192card>h2 .v155x{position:sticky!important;top:6px!important;right:auto!important;left:auto!important;order:-1!important;align-self:flex-end!important;margin:-30px 6px 6px 0!important;z-index:4!important;flex:none!important;${XB}}
+${K}>h2 #fgGo>.fg-gob:not(.fg-tokey):not(.fg-tomake){order:0!important;align-self:flex-end!important;margin:8px 10px 6px!important;min-height:30px!important;height:auto!important;padding:5px 10px!important;font-size:11.5px!important;line-height:1.35!important;white-space:normal!important;text-align:right!important;max-width:calc(100% - 20px)!important;width:auto!important}
+${K}>h2 #fgGo>:is(.fg-tokey,.fg-tomake){order:3!important;margin:10px 10px 0!important;min-height:37px!important;height:37px!important;font-size:12px!important}
+${K}>.fg-body{padding:0 10px!important}
+${K} :is(.fg-ctl,#fgA,#fgB,.zq-grp,.zq-box,.fg-glob,.fg-chd){padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important;width:auto!important;max-width:none!important;box-sizing:border-box!important}
+/* 見る音：調の行（左に名前・右に中身） */
+${K} #fgB .zq-grp:first-child>.fg-row:first-child{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin:0!important;padding:4px 18px 4px 10px!important;${ROW};border-top:0!important;position:relative!important;width:auto!important}
+${K} #fgB .zq-keyw{display:flex!important;flex-direction:column!important;align-items:flex-end!important;margin-left:auto!important;width:auto!important;gap:1px!important}
+${K} #fgB .zq-keyw :is(.fg-keyf,#fgKeyOpen,.zq-tonic){text-align:right!important;justify-content:flex-end!important;width:auto!important;margin:0!important}
+${K} #fgB #fgKeyOpen{font-size:12.5px!important}
+${K} #fgB .zq-tonic,${K} #fgB .zq-tonic *{font-size:11px!important}
+/* まとまりの帯（見る音は「見る音」だけ） */
+${K} #fgB :is(.zq-pickrow,.fg-rowglob)>.fg-lab{${BAND};margin:8px 0 2px!important}
+${K} #fgB .zq-pickrow>.fg-lab::after{content:none!important;display:none!important}
+${K} #fgB .zq-box{margin:6px 0 0!important}
+${K} #fgB .zq-line{min-height:34px!important;align-items:center!important}
+${K} #fgB .zq-n b{font-size:13px!important}
+${K} #fgB .zq-hint{font-size:11px!important;width:auto!important;margin:6px 0 0!important}
+/* 高さ・基準・聴く */
+${K} .fg-glob{padding:6px 4px 8px 10px!important;border-bottom:1px solid #eef2f1!important}
+${K} .fg-glob-r{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-height:30px!important}
+${K} .fg-glob-r .fg-gseg{margin-left:auto!important}
+${K} .fg-glob-s,${K} .fg-glob-s *{font-size:11px!important;color:#6b7c79!important}
+${K} .fg-glob-s{margin:4px 0 0!important}
+${K} #fgB .fg-listen{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;margin:0!important;padding:6px 4px 6px 10px!important;${ROW};border-top:0!important}
+/* 自分でつくる音：空の行を詰め、根音・基準は左に名前・右に中身 */
+${K} .fg-chd-t{padding:2px 10px 0!important}
+${K} :is(.fg-chd-inv,.fg-chd-notes).v5112mt{display:none!important}
+${K} .fg-chd-pos{font-size:11.5px!important;color:#5b6f6b!important;font-weight:700!important}
+${K} .fg-chd-nm{font-size:14px!important;line-height:20px!important;min-height:20px!important;margin:2px 0 0!important}
+${K} .fg-acts2{display:flex!important;gap:8px!important;padding:8px 10px 10px!important;margin:0!important;border-bottom:1px solid #eef2f1!important}
+${K} .fg-acts2 button{height:32px!important;min-height:32px!important;font-size:12.5px!important;padding:0 12px!important;margin:0!important}
+${K} .fg-self{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:0 4px 0 10px!important;margin:0!important;${ROW}}
+${K} .fg-self>.fg-lab{font-size:12px!important;font-weight:700!important;margin:0!important;width:auto!important}
+${K} .fg-self>.fg-selfr{margin-left:auto!important;text-align:right!important;width:auto!important;justify-content:flex-end!important}
+${K} .k156-clr{margin:10px 4px 0!important;display:flex!important;justify-content:flex-end!important}
+${K} .k156-clr .fg-btn{height:auto!important;min-height:28px!important;font-size:12px!important}
+/* ---- 和音の種類（#typePanel）と調と度数（.hj-panel.v70） ---- */
+html.v151p body #typePanel .v49-hd{height:36px!important;min-height:36px!important;flex-basis:36px!important}
+html.v151p body #typePanel .v49-hd>:first-child{position:relative!important;top:2px!important}
+html.v151p body #typePanel h4{font-size:12px!important;font-weight:700!important;height:22px!important;min-height:0!important;line-height:22px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important}
+html.v151p body .hj-panel.v70 .k60sw{height:36px!important;min-height:36px!important;box-sizing:border-box!important;padding-top:0!important;padding-bottom:0!important;align-items:center!important}
+html.v151p body .hj-panel.v70 .k60sw>span:first-child{position:relative!important;top:1px!important}
+html.v151p body .hj-panel.v70 h5{font-size:12px!important;font-weight:700!important;height:22px!important;min-height:0!important;line-height:22px!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box!important}
+html.v151p body .hj-panel.v70 button.v70-x{top:6px!important}
+/* ---- 弦の長さの窓（#fgSlDialog）：PC・タブレットの形と色のまま、幅だけ合わせる（見本10 案P） ---- */
+${D}{overflow-y:auto!important;overscroll-behavior:contain;padding:0 0 10px!important}
+${D}>.fg-sl-h{position:sticky!important;top:0!important;z-index:3!important;height:36px!important;min-height:0!important;padding:0 6px 0 12px!important;display:flex!important;align-items:center!important;gap:8px!important;box-sizing:border-box!important}
+${D}>.fg-sl-h b{font-size:13px!important}
+${D}>.fg-sl-h span{font-size:11px!important}
+${D}>.fg-sl-h .fg-x{width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;max-width:26px!important;max-height:26px!important;background-size:12px 12px!important;margin-left:auto!important;position:relative!important;top:auto!important;right:auto!important;flex:none!important}
+${D} .fg-sl-b{margin:8px 8px 0!important;padding:10px!important;width:auto!important;box-sizing:border-box!important}
+${D} .fg-k2{font-size:13px!important;line-height:18px!important;padding-left:9px!important;margin:0 0 8px!important;width:auto!important}
+${D} table.fg-sl-t{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:auto!important}
+${D} table.fg-sl-t>tbody{display:block!important}
+${D} table.fg-sl-t tr{display:grid!important;grid-template-columns:22px minmax(0,1fr) auto!important;align-items:center!important;padding:6px 8px 6px 4px!important;row-gap:6px!important;width:100%!important;box-sizing:border-box!important}
+${D} table.fg-sl-t td{display:block!important;padding:0!important;border:0!important;width:auto!important;min-width:0!important;max-width:none!important}
+${D} table.fg-sl-t td small{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:10.5px!important}
+${D} table.fg-sl-t td.num{text-align:right!important;white-space:nowrap!important;padding-left:8px!important}
+${D} table.fg-sl-t td.fg-acts{grid-column:2/4!important;justify-self:end!important;display:flex!important;gap:6px!important}
+${D} table.fg-sl-t td.fg-acts .button{height:28px!important;min-height:28px!important;font-size:12px!important;padding:0 10px!important;margin:0!important}
+${D} form.fg-sl-add{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px 8px!important;padding:8px 10px 10px!important;margin:10px 0 0!important;width:auto!important;box-sizing:border-box!important}
+${D} form.fg-sl-add>b{flex:1 1 100%!important;font-size:12.5px!important}
+${D} form.fg-sl-add>.fg-in:not(.fg-in-mm){flex:1 1 100%!important;width:auto!important;height:30px!important;box-sizing:border-box!important}
+${D} form.fg-sl-add>.fg-in-mm{flex:0 0 90px!important;width:90px!important;height:30px!important;box-sizing:border-box!important}
+${D} form.fg-sl-add>.button{margin-left:auto!important;height:30px!important;min-height:30px!important}
+${D} .fg-sl-b>.fg-hint{font-size:11px!important;margin:6px 0 0!important;width:auto!important}
+${D} details.fg-sl-m{margin:8px 8px 0!important;padding:6px 0 0!important;width:auto!important}
+${D} details.fg-sl-m>summary{white-space:nowrap!important}
+${D} details.fg-sl-m>summary>span{white-space:normal!important;min-width:0!important}
+${D} details.fg-sl-m>summary{width:auto!important;margin:0!important;box-sizing:border-box!important}
+`;
+  const st=document.createElement('style');st.id='v51112Css';st.textContent=css;document.head.appendChild(st);
+  // 下のぼかし：最後まで送ったら消す
+  const upd=e=>{const el=e.target;if(!el||!el.classList||!el.classList.contains('v192card'))return;el.classList.toggle('v5112end',el.scrollTop+el.clientHeight>=el.scrollHeight-2)};
+  document.addEventListener('scroll',upd,true);
+  // 自分でつくる音：中身のない行（転回形・構成音）を詰める
+  const seen=new WeakSet();
+  const tidy=t=>{t.querySelectorAll('.fg-chd-inv,.fg-chd-notes').forEach(e=>{const mt=!e.textContent.trim();if(e.classList.contains('v5112mt')!==mt)e.classList.toggle('v5112mt',mt)})};
+  const watchChd=card=>{card.querySelectorAll('.fg-chd-t').forEach(t=>{tidy(t);if(seen.has(t))return;seen.add(t);new MutationObserver(()=>tidy(t)).observe(t,{childList:true,characterData:true,subtree:true})})};
+  const fp0=()=>{const fp=document.getElementById('fingerPanel');if(!fp||fp.dataset.v5112)return;fp.dataset.v5112='1';
+    new MutationObserver(rs=>{for(const r of rs){const e=r.target;if(e.classList&&e.classList.contains('v192card')){watchChd(e);requestAnimationFrame(()=>upd({target:e}))}}}).observe(fp,{subtree:true,attributes:true,attributeFilter:['class']})};
+  document.addEventListener('DOMContentLoaded',()=>setTimeout(fp0,0));setTimeout(fp0,1500);
 })();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
