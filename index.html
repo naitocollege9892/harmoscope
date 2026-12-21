@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.106';
+var HARMOSCOPE_VERSION='v151.107';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -42256,6 +42256,168 @@ addEventListener('mousedown',e=>{if(e.button!==0||!on()||!grabT(e.target))return
   const mm=ev=>move(ev.clientY),mu=ev=>{removeEventListener('mousemove',mm,true);removeEventListener('mouseup',mu,true);end(ev.clientY)};
   addEventListener('mousemove',mm,true);addEventListener('mouseup',mu,true)},true);
 })();
+// v151.107: スマホ縦 和音「自分で入力」の上の欄を1画面に収める＋不具合①〜③＋譜面を8px下げる（2026-12-22 内藤さん、記録8節「スマホ縦 和音「自分で入力」の上の欄を1画面に収める」）
+// ・見出し「和音の形」をなくしライブラリと同じ位置に／純正比の根音を区切りボタンの形に／構成音を追加を小さく薄い緑に（C3＋K）／説明はいつも1行、足せないときは赤字で
+// ・追加を開いている間は上の欄を見える高さいっぱいに（上まで送ると区画の行は画面の下に隠れる）
+// ・自分で入力の下の箱の初めの位置を26px上げる（入力した音のカードの保存の行をぼかしから出す）、カードの下は34px空ける
+// ・① 純正比の根音を替えたら音度の名前・説明・追加ボタンを合わせる ② 足せないときの知らせを説明の行に ③ 純正比の根音で和音の形の「根音」欄を替えない
+// ・譜面（和音タブ）：スマホ縦だけ譜表を8px下げ、「和音」の札はそのまま
+// ・v151.102 の summary の position:relative には触らない
+(function(){try{if(document.getElementById('v151107css'))return;
+var st=document.createElement('style');st.id='v151107css';st.textContent=`
+
+/* 1. 和音の形の見出し（と上の16px）をなくし、ライブラリと同じ位置に */
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordSelectCard .chord-fields::before{display:none!important;content:none!important}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordSelectCard .chord-fields{margin-top:10px!important}
+/* 2. 純正比の基準にする根音：区切りボタンの形（選んだ所だけ緑の塗り）。上の区切り線はなくし、上を14px */
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordSelectCard .chord-input-row{border-top:0!important;margin:14px 0 0!important;padding-top:0!important}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordFreeRoots{gap:0!important;flex-wrap:nowrap!important}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordFreeRoots .open-string{height:30px!important;padding:0 12px!important;background:#fff!important;border:1px solid #a3b4b1!important;border-radius:0!important;margin-left:-1px!important;box-shadow:none!important;font-weight:700!important;color:#33474e!important}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordFreeRoots .open-string:first-child{border-radius:9px 0 0 9px!important;margin-left:0!important}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordFreeRoots .open-string:last-child{border-radius:0 9px 9px 0!important}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordFreeRoots .open-string:only-child{border-radius:9px!important}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordFreeRoots .open-string.is-active{background:#0a6f66!important;border-color:#0a6f66!important;color:#fff!important;font-weight:800!important;box-shadow:none!important;position:relative;z-index:1}
+/* 3. 構成音を追加：上より一回り小さく（K）、薄い緑の地で分ける（C3）。「追加方法」の見出しはなくし、上を18px */
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordAddSection{margin-top:18px!important;background:#eef6f3!important;border-color:#a9c9c0!important}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordAddSection[open]{padding:0 0 7px!important}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordAddSection>summary{height:32px!important;min-height:32px!important;font-size:12.5px!important}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordAddSection[open]>summary{border-bottom-color:#a9c9c0!important;color:#1f4f46!important}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordAddSection>summary::before{border-left-color:#1f4f46!important}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordAddSection .chord-add-modes{margin:7px 10px 0!important}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordAddSection .chord-add-modes legend{display:none!important}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordAddSection .chord-mode-choice{height:26px!important;font-size:11.5px!important;border-color:#a9c9c0!important;background:#fff!important}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordAddSection .chord-mode-choice:has(input:checked){background:#0a6f66!important;border-color:#0a6f66!important;color:#fff!important}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordAddSection .chord-add-fields{margin:7px 10px 0!important;gap:6px!important}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordAddSection .chord-add-fields select:not(.k227-down):not(:active):not([aria-expanded=true]){height:38px!important;min-height:0!important;padding:12px 22px 0 10px!important;font-size:13px!important;border-radius:9px!important;border-color:#a9c9c0!important;color:#1f4f46!important}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordAddSection .chord-add-fields .control label{top:4px!important;left:10px!important}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordAddSection .chord-add-fields .control label::after{font-size:9.5px!important}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordAddSection .chord-add-fields .control::after{font-size:9px!important;right:8px!important}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordAddSection #chordAdd{height:30px!important;min-height:0!important;max-height:30px!important;line-height:28px!important;font-size:12.5px!important;font-weight:700!important;border-radius:9px!important;box-shadow:none!important;background:#fff!important;color:#0a6f66!important;border:1px solid #0a6f66!important}
+/* 説明はいつも1行。足せないときは赤字 */
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordAddSection .chord-add-help{display:block!important;margin:5px 10px 0!important;font-size:10.5px!important;line-height:1.4!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b):not(#v107c):not(#v107d):not(#v107e):not(#v107f):not(#v107g) body #chordAddSection .chord-add-help.v107err{color:#b23c2a!important;font-weight:700!important}
+/* 4. 入力した音のカードの下を34px空ける（その下の札がのぞかないように） */
+html.v151p.v1ch.v1chF:not(#v1a):not(#v1b):not(#v107a):not(#v107b) #v1ChUnder{margin-bottom:34px!important}
+`;(document.head||document.documentElement).appendChild(st);
+var H=document.documentElement;
+var phone=function(){return H.classList.contains('v151p')};
+var phoneFree=function(){return phone()&&H.classList.contains('v1ch')&&H.classList.contains('v1chF')};
+var $=function(id){return document.getElementById(id)};
+
+// ---- ①② 構成音を追加の説明の行・音度の名前 ----
+var SHORT_NAME='音名と高さを選んで足します';
+function hintNow(){
+  var h=chordDom.addHint;if(!h)return;h.classList.remove('v107err');
+  if(!phone())return;/* PC・タブレットは本体の文のまま */
+  h.hidden=false;
+  h.textContent=chordDom.modeDegree&&chordDom.modeDegree.checked?'音度は根音 '+chordDom.root.value+'（上で選んだ基準）から数えます':SHORT_NAME;
+}
+var oForm=updateChordAddForm;
+updateChordAddForm=function(){var r=oForm.apply(this,arguments);try{hintNow()}catch(e){}return r};
+var oAdd=addChordVoice;
+addChordVoice=function(){
+  var n=chordVoices.length,m0=chordDom.message?chordDom.message.textContent:'';
+  if(chordDom.message)chordDom.message.textContent='';
+  var r=oAdd.apply(this,arguments);
+  try{if(chordVoices.length===n&&phone()){var m=chordDom.message&&chordDom.message.textContent;var h=chordDom.addHint;
+    if(m&&h){h.hidden=false;h.textContent=m;h.classList.add('v107err')}}else if(chordVoices.length!==n)hintNow()}catch(e){}
+  if(chordDom.message&&!chordDom.message.textContent&&chordVoices.length===n)chordDom.message.textContent=m0;
+  return r};
+// 自分で入力で根音（純正比の基準）が替わったら、音度の名前と追加ボタンを合わせる（空から音を入れたときも）
+var lastRoot=null,shapeRoot=null;
+var oRender=renderChord;
+renderChord=function(){
+  var r=oRender.apply(this,arguments);
+  try{
+    if(chordMode!=='free'){shapeRoot=chordDom.root.value;lastRoot=null}
+    else{
+      if(shapeRoot==null)shapeRoot=chordDom.root.value;
+      if(lastRoot!==null&&lastRoot!==chordDom.root.value){updateChordAddDegreeLabels();updateChordAddForm(!!(chordDom.modeDegree&&chordDom.modeDegree.checked))}
+      lastRoot=chordDom.root.value;
+      paintShape();
+    }
+  }catch(e){}
+  return r};
+// ---- ③ 和音の形の「根音」欄は、和音の形で選んだ根音のまま（純正比の根音では替えない） ----
+function paintShape(){
+  if(chordMode!=='free'||!shapeRoot)return;
+  var btn=document.querySelector('#chordSelectCard .k102-root');if(btn&&btn.textContent!==shapeRoot)btn.textContent=shapeRoot;
+  var grid=$('rootGrid');if(grid)for(var b of grid.querySelectorAll('.root-btn:not(.root-more)')){var on=b.textContent===shapeRoot;if(b.classList.contains('is-current')!==on)b.classList.toggle('is-current',on)}
+}
+document.addEventListener('change',function(e){
+  var t=e.target;if(!t||!t.id)return;
+  try{
+    if(t.id==='chordRoot'){shapeRoot=t.value;return}
+    if(chordMode==='free'&&shapeRoot&&(t.id==='chordType'||t.id==='chordInversion'||t.id==='chordBassOctave'))chordDom.root.value=shapeRoot;
+  }catch(err){}
+},true);
+function watchShape(){var btn=document.querySelector('#chordSelectCard .k102-root'),grid=$('rootGrid');if(!btn||!grid){setTimeout(watchShape,300);return}
+  new MutationObserver(function(){try{paintShape()}catch(e){}}).observe(btn,{childList:true,characterData:true,subtree:true});
+  new MutationObserver(function(){try{paintShape()}catch(e){}}).observe(grid,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+}
+
+// ---- 追加を開いている間は、上の欄を見える高さいっぱいに ----
+var fillT=0;
+function fill(){
+  var card=$('chordSelectCard'),add=$('chordAddSection');if(!card)return;
+  if(!phoneFree()||!add||!add.open){if(card.style.getPropertyValue('min-height'))card.style.removeProperty('min-height');return}
+  var bb=$('v1BB'),mode=$('v1ChMode');if(!bb||!mode)return;
+  var h=Math.round(bb.getBoundingClientRect().top-mode.getBoundingClientRect().height);
+  if(h>100){var v=h+'px';if(card.style.getPropertyValue('min-height')!==v){card.style.setProperty('min-height',v,'important');card.style.setProperty('box-sizing','border-box','important')}}
+}
+function fillSoon(d){clearTimeout(fillT);fillT=setTimeout(function(){try{fill()}catch(e){}},d||0)}
+
+// ---- 自分で入力の下の箱の初めの位置を26px上げる ----
+var UP=26,armUntil=0;
+function fh(){var u=$('v1ChUnder'),g=$('v1Grip'),bb=$('v1BB');if(!u||!g||!bb)return null;var r=u.getBoundingClientRect();if(!r.height)return null;return Math.round(r.bottom+bb.scrollTop-g.getBoundingClientRect().top+10)}
+function arm(){armUntil=performance.now()+400}
+function hookBox(){var V1=window.__v151;if(!V1||!V1.setBh){setTimeout(hookBox,300);return}
+  var oSet=V1.setBh;
+  V1.setBh=function(h,anim){try{if(performance.now()<armUntil&&phoneFree()){var f=fh();if(f!=null&&Math.abs(h-f)<=2)h=f+UP}}catch(e){}return oSet.call(this,h,anim)};
+  if(V1.chInit){var oInit=V1.chInit;V1.chInit=function(){arm();return oInit.apply(this,arguments)}}
+  if(V1.tabHooks&&V1.tabHooks.unshift)V1.tabHooks.unshift(function(t){if(t==='tabChord')arm()});
+}
+
+// ---- 譜面：スマホ縦だけ譜表を8px下げ、「和音」の札（下の線と字）はそのまま ----
+var DOWN=8;
+function legendOf(sv){var out=[];
+  for(var t of sv.querySelectorAll(':scope>text'))if(/^(和音|開放弦|音階)$/.test(t.textContent)&&t.getAttribute('font-weight')==='700')out.push(t);
+  for(var l of sv.querySelectorAll(':scope>line'))if(l.getAttribute('stroke-width')==='3'&&l.getAttribute('y1')===l.getAttribute('y2')&&l.getAttribute('stroke-linecap')==='round')out.push(l);
+  return out}
+function staff(){
+  var box=$('chordStaffViz');if(!box)return;var sv=box.querySelector(':scope>svg');if(!sv)return;
+  if(!sv.dataset.v146){if(sv.dataset.v107){for(var q of sv.querySelectorAll('[data-v107t]')){q.removeAttribute('transform');q.removeAttribute('data-v107t')}delete sv.dataset.v107}return}
+  if(sv.dataset.v107)return;
+  var vb=(sv.getAttribute('viewBox')||'').split(/[\s,]+/).map(Number);if(vb.length!==4||!vb[3])return;
+  var hpx=sv.getBoundingClientRect().height;if(!hpx)return;var k=hpx/vb[3];/* 1単位の画面px */
+  var d=DOWN/k,leg=legendOf(sv);if(!leg.length)return;
+  // 札より上にあるもの（音符・線）の下端と、札の上端（画面のpxで測る。transform 付きの記号も正しく測れる）
+  var legTop=Infinity,legBot=-Infinity,other=-Infinity;
+  for(var e of leg){var r=e.getBoundingClientRect();legTop=Math.min(legTop,r.top);legBot=Math.max(legBot,r.bottom)}
+  for(var c of sv.children){if(leg.indexOf(c)>=0)continue;var r2=c.getBoundingClientRect();if((r2.height||r2.width)&&r2.top<legTop)other=Math.max(other,r2.bottom)}
+  // 札は画面の同じ所に（中身で上げる）。ただし音符にぶつかるときは上げる量を減らす
+  var liftPx=Math.max(0,Math.min(DOWN,legTop-other-4)),lift=liftPx/k;
+  for(var e2 of leg){e2.setAttribute('transform','translate(0,'+(-lift).toFixed(2)+')');e2.setAttribute('data-v107t','1')}
+  // 下端：もとの下端から d 上げた所。札を上げきれなかった分だけ広げる
+  var y0=vb[1]-d,h=vb[3]+(d-lift);
+  sv.dataset.v107='1';
+  sv.setAttribute('viewBox',[vb[0],y0,vb[2],h].map(function(v){return Math.round(v*10)/10}).join(' '));
+  if(Math.abs(h-vb[3])>0.05)sv.style.setProperty('height',Math.round(h*k)+'px','important');
+}
+var sq=0;function staffSoon(){if(sq)return;sq=requestAnimationFrame(function(){sq=0;requestAnimationFrame(function(){try{staff()}catch(e){}})})}
+
+function setup(){
+  watchShape();hookBox();
+  var add=$('chordAddSection');if(add)add.addEventListener('toggle',function(){fillSoon(0);fillSoon(450)});
+  var bb=$('v1BB');if(bb)new MutationObserver(function(){fillSoon(250)}).observe(bb,{attributes:true,attributeFilter:['style','class']});
+  var was=phone(),wasF=phoneFree();
+  new MutationObserver(function(){var p=phone(),f=phoneFree();if(p!==was){was=p;try{updateChordAddForm()}catch(e){}}if(f!==wasF){wasF=f;fillSoon(300)}staffSoon()}).observe(H,{attributes:true,attributeFilter:['class']});
+  addEventListener('resize',function(){fillSoon(250)});
+  var sb=$('chordStaffViz');if(sb)new MutationObserver(staffSoon).observe(sb,{childList:true,subtree:true,attributes:true,attributeFilter:['data-v146']});
+  staffSoon();fillSoon(500);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setTimeout(setup,0);
+}catch(e){console.error('v151.107',e)}})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
