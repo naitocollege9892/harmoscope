@@ -58425,7 +58425,7 @@ html:root[data-theme] body #chordPanel .mode-strip,html:root[data-theme] body #f
 const K='hsSheetTest';let M=(localStorage.getItem(K)||'a');if(!/^[abcd]$/.test(M))M='a';
 const tag=document.createElement('button');tag.type='button';tag.id='tsTag';
 tag.style.cssText='position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 46px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
-const name={a:'A いま',b:'B ①だけ',c:'C2 ①＋②',d:'D 位置で動かす'};
+const name={a:'A いま',b:'B ①だけ',c:'C2 ①＋②',d:'D 位置で'};
 const paint=()=>{tag.textContent='試し '+name[M]+' ▸'};paint();
 tag.addEventListener('click',e=>{e.stopPropagation();M=M==='a'?'b':M==='b'?'c':M==='c'?'d':'a';localStorage.setItem(K,M);paint();window.__tsSync&&window.__tsSync()});
 const add=()=>document.body?document.body.appendChild(tag):setTimeout(add,100);add();
@@ -58501,6 +58501,47 @@ const endT=e=>{if(y0==null)return;e.stopImmediatePropagation();const s=sh();cons
   if(s.dataset.h===to)place(true);else s.dataset.h=to};
 addEventListener('touchend',endT,{capture:true,passive:true});
 addEventListener('touchcancel',endT,{capture:true,passive:true});
+})();
+
+// ===== D：下の箱も位置で動かす（箱・境目は一番上まで出したときの大きさのまま、動く間は位置だけ。止まったら本来の形に戻す） =====
+(function(){
+const H=document.documentElement;const $=s=>document.querySelector(s);
+const onD=()=>M==='d'&&H.classList.contains('v151p')&&H.classList.contains('v1bb')&&window.__v151&&__v151.bh;
+let moving=false,bh0=0,P=0,shPad0=0,bbPad0=0,still=0,lastBh=null,settling=false,down=false;
+const TOP=40; // 一番上まで出したときの箱の上（ロゴの帯の下）
+const nt=()=>{const n=$('nav.mode-tabs');return innerHeight-(n?n.getBoundingClientRect().height:0)};
+const imp=(e,k,v)=>e&&e.style.setProperty(k,v,'important');
+const clr=(e,ks)=>e&&ks.forEach(k=>e.style.removeProperty(k));
+function freeze(){const bb=$('#v1BB'),g=$('body>#v1Grip'),sh=$('#shell');if(!bb)return;moving=true;bh0=lastBh;
+  const maxBh=nt()-TOP;P=Math.max(0,maxBh-bh0);
+  bbPad0=parseFloat(getComputedStyle(bb).paddingBottom)||0;imp(bb,'top',(TOP+6)+'px');imp(bb,'padding-bottom',(bbPad0+P)+'px');imp(bb,'transition','none');imp(bb,'will-change','translate');
+  if(g){imp(g,'top',TOP+'px');imp(g,'transition','none');imp(g,'will-change','translate')}
+  if(sh){const r=sh.getBoundingClientRect();shPad0=parseFloat(getComputedStyle(sh).paddingBottom)||0;const grow=Math.max(0,bh0-(window.__v151.BAR||66));imp(sh,'height',(r.height+grow)+'px');imp(sh,'padding-bottom',(shPad0+grow)+'px')}
+  move(bh0,false)}
+function move(bh,anim){const bb=$('#v1BB'),g=$('body>#v1Grip');const ty=(nt()-bh)-TOP;const tr=anim?'translate .26s cubic-bezier(.2,.8,.2,1)':'none';
+  [bb,g].forEach(e=>{if(!e)return;imp(e,'transition',tr);e.style.translate='0 '+ty+'px'})}
+// 動く間は html の変数（--v1sh・--v1bt）を書かずにためておき、止まったときに書く（全体の見た目計算を毎こま起こさない）
+const HS=H.style,origSet=HS.setProperty.bind(HS),buf={};
+HS.setProperty=function(k,v,pr){if(moving&&(k==='--v1sh'||k==='--v1bt')){buf[k]=v;return}return origSet(k,v,pr)};
+function commit(){for(const k in buf){origSet(k,buf[k]);delete buf[k]}const bb=$('#v1BB'),g=$('body>#v1Grip'),sh=$('#shell');moving=false;settling=false;
+  clr(bb,['top','padding-bottom','transition','will-change']);if(bb)bb.style.translate='';
+  clr(g,['top','transition','will-change']);if(g)g.style.translate='';
+  clr(sh,['height','padding-bottom'])}
+function settleThenCommit(){const bb=$('#v1BB');if(!bb){commit();return}const bh=__v151.bh();
+  const newMax=(bb.scrollHeight-P)-(bh-6)-0;const over=bb.scrollTop-Math.max(0,newMax);
+  if(over<=1){commit();return}settling=true;const y0=bb.scrollTop,t0=performance.now(),T=260;
+  const step=now=>{const u=Math.min(1,(now-t0)/T),k=1-Math.pow(1-u,3);bb.scrollTop=y0-over*k;if(u<1)requestAnimationFrame(step);else commit()};requestAnimationFrame(step)}
+addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#v1Grip'))down=true},true);
+addEventListener('pointerup',()=>{down=false},true);addEventListener('pointercancel',()=>{down=false},true);
+let animUntil=0;
+function loop(now){requestAnimationFrame(loop);
+  if(!onD()){if(moving)commit();lastBh=null;return}
+  const bh=__v151.bh();if(lastBh==null){lastBh=bh;return}
+  if(settling)return;
+  if(bh!==lastBh){const bb=$('#v1BB');const anim=!!(bb&&bb.classList.contains('anim'))&&Math.abs(bh-lastBh)>8;
+    if(!moving){freeze()}move(bh,anim);if(anim)animUntil=now+300;lastBh=bh;still=now;return}
+  if(moving&&!down&&now-still>120&&now>animUntil)settleThenCommit()}
+requestAnimationFrame(loop);
 })();
 
 })();
