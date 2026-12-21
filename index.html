@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.101';
+var HARMOSCOPE_VERSION='v151.102';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -41973,6 +41973,49 @@ V1.tabHooks.push(function v5101Left(t){if(!V1.isP())return;
     if(b&&!b.classList.contains('on')&&b.getAttribute('aria-selected')!=='true')try{b.click()}catch(e){console.error('v151.101',e)}}});
 })();
 
+// v151.102: スマホ縦 和音「保存した和音」の書き出し・読み込みを案C（見出し「ほかの端末へ運ぶ ⓘ」＋枠のボタン）に／v151.75 から広がっていた押せる範囲を戻す／「開く」の字を真ん中に（2026-12-22 内藤さん）
+// ・押せる範囲（改227 .k227-ha の ::after）は、持ち主が position:relative のとき持ち主のまわりだけに付く。v151.75 の all:unset で relative が消え、
+//   「ファイルから読み込む」と「構成音を追加」の当たりが画面全体（#shell）に広がっていた。この3か所に relative を戻す。
+// ・PC・タブレットの文と見た目は変えない（短い名前・絵・見出しはスマホ縦だけ出す）。
+(function(){try{if(document.getElementById('v151102css'))return;
+var st=document.createElement('style');st.id='v151102css';st.textContent=`
+/* 押せる範囲を持ち主のまわりに戻す（v151.75 の all:unset の抜け） */
+html.v151p body #savedView .saved-tools .button,html.v151p body .saved-row .saved-actions .button,html.v151p body #chordAddSection>summary{position:relative!important}
+/* 開くの字を真ん中に */
+html.v151p body .saved-row .saved-actions .button.primary{justify-content:center}
+/* PC・タブレットでは足した物を出さない */
+#v102Head,.v102Ic{display:none}
+/* スマホ縦：見出し＋ⓘ */
+html.v151p body #savedView #v102Head{display:block;order:3;margin:6px 0 -2px}
+html.v151p body #v102Head .v102T{display:flex;align-items:center;margin:0;font-size:13.5px;font-weight:700;color:#1f4f46;line-height:1.4}
+html.v151p body #v102Head .v102I{all:unset;position:relative;display:inline-grid;place-items:center;box-sizing:border-box;width:16px;height:16px;margin-left:6px;border-radius:8px;border:1.2px solid #8fa7a1;background:#fff;color:#4f6b65;font:800 10px/1 inherit;font-family:inherit;cursor:pointer}
+html.v151p body #v102Head .v102I::before{content:'';position:absolute;inset:-14px -12px}
+html.v151p body #v102Head .v102I[aria-expanded=true]{background:#4f6b65;color:#fff;border-color:#4f6b65}
+html.v151p body #v102Head .v102Lead{margin:6px 0 0;font-size:12px;line-height:1.55;color:#4d605c}
+html.v151p body #v102Head .v102Lead[hidden]{display:none}
+/* スマホ縦：枠のボタン（短い名前＋絵）。v151Css の透明・枠なし（:not(#v1a):not(#v1b)）より強く */
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c):not(#v1d) body #savedView .saved-tools{order:3;display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin:0!important}
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c):not(#v1d) body #savedView .saved-tools .button:not(.k227-down):not(:active){height:40px!important;display:flex!important;align-items:center;justify-content:center;gap:6px;padding:0 8px!important;background:#fff!important;border:1px solid #a3b4b1!important;border-radius:10px!important;box-shadow:0 1px 2px rgba(30,60,58,.16)!important;color:#0b4f48!important;font-size:14px!important;font-weight:700!important}
+html.v151p.v1ch:not(#v1a):not(#v1b):not(#v1c):not(#v1d) body #savedView .saved-tools .button:disabled:not(.v102x):not(.v102y):not(.v102z){background:#f6f8f7!important;border-color:#d3dbd9!important;box-shadow:none!important;color:#9aa9a6!important;cursor:default}
+html.v151p body #savedView .saved-tools .v102L{display:none}
+html.v151p body #savedView .saved-tools .v102Ic{display:block;width:17px;height:17px;flex:none}
+`;(document.head||document.documentElement).appendChild(st);
+var IC={out:'<path d="M10 12.5V3M6.5 6.5 10 3l3.5 3.5"/><path d="M4 11v4.5A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5V11"/>',in:'<path d="M10 3v9.5M6.5 9 10 12.5 13.5 9"/><path d="M4 11v4.5A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5V11"/>'};
+var svg=function(k){return '<svg class="v102Ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>'};
+function setup(){
+  var ex=document.getElementById('savedExport'),im=document.getElementById('savedImport'),tools=ex&&ex.parentElement;
+  if(!ex||!im||!tools||document.getElementById('v102Head'))return;
+  // 文は「ファイルに書き出す」「ファイルから読み込む」のまま（PC・読み上げ）。スマホ縦は「ファイルに／から」を隠して短く見せる。
+  ex.innerHTML=svg('out')+'<span><span class="v102L">ファイルに</span>書き出す</span>';
+  im.innerHTML=svg('in')+'<span><span class="v102L">ファイルから</span>読み込む</span>';
+  var h=document.createElement('div');h.id='v102Head';
+  h.innerHTML='<p class="v102T">ほかの端末へ運ぶ<button type="button" class="v102I" aria-expanded="false" aria-controls="v102Lead" aria-label="ほかの端末へ運ぶの説明">i</button></p><p class="v102Lead" id="v102Lead" hidden>保存した和音はこのブラウザだけに残ります。ファイルにすると、ほかの端末で読み込めます。</p>';
+  tools.parentElement.insertBefore(h,tools);
+  var b=h.querySelector('.v102I'),lead=h.querySelector('.v102Lead');
+  b.addEventListener('click',function(){var on=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(on));lead.hidden=!on;});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();
+}catch(e){}})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
