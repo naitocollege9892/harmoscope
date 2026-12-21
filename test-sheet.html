@@ -58425,7 +58425,7 @@ html:root[data-theme] body #chordPanel .mode-strip,html:root[data-theme] body #f
 const K='hsSheetTest';let M=(localStorage.getItem(K)||'a');if(!/^[abcd]$/.test(M))M='a';
 const tag=document.createElement('button');tag.type='button';tag.id='tsTag';
 tag.style.cssText='position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 46px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
-const name={a:'A いま',b:'B ①だけ',c:'C2 ①＋②',d:'D 位置で'};
+const name={a:'A いま',b:'B ①だけ',c:'C2 ①＋②',d:'D2 位置で'};
 const paint=()=>{tag.textContent='試し '+name[M]+' ▸'};paint();
 tag.addEventListener('click',e=>{e.stopPropagation();M=M==='a'?'b':M==='b'?'c':M==='c'?'d':'a';localStorage.setItem(K,M);paint();window.__tsSync&&window.__tsSync()});
 const add=()=>document.body?document.body.appendChild(tag):setTimeout(add,100);add();
@@ -58524,9 +58524,13 @@ function move(bh,anim){const bb=$('#v1BB'),g=$('body>#v1Grip');const ty=(nt()-bh
 const HS=H.style,origSet=HS.setProperty.bind(HS),buf={};
 HS.setProperty=function(k,v,pr){if(moving&&(k==='--v1sh'||k==='--v1bt')){buf[k]=v;return}return origSet(k,v,pr)};
 function commit(){for(const k in buf){origSet(k,buf[k]);delete buf[k]}const bb=$('#v1BB'),g=$('body>#v1Grip'),sh=$('#shell');moving=false;settling=false;
-  clr(bb,['top','padding-bottom','transition','will-change']);if(bb)bb.style.translate='';
-  clr(g,['top','transition','will-change']);if(g)g.style.translate='';
-  clr(sh,['height','padding-bottom'])}
+  // D2：戻すときも transition は none のまま（#v1BB.anim の top .26s が効くと、一番上から本来の所へ滑って見える）。形を確定してから次のこまで外す
+  [bb,g,sh].forEach(e=>imp(e,'transition','none'));
+  clr(bb,['top','padding-bottom','will-change']);if(bb)bb.style.translate='';
+  clr(g,['top','will-change']);if(g)g.style.translate='';
+  clr(sh,['height','padding-bottom']);
+  [bb,g,sh].forEach(e=>{if(e){void e.offsetHeight;getComputedStyle(e).top}});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!moving)[bb,g,sh].forEach(e=>clr(e,['transition']))}))}
 function settleThenCommit(){const bb=$('#v1BB');if(!bb){commit();return}const bh=__v151.bh();
   const newMax=(bb.scrollHeight-P)-(bh-6)-0;const over=bb.scrollTop-Math.max(0,newMax);
   if(over<=1){commit();return}settling=true;const y0=bb.scrollTop,t0=performance.now(),T=260;
@@ -58539,7 +58543,7 @@ function loop(now){requestAnimationFrame(loop);
   const bh=__v151.bh();if(lastBh==null){lastBh=bh;return}
   if(settling)return;
   if(bh!==lastBh){const bb=$('#v1BB');const anim=!!(bb&&bb.classList.contains('anim'))&&Math.abs(bh-lastBh)>8;
-    if(!moving){freeze()}move(bh,anim);if(anim)animUntil=now+300;lastBh=bh;still=now;return}
+    if(!moving){freeze();const bb2=$('#v1BB'),g2=$('body>#v1Grip');[bb2,g2].forEach(e=>{if(e)getComputedStyle(e).translate})}move(bh,anim);if(anim)animUntil=now+300;lastBh=bh;still=now;return}
   if(moving&&!down&&now-still>120&&now>animUntil)settleThenCommit()}
 requestAnimationFrame(loop);
 })();
