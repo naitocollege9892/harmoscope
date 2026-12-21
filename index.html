@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.99';
+var HARMOSCOPE_VERSION='v151.100';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -35106,14 +35106,14 @@ V1.tabHooks=[];
 const BAR=72;let bh=BAR; // v151.23：80→72（境目6px＋帯のカードの上下8px）
 function tabsH(){const n=$('nav.v150-tabs');return n&&isP()?n.getBoundingClientRect().height||48:48}
 function avail(){return innerHeight-tabsH()-40}
-function maxBh(){return Math.max(BAR,avail()+40)}/* v151.87：画面の上端まで（ロゴの帯の上にも重ねる） *//* v151.35：上の箱を残さずロゴの帯のすぐ下まで（もとは avail()-120） */
+function maxBh(){return Math.max(BAR,avail())}/* v151.100：ロゴの帯のすぐ下まで（v151.87 の画面の上端までをやめ、v151.35 の形に戻す） *//* v151.35：上の箱を残さずロゴの帯のすぐ下まで（もとは avail()-120） */
 function halfBh(){return Math.round(avail()*((H.classList.contains("v1dr")||H.classList.contains("v1ch"))?0.5:0.6))}
 V1.bh=()=>bh;V1.BAR=BAR;V1.halfBh=()=>halfBh();
 function layout(anim){if(!isP())return;const dr=H.classList.contains('v1bb');const nt=innerHeight-tabsH();
   bh=Math.max(BAR,Math.min(maxBh(),Math.round(bh)));
   H.style.setProperty('--v1sh',(nt-(dr?bh:0))+'px');H.style.setProperty('--v1bt',(nt-bh)+'px');
   const bb=$('#v1BB');if(bb){bb.classList.toggle('anim',!!anim);bb.classList.toggle('open',bh>BAR)}
-  const fd=$('#v1Fd');if(fd)fd.classList.toggle('on',dr&&bh>BAR);H.classList.toggle('v1top',dr&&bh>avail()+0.5)/* v151.87 */}
+  const fd=$('#v1Fd');if(fd)fd.classList.toggle('on',dr&&bh>BAR);H.classList.remove('v1top')/* v151.100：上端まで出なくなったので印は付けない */}
 V1.layout=layout;
 V1.setBh=(h,anim)=>{if(V1.sprStop)V1.sprStop();bh=h;layout(anim)};
 
@@ -41150,8 +41150,7 @@ const V5186fade=(()=>{try{
   if(!bb){const mo=new MutationObserver(()=>{hook();if(bb)mo.disconnect()});mo.observe(document.documentElement,{childList:true,subtree:true})}
   return {css,upd};
 }catch(e){console.error('v151.86',e);return null}})();
-// v151.87：スマホ縦の下の箱を画面の上端まで。ロゴの帯の線より上に出ている間（html.v1top）だけ、箱と境目をロゴの帯（60）・貼り付いたモードの行（61）より手前へ。
-(function(){const st=document.createElement('style');st.id='v15187Css';st.textContent='html.v151p.v1top:not(#v1a):not(#v1b) #v1BB{z-index:62!important}html.v151p.v1top:not(#v1a):not(#v1b) body>#v1Grip{z-index:63!important}';document.head.append(st)})();
+// v151.87 の重なり順（style#v15187Css）は v151.100 で外した（下の箱が上端まで出なくなったため）。
 // ===================== v151.88: スマホ縦 和音タブの譜面と鍵盤に拡大ボタン（案A：ドローンと同じ全画面） =====================
 // 決めた所：2026-12-18 内藤さん「おすすめで」（案A）。見本 /mnt/project-files/harmoscope-v151-chord-zoom/（見本1〜3）。
 // ・和音タブ（スマホ縦）の下の箱で、譜面・鍵盤のカードの右上に拡大ボタン（ドローンの .v1Fs と同じ形・32px）。
@@ -41516,7 +41515,7 @@ function v90UlAll(){for(const id of IDS){const r=document.getElementById(id);if(
 let qd=0;const v90Q=()=>{if(qd)return;qd=requestAnimationFrame(()=>{qd=0;if(!run)v90UlAll()})};
 const hooked=new WeakSet();
 function v90Hook(){for(const id of IDS){const r=document.getElementById(id);if(!r||hooked.has(r))continue;hooked.add(r);
-  new MutationObserver(()=>{if(!run&&!pre)v90Q()}).observe(r,{subtree:true,attributes:true,attributeFilter:['class','hidden']});
+  /* v151.100：行そのものの class で v90 の印（v90read・v90now など）だけが変わった記録は自分の付け外しなので見ない（毎こま回り続けていた） */new MutationObserver(rs=>{if(run||pre)return;const own=x=>{if(x.target!==r||x.attributeName!=='class')return false;const a=new Set((x.oldValue||'').split(/\s+/).filter(Boolean)),b=new Set([...r.classList]);for(const c of new Set([...a,...b]))if(a.has(c)!==b.has(c)&&!/^v90/.test(c))return false;return true};if(rs.every(own))return;v90Q()}).observe(r,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['class','hidden']});
   if(window.ResizeObserver)new ResizeObserver(v90Q).observe(r);v90Ul(r,false)}}
 if(V1.builds)V1.builds.push(()=>{v90Hook();v90Q()});
 if(V1.tabHooks)V1.tabHooks.push(()=>{v90Fin();v90SpDrop();v90Q()});
