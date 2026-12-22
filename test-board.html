@@ -5,12 +5,12 @@
 (function(){
 const KEY='hsBoardTest',mode=(()=>{try{return localStorage.getItem(KEY)||'b'}catch(e){return 'b'}})();
 function badge(){const d=document.createElement('button');d.type='button';d.id='hsBoardBadge';
-  d.textContent=mode==='b'?'B 軽く':'A いま';
-  d.style.cssText='position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:2147483647;font:700 11px/1 system-ui;padding:5px 8px;border-radius:9px;border:1px solid #d9480f;background:'+(mode==='b'?'#d9480f':'#fff')+';color:'+(mode==='b'?'#fff':'#d9480f')+';opacity:.92';
-  d.addEventListener('click',e=>{e.stopPropagation();try{localStorage.setItem(KEY,mode==='b'?'a':'b')}catch(_){}location.reload()});
+  d.textContent=mode==='c'?'C 案2':mode==='b'?'B 軽く':'A いま';
+  d.style.cssText='position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:2147483647;font:700 11px/1 system-ui;padding:5px 8px;border-radius:9px;border:1px solid #d9480f;background:'+(mode!=='a'?'#d9480f':'#fff')+';color:'+(mode!=='a'?'#fff':'#d9480f')+';opacity:.92';
+  d.addEventListener('click',e=>{e.stopPropagation();try{localStorage.setItem(KEY,mode==='a'?'b':mode==='b'?'c':'a')}catch(_){}location.reload()});
   document.body.appendChild(d)}
 if(document.body)badge();else addEventListener('DOMContentLoaded',badge);
-if(mode!=='b')return;
+if(mode==='a')return;
 // ① html の class を、変わらないときは書き直さない（見張りの色の測り直し・用語の点線の付け直しが毎回走っていた）
 const H=document.documentElement,L=H.classList,a0=L.add.bind(L),r0=L.remove.bind(L);
 L.add=function(...k){if(k.every(x=>L.contains(x)))return;return a0(...k)};
@@ -22,6 +22,69 @@ window.requestAnimationFrame=function(f){if(typeof f==='function'&&sheetOn()&&St
 function watch(){const s=document.getElementById('v1Sheet');if(!s){setTimeout(watch,300);return}
   new MutationObserver(()=>{if(!s.classList.contains('on')&&held){const f=held;held=null;rA(f)}}).observe(s,{attributes:true,attributeFilter:['class']})}
 watch();
+if(mode==='c')caseC();
+/* C 案2：板を iPhone のスクロールに任せる（下の箱の F4 と同じ考え）
+   ・板（#v1Sheet）そのものを縦に送る枠にし、先頭に透明の余白（枠の高さぶん）を置く。
+     送る位置 0＝閉じた所、S−D＝半分、S＝上まで。それより先は中身がそのまま送られる（取っ手と見出しは上に貼り付く）。
+   ・指に付いて動く間はスクロールのまま。scroll-snap は使わない（iPhone が止まる所・速さを決めてしまうため）。
+   ・離したあと（中身の手前にいるとき）は、0.5px/ms 以上ではじいたらその向きの次の止まる所、遅ければ近い所へ、
+     v151.47 と同じばね（ω18.4・はねなし）で動かす。動かす間は overflow-y:hidden で慣性を止める（iPhone で止まるかは未確認）。
+   ・中身の慣性で中身の先頭を越えたら、速ければ半分、遅ければ上で止める。
+   ・取っ手のタップは 半分⇄上。暗い所（余白）のタップは閉じる。 */
+function caseC(){
+H.classList.add('bC');
+const st=document.createElement('style');st.textContent=
+ '#bCsp{display:none}'
++'html.bC.v151p #v1Sheet.on.v10ml{display:block!important;overflow-y:auto!important;overflow-x:hidden!important;background:transparent!important;box-shadow:none!important;translate:none!important;border-radius:0!important;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}'
++'html.bC.v151p #v1Sheet.on.v10ml::-webkit-scrollbar{display:none}'
++'html.bC.v151p #v1Sheet.on.v10ml>#bCsp{display:block;height:var(--bcS,600px)}'
++'html.bC.v151p #v1Sheet.on.v10ml>.v10Grab{position:sticky!important;top:0;z-index:3;background:#eef4f2;border-radius:24px 24px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.2);touch-action:pan-y!important}'
++'html.bC.v151p #v1Sheet.on.v10ml>.sh{position:sticky!important;top:14px;z-index:3;background:#eef4f2;touch-action:pan-y!important}'
++'html.bC.v151p #v1Sheet.on.v10ml>.sb{overflow:visible!important;background:#eef4f2;min-height:calc(var(--bcS,600px) - 54px);box-sizing:border-box}';
+document.head.appendChild(st);
+const sh=()=>document.getElementById('v1Sheet');
+const live=()=>{const s=sh();return !!(s&&s.classList.contains('on')&&s.classList.contains('v10ml')&&H.classList.contains('v151p'))};
+const D=()=>Math.round(innerHeight*0.34);
+const S=()=>sh().clientHeight;
+const stops=()=>{const s=S();return [0,s-D(),s]};
+let sp=null;
+function ensure(){const s=sh();if(!s)return;if(!sp){sp=document.createElement('div');sp.id='bCsp';sp.setAttribute('aria-hidden','true')}
+  if(s.firstChild!==sp)s.insertBefore(sp,s.firstChild);s.style.setProperty('--bcS',S()+'px')}
+let smp=[],anim=0,prevY=null,touching=0;
+function vel(){const n=performance.now();const a=smp.filter(q=>n-q.t<=100);if(a.length<2)return 0;const p=a[0],q=a[a.length-1];return q.t>p.t?(q.y-p.y)/(q.t-p.t):0}
+function stopAnim(){if(anim){cancelAnimationFrame(anim);anim=0}const s=sh();if(s)s.style.removeProperty('overflow-y')}
+function goTo(to,v0,after){const s=sh();if(!s)return;stopAnim();s.style.setProperty('overflow-y','hidden','important');
+  const W=18.4,t0=performance.now(),x0=s.scrollTop-to,v=(v0||0)*1000;
+  const step=()=>{const t=(performance.now()-t0)/1000,e=Math.exp(-W*t),pos=to+(x0+(v+W*x0)*t)*e;s.scrollTop=pos;
+    if(t>0.9||(Math.abs(pos-to)<0.5&&t>0.05)){s.scrollTop=to;anim=0;s.style.removeProperty('overflow-y');prevY=s.scrollTop;smp=[];if(after)after();return}
+    anim=requestAnimationFrame(step)};
+  anim=requestAnimationFrame(step)}
+function close(){const V=window.__v151;if(V&&V.closeSheet)V.closeSheet()}
+function decide(){const s=sh(),y=s.scrollTop,[c,h,f]=stops();if(y>f-1)return false;const v=vel();const L=[c,h,f];let to;
+  if(v>0.5)to=L.find(q=>q>y+2);else if(v<-0.5)to=L.slice().reverse().find(q=>q<y-2);
+  if(to==null)to=L.reduce((a,b)=>Math.abs(b-y)<Math.abs(a-y)?b:a);
+  goTo(to,v,to===c?close:null);return true}
+function onScroll(){if(!live())return;const s=sh(),y=s.scrollTop,n=performance.now();smp.push({y,t:n});if(smp.length>12)smp.shift();
+  const f=S();if(!touching&&!anim&&prevY!=null&&prevY>f+1&&y<=f+1){const v=vel();goTo(v<-0.5?f-D():f,v)}
+  prevY=y}
+function hook(){const s=sh();if(!s){setTimeout(hook,300);return}
+  s.addEventListener('scroll',onScroll,{passive:true});
+  let was=false;new MutationObserver(()=>{const on=live();if(on&&!was){ensure();stopAnim();s.scrollTop=S()-D();prevY=s.scrollTop;smp=[]}if(!on&&was)stopAnim();was=on}).observe(s,{attributes:true,attributeFilter:['class']});
+  addEventListener('resize',()=>{if(live())ensure()})}
+hook();
+const onGrab=t=>t&&t.closest&&t.closest('#v1Sheet.v10ml .v10Grab,#v1Sheet.v10ml .sh')&&!t.closest('button');
+const inSheet=t=>t&&t.closest&&t.closest('#v1Sheet.v10ml');
+// 本体の取っ手を引く処理（v151.10・.48・.106）は通さない。スクロールはブラウザに任せる
+addEventListener('touchstart',e=>{if(!live()||!inSheet(e.target))return;stopAnim();smp=[];touching=1;if(onGrab(e.target))e.stopImmediatePropagation()},{capture:true,passive:true});
+addEventListener('touchmove',e=>{if(live()&&onGrab(e.target))e.stopImmediatePropagation()},{capture:true,passive:true});
+const endT=e=>{if(!live())return;const g=onGrab(e.target);if(g)e.stopImmediatePropagation();if(!touching)return;touching=0;decide()};
+addEventListener('touchend',endT,{capture:true,passive:true});addEventListener('touchcancel',endT,{capture:true,passive:true});
+for(const t of ['pointerdown','pointermove','pointerup','mousedown','mouseup'])addEventListener(t,e=>{if(live()&&onGrab(e.target))e.stopImmediatePropagation()},true);
+addEventListener('click',e=>{if(!live())return;const t=e.target;
+  if(t===sp){e.stopImmediatePropagation();e.preventDefault();close();return}
+  if(t.closest&&t.closest('#v1Sheet.v10ml .v10Grab')){e.stopImmediatePropagation();e.preventDefault();const s=sh(),[c,h,f]=stops();goTo(s.scrollTop>=f-4?h:f,0)}},true);
+}
+
 })();
 </script><script>
 /* v137 ⑦：スクロールはブラウザ任せ。譜面の枠に付く「待たせる」ホイール処理（縮尺と、Alt＋ホイールで画面全体）は、
