@@ -19797,7 +19797,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.147';
+var HARMOSCOPE_VERSION='v151.148';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -44638,6 +44638,84 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 setTimeout(watch,1500);
 })();
 
+/* v151.148：スマホ縦のロゴの行に、選んでいる楽器の札（Vn・Va・Vc・Cb）を出す（12-22 おすすめで決定）。
+   ・置き場所は ☰ の右。地付きの札（地 #f6ede4、高さ26px、太字14px）。字の色は ☰→楽器 の一覧の名前と同じ（Vn #9c5c1b・Va #87461d・Vc #6b3419・Cb #3f2214）。
+   ・押すと ☰ の一覧を開き、「楽器」のページへ進む（新しい部品は作らない）。
+   ・中身は上の帯の楽器ボタン #k168InstOpen（スマホでは隠れているが、楽器を変えると名前が変わる）を見張って写す。
+   ・PC・タブレット・スマホ横では出さない（html.v151p のときだけ）。
+   ・あわせて直す：☰ の一覧が開いて帯が右へ押し出されている間に、v151.4 の「入らない幅だけ詰める」が幅を測り、
+     ロゴの字を消したまま（html.rl-lg）戻らなかった。一覧が閉じ終わったら、帯に印だけの変化を入れて測り直させる。
+   ・札がロゴに近すぎる幅（ロゴの左まで6px未満）では、札を優先してロゴを印だけにする（html.ic148-lg）。 */
+(function(){
+  'use strict';
+  const H=document.documentElement;
+  const AB={'ヴァイオリン':'Vn','ヴィオラ':'Va','チェロ':'Vc','コントラバス':'Cb'};
+  const COL={Vn:'#9c5c1b',Va:'#87461d',Vc:'#6b3419',Cb:'#3f2214'};
+  const css=document.createElement('style');css.id='ic148Css';
+  css.textContent=
+    '#ic148Chip{display:none}'
+   +'html.v151p header.appbar #ic148Chip{display:flex;position:absolute;left:50px;top:0;height:40px;align-items:center;padding:0 4px;margin:0;background:none;border:0;box-shadow:none;'
+   +'font:800 14px/1 Inter,-apple-system,BlinkMacSystemFont,sans-serif;color:#9c5c1b;-webkit-tap-highlight-color:transparent;cursor:pointer;z-index:5;min-width:44px;min-height:0;justify-content:flex-start}'
+   +'html.v151p header.appbar #ic148Chip .c{display:flex;align-items:center;height:26px;padding:0 9px;border-radius:13px;background:#f6ede4;transition:background-color .12s}'
+   +'html.v151p header.appbar #ic148Chip:active .c,html.v151p header.appbar #ic148Chip.k227-down .c,html.v151p header.appbar #ic148Chip[aria-expanded="true"] .c{background:#ead7c3}'
+   +'@media (max-width:344px){html.v151p header.appbar #ic148Chip .c{padding:0 7px}}'
+   +'html.v151p.ic148-lg header.appbar .brand-text{display:none}';
+  document.head.appendChild(css);
+  let chip=null,src=null;
+  const NM={Vn:'ヴァイオリン',Va:'ヴィオラ',Vc:'チェロ',Cb:'コントラバス'};
+  // #k168InstOpen は「ヴァイオリン」と書く時と「Va」と書く時がある（v151.146 で確認）。どちらでも、読めなければ #droneInstrument の値から
+  function ab(){const t=(src&&src.textContent||'').trim();if(AB[t])return AB[t];if(COL[t])return t;
+    const d=document.getElementById('droneInstrument'),v=d&&d.value;return {vn:'Vn',va:'Va',vc:'Vc',cb:'Cb'}[v]||'Vn'}
+  function paint(){if(!chip)return;const a=ab(),c=chip.firstChild;
+    if(c.textContent!==a)c.textContent=a;chip.style.color=COL[a]||'';
+    const full=NM[a];chip.setAttribute('aria-label','楽器：'+full+'（押すと楽器を選べます）')}
+  function vis(e){if(!e)return null;const r=e.getBoundingClientRect();return r.width&&r.height?r:null}
+  function sheetOpen(){const s=document.getElementById('v150Sheet');return !!(s&&!s.hidden)}
+  // 札とロゴが近すぎるときだけロゴを印だけに（一覧が開いて帯が押し出されている間は測らない）
+  function guard(){
+    if(!chip||!H.classList.contains('v151p')||sheetOpen())return;
+    H.classList.remove('ic148-lg');
+    const c=vis(chip.firstChild),br=vis(document.querySelector('header.appbar .brand'));
+    if(c&&br&&br.left<c.right+6)H.classList.add('ic148-lg');
+  }
+  // 帯に印だけの変化を入れて、v151.4 の詰める処理（帯の中の変化で測り直す）を呼ぶ
+  function refit(){const hd=document.querySelector('header.appbar');if(!hd)return;const n=document.createComment('ic148');hd.appendChild(n);n.remove();requestAnimationFrame(guard)}
+  let sheetMo=null,closeT=0;
+  function watchSheet(){
+    const s=document.getElementById('v150Sheet');if(!s||sheetMo)return;
+    sheetMo=new MutationObserver(()=>{
+      if(chip)chip.setAttribute('aria-expanded',s.hidden?'false':'true');
+      if(s.hidden){clearTimeout(closeT);closeT=setTimeout(refit,380)} // 閉じる動き（0.3秒）が終わってから
+    });
+    sheetMo.observe(s,{attributes:true,attributeFilter:['hidden']});
+  }
+  function open(){
+    const V1=window.__v151;
+    if(V1&&V1.openDrawer)V1.openDrawer();else{const m=document.getElementById('v1Menu');if(m)m.click()}
+    watchSheet();
+    const s=document.getElementById('v150Sheet');if(!s||s.hidden)return;
+    const g=s.querySelector('[data-go="inst"]');if(g)g.click();
+  }
+  function make(){
+    const hd=document.querySelector('header.appbar');src=document.getElementById('k168InstOpen');
+    if(!hd||!src||!(window.__v151&&window.__v151.dwHooks)||document.getElementById('ic148Chip'))return !!document.getElementById('ic148Chip');
+    chip=document.createElement('button');chip.type='button';chip.id='ic148Chip';chip.setAttribute('aria-expanded','false');
+    chip.appendChild(document.createElement('span')).className='c';
+    hd.appendChild(chip);paint();
+    chip.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();open()});
+    new MutationObserver(paint).observe(src,{childList:true,subtree:true,characterData:true});
+    // ☰ から開いたときも閉じたあと測り直す（一覧は初めて開いたときに作られる）
+    const m=document.getElementById('v1Menu');if(m)m.addEventListener('click',()=>setTimeout(watchSheet,0));
+    if(window.__v151&&window.__v151.dwHooks)window.__v151.dwHooks.push(watchSheet);
+    addEventListener('resize',()=>requestAnimationFrame(guard));
+    addEventListener('v151p-change',()=>requestAnimationFrame(guard));
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(guard);
+    guard();watchSheet();
+    return true;
+  }
+  if(!make()){let n=0;const t=setInterval(()=>{if(make()||++n>40)clearInterval(t)},250)}
+  window.__ic148=1;
+})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
