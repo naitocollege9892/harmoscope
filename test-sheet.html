@@ -59852,14 +59852,14 @@ hook();
 <script>/* ==== 試し（test-sheet）：下の箱② 一番上にあるときだけ、中身を大きく勢いよく下へ払うと半分へ戻す（案G2）　札：いま／G2 半分へ ====
    G2（12-22 内藤さん「閾値をもっと大きく」「再生の帯にぴったりくっついて下に引き戻される」）：
    ・一番上で中身が先頭のとき、指を下へ動かすと中身ははね返らず、箱ごと指に付いて下がる（再生の帯は箱の上端に付いたまま）。
-   ・離したとき、下へ 80px 以上引き、かつ 1.2px/ms 以上で払っていたら半分へ。そうでなければ一番上へ戻る（どちらも v151.47 と同じばね）。
+   ・離したとき、下へ 100px 以上引き（はじめの40pxは遊びで箱は8pxしか動かない）、かつ 1.2px/ms 以上で払っていたら半分へ。そうでなければ一番上へ戻る（どちらも v151.47 と同じばね）。
    ・中身の途中から払い、慣性で先頭に着いたとき 1.5px/ms 以上なら、中身のはね返りを止めて半分へ。 */
 (function(){'use strict';
 const K='hsTopHalf';let M=localStorage.getItem(K)==='a'?'a':'g';
-const H=document.documentElement,W=0.0184,C={DMIN:80,VMIN:1.2,VMOM:1.5};
+const H=document.documentElement,W=0.0184,C={DEAD:40,SOFT:0.2,DMIN:100,VMIN:1.2,VMOM:1.5};
 const tag=document.createElement('button');tag.type='button';tag.id='tsTagG';
 tag.style.cssText='position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
-const name={a:'② いま',g:'② G2 半分へ'};
+const name={a:'② いま',g:'② G3 半分へ'};
 const paint=()=>{tag.textContent='試し '+name[M]+' ▸'};
 tag.addEventListener('click',e=>{e.stopPropagation();M=M==='a'?'g':'a';localStorage.setItem(K,M);paint()});
 const V1=()=>window.__v151;
@@ -59898,7 +59898,9 @@ addEventListener('touchmove',e=>{if(!tr)return;const p=e.touches[0],dx=p.clientX
     tr.mode=(dy>0&&dy>Math.abs(dx)*1.2&&bb().scrollTop<=0)?'pull':'sc'}
   if(tr.mode!=='pull')return;
   if(e.cancelable)e.preventDefault();/* 中身をはね返らせない＝再生の帯は箱に付いたまま */
-  V1().setBh(Math.min(tr.h0,tr.h0-dy),false)},{capture:true,passive:false});
+  /* 遊び：はじめの DEAD px は箱がほとんど動かない（SOFT 倍）、越えたら指に付く */
+  const m=Math.max(0,dy),q=m<=C.DEAD?m*C.SOFT:C.DEAD*C.SOFT+(m-C.DEAD);
+  V1().setBh(tr.h0-q,false)},{capture:true,passive:false});
 addEventListener('touchend',e=>{const r=tr;tr=null;if(!r||r.y==null||M!=='g')return;
   const now=performance.now(),rec=r.pts.filter(p=>now-p[0]<100);let v=0;
   if(rec.length>1){const a=rec[0],z=rec[rec.length-1];v=(z[1]-a[1])/Math.max(1,z[0]-a[0])}/* 下向き＝正 px/ms */
