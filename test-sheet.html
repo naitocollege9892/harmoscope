@@ -59856,7 +59856,7 @@ hook();
    ・中身の途中から払い、慣性で先頭に着いたとき 1.5px/ms 以上なら、中身のはね返りを止めて半分へ。 */
 (function(){'use strict';
 const K='hsTopHalf';let M=({a:'a',g:'g',h:'h'})[localStorage.getItem(K)]||'h';
-const H=document.documentElement,W0=0.0184,C={WH:0.009,VH:1.0,DEAD:40,SOFT:0.2,DMIN:100,VMIN:1.2,VMOM:1.5};
+const H=document.documentElement,W0=0.0184,C={GD:340,GE:'cubic-bezier(.3,.7,.3,1)',WH:0.009,VH:1.0,DEAD:40,SOFT:0.2,DMIN:100,VMIN:1.2,VMOM:1.5};
 const tag=document.createElement('button');tag.type='button';tag.id='tsTagG';
 tag.style.cssText='position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
 const name={a:'② いま',g:'② G3 半分へ',h:'② G4 半分へ'};
@@ -59878,7 +59878,14 @@ function springTo(to,v0,done,w){const W=w||W0;const v=V1();if(!v)return;stopAnim
     v.setBh(x,false);if(t<1400&&Math.abs(x-to)>0.5)raf=requestAnimationFrame(step);else{raf=0;v.setBh(to,false);unlock();done&&done(to)}};
   raf=requestAnimationFrame(step)}
 /* 12-22 内藤さん「半分に移る速度が速すぎ」：録画で約0.13秒→ばねを ω9/秒・初めの速さを1px/msまでに（9割まで約0.4秒） */
-function toHalf(vDown){const v=V1();if(!v)return;springTo(v.halfBh(),-Math.min(C.VH,vDown),to=>{halfed=to},C.WH)}
+function toHalf(vDown){glide()}/* G3・慣性も同じ動きに */
+/* 13:41 内藤さん「遅すぎ・カクカク」：毎こま JS で高さを書く（html の変数→全体の見た目計算）のをやめ、
+   本体のタップと同じ top の transition で動かす（長さ C.GD ms、本体のタップは260ms）。 */
+let gT=0;
+function glide(){const v=V1(),b=bb(),g=document.getElementById('v1Grip');if(!v||!b)return;stopAnim();clearTimeout(gT);
+  const tr='top '+C.GD+'ms '+C.GE;b.style.transition=tr;if(g)g.style.transition=tr+',background-color .15s,border-color .15s';
+  const to=v.halfBh();v.setBh(to,true);
+  gT=setTimeout(()=>{b.style.transition='';if(g)g.style.transition='';halfed=to;unlock()},C.GD+60)}
 window.__tsG={toHalf,atTop,maxBh,C};/* 検査用（この試しのページだけ） */
 // 半分へ戻したあとの境目のタップは、本体の順（上→半分→下）に合わせて下へ（本体ならタップの向き tdir=-1 の1行）
 let gd=null;
@@ -59909,7 +59916,7 @@ addEventListener('touchend',e=>{const r=tr;tr=null;if(!r||r.y==null||M==='a')ret
     if(dy>=C.DMIN&&v>=C.VMIN)toHalf(v);else springTo(maxBh(),Math.max(0,-v));return}
   if(!atTop())return;const dx=Math.abs(r.x-r.x0),dy=r.y-r.y0;const b=bb();
   if(M==='h'&&r.top0){if(!(dy>=C.DMIN&&dy>=dx*1.5&&v>=C.VMIN))return;/* G4：中身ははね返るまま。離したとき、はね返りの分だけ箱を下げた所から半分へ（帯の見た目の位置を保つ） */
-    const off=Math.max(0,-b.scrollTop);stopMom(b);const V=V1();if(off)V.setBh(V.bh()-off,false);toHalf(v);return}
+    glide();return}/* 13:41 はね返りは止めない（止めると帯が一度上へ跳ねた）。箱が下がる速さがはね返りの戻りより速いので帯は下へ動き続ける */
   if(dy<20||dy<dx*1.5||v<C.VMOM)return;
   if(b.scrollTop<=1){stopMom(b);toHalf(v);return}
   watch={until:now+1500,last:[now,b.scrollTop],v:v}},{capture:true,passive:true});
