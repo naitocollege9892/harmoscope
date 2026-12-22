@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.119';
+var HARMOSCOPE_VERSION='v151.120';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -41513,7 +41513,7 @@ function v90Rel(row,dx,commit){const bs=v90Btns(row),cb=v90On(row),i=bs.indexOf(
 
 // ---- 下線の置き直し（タブ・モード・幅が替わったとき） ----
 function v90UlAll(){for(const id of IDS){const r=document.getElementById(id);if(r&&!r.classList.contains('v90drag'))v90Ul(r,false)}}
-let qd=0;const v90Q=()=>{if(qd)return;qd=requestAnimationFrame(()=>{qd=0;if(!run)v90UlAll()})};
+let qd=0,v120W=0;const v90Q=()=>{if(qd)return;const sh=document.getElementById('v1Sheet');if(sh&&sh.classList.contains('on')){if(!v120W){v120W=1;const mo=new MutationObserver(()=>{if(!sh.classList.contains('on')){mo.disconnect();v120W=0;v90Q()}});mo.observe(sh,{attributes:true,attributeFilter:['class']})}return}qd=requestAnimationFrame(()=>{qd=0;if(!run)v90UlAll()})};
 const hooked=new WeakSet();
 function v90Hook(){for(const id of IDS){const r=document.getElementById(id);if(!r||hooked.has(r))continue;hooked.add(r);
   /* v151.100：行そのものの class で v90 の印（v90read・v90now など）だけが変わった記録は自分の付け外しなので見ない（毎こま回り続けていた） */new MutationObserver(rs=>{if(run||pre)return;const own=x=>{if(x.target!==r||x.attributeName!=='class')return false;const a=new Set((x.oldValue||'').split(/\s+/).filter(Boolean)),b=new Set([...r.classList]);for(const c of new Set([...a,...b]))if(a.has(c)!==b.has(c)&&!/^v90/.test(c))return false;return true};if(rs.every(own))return;v90Q()}).observe(r,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['class','hidden']});
@@ -43318,6 +43318,14 @@ ${P} #helpMain>.v51117ghost{max-height:100vh;overflow:hidden}
   document.head.appendChild(st);
 }catch(e){console.warn('v151.119',e)}})();
 
+// v151.120：旋律的と比べるの板などが出る・引くときに止まって飛ぶのを軽くする（全端末）
+// ① html の class は、変わらないときは書き直さない。同じ値で書き直しても html の見張り
+//    （色の測り直し・用語の点線など、1回 約30〜40ms）が動いていたため。
+(function(){
+  const L=document.documentElement.classList,add0=L.add,rm0=L.remove;
+  L.add=function(...k){for(const x of k){if(!L.contains(x))return add0.apply(L,k)}};
+  L.remove=function(...k){for(const x of k){if(L.contains(x))return rm0.apply(L,k)}};
+})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
