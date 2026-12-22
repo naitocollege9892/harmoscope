@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.138';
+var HARMOSCOPE_VERSION='v151.139';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -44177,6 +44177,63 @@ function v5138hook(){if(!document.getElementById('v1BB')){setTimeout(v5138hook,3
   v5138pad();new MutationObserver(v5138pad).observe(H,{attributes:true,attributeFilter:['class']});addEventListener('resize',v5138pad)}
 v5138hook();
 })();
+
+/* ===================== v151.139：スマホ縦の指板で、▶G〜▶E と下の帯の ▶ が鳴っている間は■になる（2026-12-22 内藤さん「おすすめで」「良きタイミングで実装に勝手にはいって」） =====================
+   いきさつ（12-22 17:34 の iPhone 録画・Chromium で確認）：▶G〜▶E（.v154ost）を押すと音は鳴る（約1.3秒）のに▶のままだった。
+   ▶G〜▶E は本物の開放弦の札（.fg-ostr）へ押したことを送るだけで、札に付く鳴っている印（改166 の aria-pressed）を受け取っていなかった。
+   下の帯の ▶（.v1FgPlay）も、選択中の音（#fgPress の [data-play=one]）が鳴り続けている間ずっと▶の絵だった。v151.30 から同じ。
+   ・▶G〜▶E：鳴っている間は濃い緑 #1f6f62 の塗り・白い■9px（案A）、しっぽも同じ色。aria-pressed と「止める」の名前も付ける。
+   ・下の帯の ▶：鳴っている間は濃紺 #26393f の丸に白い■14px（角3px、和音タブの .v1ChBig と同じ）。
+   ・鳴り終わる・ほかの音で止まる・印やモードを替える、のどれでも本物の札とボタンの印（aria-pressed）から写し直すので▶に戻る。
+   ・拡大の窓（#v5109zoom）の写しの中の ▶ も同じように写す。PC・タブレット・スマホ横は変えない（▶ と下の帯はスマホ縦にしかない）。 */
+(function(){try{
+  if(window.V51139)return;window.V51139=1;
+  const N=Array.from({length:8},(_,i)=>':not(#v51139n'+i+')').join('');
+  const P='html'+N+' body';
+  const G='#1f6f62',K='#26393f';
+  let css=
+   P+' .v154ost.v51139on{background:'+G+'!important;color:#fff!important;border-color:'+G+'!important}'+
+   P+' .v154ost.v51139on::before{border:0!important;width:9px!important;height:9px!important;background:currentColor!important;border-radius:1.5px!important}'+
+   P+' .v1FgPlay.v51139on{background:'+K+'!important;box-shadow:0 3px 8px rgba(20,40,40,.3)!important}'+
+   P+' .v1FgPlay.v51139on>svg{display:none!important}'+
+   P+' .v1FgPlay.v51139on::before{content:""!important;display:block!important;width:14px!important;height:14px!important;border-radius:3px!important;background:#fff!important}';
+  for(let i=0;i<4;i++){const h='.v154hold:has(>.v154ost[data-v51123i="'+i+'"].v51139on)>svg.v51123tl .v51123f[data-i="'+i+'"]';
+    css+=P+' '+h+'{fill:'+G+'!important}'+P+' '+h+'+path{stroke:'+G+'!important}'}
+  const st=document.createElement('style');st.id='v51139Css';st.textContent=css;document.head.appendChild(st);
+  const esc=v=>CSS.escape(String(v));
+  const strOf=b=>{const m=/開放(.+?)線/.exec(b.dataset.v51139l||b.getAttribute('aria-label')||b.title||'');return m?m[1]:(b.textContent||'').replace(/[▶■\s]/g,'')};
+  function set(b,on,lOn,lOff){
+    if(b.classList.contains('v51139on')!==on)b.classList.toggle('v51139on',on);
+    const pr=String(on);if(b.getAttribute('aria-pressed')!==pr)b.setAttribute('aria-pressed',pr);
+    const l=on?lOn:lOff;if(l&&b.getAttribute('aria-label')!==l)b.setAttribute('aria-label',l)}
+  function sync(){
+    const bd=document.getElementById('fgBoard');
+    for(const b of document.querySelectorAll('.v154ost')){
+      if(!b.dataset.v51139l)b.dataset.v51139l=b.getAttribute('aria-label')||('開放'+b.textContent.trim()+'線を鳴らす');
+      const s=strOf(b);const o=bd&&bd.querySelector('.fg-ostr[data-s="'+esc(s)+'"]');
+      set(b,!!o&&o.getAttribute('aria-pressed')==='true','開放'+s+'線を止める',b.dataset.v51139l)}
+    const one=document.querySelector('#fgPress .fg-play button');
+    const on=!!one&&one.getAttribute('aria-pressed')==='true';
+    for(const b of document.querySelectorAll('.v1FgPlay'))set(b,on&&!b.disabled,'選択中の音を止める','選択中の音を鳴らす');
+  }
+  let q=0;const soon=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;sync()})};
+  const mine=m=>m.type==='attributes'&&m.target.classList&&(m.target.classList.contains('v154ost')||m.target.classList.contains('v1FgPlay'));
+  const mo=new MutationObserver(ms=>{for(const m of ms){if(mine(m))continue;soon();return}});
+  const hook=()=>{
+    const fp=document.getElementById('fingerPanel');
+    if(!fp){setTimeout(hook,400);return}
+    // 札・ボタンの鳴っている印（aria-pressed）と、▶ や札が作り直されるとき
+    mo.observe(fp,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed']});
+    // 下の帯（V1.sync で中身ごと書き直される）と拡大の窓は #fingerPanel の外：body の直下の子の出入りと、帯の中身の書き直し
+    const watchBand=()=>{const k=document.querySelector('.v1FgPlay');const box=k&&k.parentElement&&k.parentElement.parentElement;
+      if(box&&!box.dataset.v51139w){box.dataset.v51139w='1';mo.observe(box,{subtree:true,childList:true})}};
+    watchBand();
+    new MutationObserver(()=>{watchBand();soon()}).observe(document.body,{childList:true});
+    const z=document.getElementById('v5109zoom');if(z)mo.observe(z,{subtree:true,childList:true});
+    soon()};
+  hook();
+  document.addEventListener('click',()=>setTimeout(soon,0),true);
+}catch(e){console.warn('v151.139',e)}})();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
