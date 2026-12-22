@@ -3760,18 +3760,29 @@ html.v151p #v1BB #v1Hero,html.v151p #v1BB #v1ChBand,html.v151p #v1BB #v1ScK1,htm
 html.v151p.v1dr:not(#v1a):not(#v1b) body #shell{background:#fff!important;background-image:none!important}
 </style>
 <script>/* 試し③：箱を引き出すときを軽く。A いま／B 軽く／C 軽く＋当たり */
-(function(){const M=({a:'a',b:'b',c:'c'})[localStorage.getItem('hsJank3')]||'c';const B=M!=='a';window.__v3k227=M==='c';
+(function(){const M=({a:'a',b:'b',c:'c',d:'d'})[localStorage.getItem('hsJank3')]||'d';const B=M!=='a';window.__v3k227=M==='c'||M==='d';
  const W=window.__v3mv={on:B,until:0,q:new Set(),moving(){return this.on&&performance.now()<this.until},later(f){this.q.add(f)}};
  if(B&&window.CSS&&CSS.registerProperty){for(const n of ['--v1bt','--v1sh'])try{CSS.registerProperty({name:n,syntax:'<length>',inherits:false,initialValue:'0px'})}catch(e){}}
  let t=0;function bump(){W.until=performance.now()+250;clearTimeout(t);t=setTimeout(flush,260)}
  function flush(){if(performance.now()<W.until){t=setTimeout(flush,W.until-performance.now()+10);return}const fs=[...W.q];W.q.clear();for(const f of fs)try{f()}catch(e){console.error(e)}}
  function tag(){const b=document.createElement('button');b.type='button';b.id='tsTagJ3';
   b.style.cssText='position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
-  b.textContent='試し③ '+({a:'A いま',b:'B 軽く',c:'C 軽く＋当たり'})[M]+' 18:36 ▸';
-  b.addEventListener('click',e=>{e.stopPropagation();localStorage.setItem('hsJank3',({a:'b',b:'c',c:'a'})[M]);location.reload()});document.body.appendChild(b)}
+  b.textContent='試し③ '+({a:'A いま',b:'B 軽く',c:'C 軽く＋当たり',d:'D C＋中身'})[M]+' 19:53 ▸';
+  b.addEventListener('click',e=>{e.stopPropagation();localStorage.setItem('hsJank3',({a:'b',b:'c',c:'d',d:'a'})[M]);location.reload()});document.body.appendChild(b)}
  function hook(){const bb=document.getElementById('v1BB');if(!bb||!document.body){setTimeout(hook,300);return}tag();if(!B)return;
   new MutationObserver(bump).observe(bb,{attributes:true,attributeFilter:['style','class']});
-  addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#v1Grip'))bump()},true)}
+  addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#v1Grip'))bump()},true)
+  if(M!=='d')return;
+  /* D：取っ手で引く・はじいた後のばね（毎こま本体が --v1bt を書く）の間、箱が大きくなって送りの位置が詰められる分を自分で書く */
+  let st=null,endT=0;const nav=()=>{const n=document.querySelector('nav.v150-tabs');return n?n.getBoundingClientRect().height:48};
+  addEventListener('pointerdown',e=>{if(!(e.target.closest&&e.target.closest('#v1Grip')))return;
+    const s0=bb.scrollTop,max0=bb.scrollHeight-bb.clientHeight,nt=innerHeight-nav(),bt=parseFloat(bb.style.getPropertyValue('--v1bt'));
+    st=(s0>0&&isFinite(bt))?{s0,max0,nt,H0:nt-bt}:null},true);
+  new MutationObserver(()=>{if(!st)return;const bt=parseFloat(bb.style.getPropertyValue('--v1bt'));if(!isFinite(bt))return;
+    const bh=st.nt-bt,mx=st.max0-(bh-st.H0),want=Math.max(0,Math.min(st.s0,mx));
+    if(Math.abs(bb.scrollTop-want)>0.5)bb.scrollTop=want;
+    clearTimeout(endT);endT=setTimeout(()=>{st=null},900)}).observe(bb,{attributes:true,attributeFilter:['style']});
+  bb.addEventListener('scroll',()=>{},{passive:true})}
  hook()})();</script>
 </head>
 <body>
