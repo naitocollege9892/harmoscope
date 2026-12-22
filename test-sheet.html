@@ -3759,6 +3759,20 @@ html.v151p #v1BB #v1Hero,html.v151p #v1BB #v1ChBand,html.v151p #v1BB #v1ScK1,htm
 /* v151.41（2026-12-16）：スマホ縦ドローンの送る枠（#shell）の地を白に。下の端のはね返りで後ろの body #f1f4f3（灰）が見えていた。和音（v1ch）・指板（v1fg）と同じ形 */
 html.v151p.v1dr:not(#v1a):not(#v1b) body #shell{background:#fff!important;background-image:none!important}
 </style>
+<script>/* 試し③：箱を引き出すときを軽く（札 B）。A はいまのまま */
+(function(){const B=localStorage.getItem('hsJank3')!=='a';
+ const W=window.__v3mv={on:B,until:0,q:new Set(),moving(){return this.on&&performance.now()<this.until},later(f){this.q.add(f)}};
+ if(B&&window.CSS&&CSS.registerProperty){for(const n of ['--v1bt','--v1sh'])try{CSS.registerProperty({name:n,syntax:'<length>',inherits:false,initialValue:'0px'})}catch(e){}}
+ let t=0;function bump(){W.until=performance.now()+250;clearTimeout(t);t=setTimeout(flush,260)}
+ function flush(){if(performance.now()<W.until){t=setTimeout(flush,W.until-performance.now()+10);return}const fs=[...W.q];W.q.clear();for(const f of fs)try{f()}catch(e){console.error(e)}}
+ function tag(){const b=document.createElement('button');b.type='button';b.id='tsTagJ3';
+  b.style.cssText='position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 46px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
+  b.textContent='試し③ '+(B?'B 軽く':'A いま')+' 18:22 ▸';
+  b.addEventListener('click',e=>{e.stopPropagation();localStorage.setItem('hsJank3',B?'a':'b');location.reload()});document.body.appendChild(b)}
+ function hook(){const bb=document.getElementById('v1BB');if(!bb||!document.body){setTimeout(hook,300);return}tag();if(!B)return;
+  new MutationObserver(bump).observe(bb,{attributes:true,attributeFilter:['style','class']});
+  addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#v1Grip'))bump()},true)}
+ hook()})();</script>
 </head>
 <body>
 <!-- v149 改40：起動画面。ページを読み込むたびに、アプリの準備ができるまで出す（本体のプログラムが動く前の作りかけの画面を隠す）。
@@ -19799,7 +19813,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.133';
+var HARMOSCOPE_VERSION='v151.138';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -29442,7 +29456,7 @@ body.k23-t #scoreView>.score-toolbar{position:static!important;margin:8px 0 0!im
       const h=V.querySelector(':scope > h2');if(!h)return;
       put(h,'k112ScoreGo',g);
     }
-    let raf=0;const soon=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;placeChord();placeScore()})};
+    let raf=0;const soon=()=>{if(window.__v3mv&&__v3mv.moving()){__v3mv.later(soon);return}if(!raf)raf=requestAnimationFrame(()=>{raf=0;placeChord();placeScore()})};
     setTimeout(()=>{ // 起動の初期化（指板の札を作る処理はこのあと）が終わってから
       placeChord();placeScore();
       // 見張るのは、区画の出し入れ・見出しの文字・札の hidden だけ（再生中の細かい変化では動かない）
@@ -35159,7 +35173,7 @@ function build(){if(built)return;built=true;
   // 下の箱
   const bb=el('div',{id:'v1BB'});const grip=el('div',{id:'v1Grip',html:'<i></i><b></b>'});bb.appendChild(grip);
   const hero=el('div',{id:'v1Hero'});bb.appendChild(hero);document.body.appendChild(bb);document.body.appendChild(el('div',{id:'v1Fd'}));
-  let y0=null,h0=0,moved=false,tdir=1;/* v151.87：タップで進む向き（1＝上へ） */
+  let y0=null,h0=0,moved=false,tdir=1;V1.setTdir=d=>{tdir=d};/* v151.135：半分へ戻したあとのタップを下へ *//* v151.87：タップで進む向き（1＝上へ） */
   let hist=[],sprRaf=0;const sprStop=()=>{if(sprRaf)cancelAnimationFrame(sprRaf);sprRaf=0};V1.sprStop=sprStop;/* v151.47：はじいた速さを覚える・ばねを止める */
   grip.addEventListener('pointerdown',e=>{sprStop();y0=e.clientY;h0=bh;moved=false;hist=[[performance.now(),e.clientY]];try{grip.setPointerCapture(e.pointerId)}catch(x){}});
   grip.addEventListener('pointermove',e=>{if(y0==null)return;const dy=y0-e.clientY;if(Math.abs(dy)>4)moved=true;hist.push([performance.now(),e.clientY]);if(hist.length>24)hist.shift();if(moved){bh=h0+dy;layout(false)}});
@@ -41524,7 +41538,7 @@ function v90Rel(row,dx,commit){const bs=v90Btns(row),cb=v90On(row),i=bs.indexOf(
 
 // ---- 下線の置き直し（タブ・モード・幅が替わったとき） ----
 function v90UlAll(){for(const id of IDS){const r=document.getElementById(id);if(r&&!r.classList.contains('v90drag'))v90Ul(r,false)}}
-let qd=0,v120W=0;const v90Q=()=>{if(qd)return;const sh=document.getElementById('v1Sheet');if(sh&&sh.classList.contains('on')){if(!v120W){v120W=1;const mo=new MutationObserver(()=>{if(!sh.classList.contains('on')){mo.disconnect();v120W=0;v90Q()}});mo.observe(sh,{attributes:true,attributeFilter:['class']})}return}qd=requestAnimationFrame(()=>{qd=0;if(!run)v90UlAll()})};
+let qd=0,v120W=0;const v90Q=()=>{if(qd)return;if(window.__v3mv&&__v3mv.moving()){__v3mv.later(v90Q);return}const sh=document.getElementById('v1Sheet');if(sh&&sh.classList.contains('on')){if(!v120W){v120W=1;const mo=new MutationObserver(()=>{if(!sh.classList.contains('on')){mo.disconnect();v120W=0;v90Q()}});mo.observe(sh,{attributes:true,attributeFilter:['class']})}return}qd=requestAnimationFrame(()=>{qd=0;if(!run)v90UlAll()})};
 const hooked=new WeakSet();
 function v90Hook(){for(const id of IDS){const r=document.getElementById(id);if(!r||hooked.has(r))continue;hooked.add(r);
   /* v151.100：行そのものの class で v90 の印（v90read・v90now など）だけが変わった記録は自分の付け外しなので見ない（毎こま回り続けていた） */new MutationObserver(rs=>{if(run||pre)return;const own=x=>{if(x.target!==r||x.attributeName!=='class')return false;const a=new Set((x.oldValue||'').split(/\s+/).filter(Boolean)),b=new Set([...r.classList]);for(const c of new Set([...a,...b]))if(a.has(c)!==b.has(c)&&!/^v90/.test(c))return false;return true};if(rs.every(own))return;v90Q()}).observe(r,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['class','hidden']});
@@ -41545,7 +41559,7 @@ document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='shell')v90SpC
 'use strict';
 const H=document.documentElement;
 /* ---------- ① 帯の量を動く部品にだけ書く ---------- */
-const MAP={'--v1bo':'.appbar,#v1ChMode,#v1ChSec,#v1FgMode,#v1FgSec,#v1Sec,#v1Mode','--v1sh':'#shell','--v1bt':'#v1BB,#v1Grip'};
+const MAP={'--v1bo':'.appbar,#v1ChMode,#v1ChSec,#v1FgMode,#v1FgSec,#v1Sec,#v1Mode','--v1sh':'#shell','--v1bt':(window.__v3mv&&__v3mv.on?'#v1BB,#v1Grip,#v1Hero,#v1ChBand,#v1ScK1,#v1FgBand':'#v1BB,#v1Grip')};
 const last={},seeded={};const SP=CSSStyleDeclaration.prototype.setProperty,RP=CSSStyleDeclaration.prototype.removeProperty;const hs=H.style;
 function b92Put(k){const v=last[k];if(!v)return;const els=document.querySelectorAll(MAP[k]);for(let i=0;i<els.length;i++)SP.call(els[i].style,k,v[0],v[1])}
 hs.setProperty=function(k,v,pr){if(MAP[k]){last[k]=[String(v),pr||''];b92Put(k);if(!seeded[k]){seeded[k]=1;SP.call(hs,k,v,pr)}return}return SP.call(hs,k,v,pr)};
@@ -43992,6 +44006,190 @@ ${S} details.sl-more .sl-note+.sl-note{border-top:1px dashed var(--v131-line3);p
   const v133Watch=()=>{const w=document.getElementById('slWin');if(w&&w!==seen){seen=w;mo.observe(w,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});v133Later()}};
   new MutationObserver(v133Watch).observe(document.body,{childList:true});v133Watch();
   new MutationObserver(v133Later).observe(H,{attributes:true,attributeFilter:['class']});
+})();
+
+/* ===================== v151.134：PC・タブレット 和音「和音の高さの基準」を狭く・「開放弦を重ねて鳴らす」の▶を横長に（2026-12-22 内藤さん決定＝案A、「良きタイミングで実装に勝手にはいって」） =====================
+   いきさつ：基準の区切りボタン（#chordPins）は欄の幅いっぱいで PC 1440 では1つ140px、▶G3 など（#openStrings）は 48×44px でほぼ正方形だった。
+   ・基準：並び全体の幅を「1つ96px×数＋すき間3px」まで（5つ以上＝.v78many は1つ66px）。欄より狭いときは今のまま欄いっぱい（max-width:100%）。
+   ・▶：4つを同じ幅で並べ、横幅は最大72px・最小48px。高さ44pxは変えない。色・影・押した・鳴っている間の見た目は触らない。
+   スマホは縦（html.hs-dev-phone）も横（hs-dev-tablet だが短い辺が600px未満）も変えない：PC は html.hs-dev-pc、タブレットは hs-dev-tablet かつ縦横とも600px以上のときだけ。 */
+(function(){
+  if(document.getElementById('v51134Css'))return;
+  var N=':not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10)';
+  function rules(Z){return [
+    Z+' #chordPins{width:calc(var(--v78n,3) * 96px + (var(--v78n,3) + 1) * 3px)!important;max-width:100%!important;box-sizing:border-box!important}',
+    Z+' #chordPins.v78many{width:calc(var(--v78n,5) * 66px + (var(--v78n,5) + 1) * 3px)!important}',
+    Z+' #openStrings{flex-wrap:nowrap!important}',
+    Z+' #openStrings .open-string{flex:1 1 0!important;width:auto!important;max-width:72px!important;min-width:48px!important}'].join('\n')}
+  var st=document.createElement('style');st.id='v51134Css';
+  st.textContent=rules('html.hs-dev-pc:not(.hs-dev-phone)'+N)+
+    '\n@media (min-width:600px) and (min-height:600px){\n'+rules('html.hs-dev-tablet:not(.hs-dev-phone)'+N)+'\n}';
+  document.head.appendChild(st);
+})();
+/* ===================== v151.135：スマホ縦の下の箱を一番上まで出しているとき、中身を大きく勢いよく下へ払うと半分に戻す（2026-12-22 内藤さん「確認した、よさそう」「書いて」「良きタイミングで実装に勝手にはいって」、試し test-sheet.html の G7） =====================
+   ・一番上で中身が先頭のとき、下へ引く間は iPhone のはね返りを止め、同じ形のはね返り（iOS の式 (1-1/(d*0.55/D+1))*D）を中身に transform で描く。
+     （iPhone のはね返りのままだと、離した瞬間にずれの量が読めず帯が跳ねる・半分に着いてから中身が跳ねるため）
+   ・離したとき、指で100px以上・離す速さ1.2px/ms以上なら半分へ。箱を先に半分の位置に置き、箱・境目・中身を translateY で元の位置から
+     同じ時計で戻す（380ms cubic-bezier(.4,0,.2,1)）。動く間は箱の下端を同じだけ伸ばす。足りなければ中身のずれを0.3秒で戻す。
+   ・中身の途中から送ったとき（慣性で先頭に着いたときも）は何もしない。半分に戻したあとの境目のタップは下へ（上→半分→下の順）。
+   ・次のときは何もしない（いままでどおり）：スマホ縦以外、一番上でない、板（#v1Sheet）が開いている、一覧の幕が出ている、境目・入力欄から、
+     音符を引いている間、中の別の縦に送れる枠から、指2本。横に送れる枠（鍵盤など）の上では、最初のひと動きの縦が横の2倍より大きいときだけ。動きを減らす設定では、はね返りを描かず、半分へもすぐ動く。 */
+(function(){
+'use strict';
+if(window.__v5135)return;window.__v5135=1;
+const H=document.documentElement,D5135={DMIN:100,VMIN:1.2,GD:380,GE:'cubic-bezier(.4,0,.2,1)'};
+const v5135V1=()=>window.__v151;
+const v5135bb=()=>document.getElementById('v1BB');
+const v5135calm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+function v5135tabsH(){const n=document.querySelector('nav.v150-tabs');return n?n.getBoundingClientRect().height||48:48}
+function v5135maxBh(){return innerHeight-v5135tabsH()-40}/* 本体の maxBh()（v151.100）と同じ */
+function v5135phone(){return H.classList.contains('v151p')&&H.classList.contains('v1bb')}
+function v5135atTop(){const v=v5135V1();return !!(v&&v.bh&&v.bh()>=v5135maxBh()-4)}
+function v5135blocked(t,b){
+  const s=document.getElementById('v1Sheet');if(s&&s.classList.contains('on'))return true;
+  if(document.querySelector('.list-dim'))return true;
+  if(document.body.classList.contains('staff-dragging')||document.body.classList.contains('scale-dragging'))return true;
+  if(!t.closest||t.closest('#v1Grip,input,select,textarea,[contenteditable="true"]'))return true;
+  for(let e=t;e&&e!==b;e=e.parentElement){const cs=getComputedStyle(e);
+    if(cs.touchAction==='none'||cs.touchAction==='pan-x')return true;
+    if((cs.overflowY==='auto'||cs.overflowY==='scroll')&&e.scrollHeight>e.clientHeight+2)return true}
+  return false}
+function v5135inHScroll(t,b){for(let e=t;e&&e!==b;e=e.parentElement){const cs=getComputedStyle(e);if((cs.overflowX==='auto'||cs.overflowX==='scroll')&&e.scrollWidth>e.clientWidth+2)return true}return false}
+// はね返りを描く
+function v5135rubber(d){const D=Math.max(200,v5135bb().clientHeight);return (1-1/(d*0.55/D+1))*D}
+function v5135kids(){const b=v5135bb();return b?[...b.children].filter(c=>c.id!=='v1Grip'&&!/^(v1Hero|v1ChBand|v1ScK1|v1FgBand)$/.test(c.id)):[]}/* v151.138：帯は固定なので描くはね返りから外す */
+function v5135rb(y){for(const c of v5135kids()){c.style.transition='none';c.style.transform=y>0.5?'translateY('+y.toFixed(1)+'px)':''}}
+function v5135rbBack(){const els=v5135kids();for(const c of els){c.style.transition='transform .3s cubic-bezier(.2,.8,.2,1)';c.style.transform=''}
+  setTimeout(()=>{for(const c of els)c.style.transition=''},340)}
+// 半分へ：箱を先に半分に置き、箱・境目・中身を transform で同じ時計に戻す
+let v5135T=0;
+function v5135glide(){const v=v5135V1(),b=v5135bb(),g=document.getElementById('v1Grip');if(!v||!b)return;clearTimeout(v5135T);
+  const kids=v5135kids(),y0=b.getBoundingClientRect().top,to=v.halfBh(),tf=kids.map(c=>c.style.transform||'');
+  v.setBh(to,false);if(v.setTdir)v.setTdir(-1);
+  if(v5135calm()){for(const c of kids){c.style.transition='';c.style.transform=''}return}
+  const d=b.getBoundingClientRect().top-y0;if(d<=0.5){for(const c of kids){c.style.transition='';c.style.transform=''}return}
+  const moving=[b];if(g&&!b.contains(g))moving.push(g);
+  H.classList.add('v5138gl');/* v151.138 */for(const e of moving){e.style.transition='none';e.style.transform='translateY('+(-d).toFixed(1)+'px)'}
+  kids.forEach((c,k)=>{c.style.transition='none';c.style.transform=tf[k]});
+  const bot0=parseFloat(getComputedStyle(b).bottom)||0;b.style.bottom=(bot0-d).toFixed(1)+'px';
+  b.getBoundingClientRect();
+  requestAnimationFrame(()=>{const T='transform '+D5135.GD+'ms '+D5135.GE;for(const e of [...moving,...kids]){e.style.transition=T;e.style.transform=''}});
+  v5135T=setTimeout(()=>{H.classList.remove('v5138gl');b.style.bottom='';for(const e of [...moving,...kids]){e.style.transition='';e.style.transform=''}},D5135.GD+80)}
+// 指
+let v5135tr=null;
+addEventListener('touchstart',e=>{v5135tr=null;
+  if(!v5135phone()||e.touches.length!==1||!v5135atTop())return;
+  const b=v5135bb(),t=e.target;if(!b||!t||!b.contains(t)||b.scrollTop>0)return;
+  if(v5135blocked(t,b))return;const p=e.touches[0];
+  v5135tr={x0:p.clientX,y0:p.clientY,hs:v5135inHScroll(t,b),mode:null,pts:[[performance.now(),p.clientY]]}},{capture:true,passive:true});
+addEventListener('touchmove',e=>{const r=v5135tr;if(!r)return;if(e.touches.length!==1){if(r.mode==='pull')v5135rbBack();v5135tr=null;return}
+  const p=e.touches[0],dx=p.clientX-r.x0,dy=p.clientY-r.y0;r.x=p.clientX;r.y=p.clientY;r.pts.push([performance.now(),p.clientY]);if(r.pts.length>12)r.pts.shift();
+  if(!r.mode){
+    /* iPhone は最初の touchmove を止めないと送りが始まり、あとから止められない（G5 で確認）ので、最初のひと動きの向きで決める。
+       横に送れる枠（鍵盤など）の上では、縦が横の2倍より大きいときだけ引く（斜めの横送りをじゃましないため） */
+    if(dx===0&&dy===0)return;
+    r.mode=(dy>0&&dy>=Math.abs(dx)*(r.hs?2:1))?'pull':'sc'
+    if(r.mode==='pull'&&!e.cancelable)r.mode='sc';
+    if(r.mode!=='pull'){v5135tr=null;return}}
+  e.preventDefault();
+  if(!v5135calm())v5135rb(v5135rubber(Math.max(0,dy)))},{capture:true,passive:false});
+addEventListener('touchend',()=>{const r=v5135tr;v5135tr=null;if(!r||r.mode!=='pull')return;
+  const now=performance.now(),rec=r.pts.filter(q=>now-q[0]<100);let v=0;
+  if(rec.length>1){const a=rec[0],z=rec[rec.length-1];v=(z[1]-a[1])/Math.max(1,z[0]-a[0])}/* 下向き＝正 px/ms */
+  const dy=(r.y==null?r.y0:r.y)-r.y0,dx=Math.abs((r.x==null?r.x0:r.x)-r.x0);
+  if(dy>=D5135.DMIN&&dy>=dx*1.5&&v>=D5135.VMIN&&v5135atTop())v5135glide();else v5135rbBack()},{capture:true,passive:true});
+addEventListener('touchcancel',()=>{const r=v5135tr;v5135tr=null;if(r&&r.mode==='pull')v5135rbBack()},{capture:true,passive:true});
+})();
+
+/* ===================== v151.136：「いまの高さの決め方」の見出しを控えめに（2026-12-22 内藤さん決定：案A＋後半だけ太字・前半は灰色・後半 E1、「良きタイミングで実装に勝手にはいって」） =====================
+   v151.79 の ② H2（見出しをカードの上の帯＝地 #dfe9e6）を変える。ドローン（#droneHow）・和音（#hjHow）、PC・iPad・スマホ同じ形：
+   ・帯の塗りをなくし、カードと同じ地に。見出しの下の線だけ残す（#d5e0dd、図の箱の枠と同じ色）。
+   ・前半「いまの高さの決め方：」は灰色の細字（--muted、標準 #61727a・500）。
+   ・後半（.v79v）は太字のまま、色をテーマの強調色（--accent、標準 #0a6f66＝図の主役の札と同じ系統）に。
+     下の説明文（--ink）と同じ色で単調に見えたため。テーマ「グリーン」は --accent が地との比 4.4:1 なので --accent-ink にする。 */
+(function(){
+'use strict';
+if(document.getElementById('v151136Css'))return;
+const N=':not(#c36a):not(#c36b):not(#c36c):not(#c36d):not(#c36e):not(#c36f):not(#c36g):not(#c36h):not(#c36i):not(#c36j)';
+const H='html'+N+' body ';
+const B=s=>[H+'#droneHow#droneHow'+s,H+'#hjHow#hjHow'+s].join(',');
+const G='html[data-theme="green"]'+N+' body ';
+const css=`
+${B('>h3')}{background:transparent!important;border-bottom:1px solid #d5e0dd!important;padding:8px 12px 7px!important}
+${B('>h3>span:first-child')}{color:var(--muted,#61727a)!important;font-weight:500!important}
+${B('>h3>.v79v')}{color:var(--accent,#0a6f66)!important;font-weight:700!important}
+${G}#droneHow#droneHow>h3>.v79v,${G}#hjHow#hjHow>h3>.v79v{color:var(--accent-ink,#006961)!important}
+`;
+const st=document.createElement('style');st.id='v151136Css';st.textContent=css;
+(document.head||document.documentElement).appendChild(st);
+})();
+
+/* ===================== v151.137：スマホ縦「旋律的と比べる」の板を一番上まで出しているとき、中身を下へ引くと板が指に付いて下がり、離すと半分に戻す（2026-12-22 内藤さん「遊びなしで、そのまま引き出しが半分のところまで戻るように」「ピョンっていうのなくしたい」「取っ手の動きに合わせるのが良い」、記録8節） =====================
+   ・板が一番上（data-h=full、v151.106 の translate 0）で中身（.sb）が先頭のとき、最初の指の動きが下向きなら iPhone のはね返りを止め、板ごと指に付けて下げる（取っ手を引くのと同じ）。
+   ・離したとき：8px 未満なら上へ戻す（0.26秒）。半分より 40px 以上下なら、取っ手（v151.106）と同じく今の位置から閉じる。それ以外は速さに関係なく半分へ。
+     半分より上からは v151.106 の動き（0.34秒）のまま。半分のすぐ下から上がるときは、出だしの速い曲線だと離した最初のこまで約60pt跳ねた（録画で測った）ので、静かに動き出す曲線に置き換える。
+   ・中身の途中から送ったとき・慣性で先頭に着いたとき・横に送る表の中・取っ手と見出し（v151.106 が受け持つ）では何もしない。
+   ・下の箱の②（v151.135）は板が開いている間は働かないので、同じ指の操作を2つの処理が同時に扱うことはない。
+   ・スマホ縦（html.v151p）の旋律的と比べる（#v1Sheet.v10ml）だけ。 */
+(function(){'use strict';
+if(window.__v5137)return;window.__v5137=1;
+const H=document.documentElement,FMIN=8,CLOSE=40;
+const v5137sh=()=>document.getElementById('v1Sheet');
+const v5137sb=()=>{const s=v5137sh();return s&&s.querySelector('.sb')};
+const v5137full=()=>{const s=v5137sh();return H.classList.contains('v151p')&&s&&s.classList.contains('on')&&s.classList.contains('v10ml')&&s.dataset.h==='full'};
+const v5137calm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+const v5137D=()=>Math.round(innerHeight*0.34); /* v151.106 の半分の位置と同じ */
+function v5137back(s){s.style.transition=v5137calm()?'none':'translate 260ms cubic-bezier(.25,1,.3,1)';s.style.translate='0 0'}
+let v5137tr=null;
+addEventListener('touchstart',e=>{v5137tr=null;if(!v5137full()||e.touches.length!==1)return;
+  const b=v5137sb(),t=e.target;if(!b||!t.closest||!b.contains(t))return;
+  if(t.closest('.table-scroll,#xL'))return;
+  const p=e.touches[0];v5137tr={x0:p.clientX,y0:p.clientY,y:p.clientY,mode:null}},{capture:true,passive:true});
+addEventListener('touchmove',e=>{const r=v5137tr;if(!r)return;const p=e.touches[0],dx=p.clientX-r.x0,dy=p.clientY-r.y0;r.y=p.clientY;
+  if(!r.mode){if(dx===0&&dy===0)return; /* iPhone は最初の touchmove を止めないと送りが始まり、あとから止められない */
+    const b=v5137sb();r.mode=(dy>0&&dy>=Math.abs(dx)&&b&&b.scrollTop<=0&&v5137full())?'pull':'sc'}
+  if(r.mode!=='pull')return;
+  if(e.cancelable)e.preventDefault();
+  const s=v5137sh();s.style.transition='none';s.style.translate='0 '+Math.max(0,dy).toFixed(1)+'px'},{capture:true,passive:false});
+function v5137end(cancel){const r=v5137tr;v5137tr=null;if(!r||r.mode!=='pull')return;const s=v5137sh();if(!s)return;
+  const dy=r.y-r.y0,D=v5137D();
+  if(cancel||dy<FMIN||!v5137full()){v5137back(s);return}
+  if(dy>=D+CLOSE){const V=window.__v151;if(V&&V.closeSheet){V.closeSheet();return}}
+  s.dataset.h='half'; /* v151.106 の見張りが今の位置から半分へ（translate 340ms） */
+  if(dy>D+2&&!v5137calm()){const dur=Math.round(Math.max(240,Math.min(420,200+(dy-D)*0.8)));
+    queueMicrotask(()=>{s.style.transition='translate '+dur+'ms cubic-bezier(.33,0,.25,1)'})}}
+addEventListener('touchend',()=>v5137end(false),{capture:true,passive:true});
+addEventListener('touchcancel',()=>v5137end(true),{capture:true,passive:true});
+})();
+
+/* ===================== v151.138：スマホ縦の下の箱の再生の帯を箱の上端に固定し、はね返るのは帯の下の中身だけにする（2026-12-22 内藤さん「よい」「記録に書いてよい」「良きタイミングで実装に勝手にはいって」、試し test-bar.html の「固定・上は描く 18:00」） =====================
+   ・4タブの再生の帯（#v1Hero・#v1ChBand・#v1ScK1・#v1FgBand）を、箱の中の貼り付き（sticky）から position:fixed に変え、箱の上端（箱と同じ式 --v1bt＋6px）に置く。
+     iPhone のはね返りは箱の中で送られる層だけを動かすので、別の層になった帯は動かない（境目 #v1Grip を固定した v151.11 と同じ考え）。
+   ・帯の分の高さは箱の padding-top（--v5138pad＝見えている帯の高さ、ResizeObserver）で空ける。中身の並ぶ位置は前と同じ。
+   ・境目のタップで箱が動く間（#v1BB.anim）は、帯も箱と同じ top .26s の曲線で動く。
+   ・v151.135（一番上で勢いよく下へ→半分）：描くはね返り（v5135kids）から帯を外す。半分へ動く間（箱に transform）は html.v5138gl で帯を箱の上端0に置き、
+     箱に will-change:transform を付けて帯の基準を箱にしておく（transform が外れた最後のこまで帯が画面の上へ飛ばないよう）。中身は止めてあるので帯は箱に付いたまま。
+   ・スマホ縦以外（iPad・PC）は変えない。 */
+(function(){'use strict';
+if(window.__v5138)return;window.__v5138=1;
+const H=document.documentElement,B5138=['v1Hero','v1ChBand','v1ScK1','v1FgBand'];
+const P='html.v151p.v1bb:not(#v1a):not(#v1b):not(#v1c):not(#v1d)';
+const s5138=x=>B5138.map(id=>P+' #v1BB'+x+'>#'+id).join(',');
+const st=document.createElement('style');st.id='v5138Css';
+st.textContent=
+ s5138('')+'{position:fixed!important;left:0!important;right:0!important;top:calc(var(--v1bt,calc(100vh - 120px)) + 6px)!important;margin-top:0!important;transition:none!important}'+
+ s5138('.anim')+'{transition:top .26s cubic-bezier(.2,.8,.2,1)!important}'+
+ P+' #v1BB{padding-top:var(--v5138pad,66px)!important}'+
+ B5138.map(id=>'html.v5138gl.v151p.v1bb:not(#v1a):not(#v1b):not(#v1c):not(#v1d) #v1BB>#'+id).join(',')+'{top:0!important;transition:none!important}'+
+ 'html.v5138gl #v1BB{will-change:transform}';
+document.head.appendChild(st);
+function v5138band(){for(const id of B5138){const e=document.getElementById(id);if(e&&e.getClientRects().length)return e}return null}
+let v5138ro=null,v5138w=null;
+function v5138pad(){const e=v5138band();if(e!==v5138w){if(v5138ro)v5138ro.disconnect();v5138w=e;if(e&&window.ResizeObserver){v5138ro=new ResizeObserver(v5138pad);v5138ro.observe(e)}}
+  if(e)H.style.setProperty('--v5138pad',e.offsetHeight+'px')}
+function v5138hook(){if(!document.getElementById('v1BB')){setTimeout(v5138hook,300);return}
+  v5138pad();new MutationObserver(v5138pad).observe(H,{attributes:true,attributeFilter:['class']});addEventListener('resize',v5138pad)}
+v5138hook();
 })();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
@@ -60475,126 +60673,6 @@ html body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current{box-shadow:in
 /* v149 改53：和音・指板タブの切り替えの帯の上の端8pxをテーマの地の色で不透明にし、24pxまでに半透明へ戻す（選んだタブとのつなぎ目の色をそろえる。半透明＋ぼかしは v147 改26 のまま） */
 html:root[data-theme] body #chordPanel .mode-strip,html:root[data-theme] body #fingerPanel .fg-strip{background:linear-gradient(var(--conn,#f1f4f3) 0,var(--conn,#f1f4f3) 8px,color-mix(in srgb,var(--conn,#f1f4f3) 55%,transparent) 24px)!important}
 </style>
-
-<script>/* ==== 試し（test-sheet）：下の箱② 一番上にあるときだけ、中身を大きく勢いよく下へ払うと半分へ戻す　札：いま／G4（中身は iPhone のはね返りのまま、離したとき半分へ）／G5（中身が先頭で下へ引く間は箱も中身も動かない、離したとき半分へ） ====
-   G2（12-22 内藤さん「閾値をもっと大きく」「再生の帯にぴったりくっついて下に引き戻される」）：
-   ・一番上で中身が先頭のとき、指を下へ動かすと中身ははね返らず、箱ごと指に付いて下がる（再生の帯は箱の上端に付いたまま）。
-   ・離したとき、下へ 100px 以上引き（はじめの40pxは遊びで箱は8pxしか動かない）、かつ 1.2px/ms 以上で払っていたら半分へ。そうでなければ一番上へ戻る（どちらも v151.47 と同じばね）。
-   ・中身の途中から払い、慣性で先頭に着いたとき 1.5px/ms 以上なら、中身のはね返りを止めて半分へ。 */
-(function(){'use strict';
-const K='hsTopHalf2';let M='r';
-const H=document.documentElement,W0=0.0184,C={GD:380,GE:'cubic-bezier(.4,0,.2,1)',/* 14:14「離れる瞬間がパッと一瞬すぎる」：出だしをゆっくりに（前は .3,.7,.3,1 の340ms） */WH:0.009,VH:1.0,DEAD:40,SOFT:0.2,DMIN:100,VMIN:1.2,VMOM:1.5};
-const tag=document.createElement('button');tag.type='button';tag.id='tsTagG';
-tag.style.cssText='position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
-const name={a:'② いま 14:45',h:'② G4 半分へ 14:45',s:'② G5 半分へ 14:45',u:'② G6 半分へ 14:45',r:'② G7 半分へ 14:45'};/* 札の時刻＝この試しを上げた時刻（古い写しが開いていないかの目印） */
-const paint=()=>{tag.textContent='試し③ v151.133＋②G7 14:52'};
-tag.addEventListener('click',e=>{e.stopPropagation()});
-const V1=()=>window.__v151;
-const bb=()=>document.getElementById('v1BB');
-function tabsH(){const n=document.querySelector('nav.v150-tabs');return n?n.getBoundingClientRect().height||48:48}
-function maxBh(){return innerHeight-tabsH()-40}/* 本体の maxBh()（v151.100）と同じ */
-function phone(){return H.classList.contains('v151p')&&H.classList.contains('v1bb')}
-function atTop(){const v=V1();return v&&v.bh&&v.bh()>=maxBh()-4}
-function sheetOpen(){const s=document.getElementById('v1Sheet');return !!(s&&s.classList.contains('on'))}
-let raf=0,halfed=0,lockSc=null;
-function unlock(){if(lockSc){lockSc.style.overflowY='';lockSc=null}}
-function stopAnim(){if(raf)cancelAnimationFrame(raf);raf=0}
-// ばね：本体の v151.47 と同じ式（v0：箱の高さの速さ px/ms、下がる向きが負）
-function springTo(to,v0,done,w){const W=w||W0;const v=V1();if(!v)return;stopAnim();const from=v.bh(),d=from-to,t0=performance.now();
-  const step=now=>{if(!phone()){raf=0;unlock();return}const t=now-t0;let x=to+(d+(v0+W*d)*t)*Math.exp(-W*t);if((d>0&&x<to)||(d<0&&x>to))x=to;
-    v.setBh(x,false);if(t<1400&&Math.abs(x-to)>0.5)raf=requestAnimationFrame(step);else{raf=0;v.setBh(to,false);unlock();done&&done(to)}};
-  raf=requestAnimationFrame(step)}
-/* 12-22 内藤さん「半分に移る速度が速すぎ」：録画で約0.13秒→ばねを ω9/秒・初めの速さを1px/msまでに（9割まで約0.4秒） */
-function toHalf(vDown){glide()}/* G3・慣性も同じ動きに */
-/* 13:41 内藤さん「遅すぎ・カクカク」：毎こま JS で高さを書く（html の変数→全体の見た目計算）のをやめ、
-   本体のタップと同じ top の transition で動かす（長さ C.GD ms、本体のタップは260ms）。 */
-let gT=0;
-/* 14:28 内藤さん「半分になる直前で一回ひっかかり」：録画で着く直前に帯が1〜6px戻っていた。箱の top（画面の計算）と中身の transform（画面の合成）が
-   別々に進んでずれたため。→ 箱は先に半分の位置に置き、transform で元の所から戻す。箱・境目・中身をすべて transform にして同じ時計で動かす。 */
-function glide(){const v=V1(),b=bb(),g=document.getElementById('v1Grip');if(!v||!b)return;stopAnim();clearTimeout(gT);
-  const kids=rbEls(),y0=b.getBoundingClientRect().top,to=v.halfBh();
-  const tf=kids.map(c=>c.style.transform||'');
-  v.setBh(to,false);const d=b.getBoundingClientRect().top-y0;/* 下がる量 */
-  const moving=[b];if(g&&!b.contains(g))moving.push(g);
-  for(const e of moving){e.style.transition='none';e.style.transform='translateY('+(-d).toFixed(1)+'px)'}
-  /* 14:35「下の方に白いものが一緒に下がる」：箱を上へずらすと下端も上がり、下のタブとの間に裏の画面が見えていた→動く間は箱の下端を同じだけ下へ伸ばす */
-  const bot0=parseFloat(getComputedStyle(b).bottom)||0;b.style.bottom=(bot0-d).toFixed(1)+'px';
-  kids.forEach((c,k)=>{c.style.transition='none';c.style.transform=tf[k]});
-  b.getBoundingClientRect();
-  requestAnimationFrame(()=>{const T='transform '+C.GD+'ms '+C.GE;
-    for(const e of [...moving,...kids]){e.style.transition=T;e.style.transform=''}});
-  gT=setTimeout(()=>{b.style.bottom='';for(const e of [...moving,...kids])e.style.transition='';if(g)g.style.transition='';halfed=to;unlock()},C.GD+80)}
-
-// 半分へ戻したあとの境目のタップは、本体の順（上→半分→下）に合わせて下へ（本体ならタップの向き tdir=-1 の1行）
-let gd=null;
-addEventListener('pointerdown',e=>{gd=null;const g=e.target.closest&&e.target.closest('#v1Grip');const v=V1();
-  if(!g||!v||!halfed||Math.abs(v.bh()-halfed)>2){halfed=0;return}gd=[e.clientX,e.clientY]},true);
-addEventListener('pointerup',e=>{const d=gd;gd=null;if(!d)return;halfed=0;
-  if(Math.hypot(e.clientX-d[0],e.clientY-d[1])>4)return;const v=V1();if(v)v.setBh(v.BAR,true)});
-// 指
-let tr=null,watch=null;
-addEventListener('touchstart',e=>{stopAnim();unlock();watch=null;tr=null;
-  if(M==='a'||!phone()||sheetOpen()||e.touches.length!==1)return;
-  const b=bb(),t=e.target;if(!b||!t.closest||!b.contains(t)||t.closest('#v1Grip'))return;
-  if(!atTop())return;const p=e.touches[0];
-  const hero=document.getElementById('v1Hero');
-  tr={base:hero?hero.getBoundingClientRect().top-bb().getBoundingClientRect().top:0,top0:bb().scrollTop<=0,x0:p.clientX,y0:p.clientY,mode:null/* null 未定・'pull' 箱を引く・'sc' ふつうに中身を送る */,h0:V1().bh(),pts:[[performance.now(),p.clientY]]}},{capture:true,passive:true});
-addEventListener('touchmove',e=>{if(!tr)return;const p=e.touches[0],dx=p.clientX-tr.x0,dy=p.clientY-tr.y0;tr.x=p.clientX;tr.y=p.clientY;
-  tr.pts.push([performance.now(),p.clientY]);if(tr.pts.length>12)tr.pts.shift();
-  /* 13:57：iPhone は最初の touchmove を止めないとスクロールが始まり、あとから止められない（録画で G5 でも中身がはね返っていた）。
-     G3・G5 は最初の動きの向きで決める（下向きで縦なら引く＝止める、それ以外はふつうに送る） */
-  if(!tr.mode&&(M==='g'||M==='s'||M==='r')){if(dx===0&&dy===0)return;tr.mode=(dy>0&&dy>=Math.abs(dx)&&bb().scrollTop<=0)?'pull':'sc'}
-  if(!tr.mode){if(Math.abs(dx)<6&&Math.abs(dy)<6)return;
-    tr.mode=((M==='g'||M==='s')&&dy>0&&dy>Math.abs(dx)*1.2&&bb().scrollTop<=0)?'pull':'sc'}
-  if(tr.mode!=='pull')return;
-  if(e.cancelable)e.preventDefault();/* 中身をはね返らせない＝再生の帯は箱に付いたまま */
-  if(M==='r'){rb(rubber(Math.max(0,dy)));return}/* G7：はね返りを自分で描く（量が分かるので離したとき帯を跳ねさせずに箱へ渡せる） */
-  if(M==='s')return;/* G5：離すまで箱も中身も動かない（13:49 内藤さん「半分に戻った反動で中身の跳ね返りが起こるのはいや」） */
-  /* 遊び：はじめの DEAD px は箱がほとんど動かない（SOFT 倍）、越えたら指に付く */
-  const m=Math.max(0,dy),q=m<=C.DEAD?m*C.SOFT:C.DEAD*C.SOFT+(m-C.DEAD);
-  V1().setBh(tr.h0-q,false)},{capture:true,passive:false});
-addEventListener('touchend',e=>{const r=tr;tr=null;if(!r||r.y==null||M==='a')return;
-  const now=performance.now(),rec=r.pts.filter(p=>now-p[0]<100);let v=0;
-  if(rec.length>1){const a=rec[0],z=rec[rec.length-1];v=(z[1]-a[1])/Math.max(1,z[0]-a[0])}/* 下向き＝正 px/ms */
-  if(r.mode==='pull'){const dy=r.y-r.y0;
-    if(M==='r'){const off=rubber(Math.max(0,dy));
-      if(dy>=C.DMIN&&dy>=Math.abs(r.x-r.x0)*1.5&&v>=C.VMIN){/* 14:14：箱の上端を一気に下げず、箱の動きと中身のずれの戻りを同じ長さ・同じ曲線で同時に（帯は止まらず下へ、上端は上からなめらかに離れる） */
-        glide()}
-      else rbBack();return}
-    if(M==='s'){if(dy>=C.DMIN&&dy>=Math.abs(r.x-r.x0)*1.5&&v>=C.VMIN)glide();return}
-    if(dy>=C.DMIN&&v>=C.VMIN)toHalf(v);else springTo(maxBh(),Math.max(0,-v));return}
-  if(!atTop())return;const dx=Math.abs(r.x-r.x0),dy=r.y-r.y0;const b=bb();
-  if(M==='u'&&r.top0){if(!(dy>=C.DMIN&&dy>=dx*1.5&&v>=C.VMIN))return;
-    /* G6（14:02 内藤さん「半分になる瞬間だけ跳ね返りを解除」）：引く間は iPhone のはね返りのまま。離して半分へ動く瞬間に
-       はね返りを止め（overflow を一瞬 hidden）、そのときの中身のずれ（帯の位置で測る）だけ箱を先に下げて、帯の見た目の位置を保ってから半分へ。 */
-    const hero=document.getElementById('v1Hero');let off=Math.max(0,-b.scrollTop);
-    if(hero){const o=hero.getBoundingClientRect().top-b.getBoundingClientRect().top-r.base;if(o>off)off=o}
-    stopMom(b);const V=V1();if(off>0){V.setBh(V.bh()-off,false);b.getBoundingClientRect()}
-    requestAnimationFrame(()=>glide());return}
-  if(M==='h'&&r.top0){if(!(dy>=C.DMIN&&dy>=dx*1.5&&v>=C.VMIN))return;/* G4：中身ははね返るまま。離したとき、はね返りの分だけ箱を下げた所から半分へ（帯の見た目の位置を保つ） */
-    glide();return}/* 13:41 はね返りは止めない（止めると帯が一度上へ跳ねた）。箱が下がる速さがはね返りの戻りより速いので帯は下へ動き続ける */
-  /* 13:49 内藤さん「中身の下から上を見たくて送った勢いで半分に戻るのは困る」：中身の途中から送ったとき（慣性で先頭に着いたときも）は何もしない */
-  },{capture:true,passive:true});
-addEventListener('touchcancel',()=>{const r=tr;tr=null;if(r&&r.mode==='pull'){if(M==='r')rbBack();springTo(maxBh(),0)}},{capture:true,passive:true});
-// 慣性・はね返りを止める（iPhone は overflow を一度 hidden にすると止まる）
-/* G7（14:07 内藤さん「上から離れる時が急激」＝録画で離した瞬間に帯が34〜59px上へ跳ねていた。iPhone では、はね返りの量が読めない）：
-   引く間は iPhone のはね返りを止め、同じ形のはね返り（iOS の式 (1-1/(d*0.55/D+1))*D）を中身に transform で描く。
-   離して半分へ行くときは、そのずれをそのまま箱の位置に置き換えてから半分へ。行かないときは0.3秒で戻す。 */
-function rubber(d){const D=Math.max(200,bb().clientHeight);return (1-1/(d*0.55/D+1))*D}
-function rbEls(){const b=bb();return b?[...b.children].filter(c=>c.id!=='v1Grip'):[]}
-function rb(y){for(const c of rbEls()){c.style.transition='none';c.style.transform=y>0.5?'translateY('+y.toFixed(1)+'px)':''}}
-function rbClear(){for(const c of rbEls()){c.style.transition='';c.style.transform=''}}
-function rbBack(){const els=rbEls();for(const c of els){c.style.transition='transform .3s cubic-bezier(.2,.8,.2,1)';c.style.transform=''}
-  setTimeout(()=>{for(const c of els)c.style.transition=''},340)}
-function stopMom(b){b.style.overflowY='hidden';b.scrollTop=0;lockSc=b}
-function onScroll(){if(!watch)return;const b=bb(),now=performance.now();if(!b||now>watch.until||!atTop()){watch=null;return}
-  const y=b.scrollTop,[t1,y1]=watch.last,dt=now-t1;if(dt>0){const s=(y1-y)/dt;if(s>0)watch.v=s}watch.last=[now,y];
-  if(y<=0){const s=watch.v;watch=null;if(s>=C.VMOM){stopMom(b);toHalf(s)}}}
-function hook(){const b=bb();if(!document.body||!b||!V1()||!V1().setBh){setTimeout(hook,300);return}
-  document.body.appendChild(tag);paint();b.addEventListener('scroll',onScroll,{passive:true})}
-hook();
-})();
-</script>
 
 </body>
 </html>
