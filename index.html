@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.130';
+var HARMOSCOPE_VERSION='v151.132';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -24718,6 +24718,8 @@ const it=K.ITEMS.find(x=>x.id==='tags');if(it)it.run=open;
       {id:'rast',n:'マカーム・ラースト',t:'C',hs:[['q','24平均律（理論の形）'],['p','演奏の例'],['et','12平均律（近い音）']],def:'p'},
       {id:'slen',n:'スレンドロ（ガムラン）',t:'C',hs:[['eq5','5平均律（理論の形）'],['meas','測った例の平均'],['et','12平均律（近い音）']],def:'meas'}]}];
   const slFindScale=id=>{for(const g of SL_SCALES)for(const it of g.items)if(it.id===id)return it;return SL_SCALES[2].items[0]};
+  /* v151.132：いろいろな音階の主音（PC・iPad だけ。スマホはもとの主音のまま）。SL.sopt['t:'+id] に調名、なければもとの形 */
+  const slSTonic=it=>{if(document.documentElement.classList.contains('hs-dev-phone'))return it.t;const v=SL.sopt['t:'+it.id];return SL_KEYS.includes(v)?v:it.t};
   function slScale(bd){
     const ls=slDiv('sl-ls');
     for(const g of SL_SCALES){ls.append(slDiv('h',slEsc(g.g)));
@@ -24727,11 +24729,14 @@ const it=K.ITEMS.find(x=>x.id==='tags');if(it)it.run=open;
     const mn=slDiv('sl-mn');bd.append(mn);
     const it=slFindScale(SL.scale);
     let h=SL.sopt[it.id];if(!it.hs.some(x=>x[0]===h))h=it.def||it.hs[0][0];
+    if(!document.documentElement.classList.contains('hs-dev-phone')){const tk='t:'+it.id,tv=SL_KEYS.includes(SL.sopt[tk])?SL.sopt[tk]:'orig',set=v=>{SL.sopt[tk]=v==='orig'?null:v};
+      mn.append(slRow('主音',slSeg([['orig','もとの形（'+it.t+'）']],tv,set),slSeg(SL_KEYS.map(k=>[k,k]),tv,set)))}
+    const v132note=()=>{const t=slSTonic(it);if(t!==it.t)mn.append(slDiv('sl-note','説明の中の音名は、もとの形（主音 '+slEsc(it.t)+'）のときのものです。'))};
     if(it.hs.length>1)mn.append(slRow('高さ',slSeg(it.hs,h,v=>{SL.sopt[it.id]=v})));
     const special={blues:slBlues,harm:slHarm,pipe:slPipe,rast:slRast,slen:slSlen}[it.id];
-    if(special){special(mn,it,h);return}
+    if(special){special(mn,it,h);v132note();return}
     // 綴りの決まった音階
-    const tonic=it.t,to=slTonicOct(tonic);
+    const tonic=slSTonic(it),to=slTonicOct(tonic);
     const notes=slFix(tonic,it.list.map(x=>({i:x.i,s:x.s})));
     notes.forEach((n,k)=>{if(k&&notes[k-1].l===n.l&&notes[k-1].oc===n.oc&&n.a===0)n.nat=true});
     let fr;
@@ -24748,6 +24753,7 @@ const it=K.ITEMS.find(x=>x.id==='tags');if(it)it.run=open;
     mn.append(slDiv('sl-note',slEsc(it.note)));
     if(it.jp)mn.append(slDiv('sl-note warn','<b>12平均律で「ほぼ足りる」の意味：</b>4度の枠の音（ここでは各テトラコルドの両端）は12平均律に近い一方、枠の中の音は歌い手・楽器・地域で揺れます。研究でも決まった数値はなく（Ando 1970 など、要旨のみ確認）、ここでは12平均律で鳴らしています。'));
     mn.append(slDiv('sl-note','この組の音階は、共通の設定の音律ではなく「高さ」で選んだ形で鳴らします（A4・音色・楽器は共通の設定に従います）。'));
+    v132note();
   }
   // 綴りと¢を並べた音（i：音度、s：綴りの半音、c：主音からの¢）
   function slCentsNotes(tonic,list){return slFix(tonic,list).map(n=>{const d=n.cents-n.s*100;n.arrow=Math.abs(d)>=20?Math.sign(d):0;return n})}
@@ -24765,12 +24771,12 @@ const it=K.ITEMS.find(x=>x.id==='tags');if(it)it.run=open;
     slPlayBox(mn,[slPB('音階を鳴らす',b=>{const o=slOrder(ctx.fr.length);slRun(o.map(i=>({f:[ctx.fr[i]],d:slSec(),i})),{drone:ctx.drone,btn:b})},true),...(extra||[])]);
   }
   function slBlues(mn,it,h){
-    const c=SL_BLUES[h],tonic='C';
+    const c=SL_BLUES[h],tonic=slSTonic(it);
     const notes=slCentsNotes(tonic,[{i:0,s:0},{i:2,s:3},{i:3,s:5},{i:4,s:6},{i:4,s:7},{i:6,s:10},{i:7,s:12}].map((x,k)=>Object.assign(x,{cents:k<6?c[k]:1200})));
     // ♭5 は G♭ と書く（C の上の減5度）
     notes[1].mark=notes[3].mark=notes[5].mark='blue';
     const ctx=slCentsStaff(mn,tonic,notes,{label:'ブルース音階'});
-    const t0=slET(slMidi({l:'C',a:0},ctx.to)),hz=c0=>t0*Math.pow(2,c0/1200);
+    const t0=slET(slMidi(slParse(tonic),ctx.to)),hz=c0=>t0*Math.pow(2,c0/1200);
     // 帯：3度の域・♭5の域・♭7の群
     const bands=[{n:'3度の域',lo:267.7,hi:448,mean:352.2,pts:[[319.1,'短3度の群'],[352.2,'平均'],[386.3,'5:4']],kub:266.9,et:[300,400]},
       {n:'4度〜♭5の域',lo:453,hi:608,mean:null,pts:[[481.9,'4度の群'],[529.4,'4度の群'],[582.8,'♭5の群']],kub:551.3,et:[500,600]},
@@ -24794,21 +24800,21 @@ const it=K.ITEMS.find(x=>x.id==='tags');if(it)it.run=open;
     mn.append(slDiv('sl-note warn','<b>注意：</b>ブルーノートは1つの決まった高さではなく、帯（域）とその中の動き（すべり・ゆれ）です。Cutting の測り方には、すべる音を除いている・曲数が少ないといった批判（同誌の Hähnel・Pfleiderer の論評）があります。この2つの論評は、短3度から長3度へすべり上がる動きこそ大事かもしれない、とも書いています。「労働の中で長3度が取りづらく下がった」という本の説明は、調べた学術資料（Cutting・論評2つ・Kubik・Weisethaunet）では確かめられませんでした（未確認）。'));
   }
   function slHarm(mn,it,h){
-    const r=[8,9,10,11,12,13,14,15,16],sp=[[0,0],[1,2],[2,4],[3,5],[4,7],[5,8],[6,10],[6,11],[7,12]],tonic='C';
+    const r=[8,9,10,11,12,13,14,15,16],sp=[[0,0],[1,2],[2,4],[3,5],[4,7],[5,8],[6,10],[6,11],[7,12]],tonic=slSTonic(it);
     const notes=slCentsNotes(tonic,r.map((k,j)=>({i:sp[j][0],s:sp[j][1],cents:h==='et'?sp[j][1]*100:1200*Math.log2(k/8)})));
     [3,5,6].forEach(k=>notes[k].mark='color');
     const ctx=slCentsStaff(mn,tonic,notes,{label:'倍音列'});
     const hrow=slRow('倍音の番号：'+r.join('・'));mn.append(hrow);
-    const t=slET(slMidi({l:'C',a:0},ctx.to)),f0=t/8;
+    const t=slET(slMidi(slParse(tonic),ctx.to)),f0=t/8;
     const chord=b=>slRun([{f:[4,5,6].map(k=>f0*k*2),d:1.6,i:-1},{f:[4,5,6,7].map(k=>f0*k*2),d:1.8,i:-1},{f:[],d:.1}],{drone:null,btn:b,tail:100});
     slPlayRow(mn,ctx,[slPB('4:5:6 → 4:5:6:7 の和音',chord)]);
     mn.append(slDiv('sl-note','基音の8〜16倍の倍音を並べると、1オクターヴの中に8つの音ができます。第11倍音（551¢）は F と F♯ のほぼ中間、第13倍音（841¢）は A♭ と A の間、第7倍音（969¢）は B♭ より約31¢低い音です（赤い音）。倍音で作る音階は、等しく分けた12平均律とは別の物差しです。'));
   }
   function slPipe(mn,it,h){
     const ji=[0,203.9,386.3,498,702,884.4,968.8,1200],sp=[[0,0],[1,2],[2,4],[3,5],[4,7],[5,9],[6,10],[7,12]];
-    const notes=slCentsNotes('A',sp.map(([i,s],k)=>({i,s,cents:h==='et'?s*100:ji[k]})));
+    const tonic=slSTonic(it),notes=slCentsNotes(tonic,sp.map(([i,s],k)=>({i,s,cents:h==='et'?s*100:ji[k]})));
     notes[6].mark='color';
-    const ctx=slCentsStaff(mn,'A',notes,{label:'ハイランド・バグパイプ'});
+    const ctx=slCentsStaff(mn,tonic,notes,{label:'ハイランド・バグパイプ'});
     slPlayRow(mn,ctx);
     mn.append(slDiv('sl-note','ハイランド・バグパイプの旋律管（ロー A からハイ A）は、ドローン（A）に純正に合う高さに調律されます。C♯（約386¢＝5:4）・F♯（約884¢＝5:3）・ハイ G（約969¢＝7:4 に近い）は資料（Macpherson）で確認しました。B・D・E は純正の比（9:8・4:3・3:2）で近い形として置いています（資料での数値は未確認）。実際の楽器はロー A が約470〜480Hz（B♭寄り）ですが、ここでは共通の A4 に合わせています。'));
   }
@@ -24816,18 +24822,18 @@ const it=K.ITEMS.find(x=>x.id==='tags');if(it)it.run=open;
     const third=SL.sopt.rast3||351;
     const q=[0,200,350,500,700,900,1050,1200],p=[0,204,third,498,702,906,1056,1200],sp=[[0,0],[1,2],[2,4],[3,5],[4,7],[5,9],[6,11],[7,12]];
     const c=h==='q'?q:h==='p'?p:sp.map(x=>x[1]*100);
-    const notes=slCentsNotes('C',sp.map(([i,s],k)=>({i,s,cents:c[k]})));
+    const tonic=slSTonic(it),notes=slCentsNotes(tonic,sp.map(([i,s],k)=>({i,s,cents:c[k]})));
     notes[2].mark=notes[6].mark='color';
     if(h==='p')mn.append(slRow('3度（E の半フラット）',slSeg([[342,'342¢（エジプトの例）'],[351,'351¢'],[356,'356¢（シリアの例）']],third,v=>{SL.sopt.rast3=v})));
-    const ctx=slCentsStaff(mn,'C',notes,{label:'マカーム・ラースト'});
+    const ctx=slCentsStaff(mn,tonic,notes,{label:'マカーム・ラースト'});
     slPlayRow(mn,ctx);
     mn.append(slDiv('sl-note','ラーストは、アラブ音楽の基本の旋法（マカーム）の1つ。3度（E）と7度（B）が12平均律の半音の間にある「中立」の音です。理論では24平均律（4分音）で書きますが、演奏ではもっと細かく、地域や奏者で3度が違います（例：エジプト 342¢、シリア 356¢。数値は Abu Shumays の解説からの又引き）。下りでは7度を B♭ に下げることが多い点は、ここでは入れていません。'));
   }
   function slSlen(mn,it,h){
     const meas=[0,231,474,717,955,1208],eq=[0,240,480,720,960,1200],sp=[[0,0],[1,2],[3,5],[4,7],[5,9],[7,12]];
     const c=h==='eq5'?eq:h==='meas'?meas:sp.map(x=>x[1]*100);
-    const notes=slCentsNotes('C',sp.map(([i,s],k)=>({i,s,cents:c[k]})));
-    const ctx=slCentsStaff(mn,'C',notes,{label:'スレンドロ'});
+    const tonic=slSTonic(it),notes=slCentsNotes(tonic,sp.map(([i,s],k)=>({i,s,cents:c[k]})));
+    const ctx=slCentsStaff(mn,tonic,notes,{label:'スレンドロ'});
     slPlayRow(mn,ctx);
     mn.append(slDiv('sl-note','スレンドロは、ジャワのガムランの5音の音階。理論の形は「1オクターヴをほぼ5等分（240¢ずつ）」ですが、実際の楽器は1組ごとに調律が違い、オクターヴもわずかに広く（約1208¢）作られることがあります。「測った例の平均」は Surjodiningrat らの測定の平均（又引き・要確認）。五線では一番近い音で書き、ずれを矢印と¢で示しています。'));
     mn.append(slDiv('sl-note warn','この音階は、どの12平均律の音にも合いません（ずれが最大で約±50¢）。「12平均律（近い音）」は、五線どおりに鳴らすとどう変わるかを比べるためのものです。'));
@@ -24856,21 +24862,22 @@ const it=K.ITEMS.find(x=>x.id==='tags');if(it)it.run=open;
     const rc=slDiv('sl-card');rc.append(svg);mn.append(rc);
     // 半音の中をのぞく（譜表）：C から D まで、この等分の段を並べる
     const tonic='C',to=slTonicOct(tonic),t0=slET(slMidi({l:'C',a:0},to));
-    const kmax=Math.round(200/step);
-    const seq=[];for(let k=0;k<=kmax;k++){const cents=k*step,near=Math.round((cents-.01)/100),sp=[[0,0],[0,1],[1,2]][Math.min(2,near)];
+    const v131full=!document.documentElement.classList.contains('hs-dev-phone');/* v151.131：PC・iPad は1オクターヴ全部 */
+    const kmax=v131full?N:Math.round(200/step);
+    const seq=[];for(let k=0;k<=kmax;k++){const cents=k*step,near=Math.round((cents-.01)/100),sp=[[0,0],[0,1],[1,2],[1,3],[2,4],[3,5],[3,6],[4,7],[4,8],[5,9],[5,10],[6,11],[7,12]][Math.min(12,near)];
       seq.push({i:sp[0],s:sp[1],cents})}
     const notes=slCentsNotes(tonic,seq);
     const drone=SL.drone?slDroneFreq(tonic,to,'equal'):null;
     const fr=notes.map(n=>t0*Math.pow(2,n.cents/1200));
     const showNeedle=cc=>{const x=pad+cc*sc;needle.setAttribute('x1',x);needle.setAttribute('x2',x);needle.setAttribute('visibility','visible')};
     const rows=[{h:'Cから',v:notes.map(n=>(Math.round(n.cents*10)/10)+'¢'),size:10.5},{h:'平均律と',v:notes.map(n=>{const d=n.cents-n.s*100;return Math.abs(d)<.5?'0':{t:slFmt(d),c:SL_RED}}),size:10.5}];
-    const card=slDiv('sl-card');card.append(slDiv('sl-lab','C から D まで（全音1つ）を '+N+'等分の段で'));
-    card.append(slStaff(notes,to,{rows,arrows:true,dx:notes.length>12?40:52,label:'全音の中の段',onNote:i=>{showNeedle(notes[i].cents);slRun([{f:[fr[i]],d:.9,i}],{drone})}}));mn.append(card);
+    const card=slDiv('sl-card');card.append(slDiv('sl-lab',v131full?'1オクターヴ（C から上の C まで）を '+N+'等分の段で'+(N>24?'（横に送れます）':''):'C から D まで（全音1つ）を '+N+'等分の段で'));
+    card.append(slStaff(notes,to,{rows,arrows:true,dx:notes.length>40?34:notes.length>20?36:notes.length>12?40:52,label:'全音の中の段',onNote:i=>{showNeedle(notes[i].cents);slRun([{f:[fr[i]],d:.9,i}],{drone})}}));mn.append(card);
     const runSteps=(list,b,sec)=>{slRun(list.map(([f,i])=>({f:[f],d:sec,i})),{drone,btn:b});
       const p=SL.play;if(!p)return;let idx=0;showNeedle(list[0][2]);
       const iv=setInterval(()=>{if(SL.play!==p){clearInterval(iv);needle.setAttribute('visibility','hidden');return}idx++;if(idx<list.length)showNeedle(list[idx][2])},sec*1000)};
     const octave=b=>{const list=[];for(let k=0;k<=N;k++)list.push([t0*Math.pow(2,k*step/1200),-1,k*step]);runSteps(list,b,N>31?.16:N>19?.24:.32)};
-    const inner=b=>runSteps(notes.map((n,i)=>[fr[i],i,n.cents]),b,slSec());
+    const inner=b=>runSteps(notes.map((n,i)=>[fr[i],i,n.cents]).filter(x=>x[2]<=200.01),b,slSec());
     // 長3和音：純正 4:5:6 と、この等分で一番近い段
     const near=r=>Math.round(1200*Math.log2(r)/step)*step;
     const pure=b=>slRun([{f:[t0,t0*5/4,t0*3/2],d:2,i:-1},{f:[],d:.1}],{btn:b,tail:100});
@@ -43792,6 +43799,99 @@ ${P} .k228-x{width:32px;height:32px;line-height:32px;font-size:18px}
   addEventListener('v151p-change',()=>setTimeout(v5130Fix,0));
 }catch(e){console.warn('v151.130',e)}})();
 
+/* v151.131：PC・iPad の音階の聴き比べの見た目を見直す（2026-12-22 内藤さん「UIがまだダメ」「くわしくはずっとだしっぱにしたい」「すべてをカードでわけるのはなんかうざい」「N２の方が良い気がする」、見本 harmoscope-scale-listen-pc-ui の N2）。
+   ・右側（.sl-mn）を白い1枚にまとめ、上に音階の名前、「説明」の小見出しと線で区切る。くわしく（details.sl-more）はいつも開き、開け閉めの見出しは隠す（v149.111 の「ふだん閉じる」はやめた）。
+   ・字の太さをほかの画面にそろえる（区切りボタン 700・一覧 600・譜面の字 600・見出し 15px/800）。▶の副ボタンは和音タブの開放弦の▶と同じ形。
+   ・PC で「指板タブ「調から」で見る ↗」が見出しの1行に入るなら1行目に置く（v149.115 の fit が2行目に落としたあと、入るか確かめ直す）。
+   ・スマホ（html.hs-dev-phone）では何もしない（v151.110・.124 のページはそのまま）。
+   ・微分音の1オクターヴの譜面は、元の行（slTab micro の kmax ほか）を書き換えた。 */
+(()=>{
+  const H=document.documentElement,ph=()=>H.classList.contains('hs-dev-phone');
+  const S='html:not(.hs-dev-phone) #slWin';
+  const st=document.createElement('style');st.id='v51131Css';st.textContent=`/* 色はここだけで決める。2026-12-22 内藤さん「カラーリングはアプリの本機能の緑とは少し変えたい」「標準のカラーでここまで大きく色味は変えられない」「そろえたい」「おすすめで」（スマホ版の案A 青み +18）：
+   テーマの --accent の色相に +18 した色相（--slh）を #slWin に置き、彩度はテーマの --accent の彩度に比例させる（--slk、標準の #0a6f66 で1）。もとの窓（v149.90〜）に直接書いてあった緑もこの変数につなぐ（PC・iPad）。 */
+#slWin{--v131-head:hsl(var(--slh,193) calc(76% * var(--slk,1)) 18%);--v131-acc:hsl(var(--slh,193) calc(83% * var(--slk,1)) 24%);--v131-sub:hsl(var(--slh,193) calc(27% * var(--slk,1)) 33%);--v131-bd:hsl(var(--slh,193) calc(9% * var(--slk,1)) 67%);--v131-pbd:hsl(var(--slh,193) calc(26% * var(--slk,1)) 75%);--v131-pbg:hsl(var(--slh,193) calc(33% * var(--slk,1)) 95%);--v131-line:hsl(var(--slh,193) calc(16% * var(--slk,1)) 84%);--v131-line2:hsl(var(--slh,193) calc(16% * var(--slk,1)) 90%);--v131-line3:hsl(var(--slh,193) calc(14% * var(--slk,1)) 85%);--v131-sel:hsl(var(--slh,193) calc(71% * var(--slk,1)) 25%);--v131-mid:hsl(var(--slh,193) calc(51% * var(--slk,1)) 37%);--v131-ring:hsl(var(--slh,193) calc(38% * var(--slk,1)) 88%);--v131-band:hsl(var(--slh,193) calc(23% * var(--slk,1)) 91%);--v131-hov:hsl(var(--slh,193) calc(31% * var(--slk,1)) 94%);--v131-hov2:hsl(var(--slh,193) calc(27% * var(--slk,1)) 96%);--v131-nbd:hsl(var(--slh,193) calc(22% * var(--slk,1)) 64%);--v131-nbg:hsl(var(--slh,193) calc(22% * var(--slk,1)) 96%)}
+${S} .sl-hd>b{font-size:16px;font-weight:800;color:var(--v131-head)}
+${S} .sl-seg{border-color:var(--v131-bd);border-radius:10px}
+${S} .sl-seg button{font-weight:700;color:#3d5450}
+${S} .sl-seg button[aria-pressed=true]{background:var(--v131-acc);color:#fff}
+${S} .sl-ls{border:0;border-radius:12px;box-shadow:0 0 0 1px rgba(40,70,68,.08),0 1px 1px rgba(40,70,68,.1),0 5px 12px -3px rgba(40,70,68,.16)}
+${S} .sl-ls .h{font-weight:800;color:var(--v131-head)}
+${S} .sl-ls button{font-weight:600}
+${S} .sl-ls button small{font-weight:600}
+${S} .sl-ls button[aria-pressed=true]{font-weight:800}
+${S} .sl-row>label,${S} .sl-lab{font-weight:750;color:#3d5450}
+${S} .sl-chk{font-weight:700}
+${S} .sl-staff text{font-weight:600}
+${S} .sl-mn{background:#fff;border-radius:12px;padding:14px 18px 18px;gap:12px;align-self:flex-start;width:100%;max-width:100%;box-sizing:border-box;box-shadow:0 0 0 1px rgba(40,70,68,.08),0 1px 1px rgba(40,70,68,.1),0 5px 12px -3px rgba(40,70,68,.16)}
+${S} .sl-mn>.sl-card{border-color:var(--v131-line2)}
+${S} .v131-nm{font-size:15px;font-weight:800;color:var(--v131-head);display:flex;align-items:baseline;gap:10px;line-height:1.3}
+${S} .v131-nm small{font-size:12px;font-weight:650;color:var(--v131-sub)}
+${S} .sl-play{flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px 14px}
+${S} .sl-btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 2px rgba(30,60,58,.16);border-color:var(--v131-pbd);background:linear-gradient(#fff,var(--v131-pbg));font-weight:750;border-radius:10px;min-height:38px;padding:0 14px}
+${S} .sl-btn.pri{background:#b4593f;border-color:#a04c34;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 4px rgba(120,50,30,.25);font-weight:800;font-size:14px}
+${S} .sl-btn.stop{background:#fff;color:#b4593f;border-color:#b4593f}
+${S} .v131-exh{border-top:1px solid var(--v131-line);padding-top:14px;font-size:13px;font-weight:800;color:var(--v131-sub)}
+${S} .sl-lead{font-size:13.5px;max-width:none}
+${S} details.sl-more{border:0;background:none;max-width:none}
+${S} details.sl-more>summary{display:none}
+${S} details.sl-more .sl-note{margin:0 0 10px;background:none;border-left:0;padding:0;font-size:13px;color:#2f4440;line-height:1.75}
+${S} details.sl-more .sl-note:last-child{margin-bottom:0}
+${S} details.sl-more .sl-note+.sl-note{border-top:1px dashed var(--v131-line3);padding-top:10px}
+${S} .sl-hd{background:var(--v131-band);border-bottom-color:var(--v131-line)}
+${S} .sl-tag{border-color:var(--v131-bd);color:var(--v131-sub)}
+${S} .sl-x{border-color:var(--v131-bd)}
+${S} .sl-ls .h{background:var(--v131-band)}
+${S} .sl-ls button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--v131-sel)}
+${S} .sl-ls button[aria-pressed=true]::after{color:var(--v131-sel)}
+${S} .sl-seg button{border-right-color:var(--v131-line3)}
+@media(hover:hover){${S} .sl-seg button[aria-pressed=false]:hover{background:var(--v131-hov)}${S} .sl-ls button[aria-pressed=false]:hover{background:var(--v131-hov2)}${S} .sl-btn:not(.pri):hover{border-color:var(--v131-mid);box-shadow:0 0 0 3px var(--v131-ring)}}
+${S} .sl-note{border-left-color:var(--v131-nbd);background:var(--v131-nbg)}
+${S} .sl-card{border-color:var(--v131-line3)}
+${S} .sl-ls button{border-top-color:var(--v131-hov)}
+`;document.head.append(st);
+
+  // テーマの --accent から色相と彩度を読み、#slWin に --slh（+18）・--slk を置く
+  const hsl=hex=>{const m=/^#?([0-9a-f]{6})$/i.exec((hex||'').trim());if(!m)return null;const n=parseInt(m[1],16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;
+    if(!d)return {h:null,s:0};const s=d/(1-Math.abs(2*l-1));let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360;return {h,s}};
+  function tint(){const w=document.getElementById('slWin');if(!w)return;const c=getComputedStyle(H);const a=hsl(c.getPropertyValue('--accent'));
+    const th=parseFloat(c.getPropertyValue('--th'));const base=a&&a.h!=null?a.h:(isFinite(th)?th:175);
+    const k=a?Math.min(1.1,a.s/0.83):1;w.style.setProperty('--slh',((base+18)%360).toFixed(1));w.style.setProperty('--slk',k.toFixed(3))}
+  new MutationObserver(()=>requestAnimationFrame(tint)).observe(H,{attributes:true,attributeFilter:['data-theme','class','style']});
+  function fitLink(w){
+    const hd=w.querySelector('.sl-hd'),wr=hd&&hd.querySelector('.k115-wrap'),x=hd&&hd.querySelector('.sl-x'),t=hd&&hd.querySelector('b');
+    if(!wr||wr.hidden||!x||!t||!wr.classList.contains('k115-row'))return;
+    wr.classList.remove('k115-row');
+    const tb=t.getBoundingClientRect().bottom;
+    if(x.getBoundingClientRect().top>tb||wr.getBoundingClientRect().top>tb)wr.classList.add('k115-row');
+  }
+  function deco(){
+    tint();const w=document.getElementById('slWin');if(!w||ph())return;
+    w.querySelectorAll('details.sl-more').forEach(d=>{if(!d.open)d.open=true});
+    const mn=w.querySelector('.sl-mn');
+    if(mn){
+      const sel=w.querySelector('.sl-ls button[aria-pressed=true]');
+      const name=sel?[...sel.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim():'';
+      const sub=sel&&sel.querySelector('small')?sel.querySelector('small').textContent.trim():'';
+      let nm=mn.querySelector(':scope>.v131-nm');
+      if(name){const html=name.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+(sub?'<small>'+sub.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</small>':'');
+        if(!nm){nm=document.createElement('div');nm.className='v131-nm';mn.prepend(nm)}
+        if(nm.innerHTML!==html)nm.innerHTML=html;
+        if(mn.firstElementChild!==nm)mn.prepend(nm)}
+      else if(nm)nm.remove();
+      const ld=mn.querySelector(':scope>.sl-lead');
+      if(ld){const p=ld.previousElementSibling;if(!(p&&p.classList.contains('v131-exh'))){const h=document.createElement('div');h.className='v131-exh';h.textContent='説明';ld.before(h)}}
+    }
+    fitLink(w);
+  }
+  let q=0;const later=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{deco()}catch(e){console.warn('v51131',e)}})};
+  let seen=null;const mo=new MutationObserver(later);
+  const watch=()=>{const w=document.getElementById('slWin');if(w&&w!==seen){seen=w;mo.observe(w,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed','class','hidden']});later()}};
+  new MutationObserver(watch).observe(document.body,{childList:true});watch();
+  addEventListener('resize',later);
+})();
+
+/* v151.132：いろいろな音階に主音の行（PC・iPad）。元の行（slScale・slBlues・slHarm・slPipe・slRast・slSlen の主音）を書き換えた。2026-12-22 内藤さん「いろいろな音階の時に調とか選択できない」。 */
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
