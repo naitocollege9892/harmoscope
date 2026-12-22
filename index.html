@@ -19797,7 +19797,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.156';
+var HARMOSCOPE_VERSION='v151.157';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -45311,6 +45311,126 @@ const v56Go=()=>{v56Watch();v56Check();
   document.addEventListener('click',()=>{setTimeout(()=>v56Soon(0),450)},true);};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',v56Go);else v56Go();
 }catch(e){console.warn('v151.156',e)}})();
+
+/* ===================== v151.157：押せる範囲44px（改227）の見えない当たりを、ほかの押せる物にかぶせない（2026-12-22 内藤さん決定、カード「決まりで判断できる所は実装まで」） =====================
+   決まり：見えている押せる物は、押したら必ずそれ自身が反応する。見えない当たりは、空いている所にだけ出す。当たりは全部のボタンに残す。
+   しくみ：改227 の広げる量（--k227t/r/b/l、hitPass が書く）はそのまま。ここでは上限（--k227ct/cr/cb/cl）を別に書き、
+   ::after/::before は2つの小さいほうを使う（hitPass と書く変数が別なので、書き合いにならない）。
+   上限の決め方（場面を見る）：
+    ① となりの押せる物とのすき間の半分まで。改227 の「36pxまでは境目まで広げる」はやめる（境目で取り合いになっていた）。
+       となりには、押して使う広い面（指板・鍵盤・譜面）も入れる。面の上に乗っているボタンはここでは変えない（狭くなりすぎるので別に決める）。
+    ② 中に押せる物を持つ部品（ドローン表の行と▶、スコアの楽器の行とミュート・ソロなど）は 0。中の物を優先する。
+    ③ 貼り付く・固定の帯（position:sticky/fixed）の中の部品は、その帯の外へ出さない（帯の下へ送られてきた物を取らない）。
+    ④ ほかの押せる物と見える枠が重なっている部品・ほかの物に覆われている部品（開いた一覧や板の下）は 0。
+    ⑤ 持ち主が position:static のまま（::after の基準が外れて外の箱いっぱいに広がる、v151.75 の形）なら、
+       位置がずれない（top などがすべて auto で、中に absolute の物がない）ときだけ relative にする。できなければ当たりの層を出さない（0 にしても、基準になった外側の箱いっぱいに広がるため）。
+    ⑥ 最後に、広がった所を実際に押して確かめる。当たりを消すとほかの押せる物・面・開いた一覧（☰表示など）が受ける所なら、その辺は広げない。
+    中に押せる物を持つ部品（②）と、見える枠の中でも当たりがほかの物（上に重なった一覧など）を取ってしまう部品は、当たりの層そのものを出さない（広げなくても、その上にかぶさるため）。
+   重さ：何も動いていないとき（部品の位置・大きさなどが前と同じ）は測り直さない。
+   いつ：改227 の hitPass と同じきっかけ（押す・画面の大きさ・開け閉め・中身の出入り）の 0.8秒後と 1.6秒後（hitPass は 0.7秒以内に終わる）、それと送り（スクロール）が止まって 0.4秒後と 1.2秒後（送りの惰性や一覧の動きが残るため）。 */
+(function(){try{
+  if(window.__v5157)return;window.__v5157=1;
+  const B=document.body;if(!B)return;
+  const st=document.createElement('style');st.id='v51157Css';
+  st.textContent='body.k227-touch .k227-ha::after,body.k227-touch .k227-hb::before{top:calc(-1px * min(var(--k227t,0),var(--k227ct,999)));right:calc(-1px * min(var(--k227r,0),var(--k227cr,999)));bottom:calc(-1px * min(var(--k227b,0),var(--k227cb,999)));left:calc(-1px * min(var(--k227l,0),var(--k227cl,999)))}';
+  st.textContent+='body.k227-touch [data-v5157k].k227-ha::after,body.k227-touch [data-v5157k].k227-hb::before{display:none!important}';
+  document.head.appendChild(st);
+  // 確かめる間だけ当たりを消す（body の class を変えると、ほかの見張りが動いてしまうので、シートの有効・無効で切り替える）
+  const offSt=document.createElement('style');offSt.id='v51157Off';offSt.textContent='.k227-ha::after,.k227-hb::before{display:none!important}';document.head.appendChild(offSt);offSt.disabled=true;
+  const hSt=document.createElement('style');hSt.id='v51157Hide';hSt.textContent='body.k227-touch [data-v5157h].k227-ha::after,body.k227-touch [data-v5157h].k227-hb::before{display:none!important}';document.head.appendChild(hSt);
+  const OBST='button,a[href],[role=button],[role=tab],[role=radio],[role=option],[role=menuitem],[role=switch],summary,label,input:not([type=hidden]),select,textarea';
+  const SURF='#fgBoard,#chordPianoViz,#dronePianoViz,#svInner,#hrFlow .u8f-body';
+  const vis=el=>{if(!el.getClientRects().length)return false;const r=el.getBoundingClientRect();if(!(r.width>0&&r.height>0))return false;return getComputedStyle(el).visibility!=='hidden'};
+  const K=['ct','cr','cb','cl'];
+  const put=(el,v)=>{const S=el.style;K.forEach((k,i)=>{const x=v[i]>=999?'':Math.max(0,v[i]).toFixed(1);if(S.getPropertyValue('--k227'+k)!==x){if(x)S.setProperty('--k227'+k,x);else S.removeProperty('--k227'+k)}})};
+  const bandOf=el=>{for(let a=el.parentElement;a&&a!==B&&a!==document.documentElement;a=a.parentElement){const p=getComputedStyle(a).position;if(p==='sticky'||p==='fixed')return a}return null};
+  // 何も動いていなければ測り直さない（部品の位置・大きさ・改227 の広げる量・押せる物の数・画面の大きさが前と同じなら省く）
+  let lastSig='';
+  const sig=()=>{const o=document.querySelectorAll('.k227-ha,.k227-hb');let z=innerWidth+'x'+innerHeight+':'+o.length+':'+document.querySelectorAll(OBST).length;
+    for(const e of o){const r=e.getBoundingClientRect(),S=e.style;z+='|'+Math.round(r.left)+','+Math.round(r.top)+','+Math.round(r.width)+','+Math.round(r.height)+','+S.getPropertyValue('--k227t')+S.getPropertyValue('--k227r')+S.getPropertyValue('--k227b')+S.getPropertyValue('--k227l')}return z};
+  const pass=()=>{if(!B.classList.contains('k227-touch'))return;const z=sig();if(z===lastSig)return;try{pass0()}finally{offSt.disabled=true;hSt.disabled=false;lastSig=sig()}};
+  const pass0=()=>{
+    if(!B.classList.contains('k227-touch'))return;
+    const owners=[...document.querySelectorAll('.k227-ha,.k227-hb')].filter(vis);if(!owners.length)return;
+    const all=[...document.querySelectorAll(OBST)].filter(el=>!el.closest('[hidden]')&&vis(el));
+    const R=new Map();for(const el of all)R.set(el,el.getBoundingClientRect());
+    const surf=[...document.querySelectorAll(SURF)].filter(vis);for(const el of surf)R.set(el,el.getBoundingClientRect());
+    const ownLab=(el,o)=>el.tagName==='LABEL'&&(el.control===o||(o.matches('input')&&el.contains(o)));
+    const cap=new Map();
+    for(const el of owners){
+      const r=R.get(el)||el.getBoundingClientRect();const cs=getComputedStyle(el);
+      const bw=k=>parseFloat(cs['border'+k+'Width'])||0;
+      // ⑤ 基準が外れている
+      if(cs.position==='static'){
+        const ok=['top','right','bottom','left'].every(k=>cs[k]==='auto')&&![...el.querySelectorAll('*')].some(d=>/absolute|fixed/.test(getComputedStyle(d).position));
+        if(ok){el.style.setProperty('position','relative');el.dataset.v5157rel='1'}
+        if(!ok||getComputedStyle(el).position==='static'){if(!el.dataset.v5157k)el.dataset.v5157k='1';cap.set(el,[0,0,0,0]);continue}}
+      // ② 中に押せる物
+      let kid=false,over=false;
+      for(const o of all){if(o===el)continue;
+        if(el.contains(o)){if(!ownLab(el,o))kid=true;continue}
+        if(o.contains(el)||ownLab(o,el))continue;
+        const q=R.get(o);if(q.left<r.right-1&&q.right>r.left+1&&q.top<r.bottom-1&&q.bottom>r.top+1)over=true}
+      if(kid){if(!el.dataset.v5157k)el.dataset.v5157k='1'}else if(el.dataset.v5157k)delete el.dataset.v5157k;
+      if(kid||over){cap.set(el,[0,0,0,0]);continue}
+      // ① すき間の半分
+      let gl=1e9,gr=1e9,gt=1e9,gb=1e9;
+      for(const o of all.concat(surf)){if(o===el||o.contains(el)||el.contains(o)||ownLab(o,el))continue;const q=R.get(o);
+        const vOv=q.top<r.bottom+22&&q.bottom>r.top-22,hOv=q.left<r.right+22&&q.right>r.left-22;
+        if(vOv&&q.right<=r.left+1)gl=Math.min(gl,r.left-q.right);
+        if(vOv&&q.left>=r.right-1)gr=Math.min(gr,q.left-r.right);
+        if(hOv&&q.bottom<=r.top+1)gt=Math.min(gt,r.top-q.bottom);
+        if(hOv&&q.top>=r.bottom-1)gb=Math.min(gb,q.top-r.bottom)}
+      const half=g=>g>=1e9?999:Math.max(0,g)/2;
+      let v=[half(gt),half(gr),half(gb),half(gl)];
+      // ③ 帯の中まで
+      const band=bandOf(el);if(band){const q=band.getBoundingClientRect();v=[Math.min(v[0],r.top-q.top),Math.min(v[1],q.right-r.right),Math.min(v[2],q.bottom-r.bottom),Math.min(v[3],r.left-q.left)]}
+      // 改227 の値は「縁の太さ＋広げる量」（::after の基準は縁の内側）なので、上限にも縁の太さを足す
+      v=[v[0]<999?v[0]+bw('Top'):999,v[1]<999?v[1]+bw('Right'):999,v[2]<999?v[2]+bw('Bottom'):999,v[3]<999?v[3]+bw('Left'):999];
+      cap.set(el,v)}
+    for(const [el,v] of cap)put(el,v);
+    // ④ 覆われている：上限を書いたあとで、真ん中を押すと誰が受けるか
+    const W=innerWidth,H=innerHeight;
+    for(const el of owners){const c=cap.get(el);if(!c||c.every(x=>x===0))continue;const r=el.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;
+      if(x<1||y<1||x>W-1||y>H-1)continue;const h=document.elementFromPoint(x,y);
+      if(!h||el===h||el.contains(h)||h.contains(el))continue;
+      if(el.tagName==='LABEL'&&el.control&&(el.control===h||el.control.contains(h)))continue;
+      put(el,[0,0,0,0]);cap.set(el,[0,0,0,0])}
+    // ⑥ 当たりの広がった所を実際に押してみる：当たりを消したときに、ほかの押せる物・面・開いた一覧が受ける所なら、その辺は広げない
+    const P=[];
+    offSt.disabled=true;hSt.disabled=true;const newH=new Set();
+    for(const el of owners){const c=cap.get(el);if(!c||el.dataset.v5157k)continue;
+      const r=el.getBoundingClientRect();const a=getComputedStyle(el,el.classList.contains('k227-hb')?'::before':'::after');const cs=getComputedStyle(el);
+      const ext=[-parseFloat(a.top)-(parseFloat(cs.borderTopWidth)||0),-parseFloat(a.right)-(parseFloat(cs.borderRightWidth)||0),-parseFloat(a.bottom)-(parseFloat(cs.borderBottomWidth)||0),-parseFloat(a.left)-(parseFloat(cs.borderLeftWidth)||0)];
+      const xs=[r.left+2,r.left+r.width/2,r.right-2],ys=[r.top+2,r.top+r.height/2,r.bottom-2];
+      for(const x of xs)for(const y of ys)if(x>=1&&y>=1&&x<=W-1&&y<=H-1)P.push([el,-1,x,y,r]);
+      ext.forEach((e,i)=>{if(!(e>1.5))return;for(const d of [e/2,e-1]){for(const t of (i%2?ys:xs)){
+        const x=i===1?r.right+d:i===3?r.left-d:t,y=i===0?r.top-d:i===2?r.bottom+d:t;
+        if(x>=1&&y>=1&&x<=W-1&&y<=H-1)P.push([el,i,x,y,r])}}})}
+    if(P.length){
+      offSt.disabled=false;const off=P.map(q=>document.elementFromPoint(q[2],q[3]));offSt.disabled=true;
+      const on=P.map(q=>document.elementFromPoint(q[2],q[3]));
+      const cut=new Map();
+      P.forEach((q,k)=>{const el=q[0],h=on[k],a=off[k];if(!h||!(el===h||el.contains(h))||!a||el===a||el.contains(a)||a.contains(el))return;
+        let bad=false;const o=a.closest(OBST);
+        if(o&&!o.contains(el)&&!(o.tagName==='LABEL'&&o.control===el)&&!(el.tagName==='LABEL'&&el.control===o))bad=true;
+        if(!bad){const sf=a.closest(SURF);if(sf&&!sf.contains(el)){const s=sf.getBoundingClientRect(),r=q[4],cx=r.left+r.width/2,cy=r.top+r.height/2;
+          if(!(cx>s.left&&cx<s.right&&cy>s.top&&cy<s.bottom))bad=true}}
+        if(!bad){for(let u=a;u&&u!==B;u=u.parentElement){if(u.contains(el))break;const p=getComputedStyle(u).position;if(p==='fixed'||p==='absolute'){const s=u.getBoundingClientRect();if(s.width*s.height>20000){bad=true;break}}}}
+        if(bad){const v=cut.get(el)||new Set();v.add(q[1]);cut.set(el,v)}});
+      for(const [el,v] of cut){if(v.has(-1)){newH.add(el);continue}const c=cap.get(el).slice();const cs=getComputedStyle(el);const bw=['Top','Right','Bottom','Left'];v.forEach(i=>c[i]=parseFloat(cs['border'+bw[i]+'Width'])||0);put(el,c)}}
+    for(const el of owners){const w=newH.has(el);if(w&&!el.dataset.v5157h)el.dataset.v5157h='1';else if(!w&&el.dataset.v5157h)delete el.dataset.v5157h}
+    hSt.disabled=false;
+  };
+  let q1=0,q2=0;
+  const soon=()=>{if(q1)return;q1=setTimeout(()=>{q1=0;try{pass()}catch(e){console.warn('v151.157',e)}},800);clearTimeout(q2);q2=setTimeout(()=>{try{pass()}catch(e){console.warn('v151.157',e)}},1600)};
+  addEventListener('resize',soon);
+  let q3=0,q4=0;addEventListener('scroll',()=>{clearTimeout(q3);clearTimeout(q4);const run=()=>{try{pass()}catch(e){console.warn('v151.157',e)}};q3=setTimeout(run,400);q4=setTimeout(run,1200)},{capture:true,passive:true});
+  document.addEventListener('click',soon,true);
+  new MutationObserver(rs=>{for(const r of rs){if(r.type==='childList'&&(r.addedNodes.length||r.removedNodes.length)){soon();return}if(r.type==='attributes'){soon();return}}})
+    .observe(B,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','open','data-tab']});
+  setTimeout(soon,700);
+}catch(e){console.warn('v151.157',e)}})();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
