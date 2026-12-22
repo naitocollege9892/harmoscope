@@ -19797,7 +19797,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.142';
+var HARMOSCOPE_VERSION='v151.143';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -59529,7 +59529,7 @@ const fgTopName=()=>{const o=fgOpen()[0],m=Math.round(o[2]+12*Math.log2(1/(1-0.8
   {// 改25: the staff is laid out to its column: lay it out again when the section gets wider or narrower
     let fgRoW=0,fgRoT=0;const fgRoEl=document.getElementById('fingerPanel');
     if(fgRoEl&&typeof ResizeObserver!=='undefined')new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w){FG.roW=w;fgNarrowSet()}if(!w||w===fgRoW)return;const first=!fgRoW;fgRoW=w;if(first)return;clearTimeout(fgRoT);fgRoT=setTimeout(()=>{if(stageShell.dataset.tab==='finger')try{fgStaffOwn()}catch(e){}},120)}).observe(fgRoEl);
-    {let sw=0,st=0;const sc=document.getElementById('fgStaffCol');if(sc&&typeof ResizeObserver!=='undefined')new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(!w||w===sw)return;const first=!sw;sw=w;if(first)return;clearTimeout(st);st=setTimeout(()=>{if(stageShell.dataset.tab==='finger')try{fgStaffOwn()}catch(e){}},120)}).observe(sc)} // 改32: 譜面の列の幅で描き直す
+    {let sw=0,st=0;const sc=document.getElementById('fgStaffCol');if(sc&&typeof ResizeObserver!=='undefined')new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(!w){sc.__v51143hid=1;return}/* v151.143: it was hidden (width 0) and the staff was drawn then (its svg has no width): draw again although the width is the same */const was=sc.__v51143hid;sc.__v51143hid=0;if(w===sw&&!(was&&[...sc.querySelectorAll('.fg-srow svg')].some(g=>!g.getBoundingClientRect().width)))return;const first=!sw;sw=w;if(first)return;clearTimeout(st);st=setTimeout(()=>{if(stageShell.dataset.tab==='finger')try{fgStaffOwn()}catch(e){}},120)}).observe(sc)} // 改32: 譜面の列の幅で描き直す
   }
 
   // ======== 弦の長さの小窓 ========
