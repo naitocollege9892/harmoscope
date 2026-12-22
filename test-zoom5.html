@@ -60676,7 +60676,8 @@ html body.k225-menu:not(.bar-compact) .appbar .mode-tab.is-current{box-shadow:in
 html:root[data-theme] body #chordPanel .mode-strip,html:root[data-theme] body #fingerPanel .fg-strip{background:linear-gradient(var(--conn,#f1f4f3) 0,var(--conn,#f1f4f3) 8px,color-mix(in srgb,var(--conn,#f1f4f3) 55%,transparent) 24px)!important}
 </style>
 
-<script>/* 試し5：横の吹き出し（横長のまま・上駒の近くに詰める）＋窓の目盛り切り替え */
+<style>/* 試し5 案A：▶G〜▶E 52×30 */html.hs-dev-phone:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6) body #fingerPanel .v154hold.v5109b .v154ost{width:52px!important;height:30px!important;margin-top:4px!important;gap:6px!important;font-size:14px!important}html.hs-dev-phone:not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6) body #fingerPanel .v154hold.v5109b .v154ost::before{border-left-width:9px!important;border-top-width:5.5px!important;border-bottom-width:5.5px!important}</style><script>/* 試し5：横の吹き出し（横長・案A）＋窓の目盛り切り替え */
+window.__bw=52;window.__bh=30;window.__mk5step=18;
 // 見本用の注入（本体・試しページは変えない）：拡大の窓に「目盛り 分数/mm」＋横の吹き出しの直し
 (()=>{const FIX=window.__mk5fix!==false, SEG=window.__mk5seg!==false;
 const st=document.createElement('style');st.textContent=`
@@ -60701,14 +60702,14 @@ function addSeg(){const hd=document.querySelector('#v5109zoom.on .hd');if(!hd||h
  u.querySelectorAll('button').forEach(x=>x.addEventListener('click',()=>{const r=document.querySelector(`#fgBoard .fgn-unitbox button[data-unit="${x.dataset.u}"]`);if(r)r.click();setTimeout(()=>{recopy();sync()},150)}))}
 function fixBub(){const R=document.documentElement.classList.contains('tzR');const wp=document.querySelector('#v5109zoom .v5109zp');if(!wp)return;
  if(!R){return}
- if(wp.style.transform!=='translateY(28px)')wp.style.setProperty('transform','translateY(28px)');const hd=wp.querySelector('.v154hold');if(hd&&hd.style.clipPath!=='inset(-90px 0px -61px)')hd.style.setProperty('clip-path','inset(-90px 0px -61px)','important');
+ const TY='translateY('+((window.__bw||62)-34)+'px)';if(wp.style.transform!==TY)wp.style.setProperty('transform',TY);const hd=wp.querySelector('.v154hold');if(hd&&hd.style.clipPath!=='inset(-90px 0px -61px)')hd.style.setProperty('clip-path','inset(-90px 0px -61px)','important');
  document.querySelectorAll('#v5109zoom .v154ost').forEach(e=>{if(e.querySelector(':scope>.tzup'))return;
-  for(const [k,v] of [['transform','translateX(-50%)'],['width','34px'],['height','62px'],['top','-84px'],['min-width','0'],['padding','0']])e.style.setProperty(k,v,'important');
-  const w=document.createElement('span');w.className='tzup';w.append(...e.childNodes);e.append(w)});
+  for(const [k,v] of [['transform','translateX(-50%)'],['width',(window.__bh||34)+'px'],['height',(window.__bw||62)+'px'],['top',(-22-(window.__bw||62))+'px'],['min-width','0'],['padding','0']])e.style.setProperty(k,v,'important');
+  const w=document.createElement('span');w.className='tzup';w.style.gap=getComputedStyle(e).gap;w.append(...e.childNodes);e.append(w)});
  if(window.__mk5gap!==false)document.querySelectorAll('#v5109zoom .v154hold').forEach(h=>{const nt=h.querySelector(':scope>svg.v51123tl');if(!nt||nt.dataset.tzg===nt.dataset.k)return;
   const bs=[...h.querySelectorAll(':scope>.v154ost')].sort((a,b)=>a.offsetLeft-b.offsetLeft);const fs=[...nt.querySelectorAll('path.v51123f')];const ln=[...nt.querySelectorAll('path:not(.v51123f)')];if(fs.length!==bs.length)return;
   const P=fs.map(p=>p.getAttribute('d').match(/M([\d.]+),([\d.]+) L([\d.]+),([\d.]+) L([\d.]+),([\d.]+)/).slice(1).map(Number));
-  const tips=P.map(q=>q[4]),mid=tips.reduce((a,b)=>a+b,0)/tips.length,STEP=34+(window.__mk5step||8),n=bs.length;
+  const tips=P.map(q=>q[4]),mid=tips.reduce((a,b)=>a+b,0)/tips.length,STEP=(window.__bh||34)+(window.__mk5step||8),n=bs.length;
   bs.forEach((b,i)=>{const cx=mid+(i-(n-1)/2)*STEP;b.style.setProperty('left',cx.toFixed(1)+'px','important');const [x1,Y0,x2,,tx,ty]=P[i];const a=cx-7,c=cx+7;fs[i].setAttribute('d',`M${a},${Y0} L${c},${Y0} L${tx},${ty} Z`);
    const Y1=Y0+2.1,ex=x=>(x+(tx-x)*(Y1-Y0)/(ty-Y0)).toFixed(2);if(ln[i])ln[i].setAttribute('d',`M${ex(a)},${Y1} L${tx},${ty} M${ex(c)},${Y1} L${tx},${ty}`)});
   nt.dataset.tzg=nt.dataset.k})}
