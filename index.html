@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.128';
+var HARMOSCOPE_VERSION='v151.129';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -43672,6 +43672,93 @@ function v5128hook(){const bb=document.getElementById('v1BB'),g=document.getElem
   v5128burst(1000)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',v5128hook);else v5128hook();
 })();
+
+/* ===================== v151.129：スマホ縦の指板で印を押したとき、PC・iPad と同じ説明カードを出す（2026-12-22 内藤さん決定＝案C・暗い色、「良きタイミングで実装に勝手にはいって」） =====================
+   いきさつ：v150.4 から、スマホ縦では指板（#fgBoard）を90度回して立てているため、押したときの小さな窓（#fgTip）は
+   「html.hs-dev-phone #fgBoard :is(#fgTip,#fgPop){display:none}」で隠し、下の帯（選択中の音）だけに出していた。
+   ・カードの中身と働き（▶開放弦と響く・12平均律の場所▶・×・ほかを押すと閉じる＝改227/228）は PC・iPad と同じものを使う。
+     回った #fgBoard の中では fixed が回ってしまうので、スマホ縦の間だけ #fgTip を #fingerPanel の直下へ移す（#fingerPanel #fgTip の指定はそのまま効く）。
+     横向き・PC・iPad では #fgBoard の中（#fgPop の前）へ戻す。#fgPop は今までどおり出さない。
+   ・置き場所：下の箱（#v1BB）の上端（#v1Grip の上）からせり出す。左右いっぱい・上の角だけ丸・色は PC と同じ暗い色。
+   ・閉じる：×、ほかの所を押す・指板を送る・下の箱を引き上げる（どれも指を置いた時点で改228の pointerdown が閉じる）。
+   ・拡大の窓の中で押したときも、窓の下の端に同じカードを出す（窓を見つけたときだけ。窓の上に出す）。
+   ・カードの地を押しても下の指板へ抜けないようにする（PC の :has(.fgx-go){pointer-events:none} はスマホ縦では使わない）。 */
+(function(){try{
+  if(window.V51129)return;window.V51129=1;
+  const H=document.documentElement;
+  const isP=()=>H.classList.contains('hs-dev-phone')&&H.classList.contains('v151p'); // v151p＝スマホ縦の並び（横向きは外れる）
+  const P='html.hs-dev-phone.v151p #fingerPanel>#fgTip';
+  const st=document.createElement('style');st.id='v51129Css';
+  st.textContent=`
+${P}.fg-tip.fgn-tip{display:block;position:fixed!important;z-index:28!important;left:0!important;right:0!important;top:auto!important;bottom:var(--v5129b,0px)!important;
+  width:auto!important;max-width:none!important;box-sizing:border-box;white-space:normal!important;transform:none!important;margin:0!important;
+  border-radius:14px 14px 0 0!important;box-shadow:0 -6px 18px rgba(0,0,0,.22)!important;padding:10px 12px!important;pointer-events:auto!important}
+${P}.fg-tip.fgn-tip[hidden]{display:none!important}
+${P}.fg-tip.fgn-tip.v5129z{z-index:var(--v5129zi,10001)!important;border-radius:14px!important;left:8px!important;right:8px!important}
+${P}.fg-tip.fgn-tip>*{zoom:1!important}
+${P} :is(.k110-chips,span.k110-lead,span.k110-note){white-space:normal!important;flex-wrap:wrap}
+${P} .k110-fig{white-space:normal;grid-template-columns:auto 1fr auto!important;width:100%}
+${P} .k110-fig .ar{min-width:0}
+${P} .k110-fig>div:has(.bx){display:flex}
+${P} .k110-fig :is(.bx.to,.bx.et){min-width:118px}
+${P} .k110-fig .bx.now{min-width:44px}
+${P} .k147-sec{white-space:normal}
+${P} .k147-os{flex-wrap:wrap}
+${P}.k228-hasx{padding-right:12px!important}
+${P} .fgn-big{margin-right:30px!important}
+${P} .k228-x{width:32px;height:32px;line-height:32px;font-size:18px}
+`;
+  document.head.appendChild(st);
+  const tip=()=>document.getElementById('fgTip');
+  // 拡大の窓（v151.109・v151.126 の #v5109zoom。body 直下の fixed、z-index 1200）
+  const zoomWin=()=>{for(const e of document.querySelectorAll('#v5109zoom,[data-v5129zoom]')){const r=e.getBoundingClientRect();if(r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden')return e}return null};
+  // 拡大の窓は body 直下の fixed（z-index 1200）で、#shell（fixed）の中の #fingerPanel からは上に出せない。
+  // 窓が開いている間は、カードを窓の中の .v5129host へ移す。カードの見た目の指定（#fingerPanel #fgTip …）は、
+  // 初めて使うときに、#fingerPanel を .v5129host に読み替えた写しを1回だけ作る（PC 側の指定を直しても追いつく）。
+  let hostDone=false;
+  function hostCss(){if(hostDone)return;hostDone=true;const out=[];
+    for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}if(!rs)continue;
+      for(const r of rs){const c=r.cssText;if(c.includes('#fingerPanel')&&/#fgTip|\.fg-tip/.test(c))out.push(c.replace(/#fingerPanel/g,'.v5129host'))}}
+    const e=document.createElement('style');e.id='v51129HostCss';e.textContent=out.join('\n');document.head.appendChild(e)}
+  function home(){watch();const t=tip(),b=document.getElementById('fgBoard'),fp=document.getElementById('fingerPanel');if(!t||!b||!fp)return t;
+    const z=isP()&&zoomWin();
+    if(z){let h=z.querySelector(':scope>.v5129host');if(!h){h=document.createElement('div');h.className='v5129host';z.appendChild(h)}hostCss();if(t.parentElement!==h)h.appendChild(t)}
+    else if(isP()){if(t.parentElement!==fp){if(t.parentElement&&t.parentElement.classList.contains('v5129host'))t.hidden=true; /* 窓を閉じたら、窓の中で出したカードも閉じる */fp.appendChild(t)}}
+    else if(!b.contains(t)){t.classList.remove('v5129z');const pop=document.getElementById('fgPop');b.insertBefore(t,pop&&pop.parentElement===b?pop:null)}
+    return t}
+  function place(){const t=home();if(!t||t.hidden||!isP())return;
+    const z=zoomWin();let bottom;
+    if(z){const r=z.getBoundingClientRect();bottom=innerHeight-r.bottom+8;t.classList.add('v5129z');
+      H.style.setProperty('--v5129zi','50')}
+    else{t.classList.remove('v5129z');const g=document.getElementById('v1Grip');const r=g&&g.getBoundingClientRect();bottom=r&&r.height>0?innerHeight-r.top:0}
+    H.style.setProperty('--v5129b',Math.max(0,Math.round(bottom))+'px');
+    // 押した印がカードの下に隠れるときは、印がカードの上（12px あけて）に来るまで指板を送る（窓の中は送らない）
+    if(!z&&lastY!=null){const y=lastY;lastY=null;const top=innerHeight-Math.max(0,Math.round(bottom))-t.offsetHeight;
+      if(y>top-12){const sc=scroller();if(sc){selfScroll=1;clearTimeout(selfT);selfT=setTimeout(()=>{selfScroll=0},1500);sc.scrollBy({top:Math.ceil(y-top+28),behavior:'smooth'})}}}}
+  const scroller=()=>{let e=document.getElementById('fgBoard');while(e&&e!==document.body){const s=getComputedStyle(e);if(/(auto|scroll)/.test(s.overflowY)&&e.scrollHeight>e.clientHeight+1)return e;e=e.parentElement}return document.scrollingElement};
+  let lastY=null,selfScroll=0,selfT=0;
+  // 指板の外の枠が送られるとカードを閉じる処理（改146ほか、window の capture）があるので、自分で送っている間だけ、その直後に開き直す（描く前の rAF で開き直すので見た目は消えない）
+  addEventListener('scroll',()=>{if(!selfScroll)return;requestAnimationFrame(()=>{const t=tip();if(selfScroll&&t&&t.hidden&&isP())t.hidden=false})},{passive:true,capture:true});
+  addEventListener('pointerdown',e=>{selfScroll=0;lastY=(isP()&&e.target.closest&&e.target.closest('#fgBoard'))?e.clientY:null},true);
+  let raf=0;const later=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;place()})};
+  function watch(){const t=tip();if(!t||t.__v5129)return;t.__v5129=1;
+    new MutationObserver(later).observe(t,{attributes:true,attributeFilter:['hidden','class'],childList:true})}
+  // #fgTip は指板を描き直すと作り直されることがあるので、押したあとにも見張りを付け直す（改228はクリックの30ms後にカードを出す）
+  addEventListener('click',()=>setTimeout(()=>{watch();later()},80),true);
+  // 拡大の窓の中で印を押したとき：v151.125 が本物の印へ click を送る（指の操作ではないので改228のカードは出ない）。
+  // そのあとで、本物の印にカードを出す合図（改228の showCard と同じ pointerover）を送り、× を付ける。
+  const addX=t=>{t.classList.add('k228-hasx');if(t.querySelector('.k228-x'))return;const x=document.createElement('button');x.type='button';x.className='k228-x';x.textContent='×';x.setAttribute('aria-label','カードを閉じる');
+    x.addEventListener('click',e=>{e.stopPropagation();t.hidden=true});t.append(x)};
+  document.addEventListener('click',e=>{if(e.isTrusted||!isP()||!zoomWin())return;const g=e.target&&e.target.closest&&e.target.closest('#fgBoard .fg-mk');if(!g)return;
+    const key=g.dataset.key,s=g.dataset.s;
+    setTimeout(()=>{const m=document.querySelector('#fgBoard .fg-mk[data-key="'+CSS.escape(key)+'"][data-s="'+CSS.escape(s)+'"]');if(!m)return;const h=m.querySelector('.fg-hit')||m,r=h.getBoundingClientRect();
+      const ev=new PointerEvent('pointerover',{bubbles:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2});ev.__k146=1;ev.__k155=1;ev.__k162=1;h.dispatchEvent(ev);
+      setTimeout(()=>{const t=tip();if(t&&!t.hidden){addX(t);later()}},0)},60)},true);
+  home();
+  addEventListener('resize',()=>{home();later()});
+  addEventListener('v151p-change',()=>{home();later()});
+  new MutationObserver(()=>{home();later()}).observe(H,{attributes:true,attributeFilter:['class']});
+}catch(e){console.warn('v151.129',e)}})();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
