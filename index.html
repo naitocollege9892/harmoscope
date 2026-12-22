@@ -19797,7 +19797,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.144';
+var HARMOSCOPE_VERSION='v151.145';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -44371,6 +44371,26 @@ const V51142audio=(()=>{try{
   const V1=window.__v151||{};if(V1.tabHooks)V1.tabHooks.push(b144Ask);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',b144Ask);else b144Ask();
 }catch(e){console.warn('v151.144',e)}})();
+
+/* ===================== v151.145：スマホ縦の指板「音ごとの位置」（調から）の表のがたつきと、見出し行の上の余白（2026-12-22 内藤さん決定＝案B、「それでよい」「良きタイミングで実装に勝手にはいって」） =====================
+   いきさつ：iPhone の録画（v151.137）で、札を押すたびに表の高さが2回変わっていた（Chromium 幅375で再現）。
+   ① 押している間：v151.113 の札の大きさの指定が :not(.k227-down):not(:active) 付きのため、押した札だけ古い大きさ（字13.5px・最小高さ30px）に戻り、行が5〜15px伸びた
+      → 大きさ（幅・高さ・余白・字）の指定を押している間も効かせる。色・影（v151.50 の押す見た目）は変えない。重みは v151.50 の id10個分より上に（:not(#…)×12）。
+   ② 札を押すたびに表を丸ごと作り直すので、新しい表は等倍で出て、0.25〜0.4秒後に v149 改6・改7「表を欄に収める」（style.zoom）が縮め直していた
+      → 作り直した表に、前の表の倍率を描く前にすぐ当てる（MutationObserver）。改6・改7 の測り直しはそのまま効くので、幅が変われば縮め直す（右は切れない）。
+   ③ 見出し行の上の余白＝表の margin-top 4px → 0。
+   スマホ縦（html.v151p）の調からの表（.fg-t:not(.fgk125)）だけ。③は #fgTable の直下の表。PC・iPad・スマホ横は変えない。 */
+(function(){try{
+  if(window.V51145)return;window.V51145=1;
+  const st=document.createElement('style');st.id='v51145Css';
+  st.textContent='html.v151p:not(#zz0):not(#zz1):not(#zz2):not(#zz3):not(#zz4):not(#zz5):not(#zz6):not(#zz7):not(#zz8):not(#zz9):not(#zz10):not(#zz11) body #fingerPanel #fgTable .fg-t:not(.fgk125) button.fg-pp.fg-pp.fg-pp.fg-pp{width:auto!important;min-width:36px!important;max-width:none!important;min-height:0!important;height:auto!important;padding:0 2px!important;border-radius:5px!important;font-size:10px!important;flex:0 0 auto!important}\nhtml.v151p:not(#zz0):not(#zz1):not(#zz2):not(#zz3):not(#zz4):not(#zz5):not(#zz6):not(#zz7):not(#zz8):not(#zz9):not(#zz10):not(#zz11) body #fingerPanel #fgTable .fg-t:not(.fgk125) button.fg-pp.fg-pp.fg-pp.fg-pp.op{min-height:14.4px!important;line-height:1!important}\nhtml.v151p:not(#zz0):not(#zz1):not(#zz2):not(#zz3):not(#zz4):not(#zz5):not(#zz6):not(#zz7):not(#zz8):not(#zz9):not(#zz10):not(#zz11) body #fingerPanel #fgTable .fg-t:not(.fgk125) button.fg-pp.fg-pp.fg-pp.fg-pp.op *{font-size:8.5px!important}\nhtml.v151p:not(#zz0):not(#zz1):not(#zz2):not(#zz3):not(#zz4):not(#zz5):not(#zz6):not(#zz7):not(#zz8):not(#zz9):not(#zz10):not(#zz11) body #fingerPanel #fgTable .fg-t:not(.fgk125) button.fg-pp.fg-pp.fg-pp.fg-pp .fg-fl b{font-size:10px!important;line-height:1.25!important}\nhtml.v151p:not(#zz0):not(#zz1):not(#zz2):not(#zz3):not(#zz4):not(#zz5):not(#zz6):not(#zz7):not(#zz8):not(#zz9):not(#zz10):not(#zz11) body #fingerPanel #fgTable .fg-t:not(.fgk125) button.fg-pp.fg-pp.fg-pp.fg-pp .fg-fl small{font-size:6.5px!important;line-height:1.05!important}\nhtml.v151p:not(#zz0):not(#zz1):not(#zz2):not(#zz3):not(#zz4):not(#zz5):not(#zz6):not(#zz7):not(#zz8):not(#zz9):not(#zz10):not(#zz11) body #fingerPanel #fgTable>.fg-t{margin-top:0!important}';
+  document.head.appendChild(st);
+  const go=()=>{const h=document.getElementById('fgTable');if(!h)return;let last='';
+    new MutationObserver(()=>{if(!document.documentElement.classList.contains('v151p'))return;const t=h.querySelector(':scope>.fg-t:not(.fgk125)');if(!t)return;
+      if(t.style.zoom)last=t.style.zoom;else if(last){t.style.zoom=last;t.dataset.k6z=last}
+    }).observe(h,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});};
+  if(document.getElementById('fgTable'))go();else document.addEventListener('DOMContentLoaded',go);
+}catch(e){console.warn('v151.145',e)}})();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
