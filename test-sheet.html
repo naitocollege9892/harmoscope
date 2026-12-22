@@ -58422,12 +58422,12 @@ html:root[data-theme] body #chordPanel .mode-strip,html:root[data-theme] body #f
 
 <script>/* ==== 試し（test-sheet）：上へ引き出す取っ手の直し A いま／B ①だけ／C2 ①＋②（送りを止めない） ==== */
 (function(){'use strict';
-const K='hsSheetTest';let M=(localStorage.getItem(K)||'a');if(!/^[abcdfg]$/.test(M))M='a';
+const K='hsSheetTest';let M=(localStorage.getItem(K)||'a');if(!/^[abcdfgh]$/.test(M))M='a';
 const tag=document.createElement('button');tag.type='button';tag.id='tsTag';
 tag.style.cssText='position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 46px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
-const name={a:'A いま',b:'B ①だけ',c:'C2 ①＋②',d:'E2 位置ずれ直し',f:'F2 任せる',g:'F3b'};
+const name={a:'A いま',b:'B ①だけ',c:'C2 ①＋②',d:'E2 位置ずれ直し',f:'F2 任せる',g:'F3b',h:'F4'};
 const paint=()=>{tag.textContent='試し '+name[M]+' ▸'};paint();
-tag.addEventListener('click',e=>{e.stopPropagation();const was=M;M=M==='a'?'d':M==='d'?'f':M==='f'?'g':'a';localStorage.setItem(K,M);paint();if(/[fgh]/.test(was)||/[fgh]/.test(M)){location.reload();return}window.__tsSync&&window.__tsSync()});
+tag.addEventListener('click',e=>{e.stopPropagation();const was=M;M=M==='a'?'d':M==='d'?'f':M==='f'?'g':M==='g'?'h':'a';localStorage.setItem(K,M);paint();if(/[fgh]/.test(was)||/[fgh]/.test(M)){location.reload();return}window.__tsSync&&window.__tsSync()});
 const add=()=>document.body?document.body.appendChild(tag):setTimeout(add,100);add();
 const onGrab=t=>t&&t.closest&&(t.closest('#v1Sheet.v10ml .v10Grab,#v1Sheet.v10ml .sh')&&!t.closest('button'));
 const onGrip=t=>M!=='f'&&M!=='g'&&M!=='h'&&t&&t.closest&&t.closest('#v1Grip');
@@ -58560,7 +58560,7 @@ requestAnimationFrame(loop);
 // iPhone は pointer-events:none の枠を指で送れない（WebKit bug 183870）ので、止まっている間は枠を箱の所だけに縮め、
 // 箱に触ったら画面いっぱいに広げる（見た目の位置は変えない）。y は「画面いっぱいのときの送る位置」で数える。
 (function(){
-const FM=localStorage.getItem('hsSheetTest')||'a';if(FM!=='f'&&FM!=='g')return;const F3=FM==='g',SA=F3;
+const FM=localStorage.getItem('hsSheetTest')||'a';if(FM!=='f'&&FM!=='g'&&FM!=='h')return;const F3=FM==='g'||FM==='h',SA=F3,F4=FM==='h';
 const H=document.documentElement,$=s=>document.querySelector(s);
 const TOP=40;
 let sc=null,sp=null,mkH=null,tdir=1,lastSync=null,T=TOP,touching=0,smoothing=0;
@@ -58568,6 +58568,7 @@ const css=document.createElement('style');css.id='fCss';css.textContent=`
 html.v151p.v1bb #fSc{display:block}
 #fSc{display:none;position:fixed;left:0;right:0;top:var(--fT,${TOP}px);bottom:var(--fNav,48px);overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;z-index:30;overscroll-behavior:contain;scrollbar-width:none}
 #fSc::-webkit-scrollbar{display:none}
+#fSc.n{scroll-snap-type:none}
 #fSp{height:var(--fSp,300px)}
 #fSc>.fMk{position:absolute;left:0;width:1px;height:1px;scroll-snap-align:start;pointer-events:none}
 #fBx{position:relative;scroll-snap-align:start}
@@ -58590,10 +58591,22 @@ function shrink(){if(!sc||touching||smoothing)return;const d=dims(),y=Y();const 
 function build(){if(sc||!window.__v151)return;const bb=$('#v1BB'),g=$('#v1Grip');if(!bb||!g)return;
   sc=document.createElement('div');sc.id='fSc';sp=document.createElement('div');sp.id='fSp';
   const mkC=document.createElement('i');mkC.className='fMk';mkC.style.top='0px';mkH=document.createElement('i');mkH.className='fMk h';if(F3)mkH.style.setProperty('--fStop','always');
-  const bx=document.createElement('div');bx.id='fBx';bx.append(g,bb);sc.append(mkC,mkH,sp,bx);document.body.appendChild(sc);
+  const bx=document.createElement('div');bx.id='fBx';bx.append(g,bb);sc.append(mkC,mkH,sp,bx);if(F4)sc.classList.add('n');document.body.appendChild(sc);
   toBh(__v151.bh());sc.addEventListener('scroll',onScroll,{passive:true});}
 function toBh(bh){expand();const d=place();setY(Math.min(d.top,Math.max(0,bh-BAR())));requestAnimationFrame(()=>{shrink();if(F3)looks()})}
-let st=0,lk=0;function onScroll(){clearTimeout(st);st=setTimeout(settle,180);if(F3&&!lk)lk=requestAnimationFrame(looks)}
+let st=0,lk=0;function onScroll(){clearTimeout(st);st=setTimeout(settle,180);if(F3&&!lk)lk=requestAnimationFrame(looks);if(F4)f4Scroll()}
+// F4：指に付いて動くのはブラウザのスクロールのまま。離したあとの止まる所と動きはこちらで決める（本体 v151.47 と同じ：0.5px/ms 以上ではじいたらその向きの次の止まる所、ばね ω18.4・はねなし）
+let smp=[],anim=0,prevY=null;
+function vel(){const n=performance.now();const a=smp.filter(q=>n-q.t<=100);if(a.length<2)return 0;const p=a[0],q=a[a.length-1];return q.t>p.t?(q.y-p.y)/(q.t-p.t):0}
+function f4Scroll(){const y=Y(),n=performance.now();smp.push({y,t:n});if(smp.length>12)smp.shift();
+  if(!touching&&!anim&&prevY!=null){const d=dims();if(prevY>d.top+1&&y<=d.top+1){const v=vel();goTo(v<-0.5?d.half:d.top,v)}}
+  prevY=y}
+function goTo(to,v0){if(!sc)return;cancelAnimationFrame(anim);smoothing=1;sc.style.overflowY='hidden';let x=Y(),v=(v0||0)*1000;const W=18.4;let t0=performance.now(),x0=x-to;
+  const step=()=>{const t=(performance.now()-t0)/1000;const e=Math.exp(-W*t);const pos=to+(x0+(v+W*x0)*t)*e;setY(pos);
+    if(t>0.9||(Math.abs(pos-to)<0.5&&t>0.05)){setY(to);anim=0;sc.style.overflowY='';smoothing=0;prevY=Y();smp=[];settle();return}anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+function f4End(){const d=dims(),y=Y();const v=vel();if(y>d.top+1)return false;const S=[0,d.half,d.top];let to;
+  if(v>0.5)to=S.find(q=>q>y+2);else if(v<-0.5)to=S.slice().reverse().find(q=>q<y-2);
+  if(to==null)to=S.reduce((a,b)=>Math.abs(b-y)<Math.abs(a-y)?b:a);goTo(to,v);return true}
 // F3：一番上のときだけロゴの帯から下へ12pxの影（案B）／中身を送ったら再生の帯の下のぼかし（v151.86 の印 v5186s を箱に付ける）
 let sh=null;function looks(){lk=0;if(!sc)return;const d=dims(),y=Y();if(!sh){sh=document.createElement('div');sh.id='fTopSh';if(SA)sh.className='a';document.body.appendChild(sh)}
   const top=y>=d.top-1&&H.classList.contains('v1bb'),fade=y>d.top+2;if(sh.classList.contains('on')!==top)sh.classList.toggle('on',top);const bb=$('#v1BB');if(bb&&bb.classList.contains('v5186s')!==fade)bb.classList.toggle('v5186s',fade)}
@@ -58601,14 +58614,14 @@ let sh=null;function looks(){lk=0;if(!sc)return;const d=dims(),y=Y();if(!sh){sh=
 let grown=0;function grow(){const s=$('#shell');if(!s||grown)return;const add=Math.max(0,__v151.bh()-BAR());if(add<2)return;const h=s.getBoundingClientRect().height;grown=add;s.style.setProperty('height',(h+add)+'px','important');s.style.setProperty('padding-bottom',add+'px','important')}
 function ungrow(){if(!grown)return;grown=0;const s=$('#shell');if(s){s.style.removeProperty('height');s.style.removeProperty('padding-bottom')}}
 function settle(){clearTimeout(st);if(!sc||touching||smoothing)return;const d=dims();const bh=Math.round(BAR()+Math.min(Math.max(0,Y()),d.top));if(Math.abs(bh-__v151.bh())>1){lastSync=bh;__v151.setBh(bh,false)}ungrow();shrink()}
-addEventListener('touchstart',e=>{if(sc&&sc.contains(e.target)){touching=1;grow();expand();const g=e.target.closest&&e.target.closest('#fBx>#v1Grip');if(g)g.classList.add('v1on')}},{capture:true,passive:true});
-const endT=()=>{const g=$('#v1Grip');if(g)g.classList.remove('v1on');if(!touching)return;touching=0;clearTimeout(st);st=setTimeout(settle,250)};
+addEventListener('touchstart',e=>{if(sc&&sc.contains(e.target)){if(F4&&anim){cancelAnimationFrame(anim);anim=0;sc.style.overflowY='';smoothing=0}smp=[];touching=1;grow();expand();const g=e.target.closest&&e.target.closest('#fBx>#v1Grip');if(g)g.classList.add('v1on')}},{capture:true,passive:true});
+const endT=()=>{const g=$('#v1Grip');if(g)g.classList.remove('v1on');if(!touching)return;touching=0;if(F4&&f4End())return;clearTimeout(st);st=setTimeout(settle,250)};
 addEventListener('touchend',endT,{capture:true,passive:true});addEventListener('touchcancel',endT,{capture:true,passive:true});
 // 取っ手：本体の引く処理は止め、タップは 下→半分→上→半分→下（動きはスクロールの smooth）
 for(const t of ['pointerdown','pointermove','pointerup','pointercancel','mousedown','mouseup'])addEventListener(t,e=>{if(sc&&e.target.closest&&e.target.closest('#fBx>#v1Grip'))e.stopPropagation()},true);
 addEventListener('click',e=>{if(!sc||!(e.target.closest&&e.target.closest('#fBx>#v1Grip')))return;e.stopPropagation();grow();expand();const d=dims(),y=Y(),S=[0,d.half,d.top];
   if(y<=4)tdir=1;else if(y>=d.top-4)tdir=-1;const nx=k=>k>0?S.find(v=>v>y+4):S.slice().reverse().find(v=>v<y-4);let to=nx(tdir);if(to==null){tdir=-tdir;to=nx(tdir)}if(to==null)to=0;
-  smoothing=1;const t0=performance.now();let last=-1,same=0;sc.scrollTo({top:to,behavior:'smooth'});
+  if(F4){goTo(to,0);return}smoothing=1;const t0=performance.now();let last=-1,same=0;sc.scrollTo({top:to,behavior:'smooth'});
   const chk=()=>{const y2=Y();same=Math.abs(y2-last)<0.5?same+1:0;last=y2;if((Math.abs(y2-to)<1&&same>=2)||performance.now()-t0>900){smoothing=0;settle()}else requestAnimationFrame(chk)};requestAnimationFrame(chk)},true);
 // 本体が高さを変えたとき（タブを替えて帯だけに戻すなど）：スクロールの位置を合わせる
 function watch(){if(!window.__v151||!__v151.setBh)return setTimeout(watch,200);const o=__v151.setBh;
