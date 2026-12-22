@@ -14,7 +14,7 @@
 (function(){'use strict';
 const K='hsBoardHalf';let M=(()=>{try{const v=localStorage.getItem(K);return v==='a'||v==='g'?v:'f'}catch(e){return 'f'}})();
 const C={FMIN:8,DMIN:100,VMIN:1.2,GD:380,GE:'cubic-bezier(.4,0,.2,1)',BACK:300};
-const STAMP='17:20';
+const STAMP='17:25';
 const H=document.documentElement;
 const sh=()=>document.getElementById('v1Sheet');
 const sb=()=>{const s=sh();return s&&s.querySelector('.sb')};
@@ -60,7 +60,7 @@ addEventListener('touchend',e=>{const r=tr;tr=null;if(!r||r.mode!=='pull')return
   if(M==='f'){const s=sh();if(!s)return;
     /* 17:14 内藤さん「半分の半分より下に引っぱったらそのまま閉じれるように」：見えている板の高さが、半分のときの見え方（画面の60%）の半分より低くなったら閉じる
        ＝板のずらし量が 0.34+0.30＝画面の64% を越えたら。v151.106 の取っ手と同じく今の位置から閉じる。 */
-    if(dy>=C.FMIN&&full()&&dy>innerHeight*0.64){const V=window.__v151;if(V&&V.closeSheet){V.closeSheet();return}}
+    if(dy>=C.FMIN&&full()&&dy>=Math.round(innerHeight*0.34)+40){/* 17:15 内藤さん「取っ手の動きに合わせるのが良いのでは」：取っ手（v151.106）と同じく、半分より40px以上下で離したら閉じる */const V=window.__v151;if(V&&V.closeSheet){V.closeSheet();return}}
     if(dy>=C.FMIN&&full()){const pos=dy,D=Math.round(innerHeight*0.34);s.dataset.h='half'; // v151.106 の見張りが今の位置から半分へ（translate 340ms）
       /* 15:02 内藤さん「半分以下に下げて離すと半分へ戻るときピョンっとなる」：録画で離した最初のこまに 832→708 と約60pt一気に上がっていた
          （v151.106 の曲線 cubic-bezier(.25,1,.3,1) は出だしが速い）。半分より下から上へ戻るときは、止まった所から静かに動き出す曲線に。 */
