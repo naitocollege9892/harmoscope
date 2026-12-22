@@ -19797,7 +19797,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.151';
+var HARMOSCOPE_VERSION='v151.152';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -44867,6 +44867,84 @@ html.v5150R #v5109zoom.on{display:flex;position:fixed;inset:0;z-index:1200;flex-
     +B+':active .c,'+B+'.k227-down .c{background:#e3cbb1!important;box-shadow:none!important}';
   document.head.appendChild(css);
 })();
+/* ===================== v151.152：スマホ縦 指板「自分でつくる音」の板を調からの板と同じ並びに（2026-12-22 内藤さん「ここのUIみにくい・間隔が揃ってない」→案A「おすすめで」「良きタイミングで実装に勝手にはいって」） =====================
+   ・左に見出し（和音・根音・高さ・聴く、12px/700・幅44px）、右に中身。行の間に線。左右の端を1つに（左30px・右345px、幅375のとき）。
+   ・和音：和音名 15px、その下に「基本形・3音　読み方：…」、その下に音と根音の Hz（「自分でつくる音・」の字は題と重なるので外す）。
+   ・根音：調からの「高さ」と同じつながった区切りボタン（28px）。高さ（＝この和音の基準）のボタンも 28px。
+   ・聴く：一番下へ、白い2つ（調からの板と同じ）。全部消す：右下の小さい札（24px、調からの「自分でつくる」に写すと同じ形）。
+   ・名前：題「自分でつくる音」→「つくる音」、「この和音の基準」→「高さ」（スマホ縦だけ。調からの板と同じ呼び名、題の右の「● 自分でつくる」が切れないように）。
+   ・スマホ縦（html.v151p）の自分でつくるの板だけ。PC・iPad・スマホ横は変えない。DOM の並びは変えず、見た目の順番（order）と見出しの字（::before）で並べる。
+   ・選んだ（.on）・押せない（:disabled）・押した見た目の色は本体のまま（ここでは形と大きさだけを決める）。 */
+(function(){'use strict';
+if(document.getElementById('v51152Css'))return;
+const H=document.documentElement;
+const Z='html'+[1,2,3,4,5,6,7,8,9,10,11,12,13].map(i=>':not(#x5152'+i+')').join('');
+const A=Z+'.v151p.v1fg #fingerPanel#fingerPanel#fingerPanel#fingerPanel .fg-pick.v155-open.v192card .fg-body2col.is-c #fgA';
+const LAB='font-size:12px!important;font-weight:700!important;line-height:1.3!important;color:#4b5f63!important;white-space:nowrap!important';
+const ROW='display:grid!important;grid-template-columns:44px minmax(0,1fr)!important;column-gap:8px!important;align-items:center!important;padding:8px 10px!important;margin:0!important;border:0!important;border-top:1px solid #e3ebe9!important;min-height:0!important;width:auto!important;box-sizing:border-box!important';
+const st=document.createElement('style');st.id='v51152Css';
+st.textContent=`
+${A}{display:flex!important;flex-direction:column!important}
+${A}>.fg-chd{display:contents!important}
+/* ---- 行の順番：和音・根音・高さ・聴く・全部消す ---- */
+${A} .fg-chd-t{order:1}
+${A}>.fg-self{order:2}
+${A}>.fg-glob{order:3}
+${A} .fg-acts2{order:4}
+${A}>.k156-clr{order:5}
+/* ---- 和音 ---- */
+${A} .fg-chd-t{${ROW};grid-template-columns:52px auto minmax(0,1fr)!important;column-gap:0!important;align-items:baseline!important;border-top:0!important;row-gap:0!important}
+${A} .fg-chd-t::before{content:"和音";${LAB};grid-column:1;grid-row:1/span 3;align-self:center!important}
+${A} .fg-chd-t>.fg-chd-nm{display:block!important;height:auto!important;grid-column:2/span 2;grid-row:1;font-size:15px!important;line-height:20px!important;min-height:0!important;margin:0!important;padding:0!important}
+${A} .fg-chd-t>.fg-chd-nm>small{display:inline!important;font-size:13px!important;line-height:20px!important;margin:0 0 0 2px!important}
+${A} .fg-chd-t>.fg-chd-inv{grid-column:2;grid-row:2;font-size:11px!important;font-weight:800!important;line-height:16px!important;color:#1a6e64!important;margin:2px 0 0!important;padding:0!important;min-height:0!important;white-space:nowrap!important}
+${A} .fg-chd-t>.fg-chd-inv:not(.v5152e)::after{content:"・";font-weight:400;color:#5f6f72}
+${A} .fg-chd-t>.fg-chd-inv.v5152e{display:none!important}
+${A} .fg-chd-t>.fg-chd-pos{grid-column:3;grid-row:2;font-size:11px!important;font-weight:400!important;line-height:16px!important;color:#5f6f72!important;margin:2px 0 0!important;padding:0!important}
+${A} .fg-chd-t:has(>.fg-chd-inv.v5152e)>.fg-chd-pos{grid-column:2/span 2}
+${A} .fg-chd-pos .v5152pre{display:none}
+${A} .fg-chd-t>:is(.fg-chd-notes,.fg-chd-pos){white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+${A} .fg-chd-t>.fg-chd-notes{grid-column:2/span 2;grid-row:3;font-size:11px!important;line-height:16px!important;color:#5f6f72!important;margin:0!important;padding:0!important}
+${A} .fg-chd-t>.fg-chd-notes *{font-size:11px!important}
+${A} .fg-chd-t>.fg-chd-notes>span{white-space:nowrap!important;display:inline-block!important}
+/* ---- 根音 ---- */
+${A}>.fg-self{${ROW}}
+${A}>.fg-self>.fg-lab{${LAB};margin:0!important;width:auto!important;padding:0!important}
+${A}>.fg-self>.fg-selfr{margin:0!important;width:auto!important;text-align:left!important;justify-content:flex-start!important;display:flex!important;min-width:0!important}
+${A}>.fg-self .fg-seg{display:inline-flex!important;gap:0!important;margin:0!important;flex-wrap:nowrap!important}
+${A}>.fg-self .fg-seg>button{height:28px!important;min-height:0!important;padding:0 12px!important;margin:0!important;border-radius:0!important;font-size:12.5px!important;line-height:26px!important;box-shadow:none!important}
+${A}>.fg-self .fg-seg>button+button{border-left-width:0!important}
+${A}>.fg-self .fg-seg>button:first-child{border-radius:8px 0 0 8px!important}
+${A}>.fg-self .fg-seg>button:last-child{border-radius:0 8px 8px 0!important}
+${A}>.fg-self .fg-seg>button:only-child{border-radius:8px!important}
+${A}>.fg-self .fg-seg>button:not(.on){border-color:#c9d4d6!important}
+${A}>.fg-self .fg-mknone{font-size:11px!important;color:#6b7c79!important}
+/* ---- 高さ（この和音の基準） ---- */
+${A}>.fg-glob{${ROW};grid-template-rows:auto auto!important;row-gap:0!important}
+${A}>.fg-glob>.fg-glob-r{display:contents!important}
+${A}>.fg-glob>.fg-glob-r>span:first-child{${LAB};grid-column:1;grid-row:1/span 2;align-self:center!important;margin:0!important}
+${A}>.fg-glob>.fg-glob-r>span:not(:first-child):not(.fg-gseg){display:none!important}
+${A}>.fg-glob .fg-gseg{grid-column:2;grid-row:1;justify-self:start!important;margin:0!important;display:inline-flex!important}
+${A}>.fg-glob .fg-gseg>button{height:28px!important;min-height:0!important;line-height:26px!important;padding:0 12px!important;font-size:12.5px!important;margin:0!important}
+${A}>.fg-glob>.fg-glob-s{grid-column:2;grid-row:2;margin:4px 0 0!important;white-space:normal!important;font-size:11px!important;line-height:1.4!important}
+/* ---- 聴く ---- */
+${A} .fg-acts2{${ROW};grid-template-columns:44px minmax(0,1fr) minmax(0,1fr)!important}
+${A} .fg-acts2::before{content:"聴く";${LAB}}
+${A} .fg-acts2>button{width:auto!important;min-width:0!important;height:30px!important;min-height:0!important;padding:0 8px!important;margin:0!important;font-size:12px!important;border-radius:10px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+/* ---- 全部消す ---- */
+${A}>.k156-clr{display:flex!important;justify-content:flex-end!important;padding:6px 10px 0!important;margin:0!important;border-top:1px solid #e3ebe9!important}
+${A}>.k156-clr .fg-btn{height:24px!important;min-height:0!important;padding:0 10px!important;font-size:11px!important;font-weight:500!important;line-height:22px!important;border-radius:12px!important;box-shadow:none!important;margin:0!important}
+`;
+document.head.appendChild(st);
+/* 縦横が変わったとき、題と高さの名前・聴くの塗りを直す（次に描き直すまでの間） */
+const v5152fix=()=>{try{const ph=H.classList.contains('v151p');const ht=document.getElementById('fgPickHT');
+  if(ht&&/^(自分でつくる音|つくる音)$/.test(ht.textContent)){const t=ph?'つくる音':'自分でつくる音';if(ht.textContent!==t)ht.textContent=t}
+  const fa=document.getElementById('fgA');if(!fa||!fa.querySelector('.fg-self'))return;
+  const lb=fa.querySelector('.fg-glob-r>span:first-child');if(lb&&/^(この和音の基準|高さ)$/.test(lb.textContent)){const t=ph?'高さ':'この和音の基準';if(lb.textContent!==t)lb.textContent=t}
+  const cb=fa.querySelector('.fg-chordbtn');if(cb)cb.classList.toggle('primary',!ph)}catch(e){}};
+window.addEventListener('v151p-change',v5152fix);
+})();
+
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
@@ -57536,7 +57614,7 @@ function boardBase(W,L,inst){
     if(FG.mode!==FG.k140m){if(FG.mode==='B'){FG.k140s=[FG.showEt,FG.showReso];FG.showEt=false}else if(FG.k140m==='B'&&FG.k140s){FG.showEt=FG.k140s[0];FG.showReso=FG.k140s[1]}FG.k140m=FG.mode} // 改140
     for(const b of panelFinger.querySelectorAll('.fg-strip [data-mode]')){const on=b.dataset.mode===FG.mode;b.classList.toggle('is-current',on);b.setAttribute('aria-pressed',String(on))}
     if(FG.mode==='C'&&chordMode!=='free'){try{setChordMode('free')}catch(e){console.error(e)}} // 改32: 自分でつくる is the chord tab's 自分で入力
-    fgEl('fgPickHT').textContent=FG.mode==='A'?'いま選んでいる和音':FG.mode==='C'?'自分でつくる音':'見る音を選ぶ';
+    fgEl('fgPickHT').textContent=FG.mode==='A'?'いま選んでいる和音':FG.mode==='C'?(document.documentElement.classList.contains('v151p')?'つくる音':'自分でつくる音')/* v151.152 */:'見る音を選ぶ';
     fgEl('fgSlName').textContent=slCur().name+' '+f1(fgL())+' mm';fgEl('fgSl').title='弦の長さ '+slCur().name+' '+f1(fgL())+' mm';
     fgEl('fgA').hidden=FG.mode==='B';fgEl('fgB').hidden=FG.mode!=='B';
     try{fgNarrowSet()}catch(e){}panelFinger.querySelector('.fg-body2col').classList.toggle('is-a',FG.mode!=='B');panelFinger.querySelector('.fg-body2col').classList.toggle('is-c',FG.mode==='C'); // 改35
@@ -58466,14 +58544,14 @@ const fgTopName=()=>{const o=fgOpen()[0],m=Math.round(o[2]+12*Math.log2(1/(1-0.8
     const rid=D.an&&D.an.root?D.an.root.id:null;
     const roots=[...D.all].sort((a,b)=>fgMidi(a.nm,a.oct)-fgMidi(b.nm,b.oct)).map(x=>`<button type="button" data-mkroot="${x.vid}" class="${x.vid===rid?'on':''}" aria-pressed="${x.vid===rid}" title="${fgShow(x.nm)+x.oct} を純正の基準にします">${fgShow(x.nm)+x.oct}</button>`).join('');
     const canOpen=just&&D.all.some(x=>OPEN_STRINGS.some(o=>o[0]===x.nm)),openOn=just&&chordPins.length>0;
-    const pt=just?'':' title="5-limit純正律・和声に従う純正律のときに使います"';
-    box.innerHTML=`<div class="fg-chd"><div class="fg-chd-t"><div class="fg-chd-pos">自分でつくる音・${cnt}音${D.reading?'　読み方：'+esc(D.reading):''}</div>
+    const pt=just?'':' title="5-limit純正律・和声に従う純正律のときに使います"';const ph=document.documentElement.classList.contains('v151p');/* v151.152 */
+    box.innerHTML=`<div class="fg-chd"><div class="fg-chd-t"><div class="fg-chd-pos"><span class="v5152pre">自分でつくる音・</span>${cnt}音${D.reading?'　読み方：'+esc(D.reading):''}</div>
         <div class="fg-chd-nm${p?'':' is-none'}">${p?esc(p.main)+(p.gloss?'<small>'+esc(p.gloss)+'</small>':''):cnt?'和音名なし':'音がありません'}</div>
-        <div class="fg-chd-inv">${p&&p.inv?esc(p.inv):'&nbsp;'}</div>
+        <div class="fg-chd-inv${p&&p.inv?'':' v5152e'}">${p&&p.inv?esc(p.inv):'&nbsp;'}</div>
         <div class="fg-chd-notes">${cnt?[...D.all].sort((a,b)=>b.f-a.f).map(x=>fgShow(x.nm)+x.oct).join('　'):'&nbsp;'}${D.an&&D.an.root&&D.an.root.hz?`<span>根音 ${fgShow(D.an.root.note)+D.an.root.octave} = ${D.an.root.hz.toFixed(2)} Hz</span>`:''}</div></div>
-      <div class="fg-acts2"><button type="button" class="button primary fg-btn fg-chordbtn" data-play="chord" ${cnt?'':'disabled'}>▶ この音を聴く</button><button type="button" class="button fg-btn" data-play="one" ${n?'':'disabled'}>▶ 押した音${n?' '+noteName(n):''}</button></div></div>
+      <div class="fg-acts2"><button type="button" class="button ${ph?'':'primary '}fg-btn fg-chordbtn" data-play="chord" ${cnt?'':'disabled'}>▶ この音を聴く</button><button type="button" class="button fg-btn" data-play="one" ${n?'':'disabled'}>▶ 押した音${n?' '+noteName(n):''}</button></div></div>
       <div class="fg-row fg-self"><span class="fg-lab">根音</span><span class="fg-selfr">${cnt?`<span class="fg-seg">${roots}</span>`:'<span class="fg-mknone">音を足すと選べます</span>'}</span></div>
-      ${fgGlobHtml('この和音の基準',openOn,!just,!canOpen,fgCSub(D,just,openOn),'data-mkplace',fgCTips156(D,just,openOn,canOpen))}
+      ${fgGlobHtml(ph?'高さ':'この和音の基準',openOn,!just,!canOpen,fgCSub(D,just,openOn),'data-mkplace',fgCTips156(D,just,openOn,canOpen))}
       <div class="k156-clr"><button type="button" class="button fg-btn" data-mkclear="1" ${cnt?'':'disabled'} title="つくった音を全部消します（和音の調整タブの自分で入力も同じ和音です）">× 全部消す</button></div>`;
   }
   // 改20: the buttons to the other tabs, at the right of the section's heading (the section keeps its height)
