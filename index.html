@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.135';
+var HARMOSCOPE_VERSION='v151.136';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -44085,6 +44085,29 @@ addEventListener('touchend',()=>{const r=v5135tr;v5135tr=null;if(!r||r.mode!=='p
   const dy=(r.y==null?r.y0:r.y)-r.y0,dx=Math.abs((r.x==null?r.x0:r.x)-r.x0);
   if(dy>=D5135.DMIN&&dy>=dx*1.5&&v>=D5135.VMIN&&v5135atTop())v5135glide();else v5135rbBack()},{capture:true,passive:true});
 addEventListener('touchcancel',()=>{const r=v5135tr;v5135tr=null;if(r&&r.mode==='pull')v5135rbBack()},{capture:true,passive:true});
+})();
+
+/* ===================== v151.136：「いまの高さの決め方」の見出しを控えめに（2026-12-22 内藤さん決定：案A＋後半だけ太字・前半は灰色・後半 E1、「良きタイミングで実装に勝手にはいって」） =====================
+   v151.79 の ② H2（見出しをカードの上の帯＝地 #dfe9e6）を変える。ドローン（#droneHow）・和音（#hjHow）、PC・iPad・スマホ同じ形：
+   ・帯の塗りをなくし、カードと同じ地に。見出しの下の線だけ残す（#d5e0dd、図の箱の枠と同じ色）。
+   ・前半「いまの高さの決め方：」は灰色の細字（--muted、標準 #61727a・500）。
+   ・後半（.v79v）は太字のまま、色をテーマの強調色（--accent、標準 #0a6f66＝図の主役の札と同じ系統）に。
+     下の説明文（--ink）と同じ色で単調に見えたため。テーマ「グリーン」は --accent が地との比 4.4:1 なので --accent-ink にする。 */
+(function(){
+'use strict';
+if(document.getElementById('v151136Css'))return;
+const N=':not(#c36a):not(#c36b):not(#c36c):not(#c36d):not(#c36e):not(#c36f):not(#c36g):not(#c36h):not(#c36i):not(#c36j)';
+const H='html'+N+' body ';
+const B=s=>[H+'#droneHow#droneHow'+s,H+'#hjHow#hjHow'+s].join(',');
+const G='html[data-theme="green"]'+N+' body ';
+const css=`
+${B('>h3')}{background:transparent!important;border-bottom:1px solid #d5e0dd!important;padding:8px 12px 7px!important}
+${B('>h3>span:first-child')}{color:var(--muted,#61727a)!important;font-weight:500!important}
+${B('>h3>.v79v')}{color:var(--accent,#0a6f66)!important;font-weight:700!important}
+${G}#droneHow#droneHow>h3>.v79v,${G}#hjHow#hjHow>h3>.v79v{color:var(--accent-ink,#006961)!important}
+`;
+const st=document.createElement('style');st.id='v151136Css';st.textContent=css;
+(document.head||document.documentElement).appendChild(st);
 })();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
