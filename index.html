@@ -19797,7 +19797,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.155';
+var HARMOSCOPE_VERSION='v151.156';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -45246,6 +45246,71 @@ const v55Go=()=>{v55Ensure();
   setTimeout(v55Ensure,600);setTimeout(v55Ensure,1800)};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',v55Go);else v55Go();
 }catch(e){console.warn('v151.155',e)}})();
+
+/* ===================== v151.156：和音「構成音」の表（構成音の比）を、横に送らずに収まる並びにする（案Y） =====================
+   決めた所：記録8節「指板『音ごとの位置』の表の拡大と、拡大のない表の扱い」の和音「構成音の比」（2026-12-22 内藤さん「すべておすすめで」）。
+   ・表を欄に収める（v149 改6・改7、0.8倍まで縮める）でもはみ出して横に送る形になるときだけ（iPad 縦・PC の狭い窓など）並べ直す。
+     スマホ縦（html.v151p）は別の作りなので変えない。収まるときは今のまま。
+   ・並べ直し：「周波数」「調の位置との差」「開放弦との関係」の列を隠し、周波数は「12平均律との差」の下に、
+     調の位置との差と開放弦との関係は「鳴らす比」の下に 11px の小さい字で入れる。入力欄・▶・鳴らす高さは今のまま。
+   ・表は和音を変えるたびに作り直されるので、そのたびに小さい字を写し直す（元の欄は消さずに隠すだけ。値はそこから写す）。
+   ・はみ出すかは、表を欄に収める処理が済むのを 0.7 秒待ってから決める。元に戻すのは、並べ直したときより欄が広がったとき（戻してまたはみ出せば並べ直す）。 */
+(function(){try{
+'use strict';
+if(window.__v5156)return;window.__v5156=1;
+const H=document.documentElement;
+const css=`
+.voice-table.v5156y>thead>tr>:nth-child(4),.voice-table.v5156y>thead>tr>:nth-child(6),.voice-table.v5156y>thead>tr>:nth-child(7),
+.voice-table.v5156y>tbody>tr>:nth-child(4),.voice-table.v5156y>tbody>tr>:nth-child(6),.voice-table.v5156y>tbody>tr>:nth-child(7),
+.voice-table.v5156y>tfoot>tr>:nth-child(4),.voice-table.v5156y>tfoot>tr>:nth-child(6),.voice-table.v5156y>tfoot>tr>:nth-child(7){display:none}
+.voice-table.v5156y>thead>tr>*,.voice-table.v5156y>tbody>tr>*{padding-left:6px;padding-right:6px}
+.voice-table .v5156s{display:none}
+.voice-table.v5156y .v5156s{display:block;font-size:11px;line-height:1.35;color:#6b7b7e;font-weight:500;white-space:normal;margin-top:3px;text-align:inherit}
+.voice-table.v5156y .v5156s b{color:#2f5d63;font-weight:700}
+.voice-table.v5156y .v5156s.hz{margin-top:2px;font-family:inherit}
+`;
+const st=document.createElement('style');st.id='v51156Css';st.textContent=css;document.head.appendChild(st);
+const v56Tbl=()=>document.querySelector('#chordPanel .voice-table');
+const v56Box=t=>t&&t.parentElement;
+let failW=0,pend=0,busy=false;
+const v56Shown=(th)=>!!th&&getComputedStyle(th).display!=='none';
+// 小さい字を写す（変わったときだけ書く）
+function v56Put(cell,cls,html){let d=cell.querySelector(':scope>.v5156s.'+cls);
+  if(!html){if(d)d.remove();return}
+  if(!d){d=document.createElement('div');d.className='v5156s '+cls;d.setAttribute('aria-hidden','true');cell.appendChild(d)}
+  if(d.innerHTML!==html)d.innerHTML=html}
+const v56Esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function v56Sync(t){const on=t.classList.contains('v5156y');if(on)t.classList.remove('v5156y');
+  const hs=t.tHead&&t.tHead.rows[0]?t.tHead.rows[0].cells:[];const sHz=v56Shown(hs[3]),sHj=v56Shown(hs[5]),sOp=v56Shown(hs[6]);
+  if(on)t.classList.add('v5156y');
+  for(const tb of t.tBodies)for(const r of tb.rows){const c=r.cells;if(c.length<9)continue;
+    const hz=sHz?c[3].textContent.trim():'';
+    const hj=sHj?c[5].textContent.replace('（調の位置）','').trim():'';
+    const op=sOp?c[6].textContent.replace(/\u200b/g,'').trim():'';
+    v56Put(c[4],'hz',hz?v56Esc(hz):'');
+    const parts=[];if(hj)parts.push(/^[+\-−±0-9]/.test(hj)?'調の位置から '+v56Esc(hj):'調の位置：'+v56Esc(hj));if(op&&op!=='—'&&op!=='-')parts.push('<b>'+v56Esc(op)+'</b>');
+    v56Put(c[1],'mv',parts.join('　'))}}
+function v56Check(){const t=v56Tbl();if(!t||busy)return;busy=true;
+  try{const b=v56Box(t);
+    if(H.classList.contains('v151p')||!b||!t.getClientRects().length){if(t.classList.contains('v5156y'))t.classList.remove('v5156y');return}
+    const v56Over=()=>b.scrollWidth>b.clientWidth+1;
+    if(!t.classList.contains('v5156y')){
+      // はみ出していても、表を欄に収める処理（0.3〜0.4秒後に縮める）が済むまで待ってから決める
+      if(v56Over()){if(!pend){pend=setTimeout(()=>{pend=0;const t2=v56Tbl();if(t2===t&&!t.classList.contains('v5156y')&&!H.classList.contains('v151p')&&t.getClientRects().length&&v56Over()){failW=b.clientWidth;v56Sync(t);t.classList.add('v5156y')}},700)}}
+      else if(pend){clearTimeout(pend);pend=0}}
+    else{v56Sync(t);if(b.clientWidth>failW+8){t.classList.remove('v5156y');setTimeout(()=>v56Soon(0),50)}}
+  }catch(e){}finally{busy=false}}
+let q=0;const v56Soon=ms=>{if(q)return;q=setTimeout(()=>{q=0;v56Check()},ms||0)};
+let mo=null,seen=null;
+function v56Watch(){const t=v56Tbl();if(!t||t===seen)return;seen=t;if(mo)mo.disconnect();
+  mo=new MutationObserver(rs=>{if(rs.every(r=>(r.target.nodeType===1?r.target:r.target.parentElement)?.closest?.('.v5156s')||[...r.addedNodes,...r.removedNodes].every(n=>n.nodeType===1&&n.classList&&n.classList.contains('v5156s'))&&r.type==='childList'))return;v56Soon(0);setTimeout(()=>v56Soon(0),320)});
+  mo.observe(t,{childList:true,subtree:true,characterData:true});v56Soon(0)}
+const v56Go=()=>{v56Watch();v56Check();
+  new MutationObserver(()=>{v56Watch()}).observe(document.getElementById('chordPanel')||document.body,{childList:true,subtree:true});
+  addEventListener('resize',()=>{v56Soon(200);setTimeout(()=>v56Soon(0),500)});
+  document.addEventListener('click',()=>{setTimeout(()=>v56Soon(0),450)},true);};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',v56Go);else v56Go();
+}catch(e){console.warn('v151.156',e)}})();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
