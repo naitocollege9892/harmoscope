@@ -59855,13 +59855,13 @@ hook();
    ・離したとき、下へ 100px 以上引き（はじめの40pxは遊びで箱は8pxしか動かない）、かつ 1.2px/ms 以上で払っていたら半分へ。そうでなければ一番上へ戻る（どちらも v151.47 と同じばね）。
    ・中身の途中から払い、慣性で先頭に着いたとき 1.5px/ms 以上なら、中身のはね返りを止めて半分へ。 */
 (function(){'use strict';
-const K='hsTopHalf';let M=({a:'a',h:'h',s:'s'})[localStorage.getItem(K)]||'s';
+const K='hsTopHalf2';let M=({a:'a',h:'h',s:'s',u:'u'})[localStorage.getItem(K)]||'u';
 const H=document.documentElement,W0=0.0184,C={GD:340,GE:'cubic-bezier(.3,.7,.3,1)',WH:0.009,VH:1.0,DEAD:40,SOFT:0.2,DMIN:100,VMIN:1.2,VMOM:1.5};
 const tag=document.createElement('button');tag.type='button';tag.id='tsTagG';
 tag.style.cssText='position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
-const name={a:'② いま 14:10',h:'② G4 半分へ 14:10',s:'② G5 半分へ 14:10'};/* 札の時刻＝この試しを上げた時刻（古い写しが開いていないかの目印） */
+const name={a:'② いま 14:20',h:'② G4 半分へ 14:20',s:'② G5 半分へ 14:20',u:'② G6 半分へ 14:20'};/* 札の時刻＝この試しを上げた時刻（古い写しが開いていないかの目印） */
 const paint=()=>{tag.textContent='試し '+name[M]+' ▸'};
-tag.addEventListener('click',e=>{e.stopPropagation();M=({a:'h',h:'s',s:'a'})[M];localStorage.setItem(K,M);paint()});
+tag.addEventListener('click',e=>{e.stopPropagation();M=({a:'s',s:'u',u:'h',h:'a'})[M];localStorage.setItem(K,M);paint()});
 const V1=()=>window.__v151;
 const bb=()=>document.getElementById('v1BB');
 function tabsH(){const n=document.querySelector('nav.v150-tabs');return n?n.getBoundingClientRect().height||48:48}
@@ -59899,7 +59899,8 @@ addEventListener('touchstart',e=>{stopAnim();unlock();watch=null;tr=null;
   if(M==='a'||!phone()||sheetOpen()||e.touches.length!==1)return;
   const b=bb(),t=e.target;if(!b||!t.closest||!b.contains(t)||t.closest('#v1Grip'))return;
   if(!atTop())return;const p=e.touches[0];
-  tr={top0:bb().scrollTop<=0,x0:p.clientX,y0:p.clientY,mode:null/* null 未定・'pull' 箱を引く・'sc' ふつうに中身を送る */,h0:V1().bh(),pts:[[performance.now(),p.clientY]]}},{capture:true,passive:true});
+  const hero=document.getElementById('v1Hero');
+  tr={base:hero?hero.getBoundingClientRect().top-bb().getBoundingClientRect().top:0,top0:bb().scrollTop<=0,x0:p.clientX,y0:p.clientY,mode:null/* null 未定・'pull' 箱を引く・'sc' ふつうに中身を送る */,h0:V1().bh(),pts:[[performance.now(),p.clientY]]}},{capture:true,passive:true});
 addEventListener('touchmove',e=>{if(!tr)return;const p=e.touches[0],dx=p.clientX-tr.x0,dy=p.clientY-tr.y0;tr.x=p.clientX;tr.y=p.clientY;
   tr.pts.push([performance.now(),p.clientY]);if(tr.pts.length>12)tr.pts.shift();
   /* 13:57：iPhone は最初の touchmove を止めないとスクロールが始まり、あとから止められない（録画で G5 でも中身がはね返っていた）。
@@ -59920,6 +59921,13 @@ addEventListener('touchend',e=>{const r=tr;tr=null;if(!r||r.y==null||M==='a')ret
     if(M==='s'){if(dy>=C.DMIN&&dy>=Math.abs(r.x-r.x0)*1.5&&v>=C.VMIN)glide();return}
     if(dy>=C.DMIN&&v>=C.VMIN)toHalf(v);else springTo(maxBh(),Math.max(0,-v));return}
   if(!atTop())return;const dx=Math.abs(r.x-r.x0),dy=r.y-r.y0;const b=bb();
+  if(M==='u'&&r.top0){if(!(dy>=C.DMIN&&dy>=dx*1.5&&v>=C.VMIN))return;
+    /* G6（14:02 内藤さん「半分になる瞬間だけ跳ね返りを解除」）：引く間は iPhone のはね返りのまま。離して半分へ動く瞬間に
+       はね返りを止め（overflow を一瞬 hidden）、そのときの中身のずれ（帯の位置で測る）だけ箱を先に下げて、帯の見た目の位置を保ってから半分へ。 */
+    const hero=document.getElementById('v1Hero');let off=Math.max(0,-b.scrollTop);
+    if(hero){const o=hero.getBoundingClientRect().top-b.getBoundingClientRect().top-r.base;if(o>off)off=o}
+    stopMom(b);const V=V1();if(off>0){V.setBh(V.bh()-off,false);b.getBoundingClientRect()}
+    requestAnimationFrame(()=>glide());return}
   if(M==='h'&&r.top0){if(!(dy>=C.DMIN&&dy>=dx*1.5&&v>=C.VMIN))return;/* G4：中身ははね返るまま。離したとき、はね返りの分だけ箱を下げた所から半分へ（帯の見た目の位置を保つ） */
     glide();return}/* 13:41 はね返りは止めない（止めると帯が一度上へ跳ねた）。箱が下がる速さがはね返りの戻りより速いので帯は下へ動き続ける */
   /* 13:49 内藤さん「中身の下から上を見たくて送った勢いで半分に戻るのは困る」：中身の途中から送ったとき（慣性で先頭に着いたときも）は何もしない */
