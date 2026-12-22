@@ -19797,7 +19797,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.152';
+var HARMOSCOPE_VERSION='v151.153';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -44377,9 +44377,10 @@ const V51142audio=(()=>{try{
 }catch(e){console.error('v151.142',e);return null}})();
 
 /* ===================== v151.144：スマホ縦 途中で張り付く区画の切り替えの行（ドローン・和音・指板）を細く（2026-12-22 内藤さん決定＝案B、「良きタイミングで実装に勝手にはいって」） =====================
-   ・行はいつも24px（張り付く前も後も同じ。張り付く瞬間に寸法を変えない＝下線の揺れ・跳びの元を作らない）。字12.5px、下線2.5px。12-10 試作E C-2 の34px・下線3px を変えた。
+   ・行はいつも24px→v151.153 で28px（張り付く前も後も同じ。張り付く瞬間に寸法を変えない＝下線の揺れ・跳びの元を作らない）。字12.5px、下線2.5px。12-10 試作E C-2 の34px・下線3px を変えた。
    ・押せる範囲：張り付く前は改227の自動のまま。張り付いている間（data-v144st）は下へ広げない（下に送られてきたボタンを取らない、12-22 の当たりの決まり）。
    ・張り付きの見張りは data 属性だけを書く（v151.90 の見張りは class・hidden だけを見るので巻き込まない）。#shell を送ったときだけ、1こまに1回。
+   ・【v151.153 で変更（2026-12-22 内藤さん、案1）】24px は iPhone で細すぎた→いつも28px・字13.5px・下線3px。試作 test-row で 24/28/30/32/34 を比べて決めた。いつも同じ高さ・張り付いている間は下へ広げないはそのまま。
    ・PC・タブレット・スマホ横は変えない。 */
 (function(){try{
   if(window.V51144)return;window.V51144=1;
@@ -44387,8 +44388,8 @@ const V51142audio=(()=>{try{
   const R=['#v1Sec','#v1ChSec','#v1FgSec'];
   const css=R.map(r=>
     P+r+'{height:auto!important}'+
-    P+r+' button{height:24px!important;line-height:24px!important;font-size:12.5px!important}'+
-    P+r+'::after{height:2.5px!important}'+
+    P+r+' button{height:28px!important;line-height:28px!important;font-size:13.5px!important}'+
+    P+r+'::after{height:3px!important}'+
     P+r+'[data-v144st] button{--k227b:0!important}').join('\n');
   const st=document.createElement('style');st.id='v51144Css';st.textContent=css;document.head.appendChild(st);
   const IDS=['v1Sec','v1ChSec','v1FgSec'];
