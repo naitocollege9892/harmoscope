@@ -58425,7 +58425,7 @@ html:root[data-theme] body #chordPanel .mode-strip,html:root[data-theme] body #f
 const K='hsSheetTest';let M=(localStorage.getItem(K)||'a');if(!/^[abcdfg]$/.test(M))M='a';
 const tag=document.createElement('button');tag.type='button';tag.id='tsTag';
 tag.style.cssText='position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 46px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
-const name={a:'A いま',b:'B ①だけ',c:'C2 ①＋②',d:'E2 位置ずれ直し',f:'F2 任せる',g:'F3'};
+const name={a:'A いま',b:'B ①だけ',c:'C2 ①＋②',d:'E2 位置ずれ直し',f:'F2 任せる',g:'F3b'};
 const paint=()=>{tag.textContent='試し '+name[M]+' ▸'};paint();
 tag.addEventListener('click',e=>{e.stopPropagation();const was=M;M=M==='a'?'d':M==='d'?'f':M==='f'?'g':'a';localStorage.setItem(K,M);paint();if(/[fgh]/.test(was)||/[fgh]/.test(M)){location.reload();return}window.__tsSync&&window.__tsSync()});
 const add=()=>document.body?document.body.appendChild(tag):setTimeout(add,100);add();
@@ -58598,13 +58598,15 @@ let st=0,lk=0;function onScroll(){clearTimeout(st);st=setTimeout(settle,180);if(
 let sh=null;function looks(){lk=0;if(!sc)return;const d=dims(),y=Y();if(!sh){sh=document.createElement('div');sh.id='fTopSh';if(SA)sh.className='a';document.body.appendChild(sh)}
   const top=y>=d.top-1&&H.classList.contains('v1bb'),fade=y>d.top+2;if(sh.classList.contains('on')!==top)sh.classList.toggle('on',top);const bb=$('#v1BB');if(bb&&bb.classList.contains('v5186s')!==fade)bb.classList.toggle('v5186s',fade)}
 // 止まったら本体に高さを知らせ（上の箱 #shell の高さ）、枠を箱の所だけに縮める
-function settle(){clearTimeout(st);if(!sc||touching)return;const d=dims();const bh=Math.round(BAR()+Math.min(Math.max(0,Y()),d.top));if(Math.abs(bh-__v151.bh())>1){lastSync=bh;__v151.setBh(bh,false)}shrink()}
-addEventListener('touchstart',e=>{if(sc&&sc.contains(e.target)){touching=1;expand()}},{capture:true,passive:true});
-const endT=()=>{if(!touching)return;touching=0;clearTimeout(st);st=setTimeout(settle,250)};
+let grown=0;function grow(){const s=$('#shell');if(!s||grown)return;const add=Math.max(0,__v151.bh()-BAR());if(add<2)return;const h=s.getBoundingClientRect().height;grown=add;s.style.setProperty('height',(h+add)+'px','important');s.style.setProperty('padding-bottom',add+'px','important')}
+function ungrow(){if(!grown)return;grown=0;const s=$('#shell');if(s){s.style.removeProperty('height');s.style.removeProperty('padding-bottom')}}
+function settle(){clearTimeout(st);if(!sc||touching||smoothing)return;const d=dims();const bh=Math.round(BAR()+Math.min(Math.max(0,Y()),d.top));if(Math.abs(bh-__v151.bh())>1){lastSync=bh;__v151.setBh(bh,false)}ungrow();shrink()}
+addEventListener('touchstart',e=>{if(sc&&sc.contains(e.target)){touching=1;grow();expand();const g=e.target.closest&&e.target.closest('#fBx>#v1Grip');if(g)g.classList.add('v1on')}},{capture:true,passive:true});
+const endT=()=>{const g=$('#v1Grip');if(g)g.classList.remove('v1on');if(!touching)return;touching=0;clearTimeout(st);st=setTimeout(settle,250)};
 addEventListener('touchend',endT,{capture:true,passive:true});addEventListener('touchcancel',endT,{capture:true,passive:true});
 // 取っ手：本体の引く処理は止め、タップは 下→半分→上→半分→下（動きはスクロールの smooth）
 for(const t of ['pointerdown','pointermove','pointerup','pointercancel','mousedown','mouseup'])addEventListener(t,e=>{if(sc&&e.target.closest&&e.target.closest('#fBx>#v1Grip'))e.stopPropagation()},true);
-addEventListener('click',e=>{if(!sc||!(e.target.closest&&e.target.closest('#fBx>#v1Grip')))return;e.stopPropagation();expand();const d=dims(),y=Y(),S=[0,d.half,d.top];
+addEventListener('click',e=>{if(!sc||!(e.target.closest&&e.target.closest('#fBx>#v1Grip')))return;e.stopPropagation();grow();expand();const d=dims(),y=Y(),S=[0,d.half,d.top];
   if(y<=4)tdir=1;else if(y>=d.top-4)tdir=-1;const nx=k=>k>0?S.find(v=>v>y+4):S.slice().reverse().find(v=>v<y-4);let to=nx(tdir);if(to==null){tdir=-tdir;to=nx(tdir)}if(to==null)to=0;
   smoothing=1;const t0=performance.now();let last=-1,same=0;sc.scrollTo({top:to,behavior:'smooth'});
   const chk=()=>{const y2=Y();same=Math.abs(y2-last)<0.5?same+1:0;last=y2;if((Math.abs(y2-to)<1&&same>=2)||performance.now()-t0>900){smoothing=0;settle()}else requestAnimationFrame(chk)};requestAnimationFrame(chk)},true);
