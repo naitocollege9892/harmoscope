@@ -44049,7 +44049,7 @@ function v5135rbBack(){const els=v5135kids();for(const c of els){c.style.transit
   setTimeout(()=>{for(const c of els)c.style.transition=''},340)}
 // 半分へ：箱を先に半分に置き、箱・境目・中身を transform で同じ時計に戻す
 let v5135T=0;
-function v5135glide(){const v=v5135V1(),b=v5135bb(),g=document.getElementById('v1Grip');if(!v||!b)return;clearTimeout(v5135T);
+function v5135glide(){if(document.documentElement.classList.contains('tbFix')&&window.__tsGlide)return window.__tsGlide();const v=v5135V1(),b=v5135bb(),g=document.getElementById('v1Grip');if(!v||!b)return;clearTimeout(v5135T);
   const kids=v5135kids(),y0=b.getBoundingClientRect().top,to=v.halfBh(),tf=kids.map(c=>c.style.transform||'');
   v.setBh(to,false);if(v.setTdir)v.setTdir(-1);
   if(v5135calm()){for(const c of kids){c.style.transition='';c.style.transform=''}return}
@@ -44107,6 +44107,22 @@ st.textContent=
  BANDS.map(id=>'html.tbFix.tbGl.v151p.v1bb:not(#v1a):not(#v1b):not(#v1c):not(#v1d) #v1BB>#'+id).join(',')+'{top:0!important;transition:none!important}'+
  'html.tbFix.tbGl #v1BB{will-change:transform}';/* 半分へ動く間は箱を帯の基準にする（transform が外れた後の最後のこまで帯が画面の上へ飛ばないよう） */
 document.head.appendChild(st);
+
+// 半分へ（帯を固定した札）：箱に transform を付けると、iPhone では帯が箱の中身と同じ層に戻り、中身のはね返りと一緒に下がる
+// （録画 17:25：離した瞬間に帯が先に下がり、半分の位置を約38pt越えてから戻った）。そこで transform を使わず、
+// 箱・境目・帯の top を同じ 380ms cubic-bezier(.4,0,.2,1) で動かす。描いたはね返り（固定・上は描く）は同じ曲線で0へ。
+const GT='top 380ms cubic-bezier(.4,0,.2,1)';
+const st2=document.createElement('style');st2.id='tsBarCss2';
+st2.textContent='html.tbGl2 #v1BB,html.tbGl2 #v1Grip,'+BANDS.map(id=>P+'.tbGl2 #v1BB>#'+id).join(',')+'{transition:'+GT+'!important}';
+document.head.appendChild(st2);
+let gT=0;
+window.__tsGlide=function(){const v=window.__v151,b=document.getElementById('v1BB');if(!v||!b)return;clearTimeout(gT);
+  const kids=[...b.children].filter(c=>c.id!=='v1Grip'&&!BANDS.includes(c.id));
+  let calm=false;try{calm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+  if(!calm)H.classList.add('tbGl2');
+  v.setBh(v.halfBh(),false);if(v.setTdir)v.setTdir(-1);
+  for(const c of kids){if(c.style.transform){c.style.transition=calm?'':'transform 380ms cubic-bezier(.4,0,.2,1)';c.style.transform=''}}
+  gT=setTimeout(()=>{H.classList.remove('tbGl2');for(const c of kids)c.style.transition=''},460)};
 // 帯の高さ＝空ける高さ
 function band(){for(const id of BANDS){const e=document.getElementById(id);if(e&&e.getClientRects().length)return e}return null}
 let ro=null,watched=null;
@@ -44116,7 +44132,7 @@ window.__tsBarPad=pad;
 // 札
 const tag=document.createElement('button');tag.type='button';tag.id='tsTagBar';
 tag.style.cssText='position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
-const name={a:'帯 いま 17:40',f:'固定・上は描く 17:40',n:'固定・全部iPhone 17:40'};/* 時刻＝この試しを上げた時刻（古い写しが開いていないかの目印） */
+const name={a:'帯 いま 17:50',f:'固定・上は描く 17:50',n:'固定・全部iPhone 17:50'};/* 時刻＝この試しを上げた時刻（古い写しが開いていないかの目印） */
 const paint=()=>{H.classList.toggle('tbFix',M!=='a');H.classList.toggle('tbNat',M==='n');tag.textContent=name[M];pad()};
 tag.addEventListener('click',e=>{e.stopPropagation();M=({n:'f',f:'a',a:'n'})[M];localStorage.setItem('hsBarFix2',M);paint()});
 function hook(){if(!document.body||!document.getElementById('v1BB')){setTimeout(hook,300);return}
