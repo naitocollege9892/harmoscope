@@ -59859,7 +59859,7 @@ const K='hsTopHalf2';let M=({a:'a',h:'h',s:'s',u:'u',r:'r'})[localStorage.getIte
 const H=document.documentElement,W0=0.0184,C={GD:380,GE:'cubic-bezier(.4,0,.2,1)',/* 14:14「離れる瞬間がパッと一瞬すぎる」：出だしをゆっくりに（前は .3,.7,.3,1 の340ms） */WH:0.009,VH:1.0,DEAD:40,SOFT:0.2,DMIN:100,VMIN:1.2,VMOM:1.5};
 const tag=document.createElement('button');tag.type='button';tag.id='tsTagG';
 tag.style.cssText='position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
-const name={a:'② いま 14:40',h:'② G4 半分へ 14:40',s:'② G5 半分へ 14:40',u:'② G6 半分へ 14:40',r:'② G7 半分へ 14:40'};/* 札の時刻＝この試しを上げた時刻（古い写しが開いていないかの目印） */
+const name={a:'② いま 14:45',h:'② G4 半分へ 14:45',s:'② G5 半分へ 14:45',u:'② G6 半分へ 14:45',r:'② G7 半分へ 14:45'};/* 札の時刻＝この試しを上げた時刻（古い写しが開いていないかの目印） */
 const paint=()=>{tag.textContent='試し '+name[M]+' ▸'};
 tag.addEventListener('click',e=>{e.stopPropagation();M=({a:'r',r:'u',u:'s',s:'h',h:'a'})[M];localStorage.setItem(K,M);paint()});
 const V1=()=>window.__v151;
@@ -59890,11 +59890,13 @@ function glide(){const v=V1(),b=bb(),g=document.getElementById('v1Grip');if(!v||
   v.setBh(to,false);const d=b.getBoundingClientRect().top-y0;/* 下がる量 */
   const moving=[b];if(g&&!b.contains(g))moving.push(g);
   for(const e of moving){e.style.transition='none';e.style.transform='translateY('+(-d).toFixed(1)+'px)'}
+  /* 14:35「下の方に白いものが一緒に下がる」：箱を上へずらすと下端も上がり、下のタブとの間に裏の画面が見えていた→動く間は箱の下端を同じだけ下へ伸ばす */
+  const bot0=parseFloat(getComputedStyle(b).bottom)||0;b.style.bottom=(bot0-d).toFixed(1)+'px';
   kids.forEach((c,k)=>{c.style.transition='none';c.style.transform=tf[k]});
   b.getBoundingClientRect();
   requestAnimationFrame(()=>{const T='transform '+C.GD+'ms '+C.GE;
     for(const e of [...moving,...kids]){e.style.transition=T;e.style.transform=''}});
-  gT=setTimeout(()=>{for(const e of [...moving,...kids])e.style.transition='';if(g)g.style.transition='';halfed=to;unlock()},C.GD+80)}
+  gT=setTimeout(()=>{b.style.bottom='';for(const e of [...moving,...kids])e.style.transition='';if(g)g.style.transition='';halfed=to;unlock()},C.GD+80)}
 window.__tsG={toHalf,atTop,maxBh,C};/* 検査用（この試しのページだけ） */
 // 半分へ戻したあとの境目のタップは、本体の順（上→半分→下）に合わせて下へ（本体ならタップの向き tdir=-1 の1行）
 let gd=null;
