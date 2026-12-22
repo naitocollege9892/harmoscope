@@ -1,0 +1,19 @@
+{
+  "name": "HarmoScope 試し（旋律的と比べるの板）",
+  "short_name": "HS試し板2",
+  "description": "弦楽器の音律・音程・和音を、耳と数字で学ぶ",
+  "lang": "ja",
+  "start_url": "./test-board.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
