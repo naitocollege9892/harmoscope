@@ -1,0 +1,19 @@
+{
+  "name": "HarmoScope 試し（区画の行の太さ）",
+  "short_name": "HS試し行",
+  "description": "弦楽器の音律・音程・和音を、耳と数字で学ぶ",
+  "lang": "ja",
+  "start_url": "./test-row.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
