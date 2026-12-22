@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.130';
+var HARMOSCOPE_VERSION='v151.131';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -24856,21 +24856,22 @@ const it=K.ITEMS.find(x=>x.id==='tags');if(it)it.run=open;
     const rc=slDiv('sl-card');rc.append(svg);mn.append(rc);
     // 半音の中をのぞく（譜表）：C から D まで、この等分の段を並べる
     const tonic='C',to=slTonicOct(tonic),t0=slET(slMidi({l:'C',a:0},to));
-    const kmax=Math.round(200/step);
-    const seq=[];for(let k=0;k<=kmax;k++){const cents=k*step,near=Math.round((cents-.01)/100),sp=[[0,0],[0,1],[1,2]][Math.min(2,near)];
+    const v131full=!document.documentElement.classList.contains('hs-dev-phone');/* v151.131：PC・iPad は1オクターヴ全部 */
+    const kmax=v131full?N:Math.round(200/step);
+    const seq=[];for(let k=0;k<=kmax;k++){const cents=k*step,near=Math.round((cents-.01)/100),sp=[[0,0],[0,1],[1,2],[1,3],[2,4],[3,5],[3,6],[4,7],[4,8],[5,9],[5,10],[6,11],[7,12]][Math.min(12,near)];
       seq.push({i:sp[0],s:sp[1],cents})}
     const notes=slCentsNotes(tonic,seq);
     const drone=SL.drone?slDroneFreq(tonic,to,'equal'):null;
     const fr=notes.map(n=>t0*Math.pow(2,n.cents/1200));
     const showNeedle=cc=>{const x=pad+cc*sc;needle.setAttribute('x1',x);needle.setAttribute('x2',x);needle.setAttribute('visibility','visible')};
     const rows=[{h:'Cから',v:notes.map(n=>(Math.round(n.cents*10)/10)+'¢'),size:10.5},{h:'平均律と',v:notes.map(n=>{const d=n.cents-n.s*100;return Math.abs(d)<.5?'0':{t:slFmt(d),c:SL_RED}}),size:10.5}];
-    const card=slDiv('sl-card');card.append(slDiv('sl-lab','C から D まで（全音1つ）を '+N+'等分の段で'));
-    card.append(slStaff(notes,to,{rows,arrows:true,dx:notes.length>12?40:52,label:'全音の中の段',onNote:i=>{showNeedle(notes[i].cents);slRun([{f:[fr[i]],d:.9,i}],{drone})}}));mn.append(card);
+    const card=slDiv('sl-card');card.append(slDiv('sl-lab',v131full?'1オクターヴ（C から上の C まで）を '+N+'等分の段で'+(N>24?'（横に送れます）':''):'C から D まで（全音1つ）を '+N+'等分の段で'));
+    card.append(slStaff(notes,to,{rows,arrows:true,dx:notes.length>40?34:notes.length>20?36:notes.length>12?40:52,label:'全音の中の段',onNote:i=>{showNeedle(notes[i].cents);slRun([{f:[fr[i]],d:.9,i}],{drone})}}));mn.append(card);
     const runSteps=(list,b,sec)=>{slRun(list.map(([f,i])=>({f:[f],d:sec,i})),{drone,btn:b});
       const p=SL.play;if(!p)return;let idx=0;showNeedle(list[0][2]);
       const iv=setInterval(()=>{if(SL.play!==p){clearInterval(iv);needle.setAttribute('visibility','hidden');return}idx++;if(idx<list.length)showNeedle(list[idx][2])},sec*1000)};
     const octave=b=>{const list=[];for(let k=0;k<=N;k++)list.push([t0*Math.pow(2,k*step/1200),-1,k*step]);runSteps(list,b,N>31?.16:N>19?.24:.32)};
-    const inner=b=>runSteps(notes.map((n,i)=>[fr[i],i,n.cents]),b,slSec());
+    const inner=b=>runSteps(notes.map((n,i)=>[fr[i],i,n.cents]).filter(x=>x[2]<=200.01),b,slSec());
     // 長3和音：純正 4:5:6 と、この等分で一番近い段
     const near=r=>Math.round(1200*Math.log2(r)/step)*step;
     const pure=b=>slRun([{f:[t0,t0*5/4,t0*3/2],d:2,i:-1},{f:[],d:.1}],{btn:b,tail:100});
@@ -43791,6 +43792,98 @@ ${P} .k228-x{width:32px;height:32px;line-height:32px;font-size:18px}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',v5130Start);else v5130Start();
   addEventListener('v151p-change',()=>setTimeout(v5130Fix,0));
 }catch(e){console.warn('v151.130',e)}})();
+
+/* v151.131：PC・iPad の音階の聴き比べの見た目を見直す（2026-12-22 内藤さん「UIがまだダメ」「くわしくはずっとだしっぱにしたい」「すべてをカードでわけるのはなんかうざい」「N２の方が良い気がする」、見本 harmoscope-scale-listen-pc-ui の N2）。
+   ・右側（.sl-mn）を白い1枚にまとめ、上に音階の名前、「説明」の小見出しと線で区切る。くわしく（details.sl-more）はいつも開き、開け閉めの見出しは隠す（v149.111 の「ふだん閉じる」はやめた）。
+   ・字の太さをほかの画面にそろえる（区切りボタン 700・一覧 600・譜面の字 600・見出し 15px/800）。▶の副ボタンは和音タブの開放弦の▶と同じ形。
+   ・PC で「指板タブ「調から」で見る ↗」が見出しの1行に入るなら1行目に置く（v149.115 の fit が2行目に落としたあと、入るか確かめ直す）。
+   ・スマホ（html.hs-dev-phone）では何もしない（v151.110・.124 のページはそのまま）。
+   ・微分音の1オクターヴの譜面は、元の行（slTab micro の kmax ほか）を書き換えた。 */
+(()=>{
+  const H=document.documentElement,ph=()=>H.classList.contains('hs-dev-phone');
+  const S='html:not(.hs-dev-phone) #slWin';
+  const st=document.createElement('style');st.id='v51131Css';st.textContent=`/* 色はここだけで決める。2026-12-22 内藤さん「カラーリングはアプリの本機能の緑とは少し変えたい」「標準のカラーでここまで大きく色味は変えられない」「そろえたい」「おすすめで」（スマホ版の案A 青み +18）：
+   テーマの --accent の色相に +18 した色相（--slh）を #slWin に置き、彩度はテーマの --accent の彩度に比例させる（--slk、標準の #0a6f66 で1）。もとの窓（v149.90〜）に直接書いてあった緑もこの変数につなぐ（PC・iPad）。 */
+#slWin{--v131-head:hsl(var(--slh,193) calc(76% * var(--slk,1)) 18%);--v131-acc:hsl(var(--slh,193) calc(83% * var(--slk,1)) 24%);--v131-sub:hsl(var(--slh,193) calc(27% * var(--slk,1)) 33%);--v131-bd:hsl(var(--slh,193) calc(9% * var(--slk,1)) 67%);--v131-pbd:hsl(var(--slh,193) calc(26% * var(--slk,1)) 75%);--v131-pbg:hsl(var(--slh,193) calc(33% * var(--slk,1)) 95%);--v131-line:hsl(var(--slh,193) calc(16% * var(--slk,1)) 84%);--v131-line2:hsl(var(--slh,193) calc(16% * var(--slk,1)) 90%);--v131-line3:hsl(var(--slh,193) calc(14% * var(--slk,1)) 85%);--v131-sel:hsl(var(--slh,193) calc(71% * var(--slk,1)) 25%);--v131-mid:hsl(var(--slh,193) calc(51% * var(--slk,1)) 37%);--v131-ring:hsl(var(--slh,193) calc(38% * var(--slk,1)) 88%);--v131-band:hsl(var(--slh,193) calc(23% * var(--slk,1)) 91%);--v131-hov:hsl(var(--slh,193) calc(31% * var(--slk,1)) 94%);--v131-hov2:hsl(var(--slh,193) calc(27% * var(--slk,1)) 96%);--v131-nbd:hsl(var(--slh,193) calc(22% * var(--slk,1)) 64%);--v131-nbg:hsl(var(--slh,193) calc(22% * var(--slk,1)) 96%)}
+${S} .sl-hd>b{font-size:16px;font-weight:800;color:var(--v131-head)}
+${S} .sl-seg{border-color:var(--v131-bd);border-radius:10px}
+${S} .sl-seg button{font-weight:700;color:#3d5450}
+${S} .sl-seg button[aria-pressed=true]{background:var(--v131-acc);color:#fff}
+${S} .sl-ls{border:0;border-radius:12px;box-shadow:0 0 0 1px rgba(40,70,68,.08),0 1px 1px rgba(40,70,68,.1),0 5px 12px -3px rgba(40,70,68,.16)}
+${S} .sl-ls .h{font-weight:800;color:var(--v131-head)}
+${S} .sl-ls button{font-weight:600}
+${S} .sl-ls button small{font-weight:600}
+${S} .sl-ls button[aria-pressed=true]{font-weight:800}
+${S} .sl-row>label,${S} .sl-lab{font-weight:750;color:#3d5450}
+${S} .sl-chk{font-weight:700}
+${S} .sl-staff text{font-weight:600}
+${S} .sl-mn{background:#fff;border-radius:12px;padding:14px 18px 18px;gap:12px;align-self:flex-start;width:100%;max-width:100%;box-sizing:border-box;box-shadow:0 0 0 1px rgba(40,70,68,.08),0 1px 1px rgba(40,70,68,.1),0 5px 12px -3px rgba(40,70,68,.16)}
+${S} .sl-mn>.sl-card{border-color:var(--v131-line2)}
+${S} .v131-nm{font-size:15px;font-weight:800;color:var(--v131-head);display:flex;align-items:baseline;gap:10px;line-height:1.3}
+${S} .v131-nm small{font-size:12px;font-weight:650;color:var(--v131-sub)}
+${S} .sl-play{flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px 14px}
+${S} .sl-btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 2px rgba(30,60,58,.16);border-color:var(--v131-pbd);background:linear-gradient(#fff,var(--v131-pbg));font-weight:750;border-radius:10px;min-height:38px;padding:0 14px}
+${S} .sl-btn.pri{background:#b4593f;border-color:#a04c34;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 4px rgba(120,50,30,.25);font-weight:800;font-size:14px}
+${S} .sl-btn.stop{background:#fff;color:#b4593f;border-color:#b4593f}
+${S} .v131-exh{border-top:1px solid var(--v131-line);padding-top:14px;font-size:13px;font-weight:800;color:var(--v131-sub)}
+${S} .sl-lead{font-size:13.5px;max-width:none}
+${S} details.sl-more{border:0;background:none;max-width:none}
+${S} details.sl-more>summary{display:none}
+${S} details.sl-more .sl-note{margin:0 0 10px;background:none;border-left:0;padding:0;font-size:13px;color:#2f4440;line-height:1.75}
+${S} details.sl-more .sl-note:last-child{margin-bottom:0}
+${S} details.sl-more .sl-note+.sl-note{border-top:1px dashed var(--v131-line3);padding-top:10px}
+${S} .sl-hd{background:var(--v131-band);border-bottom-color:var(--v131-line)}
+${S} .sl-tag{border-color:var(--v131-bd);color:var(--v131-sub)}
+${S} .sl-x{border-color:var(--v131-bd)}
+${S} .sl-ls .h{background:var(--v131-band)}
+${S} .sl-ls button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--v131-sel)}
+${S} .sl-ls button[aria-pressed=true]::after{color:var(--v131-sel)}
+${S} .sl-seg button{border-right-color:var(--v131-line3)}
+@media(hover:hover){${S} .sl-seg button[aria-pressed=false]:hover{background:var(--v131-hov)}${S} .sl-ls button[aria-pressed=false]:hover{background:var(--v131-hov2)}${S} .sl-btn:not(.pri):hover{border-color:var(--v131-mid);box-shadow:0 0 0 3px var(--v131-ring)}}
+${S} .sl-note{border-left-color:var(--v131-nbd);background:var(--v131-nbg)}
+${S} .sl-card{border-color:var(--v131-line3)}
+${S} .sl-ls button{border-top-color:var(--v131-hov)}
+`;document.head.append(st);
+
+  // テーマの --accent から色相と彩度を読み、#slWin に --slh（+18）・--slk を置く
+  const hsl=hex=>{const m=/^#?([0-9a-f]{6})$/i.exec((hex||'').trim());if(!m)return null;const n=parseInt(m[1],16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;
+    if(!d)return {h:null,s:0};const s=d/(1-Math.abs(2*l-1));let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360;return {h,s}};
+  function tint(){const w=document.getElementById('slWin');if(!w)return;const c=getComputedStyle(H);const a=hsl(c.getPropertyValue('--accent'));
+    const th=parseFloat(c.getPropertyValue('--th'));const base=a&&a.h!=null?a.h:(isFinite(th)?th:175);
+    const k=a?Math.min(1.1,a.s/0.83):1;w.style.setProperty('--slh',((base+18)%360).toFixed(1));w.style.setProperty('--slk',k.toFixed(3))}
+  new MutationObserver(()=>requestAnimationFrame(tint)).observe(H,{attributes:true,attributeFilter:['data-theme','class','style']});
+  function fitLink(w){
+    const hd=w.querySelector('.sl-hd'),wr=hd&&hd.querySelector('.k115-wrap'),x=hd&&hd.querySelector('.sl-x'),t=hd&&hd.querySelector('b');
+    if(!wr||wr.hidden||!x||!t||!wr.classList.contains('k115-row'))return;
+    wr.classList.remove('k115-row');
+    const tb=t.getBoundingClientRect().bottom;
+    if(x.getBoundingClientRect().top>tb||wr.getBoundingClientRect().top>tb)wr.classList.add('k115-row');
+  }
+  function deco(){
+    tint();const w=document.getElementById('slWin');if(!w||ph())return;
+    w.querySelectorAll('details.sl-more').forEach(d=>{if(!d.open)d.open=true});
+    const mn=w.querySelector('.sl-mn');
+    if(mn){
+      const sel=w.querySelector('.sl-ls button[aria-pressed=true]');
+      const name=sel?[...sel.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim():'';
+      const sub=sel&&sel.querySelector('small')?sel.querySelector('small').textContent.trim():'';
+      let nm=mn.querySelector(':scope>.v131-nm');
+      if(name){const html=name.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+(sub?'<small>'+sub.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</small>':'');
+        if(!nm){nm=document.createElement('div');nm.className='v131-nm';mn.prepend(nm)}
+        if(nm.innerHTML!==html)nm.innerHTML=html;
+        if(mn.firstElementChild!==nm)mn.prepend(nm)}
+      else if(nm)nm.remove();
+      const ld=mn.querySelector(':scope>.sl-lead');
+      if(ld){const p=ld.previousElementSibling;if(!(p&&p.classList.contains('v131-exh'))){const h=document.createElement('div');h.className='v131-exh';h.textContent='説明';ld.before(h)}}
+    }
+    fitLink(w);
+  }
+  let q=0;const later=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;try{deco()}catch(e){console.warn('v51131',e)}})};
+  let seen=null;const mo=new MutationObserver(later);
+  const watch=()=>{const w=document.getElementById('slWin');if(w&&w!==seen){seen=w;mo.observe(w,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed','class','hidden']});later()}};
+  new MutationObserver(watch).observe(document.body,{childList:true});watch();
+  addEventListener('resize',later);
+})();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
