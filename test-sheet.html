@@ -59849,13 +59849,17 @@ function hook(){const bb=document.getElementById('v1BB'),g=document.getElementBy
 hook();
 })();
 </script>
-<script>/* ==== 試し（test-sheet）：下の箱② 一番上にあるときだけ、中身を勢いよく下へ払うと半分へ戻す（案G）　札：いま／G 半分へ ==== */
+<script>/* ==== 試し（test-sheet）：下の箱② 一番上にあるときだけ、中身を大きく勢いよく下へ払うと半分へ戻す（案G2）　札：いま／G2 半分へ ====
+   G2（12-22 内藤さん「閾値をもっと大きく」「再生の帯にぴったりくっついて下に引き戻される」）：
+   ・一番上で中身が先頭のとき、指を下へ動かすと中身ははね返らず、箱ごと指に付いて下がる（再生の帯は箱の上端に付いたまま）。
+   ・離したとき、下へ 80px 以上引き、かつ 1.2px/ms 以上で払っていたら半分へ。そうでなければ一番上へ戻る（どちらも v151.47 と同じばね）。
+   ・中身の途中から払い、慣性で先頭に着いたとき 1.5px/ms 以上なら、中身のはね返りを止めて半分へ。 */
 (function(){'use strict';
 const K='hsTopHalf';let M=localStorage.getItem(K)==='a'?'a':'g';
-const H=document.documentElement,VMIN=0.5/* px/ms */,W=0.0184/* v151.47 と同じばね */;
+const H=document.documentElement,W=0.0184,C={DMIN:80,VMIN:1.2,VMOM:1.5};
 const tag=document.createElement('button');tag.type='button';tag.id='tsTagG';
 tag.style.cssText='position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
-const name={a:'② いま',g:'② G 半分へ'};
+const name={a:'② いま',g:'② G2 半分へ'};
 const paint=()=>{tag.textContent='試し '+name[M]+' ▸'};
 tag.addEventListener('click',e=>{e.stopPropagation();M=M==='a'?'g':'a';localStorage.setItem(K,M);paint()});
 const V1=()=>window.__v151;
@@ -59865,45 +59869,55 @@ function maxBh(){return innerHeight-tabsH()-40}/* 本体の maxBh()（v151.100�
 function phone(){return H.classList.contains('v151p')&&H.classList.contains('v1bb')}
 function atTop(){const v=V1();return v&&v.bh&&v.bh()>=maxBh()-4}
 function sheetOpen(){const s=document.getElementById('v1Sheet');return !!(s&&s.classList.contains('on'))}
-// ばね：本体の v151.47 と同じ式。毎こま V1.setBh で高さを渡す（setBh は本体のばねも止める）
-let raf=0,halfed=0;
+let raf=0,halfed=0,lockSc=null;
+function unlock(){if(lockSc){lockSc.style.overflowY='';lockSc=null}}
+function stopAnim(){if(raf)cancelAnimationFrame(raf);raf=0}
+// ばね：本体の v151.47 と同じ式（v0：箱の高さの速さ px/ms、下がる向きが負）
+function springTo(to,v0,done){const v=V1();if(!v)return;stopAnim();const from=v.bh(),d=from-to,t0=performance.now();
+  const step=now=>{if(!phone()){raf=0;unlock();return}const t=now-t0;let x=to+(d+(v0+W*d)*t)*Math.exp(-W*t);if((d>0&&x<to)||(d<0&&x>to))x=to;
+    v.setBh(x,false);if(t<700&&Math.abs(x-to)>0.5)raf=requestAnimationFrame(step);else{raf=0;v.setBh(to,false);unlock();done&&done(to)}};
+  raf=requestAnimationFrame(step)}
+function toHalf(vDown){const v=V1();if(!v)return;springTo(v.halfBh(),-Math.min(3,vDown),to=>{halfed=to})}
+window.__tsG={toHalf,atTop,maxBh,C};/* 検査用（この試しのページだけ） */
 // 半分へ戻したあとの境目のタップは、本体の順（上→半分→下）に合わせて下へ（本体ならタップの向き tdir=-1 の1行）
 let gd=null;
 addEventListener('pointerdown',e=>{gd=null;const g=e.target.closest&&e.target.closest('#v1Grip');const v=V1();
   if(!g||!v||!halfed||Math.abs(v.bh()-halfed)>2){halfed=0;return}gd=[e.clientX,e.clientY]},true);
 addEventListener('pointerup',e=>{const d=gd;gd=null;if(!d)return;halfed=0;
   if(Math.hypot(e.clientX-d[0],e.clientY-d[1])>4)return;const v=V1();if(v)v.setBh(v.BAR,true)});
-function stopAnim(){if(raf)cancelAnimationFrame(raf);raf=0}
-function toHalf(vDown){const v=V1();if(!v)return;stopAnim();
-  const to=v.halfBh(),from=v.bh(),d=from-to,v0=-Math.min(3,Math.max(VMIN,vDown)),t0=performance.now();
-  const step=now=>{if(!phone()){raf=0;return}const t=now-t0;let x=to+(d+(v0+W*d)*t)*Math.exp(-W*t);if(x<to)x=to;
-    v.setBh(x,false);if(t<700&&Math.abs(x-to)>0.5)raf=requestAnimationFrame(step);else{raf=0;v.setBh(to,false);halfed=to}};
-  raf=requestAnimationFrame(step)}
-window.__tsG={toHalf,atTop,maxBh};/* 検査用（この試しのページだけ） */
-// 指の記録
+// 指
 let tr=null,watch=null;
-addEventListener('touchstart',e=>{stopAnim();watch=null;tr=null;
+addEventListener('touchstart',e=>{stopAnim();unlock();watch=null;tr=null;
   if(M!=='g'||!phone()||sheetOpen()||e.touches.length!==1)return;
   const b=bb(),t=e.target;if(!b||!t.closest||!b.contains(t)||t.closest('#v1Grip'))return;
   if(!atTop())return;const p=e.touches[0];
-  tr={top0:b.scrollTop<=0,x0:p.clientX,y0:p.clientY,pts:[[performance.now(),p.clientY]]}},{capture:true,passive:true});
-addEventListener('touchmove',e=>{if(!tr)return;const p=e.touches[0];tr.x=p.clientX;tr.y=p.clientY;tr.pts.push([performance.now(),p.clientY]);if(tr.pts.length>12)tr.pts.shift()},{capture:true,passive:true});
-addEventListener('touchend',e=>{const r=tr;tr=null;if(!r||r.y==null||M!=='g'||!atTop())return;
-  const dx=Math.abs(r.x-r.x0),dy=r.y-r.y0;if(dy<20||dy<dx*1.5)return;/* 下へ、縦に払ったときだけ */
-  const now=performance.now(),rec=r.pts.filter(p=>now-p[0]<100);if(rec.length<2)return;
-  const a=rec[0],z=rec[rec.length-1],v=(z[1]-a[1])/Math.max(1,z[0]-a[0]);/* 下向き＝正 px/ms */
-  if(v<VMIN)return;
-  const b=bb();
-  if(b.scrollTop<=1){toHalf(v);return}/* 中身が先頭で払った・払う指で先頭まで送った */
-  // 中身の途中から払った：慣性で先頭に着いたときの速さを見る（1.5秒まで）
+  tr={x0:p.clientX,y0:p.clientY,mode:null/* null 未定・'pull' 箱を引く・'sc' ふつうに中身を送る */,h0:V1().bh(),pts:[[performance.now(),p.clientY]]}},{capture:true,passive:true});
+addEventListener('touchmove',e=>{if(!tr)return;const p=e.touches[0],dx=p.clientX-tr.x0,dy=p.clientY-tr.y0;tr.x=p.clientX;tr.y=p.clientY;
+  tr.pts.push([performance.now(),p.clientY]);if(tr.pts.length>12)tr.pts.shift();
+  if(!tr.mode){if(Math.abs(dx)<6&&Math.abs(dy)<6)return;
+    tr.mode=(dy>0&&dy>Math.abs(dx)*1.2&&bb().scrollTop<=0)?'pull':'sc'}
+  if(tr.mode!=='pull')return;
+  if(e.cancelable)e.preventDefault();/* 中身をはね返らせない＝再生の帯は箱に付いたまま */
+  V1().setBh(Math.min(tr.h0,tr.h0-dy),false)},{capture:true,passive:false});
+addEventListener('touchend',e=>{const r=tr;tr=null;if(!r||r.y==null||M!=='g')return;
+  const now=performance.now(),rec=r.pts.filter(p=>now-p[0]<100);let v=0;
+  if(rec.length>1){const a=rec[0],z=rec[rec.length-1];v=(z[1]-a[1])/Math.max(1,z[0]-a[0])}/* 下向き＝正 px/ms */
+  if(r.mode==='pull'){const dy=r.y-r.y0;
+    if(dy>=C.DMIN&&v>=C.VMIN)toHalf(v);else springTo(maxBh(),Math.max(0,-v));return}
+  if(!atTop())return;const dx=Math.abs(r.x-r.x0),dy=r.y-r.y0;if(dy<20||dy<dx*1.5||v<C.VMOM)return;
+  const b=bb();if(b.scrollTop<=1){stopMom(b);toHalf(v);return}
   watch={until:now+1500,last:[now,b.scrollTop],v:v}},{capture:true,passive:true});
+addEventListener('touchcancel',()=>{const r=tr;tr=null;if(r&&r.mode==='pull')springTo(maxBh(),0)},{capture:true,passive:true});
+// 慣性・はね返りを止める（iPhone は overflow を一度 hidden にすると止まる）
+function stopMom(b){b.style.overflowY='hidden';b.scrollTop=0;lockSc=b}
 function onScroll(){if(!watch)return;const b=bb(),now=performance.now();if(!b||now>watch.until||!atTop()){watch=null;return}
   const y=b.scrollTop,[t1,y1]=watch.last,dt=now-t1;if(dt>0){const s=(y1-y)/dt;if(s>0)watch.v=s}watch.last=[now,y];
-  if(y<=0){const s=watch.v;watch=null;if(s>=VMIN)toHalf(s)}}
+  if(y<=0){const s=watch.v;watch=null;if(s>=C.VMOM){stopMom(b);toHalf(s)}}}
 function hook(){const b=bb();if(!document.body||!b||!V1()||!V1().setBh){setTimeout(hook,300);return}
   document.body.appendChild(tag);paint();b.addEventListener('scroll',onScroll,{passive:true})}
 hook();
 })();
 </script>
+
 </body>
 </html>
