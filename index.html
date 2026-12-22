@@ -19797,7 +19797,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.146';
+var HARMOSCOPE_VERSION='v151.147';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -42103,7 +42103,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
   // ③ 外のタップは閉じるだけ
   let swallow=0;
-  const inside=(t,o)=>o.els.some(e=>e.contains(t))||!!(t.closest&&t.closest('[role=tooltip],.hs-tip'));
+  const inside=(t,o)=>o.els.some(e=>e.contains(t))||!!(t.closest&&t.closest('[role=tooltip],.hs-tip,#v127Cap .v5147go'));
   const check=e=>{if(!e.isTrusted)return false;const o=fullOn()?null:cur();if(!o)return false;const t=e.target;if(!(t instanceof Element))return false;
     if(inside(t,o))return false;if(t.closest(OWN))return false;return o};
   const stop=e=>{e.stopImmediatePropagation();if(e.cancelable&&!/^(touchstart|touchend|pointerup|pointerdown)$/.test(e.type))e.preventDefault()};
@@ -44548,6 +44548,94 @@ document.addEventListener('click',e=>{
   const hook=()=>{const d=document.getElementById('helpDialog');if(d)new MutationObserver(()=>{if(d.open)run()}).observe(d,{attributes:true,attributeFilter:['open']})};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
 }
+})();
+
+/* ===================== v151.147：スマホ縦 指板「見る音を選ぶ」の板（調から）の上の部分を詰める（2026-12-22 内藤さん「ここのUIブラッシュアップしたい」「良きタイミングで実装に勝手にはいって」、記録8節） =====================
+   ・和音タブへの札を、ふた（v151.127 の #v127Cap）の「見る音を選ぶ ● 調から」と✕の間へ写し、名前を「和音タブで見る ↗」に縮める（高さ20px・字10.5px/500）。
+     押すと板の中の元の札（[data-go=chord]）を押す。押せないとき（和音を選んでいない）は同じく押せない。板の中の元の札は見せない。
+   ・調を1行に（調 A major｜イ長調 › 主音 A4 = 442.00 Hz）。
+   ・音名7つを1行に（幅は並びの幅の1/7、40px まで・高さ34px）。説明を「数字は音度、◇は開放弦の音。選ぶと指板に出します」の1行に。
+   ・高さ：帯をやめ「高さ［12平均律｜開放弦］」の1行（「この調の高さを…に合わせる」の字は外す）、字とボタンの真ん中をそろえる。聴くのボタン 30px。
+   ・「自分でつくる」に写す：板の幅いっぱいをやめ、右寄せの小さい札（24px・字11px/500）。
+   ・スマホ縦（html.v151p）の「調から」の板だけ。PC・iPad・スマホ横、曲の和音から・自分でつくるの板は変えない。 */
+(function(){'use strict';
+if(document.getElementById('v51147Css'))return;
+const H=document.documentElement;
+const Z='html'+[1,2,3,4,5,6,7,8,9,10,11,12,13].map(i=>':not(#x5147'+i+')').join('');
+const K=Z+'.v151p.v1fg #fingerPanel#fingerPanel#fingerPanel#fingerPanel .fg-pick.v155-open.v192card';
+const B=K+' #fgB';
+const st=document.createElement('style');st.id='v51147Css';
+st.textContent=`
+/* ---- ふたの札 ---- */
+#v127Cap .v5147go{display:none}
+${Z}.v151p.v1fg #v127Cap.v5147on .v127t{flex:0 1 auto;min-width:0}
+${Z}.v151p.v1fg #v127Cap.v5147on .v5147go{display:block;margin-left:auto;flex:none;box-sizing:border-box;height:20px;min-height:0;padding:0 7px;border:1px dashed #9cc4bb;border-radius:10px;background:#fff;color:#2f7d70;font:500 10.5px/18px inherit;font-family:inherit;white-space:nowrap;position:relative;box-shadow:none;cursor:pointer}
+${Z}.v151p.v1fg #v127Cap.v5147on .v5147go:disabled{color:#8fb3ab;border-color:#b9d3cd;cursor:default}
+${Z}.v151p.v1fg #v127Cap.v5147on .v5147go::after{content:"";position:absolute;inset:-12px -3px}
+${K}.v5147k #fgGo [data-go=chord]{display:none!important}
+/* ---- 調を1行に ---- */
+${B} .zq-keyw{display:flex!important;flex-direction:row!important;align-items:baseline!important;justify-content:flex-end!important;gap:8px!important;flex-wrap:nowrap!important;white-space:nowrap!important}
+${B} .zq-tonic,${B} .zq-tonic b{font-size:11px!important}
+${B} .zq-tonic{margin:0!important;color:#5d6b68!important}
+${B} .zq-grp:first-child>.fg-row:first-child{min-height:0!important;padding-top:4px!important;padding-bottom:4px!important}
+/* ---- 見る音 ---- */
+${B} .zq-notes{display:flex!important;flex:1 1 auto!important;min-width:0!important;flex-wrap:nowrap!important;gap:3px!important}
+${B} .zq-notes .zq-n{flex:1 1 0!important;min-width:0!important;max-width:40px!important;width:auto!important;height:34px!important;padding:0!important}
+${B} .zq-notes .zq-n b{font-size:12.5px!important;line-height:14px!important}
+${B} .zq-notes .zq-n small{font-size:9.5px!important;line-height:10px!important}
+${B} .zq-notes .zq-n i{font-size:8px!important;top:1px!important;right:1px!important}
+${B} .zq-line{margin-bottom:6px!important;min-height:0!important}
+${B} .zq-sl{width:30px!important;min-width:30px!important}
+${B} .zq-hint{font-size:11px!important;line-height:1.35!important;margin-top:0!important}
+${B} .zq-pickrow{margin-top:0!important}
+${B} .zq-sep{margin:6px 0 0!important}
+/* ---- 高さ ---- */
+${B} .fg-rowglob{display:flex!important;flex-direction:row!important;align-items:flex-start!important;gap:6px!important;padding-top:8px!important;padding-bottom:4px!important;margin:0!important}
+${B} .fg-rowglob>.fg-lab{background:none!important;padding:0!important;width:auto!important;min-width:30px!important;font-size:12px!important;flex:none!important;margin:0!important;height:28px!important;display:flex!important;align-items:center!important}
+${B} .fg-glob{flex:1!important;padding-top:0!important;margin-top:0!important}
+${B} .fg-glob-r{display:flex!important;justify-content:flex-end!important;margin:0!important;padding:0!important;min-height:0!important}
+${B} .fg-glob-r>span:not(.fg-gseg){display:none!important}
+${B} .fg-gseg,${B} .fg-gseg button{margin-top:0!important;vertical-align:top!important}
+${B} .fg-gseg button{height:28px!important;line-height:26px!important}
+${B} .fg-glob-s{font-size:11px!important;text-align:right!important;margin-top:3px!important}
+/* ---- 聴く ---- */
+${B} .fg-listen{margin:0!important;padding-top:6px!important;padding-bottom:6px!important}
+${B} .fg-listen .fg-btn{height:30px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important}
+/* ---- 「自分でつくる」に写す（押す・押せない見た目は元の指定のまま） ---- */
+${K}.v5147k #fgGo .fg-tokey{width:auto!important;min-width:0!important;flex:none!important;height:24px!important;min-height:0!important;padding:0 10px!important;font-size:11px!important;font-weight:500!important;border-radius:12px!important;line-height:22px!important;margin:6px 10px 6px auto!important;align-self:flex-end!important;display:flex!important;align-items:center!important}
+${K}.v5147k #fgGo .fg-tokey:not(.k227-down):not(:active){box-shadow:none!important}
+${K}.v5147k #fgGo .fg-tokey i{width:6px!important;height:6px!important;margin-right:4px!important}
+`;
+document.head.appendChild(st);
+
+const HINT='数字は音度、◇は開放弦の音。選ぶと指板に出します';
+let card=null,mo=null,raf=0,go=null;
+const isKey=c=>!!c&&H.classList.contains('v151p')&&c.isConnected&&c.classList.contains('v155-open')&&c.classList.contains('v192card')&&!!c.querySelector('#fgB');
+function sync(){raf=0;
+  const c=document.querySelector('#fingerPanel .fg-pick.v155-open.v192card');
+  if(card&&card!==c){drop()}
+  if(!isKey(c)){if(card)drop();return}
+  if(!card){card=c;mo=new MutationObserver(later);mo.observe(c,{childList:true,subtree:true});}
+  const cap=document.getElementById('v127Cap');
+  c.classList.add('v5147k');
+  if(cap){
+    if(!go||!cap.contains(go)){go=cap.querySelector('.v5147go');
+      if(!go){go=document.createElement('button');go.type='button';go.className='v5147go';go.textContent='和音タブで見る ↗';
+        go.addEventListener('click',e=>{e.stopPropagation();const o=card&&card.querySelector('#fgGo [data-go=chord]');if(o&&!o.disabled)o.click()});
+        const x=cap.querySelector('.v127x');cap.insertBefore(go,x||null)}}
+    cap.classList.add('v5147on');
+    const o=c.querySelector('#fgGo [data-go=chord]');const dis=!o||o.disabled;if(go.disabled!==dis)go.disabled=dis;
+    const t=o&&o.getAttribute('title');if(t&&go.title!==t)go.title=t}
+  const h=c.querySelector('#fgB .zq-hint');if(h&&h.textContent.startsWith('どれか1つ'))h.textContent=HINT;
+}
+function later(){if(!raf)raf=requestAnimationFrame(sync)}
+function drop(){if(mo)mo.disconnect();mo=null;if(card)card.classList.remove('v5147k');card=null;const cap=document.getElementById('v127Cap');if(cap)cap.classList.remove('v5147on')}
+const watch=()=>{const fp=document.getElementById('fingerPanel');if(!fp||fp.dataset.v5147)return;fp.dataset.v5147='1';
+  new MutationObserver(rs=>{for(const r of rs){const e=r.target;if(r.type==='childList'||(e.matches&&e.matches('.fg-pick'))){later();return}}})
+   .observe(fp,{childList:true,attributes:true,attributeFilter:['class'],subtree:true})};
+new MutationObserver(later).observe(H,{attributes:true,attributeFilter:['class']});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(watch,0));else setTimeout(watch,0);
+setTimeout(watch,1500);
 })();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
