@@ -19797,7 +19797,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.150';
+var HARMOSCOPE_VERSION='v151.151';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -44853,6 +44853,20 @@ html.v5150R #v5109zoom.on{display:flex;position:fixed;inset:0;z-index:1200;flex-
   if(!v5150Hook()){const mo=new MutationObserver(()=>{if(v5150Hook())mo.disconnect()});mo.observe(document.body,{childList:true})}
 }catch(e){console.warn('v151.150',e)}})();
 
+/* v151.151：スマホ縦のロゴの行の楽器の札（v151.148）を押したとき、押せる範囲（46×40 の透明な四角）まで灰色になっていた。
+   原因：全体の「押している間16%暗く」（v151.104 の .k227-down、id 24個分の重み）が押せる範囲のボタン #ic148Chip 自身にもかかり、角のない四角として見えた。
+   直し（12-22 案A2）：ボタン自身の影と地は押す・開く間も消し、色が変わるのは丸 .c だけ。丸の色は #ead7c3（暗さ18%）→ #e3cbb1（暗さ28%、ほかのボタンの16%の影とほぼ同じ強さ）。
+   押せる範囲は 46×40 のまま。☰・元に戻す・やり直すは丸く変わるいまの形のまま。 */
+(function(){
+  'use strict';
+  const N=Array.from({length:30},(_,i)=>':not(#c51151z'+i+')').join('');
+  const B='html.v151p'+N+' body header.appbar #ic148Chip';
+  const css=document.createElement('style');css.id='v51151Css';
+  css.textContent=
+     B+','+B+':hover,'+B+':active,'+B+'.k227-down,'+B+'[aria-expanded="true"]{box-shadow:none!important;background:none!important;background-color:transparent!important}'
+    +B+':active .c,'+B+'.k227-down .c{background:#e3cbb1!important;box-shadow:none!important}';
+  document.head.appendChild(css);
+})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
