@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.126';
+var HARMOSCOPE_VERSION='v151.128';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -43539,6 +43539,140 @@ ${P} #helpMain>.v51117ghost{max-height:100vh;overflow:hidden}
 //     v151.125 の写し直し（v51125recopy）のあとも図形にし直す。
 //  ③ 窓を開いたまま横にすると、窓を閉じて PC・タブレットの「大きく見る」（楽器が横向き）を開く。縦に戻すと縦の窓を開き直す（拡大していた所は引き継がない）。
 //  ④ 横の画面（タブレットの並び）の「大きく見る」は、幅だけでなく高さにも合わせて、全体が入る大きさで開く（844×390 で 147%→約94%）。
+// ===================== v151.127: スマホ縦 開く一覧の板の効果をそろえる（見る音の板・和音の種類・調と度数） =====================
+// 決めた所：記録8節「スマホ縦 開く一覧の板の効果をそろえる」（2026-12-22 設計で決定。検討 harmoscope-v151-finger-pick-menu/ 見本2〜8）。
+// ・指定はすべて html.v151p（スマホ縦）の下。PC・iPad・スマホ横は変えない。
+// ・見る音の板（#fingerPanel .fg-pick、見る音・いま選んでいる和音・自分でつくる音の3つの題で同じ板）：
+//   影を和音の種類と同じ2段に、下のぼかしを34px（白0→白85%）にして最後まで送ると0.15秒で消す。
+//   題の帯と✕は、板の外（板のすぐ後ろの兄弟）に置いた「ふた」#v127Cap に写して動かさない。板の中の題の帯と✕は見えなくするだけで、
+//   場所（36px）とつくりはそのまま（v151.112 までの指定とコードをこわさないため）。iPhone で上の端から引いても、はね返るのは中だけになる。
+//   中を送ったら、ふたの下に影（0 3px 6px −2px .20、0.15秒）。
+// ・和音の種類（#typePanel）：開いている札の印を #4fa797＋輪3px #d6eee8 に（v151.122 で枠は #4fa797・輪は緑18% になっていたので、輪の色だけ見る音・調と度数と同じにする）。開いたままタブを替えたら閉じる。
+// ・調と度数（.hj-panel.v70）：選んでいる行の枠を外の縁に1px。まとまりの帯の字 12px/700（v151.112 の決定が v151.70 に負けていた）、帯の上下の余白0で字を真ん中に。
+(function(){
+'use strict';
+if(document.getElementById('v51127Css'))return;
+const H=document.documentElement;
+const Z='html'+[1,2,3,4,5,6,7,8,9,10,11,12].map(i=>':not(#x5127'+i+')').join(''); // v151.112（id 8つ）・v151.70 に勝つため
+const K=Z+'.v151p.v1fg #fingerPanel#fingerPanel#fingerPanel .fg-pick.v155-open.v192card';
+const st=document.createElement('style');st.id='v51127Css';
+st.textContent=`
+/* ---- 見る音の板：影2段・下のぼかし34px ---- */
+${K}{box-shadow:0 0 0 1px rgba(40,70,68,.18),0 20px 44px -6px rgba(25,50,48,.45),0 4px 10px rgba(25,50,48,.14)!important}
+${K}::after{height:34px!important;margin-top:-34px!important;background:linear-gradient(rgba(255,255,255,0),#fff 85%)!important;transition:opacity .15s;opacity:1}
+${K}.v5112end::after{visibility:visible!important;opacity:0!important}
+/* ---- 見る音の板：ふたがある間、板の中の題の帯と✕は見えなくする（場所はそのまま） ---- */
+${K}.v127cap>h2 #fgPickHT,${K}.v127cap>h2 .v155x{visibility:hidden!important;pointer-events:none!important}
+/* ---- ふた ---- */
+#v127Cap{position:absolute!important;z-index:46!important;box-sizing:border-box!important;height:36px!important;margin:0!important;display:flex!important;align-items:center!important;gap:6px;padding:1px 44px 0 12px!important;background:#fff!important;border:0!important;border-bottom:1px solid #dfe6e4!important;border-radius:12px 12px 0 0!important;font-size:12.5px!important;font-weight:700!important;line-height:15px!important;letter-spacing:.19px;color:#1d2e2b!important;white-space:nowrap!important;transition:box-shadow .15s;box-shadow:none;overflow:visible!important;pointer-events:auto!important;transform:none!important}
+#v127Cap.sh{box-shadow:0 3px 6px -2px rgba(20,50,45,.20)!important}
+#v127Cap .v127t{display:block;overflow:hidden;text-overflow:ellipsis}
+#v127Cap .v127t[data-v155m]::after{content:'● ' attr(data-v155m);font-size:11px;font-weight:700;color:#6b4fb3;margin-left:6px}
+#v127Cap .v127x{position:absolute!important;top:6px!important;right:6px!important;width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:#eef3f2 url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%231f2d2b%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M6%206l12%2012M18%206L6%2018%22%2F%3E%3C%2Fsvg%3E") no-repeat 50% 50%/12px 12px!important;font-size:0!important;color:transparent!important;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:none}
+#v127Cap .v127x::after{content:'';position:absolute;top:-6px;right:-6px;bottom:-7px;left:-10px}
+#v127Cap .v127x.v127dn{box-shadow:inset 0 0 0 99px rgba(0,0,0,.16)!important}
+/* ---- 和音の種類：開いている札の印をほかの2枚と同じ明るい緑に（v151.122 から見える枠は外の箱 .type-field の ::before。輪の色だけ #d6eee8 にそろえる） ---- */
+${Z}.v151p body .type-field:has(#typeOpen[aria-expanded=true])::before{border-color:#4fa797!important;box-shadow:0 0 0 3px #d6eee8!important}
+/* v151.122 のあとも、44px のボタン自体に前の開いた印（濃い緑の枠＋輪）が残り、枠が二重に見えていたので消す（押している間の見た目は除く） */
+${Z}.v151p body #typeOpen[aria-expanded=true]:not(.k227-down):not(:active){border-color:transparent!important;box-shadow:none!important}
+/* ---- 調と度数：選んでいる行の枠を外の縁に1px・まとまりの帯の字 ---- */
+${Z}.v151p.v1ch body #hjRead>.hj-panel.v70 .hj-item.is-current{box-shadow:0 0 0 1px #0a6f66!important;padding-right:28px!important}
+${Z}.v151p.v1ch body #hjRead>.hj-panel.v70 h5{font-size:12px!important;font-weight:700!important;padding-top:0!important;padding-bottom:0!important;line-height:22px!important;height:22px!important}
+`;
+document.head.appendChild(st);
+
+/* ---- 見る音の板のふた ---- */
+let card=null,cap=null,ttl=null,xb=null,obs=null,ro=null,raf=0;
+const on=c=>!!c&&H.classList.contains('v151p')&&H.classList.contains('v1fg')&&c.classList.contains('v155-open')&&c.classList.contains('v192card')&&c.isConnected;
+const place=()=>{raf=0;if(!cap||!card)return;
+  const t=card.offsetTop+card.clientTop,l=card.offsetLeft,w=card.offsetWidth;
+  const s=cap.style;const tt=t+'px',ll=l+'px',ww=w+'px';
+  if(s.top!==tt)s.top=tt;if(s.left!==ll)s.left=ll;if(s.width!==ww)s.width=ww};
+const later=()=>{if(!raf)raf=requestAnimationFrame(place)};
+const sync=()=>{if(!cap)return;const ht=document.getElementById('fgPickHT');if(!ht)return;
+  const tx=ht.textContent;if(ttl.textContent!==tx)ttl.textContent=tx;
+  const m=ht.getAttribute('data-v155m');if(m){if(ttl.getAttribute('data-v155m')!==m)ttl.setAttribute('data-v155m',m)}else if(ttl.hasAttribute('data-v155m'))ttl.removeAttribute('data-v155m')};
+const onScroll=()=>{if(cap){const s=card.scrollTop>0;if(cap.classList.contains('sh')!==s)cap.classList.toggle('sh',s)}};
+function make(c){
+  card=c;cap=document.createElement('div');cap.id='v127Cap';cap.setAttribute('role','presentation');
+  ttl=document.createElement('span');ttl.className='v127t';
+  xb=document.createElement('button');xb.type='button';xb.className='v127x';xb.setAttribute('aria-label','閉じる');xb.textContent='×';
+  xb.addEventListener('click',e=>{e.stopPropagation();const r=card&&card.querySelector('h2 .v155x');if(r)r.click()});
+  const up=()=>xb.classList.remove('v127dn');
+  xb.addEventListener('pointerdown',()=>xb.classList.add('v127dn'));
+  xb.addEventListener('pointerup',()=>setTimeout(up,150));xb.addEventListener('pointercancel',up);xb.addEventListener('pointerleave',up);
+  cap.append(ttl,xb);c.after(cap);c.classList.add('v127cap');
+  sync();place();onScroll();
+  c.addEventListener('scroll',onScroll,{passive:true});
+  const ht=document.getElementById('fgPickHT');
+  obs=new MutationObserver(sync);if(ht)obs.observe(ht,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['data-v155m']});
+  ro=new ResizeObserver(later);ro.observe(c);
+  new MutationObserver(later).observe(c,{attributes:true,attributeFilter:['style']}); // b92Place が書く --v192t など
+}
+function drop(){if(!card)return;card.removeEventListener('scroll',onScroll);card.classList.remove('v127cap');
+  if(obs)obs.disconnect();if(ro)ro.disconnect();if(cap)cap.remove();card=cap=ttl=xb=obs=ro=null}
+const check=()=>{const c=document.querySelector('#fingerPanel .fg-pick.v155-open.v192card');
+  if(card&&(card!==c||!on(card)))drop();
+  if(!card&&on(c))make(c)};
+const watch=()=>{const fp=document.getElementById('fingerPanel');if(!fp||fp.dataset.v127)return;fp.dataset.v127='1';
+  new MutationObserver(rs=>{for(const r of rs){const e=r.target;if(e.matches&&e.matches('.fg-pick')){check();return}}})
+   .observe(fp,{subtree:true,attributes:true,attributeFilter:['class']})};
+addEventListener('resize',later);
+
+/* ---- 和音の種類：開いたままタブを替えたら閉じる ---- */
+let wasCh=H.classList.contains('v1ch');
+new MutationObserver(()=>{const ch=H.classList.contains('v1ch');
+  if(card||document.querySelector('#fingerPanel .fg-pick.v155-open.v192card'))check();
+  if(wasCh&&!ch&&H.classList.contains('v151p')){const p=document.getElementById('typePanel'),o=document.getElementById('typeOpen');
+    if(p&&!p.hidden&&o&&o.getAttribute('aria-expanded')==='true'){try{o.click()}catch(e){}}}
+  wasCh=ch}).observe(H,{attributes:true,attributeFilter:['class']});
+
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(watch,0));else setTimeout(watch,0);
+setTimeout(watch,1500);
+})();
+
+/* ===================== v151.128：スマホ縦の下の箱を一番上まで出したときの境目のぼかし（2026-12-22 内藤さん「ぼかしはよい」「良きタイミングで実装に勝手にはいって」） =====================
+   境目（#v1Grip、z31）の上の影 v151.83（::before 22px・きわ .24）は、一番上まで出すとロゴの帯（.appbar、z60）の下に隠れて見えなかった。
+   ・ロゴの帯の中に同じ形の影（#v5128Fd）を1つ置き、境目の位置に合わせて下へずらし（translateY）、ロゴの帯に隠れている分だけを見せる（clip-path）。
+     境目より下に見えている分は元の影がそのまま見えているので重ねない。半分から引き上げる途中も、影はとぎれずにロゴの帯へ移る。
+   ・ずらす量 d＝境目の上端−ロゴの帯の下端（0〜22px）。下の箱が開いていない（#v1BB.open でない）ときは出さない。
+   ・箱が動く間（引く・ばね・ロゴの帯の出し入れ・送り）だけ毎こま合わせ、止まっているときは回さない。押せない（pointer-events:none）。
+   ・スマホ縦（html.v151p.v1bb）だけ。PC・タブレット・横は変えない。 */
+(function(){'use strict';
+if(document.getElementById('v5128Css'))return;
+const H=document.documentElement,S='html.v151p.v1bb:not(#v1a):not(#v1b):not(#v1c)';
+const st=document.createElement('style');st.id='v5128Css';
+st.textContent='#v5128Fd{display:none}'+
+ S+' .appbar>#v5128Fd{display:block;position:absolute;left:0;right:0;bottom:0;height:22px;margin:0;padding:0;pointer-events:none;z-index:1;'+
+ 'background:linear-gradient(to top,rgba(30,60,58,.24),rgba(30,60,58,0));transform:translateY(var(--v5128d,22px));clip-path:inset(0 0 var(--v5128d,22px) 0)}';
+(document.head||H).appendChild(st);
+let el=null;
+function v5128ensure(){const ab=document.querySelector('.appbar');if(!ab)return null;
+  if(!el||el.parentNode!==ab){el=document.createElement('i');el.id='v5128Fd';el.setAttribute('aria-hidden','true');ab.appendChild(el)}return el}
+let last='';
+function v5128upd(){const e=v5128ensure();if(!e)return;const g=document.getElementById('v1Grip'),bb=document.getElementById('v1BB');
+  let d=22;
+  if(H.classList.contains('v151p')&&H.classList.contains('v1bb')&&g&&bb&&bb.classList.contains('open')&&g.getClientRects().length){
+    d=Math.max(0,Math.min(22,g.getBoundingClientRect().top-e.parentNode.getBoundingClientRect().bottom))}
+  const v=d.toFixed(1)+'px';if(v!==last){last=v;e.style.setProperty('--v5128d',v)}}
+let until=0,raf=0;
+function v5128loop(){v5128upd();if(performance.now()<until)raf=requestAnimationFrame(v5128loop);else raf=0}
+function v5128burst(ms){until=Math.max(until,performance.now()+(ms||450));if(!raf)raf=requestAnimationFrame(v5128loop)}
+function v5128hook(){const bb=document.getElementById('v1BB'),g=document.getElementById('v1Grip'),ab=document.querySelector('.appbar');
+  if(!bb||!g||!ab){setTimeout(v5128hook,300);return}
+  try{new ResizeObserver(()=>v5128burst()).observe(bb)}catch(e){}
+  const mo=new MutationObserver(()=>v5128burst());
+  mo.observe(bb,{attributes:true,attributeFilter:['class','style']});
+  mo.observe(g,{attributes:true,attributeFilter:['class','style']});
+  mo.observe(ab,{attributes:true,attributeFilter:['class','style']});
+  addEventListener('touchmove',()=>v5128burst(),{passive:true,capture:true});
+  addEventListener('touchend',()=>v5128burst(900),{passive:true,capture:true});
+  addEventListener('resize',()=>v5128burst());
+  addEventListener('v151p-change',()=>v5128burst());
+  v5128burst(1000)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',v5128hook);else v5128hook();
+})();
+
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
