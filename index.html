@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.136';
+var HARMOSCOPE_VERSION='v151.137';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -44108,6 +44108,44 @@ ${G}#droneHow#droneHow>h3>.v79v,${G}#hjHow#hjHow>h3>.v79v{color:var(--accent-ink
 `;
 const st=document.createElement('style');st.id='v151136Css';st.textContent=css;
 (document.head||document.documentElement).appendChild(st);
+})();
+
+/* ===================== v151.137：スマホ縦「旋律的と比べる」の板を一番上まで出しているとき、中身を下へ引くと板が指に付いて下がり、離すと半分に戻す（2026-12-22 内藤さん「遊びなしで、そのまま引き出しが半分のところまで戻るように」「ピョンっていうのなくしたい」「取っ手の動きに合わせるのが良い」、記録8節） =====================
+   ・板が一番上（data-h=full、v151.106 の translate 0）で中身（.sb）が先頭のとき、最初の指の動きが下向きなら iPhone のはね返りを止め、板ごと指に付けて下げる（取っ手を引くのと同じ）。
+   ・離したとき：8px 未満なら上へ戻す（0.26秒）。半分より 40px 以上下なら、取っ手（v151.106）と同じく今の位置から閉じる。それ以外は速さに関係なく半分へ。
+     半分より上からは v151.106 の動き（0.34秒）のまま。半分のすぐ下から上がるときは、出だしの速い曲線だと離した最初のこまで約60pt跳ねた（録画で測った）ので、静かに動き出す曲線に置き換える。
+   ・中身の途中から送ったとき・慣性で先頭に着いたとき・横に送る表の中・取っ手と見出し（v151.106 が受け持つ）では何もしない。
+   ・下の箱の②（v151.135）は板が開いている間は働かないので、同じ指の操作を2つの処理が同時に扱うことはない。
+   ・スマホ縦（html.v151p）の旋律的と比べる（#v1Sheet.v10ml）だけ。 */
+(function(){'use strict';
+if(window.__v5137)return;window.__v5137=1;
+const H=document.documentElement,FMIN=8,CLOSE=40;
+const v5137sh=()=>document.getElementById('v1Sheet');
+const v5137sb=()=>{const s=v5137sh();return s&&s.querySelector('.sb')};
+const v5137full=()=>{const s=v5137sh();return H.classList.contains('v151p')&&s&&s.classList.contains('on')&&s.classList.contains('v10ml')&&s.dataset.h==='full'};
+const v5137calm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+const v5137D=()=>Math.round(innerHeight*0.34); /* v151.106 の半分の位置と同じ */
+function v5137back(s){s.style.transition=v5137calm()?'none':'translate 260ms cubic-bezier(.25,1,.3,1)';s.style.translate='0 0'}
+let v5137tr=null;
+addEventListener('touchstart',e=>{v5137tr=null;if(!v5137full()||e.touches.length!==1)return;
+  const b=v5137sb(),t=e.target;if(!b||!t.closest||!b.contains(t))return;
+  if(t.closest('.table-scroll,#xL'))return;
+  const p=e.touches[0];v5137tr={x0:p.clientX,y0:p.clientY,y:p.clientY,mode:null}},{capture:true,passive:true});
+addEventListener('touchmove',e=>{const r=v5137tr;if(!r)return;const p=e.touches[0],dx=p.clientX-r.x0,dy=p.clientY-r.y0;r.y=p.clientY;
+  if(!r.mode){if(dx===0&&dy===0)return; /* iPhone は最初の touchmove を止めないと送りが始まり、あとから止められない */
+    const b=v5137sb();r.mode=(dy>0&&dy>=Math.abs(dx)&&b&&b.scrollTop<=0&&v5137full())?'pull':'sc'}
+  if(r.mode!=='pull')return;
+  if(e.cancelable)e.preventDefault();
+  const s=v5137sh();s.style.transition='none';s.style.translate='0 '+Math.max(0,dy).toFixed(1)+'px'},{capture:true,passive:false});
+function v5137end(cancel){const r=v5137tr;v5137tr=null;if(!r||r.mode!=='pull')return;const s=v5137sh();if(!s)return;
+  const dy=r.y-r.y0,D=v5137D();
+  if(cancel||dy<FMIN||!v5137full()){v5137back(s);return}
+  if(dy>=D+CLOSE){const V=window.__v151;if(V&&V.closeSheet){V.closeSheet();return}}
+  s.dataset.h='half'; /* v151.106 の見張りが今の位置から半分へ（translate 340ms） */
+  if(dy>D+2&&!v5137calm()){const dur=Math.round(Math.max(240,Math.min(420,200+(dy-D)*0.8)));
+    queueMicrotask(()=>{s.style.transition='translate '+dur+'ms cubic-bezier(.33,0,.25,1)'})}}
+addEventListener('touchend',()=>v5137end(false),{capture:true,passive:true});
+addEventListener('touchcancel',()=>v5137end(true),{capture:true,passive:true});
 })();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
