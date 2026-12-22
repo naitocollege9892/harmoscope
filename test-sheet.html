@@ -58427,10 +58427,10 @@ const tag=document.createElement('button');tag.type='button';tag.id='tsTag';
 tag.style.cssText='position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 46px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
 const name={a:'A いま',b:'B ①だけ',c:'C2 ①＋②',d:'E2 位置ずれ直し',f:'F2 任せる',g:'F3'};
 const paint=()=>{tag.textContent='試し '+name[M]+' ▸'};paint();
-tag.addEventListener('click',e=>{e.stopPropagation();const was=M;M=M==='a'?'d':M==='d'?'f':M==='f'?'g':'a';localStorage.setItem(K,M);paint();if(/[fg]/.test(was)||/[fg]/.test(M)){location.reload();return}window.__tsSync&&window.__tsSync()});
+tag.addEventListener('click',e=>{e.stopPropagation();const was=M;M=M==='a'?'d':M==='d'?'f':M==='f'?'g':'a';localStorage.setItem(K,M);paint();if(/[fgh]/.test(was)||/[fgh]/.test(M)){location.reload();return}window.__tsSync&&window.__tsSync()});
 const add=()=>document.body?document.body.appendChild(tag):setTimeout(add,100);add();
 const onGrab=t=>t&&t.closest&&(t.closest('#v1Sheet.v10ml .v10Grab,#v1Sheet.v10ml .sh')&&!t.closest('button'));
-const onGrip=t=>M!=='f'&&M!=='g'&&t&&t.closest&&t.closest('#v1Grip');
+const onGrip=t=>M!=='f'&&M!=='g'&&M!=='h'&&t&&t.closest&&t.closest('#v1Grip');
 // ① 指で触ったあとにブラウザが出す「まねのマウス操作・クリック」を止める（取っ手が2回効く・裏の暗い所が押される）
 let started=null;
 addEventListener('touchstart',e=>{started=(onGrab(e.target)||onGrip(e.target))?e.target:null;if(M!=='a'&&started)hold(started)},{capture:true,passive:true});
@@ -58560,7 +58560,7 @@ requestAnimationFrame(loop);
 // iPhone は pointer-events:none の枠を指で送れない（WebKit bug 183870）ので、止まっている間は枠を箱の所だけに縮め、
 // 箱に触ったら画面いっぱいに広げる（見た目の位置は変えない）。y は「画面いっぱいのときの送る位置」で数える。
 (function(){
-const FM=localStorage.getItem('hsSheetTest')||'a';if(FM!=='f'&&FM!=='g')return;const F3=FM==='g';
+const FM=localStorage.getItem('hsSheetTest')||'a';if(FM!=='f'&&FM!=='g')return;const F3=FM==='g',SA=F3;
 const H=document.documentElement,$=s=>document.querySelector(s);
 const TOP=40;
 let sc=null,sp=null,mkH=null,tdir=1,lastSync=null,T=TOP,touching=0,smoothing=0;
@@ -58574,6 +58574,7 @@ html.v151p.v1bb #fSc{display:block}
 #fSc>.fMk.h{scroll-snap-stop:var(--fStop,normal)}
 #fTopSh{position:fixed;left:0;right:0;top:${TOP}px;height:12px;background:linear-gradient(rgba(30,60,58,.22),rgba(30,60,58,0));pointer-events:none;z-index:50;opacity:0;transition:opacity .12s}
 #fTopSh.on{opacity:1}
+#fTopSh.a{top:${TOP-22}px;height:22px;background:linear-gradient(to top,rgba(30,60,58,.24),rgba(30,60,58,0));z-index:9998}
 html #fBx>#v1Grip{display:flex!important;position:relative!important;top:auto!important;left:auto!important;right:auto!important;transform:none!important;translate:none!important;touch-action:pan-y!important;pointer-events:auto!important;z-index:40!important;transition:background-color .15s!important}
 html #fBx>#v1BB{display:block!important;position:relative!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;overflow:visible!important;min-height:calc(var(--fH,500px) - 6px);pointer-events:auto!important;transition:none!important;transform:none!important;translate:none!important}
 `;
@@ -58594,7 +58595,7 @@ function build(){if(sc||!window.__v151)return;const bb=$('#v1BB'),g=$('#v1Grip')
 function toBh(bh){expand();const d=place();setY(Math.min(d.top,Math.max(0,bh-BAR())));requestAnimationFrame(()=>{shrink();if(F3)looks()})}
 let st=0,lk=0;function onScroll(){clearTimeout(st);st=setTimeout(settle,180);if(F3&&!lk)lk=requestAnimationFrame(looks)}
 // F3：一番上のときだけロゴの帯から下へ12pxの影（案B）／中身を送ったら再生の帯の下のぼかし（v151.86 の印 v5186s を箱に付ける）
-let sh=null;function looks(){lk=0;if(!sc)return;const d=dims(),y=Y();if(!sh){sh=document.createElement('div');sh.id='fTopSh';document.body.appendChild(sh)}
+let sh=null;function looks(){lk=0;if(!sc)return;const d=dims(),y=Y();if(!sh){sh=document.createElement('div');sh.id='fTopSh';if(SA)sh.className='a';document.body.appendChild(sh)}
   const top=y>=d.top-1&&H.classList.contains('v1bb'),fade=y>d.top+2;if(sh.classList.contains('on')!==top)sh.classList.toggle('on',top);const bb=$('#v1BB');if(bb&&bb.classList.contains('v5186s')!==fade)bb.classList.toggle('v5186s',fade)}
 // 止まったら本体に高さを知らせ（上の箱 #shell の高さ）、枠を箱の所だけに縮める
 function settle(){clearTimeout(st);if(!sc||touching)return;const d=dims();const bh=Math.round(BAR()+Math.min(Math.max(0,Y()),d.top));if(Math.abs(bh-__v151.bh())>1){lastSync=bh;__v151.setBh(bh,false)}shrink()}
