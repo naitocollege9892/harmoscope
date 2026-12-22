@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.139';
+var HARMOSCOPE_VERSION='v151.140';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -26328,7 +26328,8 @@ html body #scoreOpen.v9393-press{box-shadow:inset 0 2px 4px rgba(30,60,58,.28)!i
   }
   const syScoreMeta=m=>({name:m.name||'',title:m.title||'',parts:m.parts,measures:m.measures,size:m.size||0});
   async function syLocal(){
-    await hdFlush();try{await pfLoaded()}catch(e){}
+    // v151.140: 同期の中の保存では次の同期を予約しない（syHook の mkSave の包みが syLater を呼び、同期が止まらず回り続けていた）
+    {const w=SY.selfWrite;SY.selfWrite=true;try{await hdFlush()}finally{SY.selfWrite=w}}try{await pfLoaded()}catch(e){}
     const metas=await hdAllScores(),recs=await hdAllMarks(),own=hdOwnAll();
     const L={scores:{},songs:{},chords:{}};
     for(const m of metas)if(m&&m.id)L.scores[m.id]=syScoreMeta(m);
