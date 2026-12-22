@@ -58422,15 +58422,15 @@ html:root[data-theme] body #chordPanel .mode-strip,html:root[data-theme] body #f
 
 <script>/* ==== 試し（test-sheet）：上へ引き出す取っ手の直し A いま／B ①だけ／C2 ①＋②（送りを止めない） ==== */
 (function(){'use strict';
-const K='hsSheetTest';let M=(localStorage.getItem(K)||'a');if(!/^[abcd]$/.test(M))M='a';
+const K='hsSheetTest';let M=(localStorage.getItem(K)||'a');if(!/^[abcdf]$/.test(M))M='a';
 const tag=document.createElement('button');tag.type='button';tag.id='tsTag';
 tag.style.cssText='position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 46px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
-const name={a:'A いま',b:'B ①だけ',c:'C2 ①＋②',d:'E2 位置ずれ直し'};
+const name={a:'A いま',b:'B ①だけ',c:'C2 ①＋②',d:'E2 位置ずれ直し',f:'F 任せる'};
 const paint=()=>{tag.textContent='試し '+name[M]+' ▸'};paint();
-tag.addEventListener('click',e=>{e.stopPropagation();M=M==='a'?'b':M==='b'?'c':M==='c'?'d':'a';localStorage.setItem(K,M);paint();window.__tsSync&&window.__tsSync()});
+tag.addEventListener('click',e=>{e.stopPropagation();const was=M;M=M==='a'?'d':M==='d'?'f':'a';localStorage.setItem(K,M);paint();if(was==='f'||M==='f'){location.reload();return}window.__tsSync&&window.__tsSync()});
 const add=()=>document.body?document.body.appendChild(tag):setTimeout(add,100);add();
 const onGrab=t=>t&&t.closest&&(t.closest('#v1Sheet.v10ml .v10Grab,#v1Sheet.v10ml .sh')&&!t.closest('button'));
-const onGrip=t=>t&&t.closest&&t.closest('#v1Grip');
+const onGrip=t=>M!=='f'&&t&&t.closest&&t.closest('#v1Grip');
 // ① 指で触ったあとにブラウザが出す「まねのマウス操作・クリック」を止める（取っ手が2回効く・裏の暗い所が押される）
 let started=null;
 addEventListener('touchstart',e=>{started=(onGrab(e.target)||onGrip(e.target))?e.target:null;if(M!=='a'&&started)hold(started)},{capture:true,passive:true});
@@ -58554,6 +58554,50 @@ function loop(now){requestAnimationFrame(loop);
 requestAnimationFrame(loop);
 })();
 
+})();
+</script><script>// ===== F：下の箱を iPhone のスクロールに任せる（画面全体の透明なスクロールの中に箱を置き、止まる所は scroll-snap） =====
+(function(){
+if((localStorage.getItem('hsSheetTest')||'a')!=='f')return;
+const H=document.documentElement,$=s=>document.querySelector(s);
+const TOP=40;
+let sc=null,sp=null,mkC=null,mkH=null,busy=false,tdir=1,lastSync=0;
+const css=document.createElement('style');css.id='fCss';css.textContent=`
+html.v151p.v1bb #fSc{display:block}
+#fSc{display:none;position:fixed;left:0;right:0;top:${TOP}px;bottom:var(--fNav,48px);overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;pointer-events:none;z-index:30;overscroll-behavior:contain;scrollbar-width:none}
+#fSc::-webkit-scrollbar{display:none}
+#fSp{height:var(--fSp,300px);pointer-events:none}
+#fSc>.fMk{position:absolute;left:0;width:1px;height:1px;scroll-snap-align:start;pointer-events:none}
+html #fBx>#v1Grip{display:flex!important;position:relative!important;top:auto!important;left:auto!important;right:auto!important;transform:none!important;translate:none!important;touch-action:pan-y!important;pointer-events:auto!important;z-index:40!important;transition:background-color .15s!important}
+html #fBx>#v1BB{display:block!important;position:relative!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;overflow:visible!important;min-height:calc(var(--fH,500px) - 6px);pointer-events:auto!important;transition:none!important;transform:none!important;translate:none!important;}
+#fBx{position:relative;scroll-snap-align:start;pointer-events:none}
+`;
+document.head.appendChild(css);
+const BAR=()=>(window.__v151&&__v151.BAR)||72;
+const navH=()=>{const n=$('nav.mode-tabs');return n?n.getBoundingClientRect().height:48};
+function dims(){const Hh=sc.clientHeight;const half=(window.__v151&&__v151.halfBh)?__v151.halfBh():Math.round(Hh*.5);return {Hh,closed:0,half:Math.max(0,half-BAR()),top:Math.max(0,Hh-BAR())}}
+function place(){if(!sc)return;H.style.setProperty('--fNav',navH()+'px');const d=dims();sc.style.setProperty('--fH',d.Hh+'px');sp.style.height=d.top+'px';mkH.style.top=d.half+'px';return d}
+function build(){if(sc||!window.__v151)return;const bb=$('#v1BB'),g=$('#v1Grip');if(!bb||!g)return;
+  sc=document.createElement('div');sc.id='fSc';sp=document.createElement('div');sp.id='fSp';
+  mkC=document.createElement('i');mkC.className='fMk';mkC.style.top='0px';mkH=document.createElement('i');mkH.className='fMk';
+  const bx=document.createElement('div');bx.id='fBx';bx.append(g,bb);sc.append(mkC,mkH,sp,bx);document.body.appendChild(sc);place();toBh(__v151.bh(),false);
+  sc.addEventListener('scroll',onScroll,{passive:true});if('onscrollend' in window)sc.addEventListener('scrollend',settle);}
+// 本体の bh（高さ）→ スクロールの位置
+function toBh(bh,smooth){const d=place();const y=Math.min(d.top,Math.max(0,bh-BAR()));busy=true;sc.scrollTo({top:y,behavior:smooth?'smooth':'instant'});setTimeout(()=>{busy=false},smooth?600:50)}
+// 止まったら本体に高さを知らせる（上の箱 #shell の高さなど。動く間は書かない）
+let st=0;function onScroll(){clearTimeout(st);st=setTimeout(settle,160)}
+function settle(){clearTimeout(st);if(!sc)return;const d=dims();const bh=Math.round(BAR()+Math.min(sc.scrollTop,d.top));if(Math.abs(bh-__v151.bh())>1){lastSync=bh;__v151.setBh(bh,false)}}
+// 取っ手：本体の引く処理は止め、タップだけ 下→半分→上→半分→下（動きはスクロールの smooth に任せる）
+for(const t of ['pointerdown','pointermove','pointerup','pointercancel','mousedown','mouseup'])addEventListener(t,e=>{if(sc&&e.target.closest&&e.target.closest('#fBx>#v1Grip'))e.stopPropagation()},true);
+addEventListener('click',e=>{if(!sc||!(e.target.closest&&e.target.closest('#fBx>#v1Grip')))return;e.stopPropagation();const d=dims(),y=sc.scrollTop,S=[d.closed,d.half,d.top];
+  if(y<=4)tdir=1;else if(y>=d.top-4)tdir=-1;const nx=k=>k>0?S.find(v=>v>y+4):S.slice().reverse().find(v=>v<y-4);let to=nx(tdir);if(to==null){tdir=-tdir;to=nx(tdir)}if(to==null)to=0;
+  busy=true;sc.scrollTo({top:to,behavior:'smooth'})},true);
+// 本体がタブを替えた・高さを変えたとき（帯だけに戻すなど）：スクロールの位置を合わせる
+function watch(){if(!window.__v151||!__v151.setBh)return setTimeout(watch,200);const o=__v151.setBh;
+  __v151.setBh=function(h,anim){const r=o.apply(this,arguments);if(sc&&Math.round(h)!==lastSync)toBh(h,!!anim);lastSync=null;return r};
+  (__v151.tabHooks||[]).push(()=>requestAnimationFrame(()=>{if(sc)toBh(__v151.bh(),false)}));
+  addEventListener('resize',()=>{if(sc)requestAnimationFrame(()=>toBh(__v151.bh(),false))});
+  const tryB=()=>{build();if(!sc)setTimeout(tryB,300)};tryB()}
+watch();
 })();
 </script></body>
 </html>
