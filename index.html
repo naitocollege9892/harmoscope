@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.124';
+var HARMOSCOPE_VERSION='v151.125';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -43452,6 +43452,72 @@ ${P} #helpMain>.v51117ghost{max-height:100vh;overflow:hidden}
   st.textContent='html.v151p.slPg #slWin{right:auto!important;bottom:auto!important;width:100vw!important;height:100vh!important;height:100dvh!important}';
   document.head.appendChild(st);
 }catch(e){console.warn('v151.124',e)}})();
+
+/* ===================== v151.125：スマホ縦の指板で ▶G〜▶E がいつでも鳴る・拡大の窓の中でも押せば鳴る（PC・タブレットと同じ）（2026-12-22 内藤さん「PC・タブレット版と同じでよくない？」「良きタイミングで実装に勝手にはいって」） =====================
+   いきさつ：① ▶G〜▶E（.v154ost）は作ったときの開放弦の札（.fg-ostr）を覚えて送っていた。印を押す・モードを替えるなどで指板が
+   描き直されると札が作り直されるのに ▶ は作り直されず、外れた古い札へ送って何も鳴らなかった（v151.30 でも同じ。「調から」は開いた直後から）。
+   ② 拡大の窓（v151.109）の中は見るだけの写しで、押しても何も起きなかった。PC の「大きく見る」は広げた中でも押せば鳴る。
+   ・① ▶ を押したとき、そのときの本物の札を弦の名前（data-s）で探して送る（先に受けて、古い送り先へは送らない）。
+   ・② 窓の中で指1本を動かさずに（8px未満・0.6秒未満、2本指を使っていない）離したら、その所の写しの部品（印・開放弦・共鳴の丸・音名・▶）を
+     本物の同じ部品へ click として送る。印は近くを押しても取れるよう、写しの見た目で22px以内のいちばん近い物（本体の指の操作と同じ考え）。
+     鳴らしたあとは写しを本物から写し直し、選んだ印の色をそろえる（拡大・位置はそのまま）。
+   ・PC・タブレット・スマホ横は変えない（▶ と窓はスマホ縦にしかない）。 */
+(function(){try{
+  if(window.V51125)return;window.V51125=1;
+  const board=()=>document.getElementById('fgBoard');
+  const esc=v=>CSS.escape(String(v));
+  const strOf=b=>{const m=/開放(.+?)線/.exec(b.getAttribute('aria-label')||b.title||'');return m?m[1]:(b.textContent||'').replace(/[▶\s]/g,'')};
+  const ostr=s=>{const bd=board();return bd&&bd.querySelector('.fg-ostr[data-s="'+esc(s)+'"]')};
+  const send=el=>{if(el)el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));return !!el};
+  // ① 本体の ▶G〜▶E（写しの中の ▶ はここへ来ない：inert）
+  document.addEventListener('click',e=>{
+    const b=e.target&&e.target.closest&&e.target.closest('#fingerPanel .v154ost');if(!b||b.closest('#v5109zoom'))return;
+    e.stopImmediatePropagation();e.preventDefault();send(ostr(strOf(b)));
+  },true);
+  // ② 拡大の窓の中を押す
+  const P=new Map();let multi=false;
+  const inSt=t=>t&&t.closest&&t.closest('#v5109zoom .st');
+  document.addEventListener('pointerdown',e=>{if(!inSt(e.target))return;if(!P.size)multi=false;P.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});if(P.size>1)multi=true},true);
+  const end=e=>{const p=P.get(e.pointerId);if(!p)return;P.delete(e.pointerId);
+    if(e.type!=='pointerup'||multi||P.size)return;
+    if(Math.hypot(e.clientX-p.x,e.clientY-p.y)>=8||performance.now()-p.t>600)return;
+    const st=document.querySelector('#v5109zoom .st');if(!st)return;
+    pick(st,e.clientX,e.clientY)};
+  document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
+  function pick(st,x,y){
+    const cp=st.querySelector('.v5109zp');if(!cp)return;
+    const R=22;let best=null,bd=1e9;
+    const consider=(el,kind,pad)=>{const r=el.getBoundingClientRect();if(!r.width&&!r.height)return;
+      const dx=Math.max(r.left-x,0,x-r.right),dy=Math.max(r.top-y,0,y-r.bottom),d=Math.hypot(dx,dy);if(d>pad)return;
+      const dc=Math.hypot(x-(r.left+r.width/2),y-(r.top+r.height/2))/1000; // 中に入った物どうしは真ん中に近い方
+      if(d+dc<bd){bd=d+dc;best={el,kind}}};
+    cp.querySelectorAll('.v154ost').forEach(el=>consider(el,'ost',0));
+    cp.querySelectorAll('.fg-ostr').forEach(el=>consider(el.querySelector('rect.bg')||el,'ostr',0));
+    if(!best){
+      cp.querySelectorAll('.fg-mk').forEach(el=>consider(el.querySelector('.fg-hit')||el,'mk',R));
+      cp.querySelectorAll('.fgn-nm').forEach(el=>consider(el.querySelector('.fgn-hit')||el,'nm',0));
+      cp.querySelectorAll('.fg-reso').forEach(el=>consider(el,'reso',R/2));
+    }
+    if(!best)return;
+    const bdv=board();if(!bdv)return;
+    const g=best.el.closest('.fg-mk,.fgn-nm,.fg-reso,.fg-ostr,.v154ost');let real=null;
+    if(best.kind==='ost')real=ostr(strOf(g));
+    else if(best.kind==='ostr')real=ostr(g.dataset.s);
+    else if(best.kind==='mk'||best.kind==='nm'){const m=bdv.querySelector('.fg-mk[data-key="'+esc(g.dataset.key)+'"][data-s="'+esc(g.dataset.s)+'"]');real=m&&(m.querySelector('.fg-hit')||m)}
+    else if(best.kind==='reso')real=bdv.querySelector('.fg-reso[data-f="'+esc(g.dataset.f)+'"][data-s="'+esc(g.dataset.s)+'"]');
+    if(!send(real))return;
+    setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(recopy)),30);
+  }
+  // 写し直し（v151.109 の openZoom と同じ作り。大きさ・位置（.in の transform）は変えない）
+  function recopy(){
+    const zm=document.getElementById('v5109zoom');if(!zm||!zm.classList.contains('on'))return;
+    const wrap=zm.querySelector('.v5109zp'),old=wrap&&wrap.firstElementChild;const bd=board();const hold=bd&&bd.parentElement;
+    if(!wrap||!old||!hold||!hold.classList.contains('v154hold'))return;
+    const cl=hold.cloneNode(true);cl.querySelectorAll('.v5109zb').forEach(e=>e.remove());cl.querySelectorAll('button').forEach(b=>{b.tabIndex=-1});
+    cl.style.width=old.style.width;wrap.replaceChildren(cl);
+    try{wrap.dispatchEvent(new CustomEvent('v51125recopy',{bubbles:true}))}catch(e){} // あとの版（拡大の窓の直し）が写しに焼き付けを付け直すための知らせ
+  }
+}catch(e){console.warn('v151.125',e)}})();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
