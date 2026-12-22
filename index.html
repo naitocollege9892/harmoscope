@@ -19797,7 +19797,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.153';
+var HARMOSCOPE_VERSION='v151.154';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -44946,6 +44946,82 @@ const v5152fix=()=>{try{const ph=H.classList.contains('v151p');const ht=document
 window.addEventListener('v151p-change',v5152fix);
 })();
 
+// ===================== v151.154: スマホ縦 メニューが開いている間は、どこで送っても画面を動かさない =====================
+// 決めた所：記録8節「スマホ縦 メニューを開いている間の送り」（2026-12-22 設計で決定）。
+// ・html.v151p（スマホ縦）だけ。PC・iPad・スマホ横は変えない。
+// ・メニューが開いている間は、メニューの外に「当たりだけの幕」#v54154Shield を置く（見えない。メニューの所は穴）。
+//   幕は touch-action:none なので、外から送っても後ろの画面・下の箱・取っ手は動かない。外を軽く押したときは、
+//   これまでどおり v151.103 の「外のタップは閉じるだけ」が閉じる（幕の上でも同じ click が出る）。
+// ・メニューの中から送ったときは、その向きに送れる一覧があればそれだけが動き、無ければ送りを止める（後ろへ渡さない）。
+// ・メニューの中のボタン、外を押したときに閉じる動き、メニューを閉じたあとの送りは変えない（閉じたら幕はすぐ外す）。
+// ・v151.103 の対象に入っていなかった「基準 開放G線」の一覧（.fg-cselp）とスコアの調の小窓（.k18-kp）も、
+//   外に触れた瞬間に閉じていたのを、外を軽く押したときに閉じる形にそろえる。
+(function(){
+'use strict';
+if(window.__v54154)return;window.__v54154=1;
+const H=document.documentElement;
+const MENUS=['#v1Kp.on','#fingerPanel .v155-open','#v127Cap','#rootGrid.k102-pop','#hjRead>.hj-panel','#typePanel','#keyPanel','#tuningPanel','#timbrePanel','#themePanel','#k168InstPanel','.fg-keypanel','.mini-list','.v96-menu','.v97-menu','#svViewMenu','.own-pk','.ps-pop','.u4-pop','.fg-cselp','.k18-kp'];
+const SEL=MENUS.join(',');
+const phone=()=>H.classList.contains('v151p');
+const vis=e=>{if(!e||e.hidden||!e.getClientRects().length)return false;const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0};
+// 画面全体を覆う窓・☰の一覧などが出ている間は、その窓に任せる（v151.103 と同じ見分け方）
+const fullOn=()=>!!document.querySelector('dialog[open]')||(()=>{const d=document.getElementById('v1SheetDim');return !!d&&vis(d)&&d.classList.contains('on')})()||H.hasAttribute('data-dwo');
+const openEls=()=>{if(!phone()||fullOn())return [];return [...document.querySelectorAll(SEL)].filter(e=>e.id!=='v54154Shield'&&vis(e))};
+const inMenu=t=>!!(t&&t.closest&&t.closest(SEL));
+
+/* ---- 当たりだけの幕 ---- */
+let sh=null,raf=0,els=[];
+const st=document.createElement('style');st.id='v54154Css';
+st.textContent='#v54154Shield{position:fixed;inset:0;z-index:2147482000;background:transparent;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}#v54154Shield[hidden]{display:none!important}';
+document.head.appendChild(st);
+const holePath=list=>{const W=innerWidth,Hh=Math.max(innerHeight,H.clientHeight);let d=`M0 0H${W}V${Hh}H0Z`;
+  for(const e of list){const r=e.getBoundingClientRect();const cs=getComputedStyle(e);const rr=Math.min(parseFloat(cs.borderTopLeftRadius)||0,r.width/2,r.height/2);
+    const x=r.left,y=r.top,w=r.width,h=r.height;
+    d+=rr>0?`M${x+rr} ${y}H${x+w-rr}A${rr} ${rr} 0 0 1 ${x+w} ${y+rr}V${y+h-rr}A${rr} ${rr} 0 0 1 ${x+w-rr} ${y+h}H${x+rr}A${rr} ${rr} 0 0 1 ${x} ${y+h-rr}V${y+rr}A${rr} ${rr} 0 0 1 ${x+rr} ${y}Z`:`M${x} ${y}h${w}v${h}h${-w}Z`}
+  return `path(evenodd,"${d}")`};
+let lastP='';
+const paint=()=>{raf=0;els=openEls();
+  if(!els.length){if(sh&&!sh.hidden){sh.hidden=true;lastP=''}return}
+  if(!sh){sh=document.createElement('div');sh.id='v54154Shield';sh.setAttribute('aria-hidden','true');sh.hidden=true;document.body.appendChild(sh)}
+  if(sh.parentNode!==document.body||sh.nextSibling)document.body.appendChild(sh);
+  const p=holePath(els);if(p!==lastP){sh.style.clipPath=p;sh.style.webkitClipPath=p;lastP=p}
+  if(sh.hidden)sh.hidden=false;
+  raf=requestAnimationFrame(paint)};
+const kick=()=>{if(!raf)raf=requestAnimationFrame(paint)};
+const soon=()=>{kick();setTimeout(kick,60);setTimeout(kick,320)};
+for(const t of ['click','pointerup','keyup','touchend','transitionend'])addEventListener(t,soon,{capture:true,passive:true});
+addEventListener('resize',kick);
+
+/* ---- メニューの中から送ったとき：送れる一覧が無ければ止める ---- */
+let g=null;
+const canScroll=(n,dx,dy)=>{const cs=getComputedStyle(n);
+  if(Math.abs(dy)>=Math.abs(dx)){if(!/(auto|scroll)/.test(cs.overflowY)||n.scrollHeight<=n.clientHeight+1)return false;const m=n.scrollHeight-n.clientHeight;return dy<0?n.scrollTop<m-.5:n.scrollTop>.5}
+  if(!/(auto|scroll)/.test(cs.overflowX)||n.scrollWidth<=n.clientWidth+1)return false;const m=n.scrollWidth-n.clientWidth;return dx<0?n.scrollLeft<m-.5:n.scrollLeft>.5};
+addEventListener('touchstart',e=>{g=null;if(!phone()||e.touches.length!==1)return;
+  const t=e.target;if(t===sh){g={out:true};return}
+  if(!openEls().length||!inMenu(t))return;
+  const p=e.touches[0];g={t,root:t.closest(SEL),x:p.clientX,y:p.clientY}},{capture:true,passive:true});
+addEventListener('touchmove',e=>{if(!g||!e.cancelable)return;
+  if(g.out){e.preventDefault();return}
+  if(e.touches.length!==1){g=null;return}
+  const p=e.touches[0],dx=p.clientX-g.x,dy=p.clientY-g.y;g.x=p.clientX;g.y=p.clientY;if(!dx&&!dy)return;
+  for(let n=g.t;n&&n.nodeType===1;n=n.parentElement){if(canScroll(n,dx,dy))return;if(n===g.root)break}
+  e.preventDefault()},{capture:true,passive:false});
+addEventListener('touchend',()=>{if(g&&!g.out)g=null},{capture:true,passive:true});
+addEventListener('touchcancel',()=>{g=null},{capture:true,passive:true});
+
+/* ---- 外に触れた瞬間に閉じていた一覧（v151.103 の対象外）：触れただけでは閉じず、軽く押したら閉じる ---- */
+const lateOnes=()=>els.filter(e=>e.matches('.fg-cselp,.k18-kp'));
+let downOut=null;
+addEventListener('pointerdown',e=>{downOut=null;if(!phone()||e.target!==sh)return;const L=lateOnes();if(!L.length||els.length!==L.length)return;
+  e.stopImmediatePropagation();downOut={x:e.clientX,y:e.clientY}},true);
+addEventListener('click',e=>{if(!downOut||e.target!==sh)return;const d=downOut;downOut=null;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>10)return;
+  e.stopImmediatePropagation();e.preventDefault();
+  for(const L of lateOnes()){if(L.matches('.fg-cselp')){const b=document.querySelector('#fgCalc .fg-cselb[aria-expanded=true]');if(b)b.click()}
+    else{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))}}
+  soon()},true);
+soon();
+})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
