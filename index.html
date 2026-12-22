@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.115';
+var HARMOSCOPE_VERSION='v151.116';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -43204,6 +43204,27 @@ st.textContent=[
 ].join('\n');
 document.head.appendChild(st);
 })();
+
+/* ===================== v151.116：スマホ縦 和音「聴き比べの設定」のボタンの高さと説明文の間（2026-12-22 内藤さん決定＝案A、「良きタイミングで実装に勝手にはいって」） =====================
+   いきさつ：「和音の高さの基準」の区切りボタン 32px（スマホの区切りボタン 24〜30px の中でいちばん高い）、開放弦の▶ 40px が太く見え、「根音を…」の文がボタンから15px離れていた。基準のボタンには見えない当たりがなく、押せる範囲が32pxしかなかった。
+   ・基準のボタン 32→26px（入れ物 38→32px、内側3px）。見えない当たり ::after を上下9px（44px）。
+   ・開放弦の▶ 40→32px。当たり（k227 の ::after）は上へ10px・下へ4px（下の2pxは次の区画が重なって効かない）で45px。
+   ・「根音を…」（#chordBaseHint）の上の間 15→4px（margin-top -3px、.control の gap 7px と合わせて）。
+   ・スマホ縦（html.v151p）だけ。PC・タブレット・スマホ横は変えない。押す・開く・選ぶの見た目（色・影・枠）は書かない。 */
+(function(){try{
+  if(window.V51116)return;window.V51116=1;
+  const P='html.v151p:not(#v116a):not(#v116b):not(#v116c):not(#v116d):not(#v116e):not(#v116f):not(#v116g):not(#v116h):not(#v116i) body';
+  const st=document.createElement('style');st.id='v51116Css';
+  st.textContent=[
+    P+' #chordPins{padding:3px!important;gap:3px!important}',
+    P+' #chordPins button.open-string{height:26px!important;min-height:26px!important;position:relative!important;overflow:visible!important}',
+    P+' #chordPins button.open-string::after{content:""!important;display:block!important;position:absolute!important;left:0!important;right:0!important;top:-9px!important;bottom:-9px!important}',
+    P+' #openStrings .open-string{height:32px!important;min-height:32px!important}',
+    P+' #openStrings .open-string::after{top:-10px!important;bottom:-4px!important;left:0!important;right:0!important}',
+    P+' #chordBaseHint{margin-top:-3px!important}'
+  ].join('\n');
+  document.head.appendChild(st);
+}catch(e){console.warn('v151.116',e)}})();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
