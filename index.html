@@ -19797,7 +19797,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.149';
+var HARMOSCOPE_VERSION='v151.150';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -42464,7 +42464,7 @@ document.head.appendChild(st);
   const NS='http://www.w3.org/2000/svg';
   const phone=()=>document.documentElement.classList.contains('hs-dev-phone');
   const onTab=()=>{const sh=document.getElementById('shell');return !!sh&&sh.dataset.tab==='finger'};
-  const BUB=58,BW=62,BH=34,EDGE=16,FADE=40,FH_X=2201; // 吹き出しの行・吹き出し・横の余白・ぼかし・f字孔の上1/3（絵の x）
+  const BUB=58,BW=52,BH=30,EDGE=16,FADE=40,FH_X=2201,GAP=20; // v151.150：吹き出し 62×34→52×30、間は20pxで上駒の真ん中にそろえる // 吹き出しの行・吹き出し・横の余白・ぼかし・f字孔の上1/3（絵の x）
   const css=`
 html.hs-dev-phone #fingerPanel .v154hold.v5109b{overflow:visible!important;margin-top:${BUB}px!important;margin-bottom:var(--v5109ext,0px)!important;clip-path:inset(-${BUB}px 0 calc(-1 * var(--v5109ext,0px)) 0)}
 html.hs-dev-phone #fingerPanel .v154hold.v5109b>#fgBoard,html.hs-dev-phone #fingerPanel .v154hold.v5109b .fg-base-w,html.hs-dev-phone #fingerPanel .v154hold.v5109b svg.fg-base{overflow:visible!important}
@@ -42472,8 +42472,8 @@ html.hs-dev-phone #fingerPanel .v154hold.v5109b .v5109tl{position:absolute;left:
 html.hs-dev-phone #fingerPanel .v154hold.v5109b .v5109ln{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 html.hs-dev-phone #fingerPanel .v154hold.v5109b .v5109fd{position:absolute;left:0;right:0;height:${FADE}px;pointer-events:none;background:linear-gradient(rgba(255,255,255,0),#fff);z-index:1}
 html.hs-dev-phone #fingerPanel .v154hold.v5109b .v154ost,
-html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c):not(#v5109) body #fingerPanel .v154hold.v5109b .v154ost{top:-${BUB-2}px!important;left:var(--v5109x)!important;width:${BW}px!important;height:${BH}px!important;padding:0!important;justify-content:center!important;gap:4px!important;border-radius:12px!important;font-size:13.5px!important;font-weight:800!important;z-index:3}
-html.hs-dev-phone #fingerPanel .v154hold.v5109b .v154ost::before{border-left-width:7px!important;border-top-width:4.5px!important;border-bottom-width:4.5px!important}
+html.v151p.v1fg:not(#v1a):not(#v1b):not(#v1c):not(#v5109) body #fingerPanel .v154hold.v5109b .v154ost{top:-${BUB-2}px!important;left:var(--v5109x)!important;width:${BW}px!important;height:${BH}px!important;padding:0!important;justify-content:center!important;gap:6px!important;border-radius:12px!important;font-size:13px!important;font-weight:800!important;z-index:3}
+html.hs-dev-phone #fingerPanel .v154hold.v5109b .v154ost::before{border-left-width:8px!important;border-top-width:5px!important;border-bottom-width:5px!important}
 html.hs-dev-phone #fingerPanel .v5109zb{position:absolute;right:14px;top:16px;width:36px;height:36px;border-radius:50%;background:#fff;border:1px solid #a3b4b1;box-shadow:0 2px 6px rgba(20,50,45,.22);display:flex;align-items:center;justify-content:center;z-index:4;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 html.hs-dev-phone #fingerPanel .v5109zb:active{background:#e3f0ec}
 html.hs-dev-phone.hs-kbd #fingerPanel .v5109zb:focus-visible{outline:2px solid #1f6f62;outline-offset:2px}
@@ -42559,8 +42559,11 @@ html.hs-dev-phone #v5109zoom .v5109zp .v154hold.v5109b{margin:${BUB}px 0 0!impor
     const hr=hold.getBoundingClientRect(),W=hold.clientWidth;if(!W)return;
     // 吹き出し：v154 のボタンを左から並べ直す
     const bs=[...hold.querySelectorAll(':scope>.v154ost')].sort((a,b)=>parseFloat(a.style.left)-parseFloat(b.style.left));
-    const n=bs.length;const gap=n>1?(W-2*EDGE-n*BW)/(n-1):0;
-    const cx=bs.map((b,i)=>n>1?EDGE+BW/2+i*(BW+gap):W/2);
+    const n=bs.length;
+    // v151.150：指板の幅いっぱいではなく、上駒の弦の真ん中にそろえて間 GAP で並べる
+    const ox=[...board.querySelectorAll('.fg-ostr')].map(o=>{const r=(o.querySelector('rect.bg')||o).getBoundingClientRect();return r.left+r.width/2-hr.left});
+    const mid=Math.min(W-EDGE-(n*BW+(n-1)*GAP)/2,Math.max(EDGE+(n*BW+(n-1)*GAP)/2,ox.length?ox.reduce((a,b)=>a+b,0)/ox.length:W/2));
+    const cx=bs.map((b,i)=>mid+(i-(n-1)/2)*(BW+GAP));
     bs.forEach((b,i)=>{const v=cx[i].toFixed(1)+'px';if(b.style.getPropertyValue('--v5109x')!==v)b.style.setProperty('--v5109x',v)});
     // 上駒での弦の位置（開放弦の ◯ の真ん中）
     const os=[...board.querySelectorAll('.fg-ostr')].map(o=>{const r=(o.querySelector('rect.bg')||o).getBoundingClientRect();return {s:o.dataset.s,x:r.left+r.width/2-hr.left,y:r.top+r.height/2-hr.top}}).sort((a,b)=>a.x-b.x);
@@ -42591,7 +42594,7 @@ html.hs-dev-phone #v5109zoom .v5109zp .v154hold.v5109b{margin:${BUB}px 0 0!impor
       zb.addEventListener('click',e=>{e.stopPropagation();openZoom()});hold.appendChild(zb)}
   }
   function clear(){
-    document.querySelectorAll('.v154hold.v5109b').forEach(h=>{h.classList.remove('v5109b');h.style.removeProperty('--v5109ext');h.querySelectorAll(':scope>.v5109tl,:scope>.v5109ln,:scope>.v5109fd,:scope>.v5109zb').forEach(e=>e.remove());
+    document.querySelectorAll('.v154hold.v5109b').forEach(h=>{if(h.closest('#v5109zoom'))return;h.classList.remove('v5109b');h.style.removeProperty('--v5109ext');h.querySelectorAll(':scope>.v5109tl,:scope>.v5109ln,:scope>.v5109fd,:scope>.v5109zb').forEach(e=>e.remove());
       h.querySelectorAll(':scope>.v154ost').forEach(b=>b.style.removeProperty('--v5109x'))});
     document.querySelectorAll('.v5109note,.v5109det').forEach(e=>e.remove());
     document.querySelectorAll('.fg-board-card.v5109card').forEach(c=>c.classList.remove('v5109card'));
@@ -42600,6 +42603,7 @@ html.hs-dev-phone #v5109zoom .v5109zp .v154hold.v5109b{margin:${BUB}px 0 0!impor
   function apply(){
     if(busy)return;busy=true;
     try{
+      {if(!phone()){clear();if(Z&&Z.el.classList.contains('on'))rotOn();return}if(Z&&Z.rotd)rotOff()} // v151.150
       if(!phone()){clear();if(Z&&Z.el.classList.contains('on')){closeZoom();Z.rot=1;setTimeout(()=>{const o=document.getElementById('fgZoomOpen');if(o&&!document.querySelector('#fingerPanel .fgz-ov'))o.click()},1500)}return} /* v151.126 */
       if(Z&&Z.rot){Z.rot=0;const ox=document.querySelector('#fingerPanel .fgz-ov .fgz-x');if(ox){ox.click();let n=0;const tr=()=>{const b=document.getElementById('fgBoard'),h=b&&b.parentElement;if(h&&h.classList.contains('v5109b')&&h.clientWidth>=Math.min(300,innerWidth-40)&&h.clientHeight>300)setTimeout(openZoom,200);else if(++n<40)setTimeout(tr,100)};setTimeout(tr,300)}}
       const board=document.getElementById('fgBoard');const hold=board&&board.parentElement&&board.parentElement.classList.contains('v154hold')?board.parentElement:null;
@@ -42616,7 +42620,12 @@ html.hs-dev-phone #v5109zoom .v5109zp .v154hold.v5109b{margin:${BUB}px 0 0!impor
   // ④ 拡大の窓
   let Z=null;
   // v151.126：窓の中だけ、指板の絵（改42 の blob の画像）を図形のまま描く（iPhone で拡大しても絵がぼやけない）
-  function vec(cl){cl.querySelectorAll('svg.fg-base image').forEach(im=>{const h=im.getAttribute('href')||'';if(!h.startsWith('blob:'))return;
+  const BMP=new Map(); // v151.150：絵（blob の SVG）→ 画像の URL
+  function bmp(cl){cl.querySelectorAll('svg.fg-base image').forEach(im=>{const h=im.getAttribute('href')||'';if(!h.startsWith('blob:'))return;const v5150Done=u=>{im.setAttribute('href',u);im.setAttribute('decoding','sync')};
+    const c0=BMP.get(h);if(typeof c0==='string'){v5150Done(c0);return}if(c0){c0.then(u=>{if(u&&im.isConnected)v5150Done(u)});return}
+    const pr=new Promise(res=>{const w=+im.getAttribute('width'),hh=+im.getAttribute('height');const L=4096,k=L/Math.max(w,hh);const cw=Math.round(w*k),ch=Math.round(hh*k);const I=new Image();I.onload=()=>{try{const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;cv.getContext('2d').drawImage(I,0,0,cw,ch);cv.toBlob(b=>{if(!b){BMP.delete(h);res(null);return}const u=URL.createObjectURL(b);BMP.set(h,u);res(u)},'image/png')}catch(e){BMP.delete(h);res(null)}};I.onerror=()=>{BMP.delete(h);res(null)};I.src=h});
+    BMP.set(h,pr);pr.then(u=>{if(u&&im.isConnected)v5150Done(u)})})}
+  function vec(cl){bmp(cl);return;cl.querySelectorAll('svg.fg-base image').forEach(im=>{const h=im.getAttribute('href')||'';if(!h.startsWith('blob:'))return;
     fetch(h).then(r=>r.text()).then(t=>{const d=new DOMParser().parseFromString(t,'image/svg+xml').documentElement;if(!d||d.nodeName!=='svg'||!im.isConnected)return;
       const v=document.importNode(d,true);for(const k of ['x','y','width','height'])v.setAttribute(k,im.getAttribute(k));v.setAttribute('preserveAspectRatio',im.getAttribute('preserveAspectRatio')||'none');
       v.querySelectorAll('[id]').forEach(e=>{const o=e.id,n='zv-'+o;e.id=n;v.querySelectorAll('*').forEach(x=>{for(const at of [...x.attributes])if(at.value.includes('#'+o+')')||at.value==='#'+o)x.setAttribute(at.name,at.value.split('#'+o+')').join('#'+n+')').replace(new RegExp('^#'+o+'$'),'#'+n))})});
@@ -42625,7 +42634,32 @@ html.hs-dev-phone #v5109zoom .v5109zp .v154hold.v5109b{margin:${BUB}px 0 0!impor
   function zCommit(){const wp=Z&&Z.inn.firstChild;if(!wp)return;Z.cz=Z.s;wp.style.zoom=Z.s;Z.inn.style.width=Z.w*Z.s+'px';Z.inn.style.height=Z.h*Z.s+'px';draw()}
   let wt=0;
   // v151.125 の写し直しのあとに、図形化を付け直す
-  document.addEventListener('v51125recopy',e=>{try{const wp=e.target;if(!Z||!wp||!wp.classList||!wp.classList.contains('v5109zp'))return;const cl=wp.firstElementChild;if(cl)vec(cl)}catch(_){}});
+  document.addEventListener('v51125recopy',e=>{try{const wp=e.target;if(!Z||!wp||!wp.classList||!wp.classList.contains('v5109zp'))return;const cl=wp.firstElementChild;if(!cl)return;bmp(cl);if(Z.rotd)upright(cl)}catch(_){}});
+  const zW=()=>Z&&Z.rotd?Z.st.clientHeight:Z.st.clientWidth,zH=()=>Z&&Z.rotd?Z.st.clientWidth:Z.st.clientHeight;
+  const zP=e=>{if(!Z||!Z.rotd)return {x:e.clientX,y:e.clientY};const r=Z.st.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;return {x:r.left+(Z.st.clientHeight-Y),y:r.top+X}};
+  function setRot(){const rw=Z&&Z.st.querySelector(':scope>.v5150rot');if(!rw)return;const w=Z.st.clientWidth,h=Z.st.clientHeight;rw.style.width=h+'px';rw.style.height=w+'px';rw.style.transform='translateY('+h+'px) rotate(-90deg)'}
+  function v5150Refit(){const W=zW(),H=zH();const cu=((Z.sw||W)/2-Z.x)/Z.s,cv=((Z.sh||H)/2-Z.y)/Z.s;Z.fit=Math.min(W/Z.w,H/Z.h);if(Z.s<Z.fit||Z.s===Z.f0)Z.s=Z.fit;Z.x=W/2-cu*Z.s;Z.y=H/2-cv*Z.s;Z.sw=W;Z.sh=H;Z.f0=Z.fit;zCommit()}
+  function uprF(ov,items){const ends=[];for(const o of items.sort((a,b)=>a.y-b.y)){let r=0;while(ends[r]!==undefined&&ends[r]+3>o.y-o.w/2)r++;ends[r]=o.y+o.w/2;const xe=o.x0+2-r*16;const cx=xe-8,cy=o.y;o.t.setAttribute('x',cx);o.t.setAttribute('y',cy+4);o.t.setAttribute('text-anchor','middle');o.t.style.setProperty('text-anchor','middle','important');o.t.style.removeProperty('transform');o.t.setAttribute('transform','rotate(90 '+cx+' '+cy+')');o.t.dataset.v5150f='1';o.t.dataset.v5150y=String(o.y)}}
+  window.__v5150uprF=uprF;
+  function upright(cl){const ov=cl.querySelector('svg.v154ov');if(ov&&!ov.dataset.v5150u){ov.dataset.v5150u='1';const kids=[...ov.children];const G={L:[],R:[],F:[]};
+      kids.forEach((t,i)=>{if(t.tagName!=='text')return;const x=+t.getAttribute('x');if(x<40){G.F.push({t,ls:[]});return}const ls=[];for(let j=i-1;j>=0&&kids[j].tagName==='line'&&ls.length<2;j--)ls.push(kids[j]);G[t.getAttribute('text-anchor')==='end'?'L':'R'].push({t,ls})});
+      uprF(ov,G.F.map(o=>({t:o.t,y:+o.t.getAttribute('y')-4,w:o.t.getBBox().width,x0:+o.t.getAttribute('x')})));
+      for(const k of ['L','R']){const arr=G[k];const it=arr.map(o=>{const bb=o.t.getBBox();return {...o,y:(o.ls[0]?+o.ls[0].getAttribute('y2'):+o.t.getAttribute('y')-4),w:bb.width,x0:+o.t.getAttribute('x')}}).sort((a,b)=>a.y-b.y);const ends=[];
+        for(const o of it){let r=0;while(ends[r]!==undefined&&ends[r]+3>o.y-o.w/2)r++;ends[r]=o.y+o.w/2;const dir=k==='R'?1:-1;const xe=(o.ls[0]?+o.ls[0].getAttribute('x2'):o.x0)+dir*r*16;
+          o.ls.forEach(l=>l.setAttribute('x2',xe));const cx=xe+dir*8,cy=o.y;o.t.setAttribute('x',cx);o.t.setAttribute('y',cy+4);o.t.setAttribute('text-anchor','middle');o.t.style.setProperty('text-anchor','middle','important');o.t.style.removeProperty('transform');o.t.setAttribute('transform','rotate(90 '+cx+' '+cy+')')}}}
+    if(window.__v5150bub)window.__v5150bub(cl);
+    const lg=cl.querySelector('.v51123leg');if(lg){for(const [k,v] of [['left','318px'],['top','34px'],['right','auto'],['bottom','auto'],['transform','rotate(90deg)'],['transform-origin','0 0']])lg.style.setProperty(k,v,'important')}}
+  function rotOn(){if(!Z||Z.rotd)return;Z.rotd=1;document.documentElement.classList.add('v5150R');let rw=Z.st.querySelector(':scope>.v5150rot');if(!rw){rw=document.createElement('div');rw.className='v5150rot';Z.st.appendChild(rw)}rw.appendChild(Z.inn);setRot();const cl=Z.inn.querySelector('.v5109zp>*');if(cl)upright(cl);v5150Refit()}
+  function rotOff(){if(!Z||!Z.rotd)return;const W=zW(),H=zH(),cu=(W/2-Z.x)/Z.s,cv=(H/2-Z.y)/Z.s,rs=Z.s/Z.fit;const cv0=document.createElement('div');cv0.style.cssText='position:fixed;inset:0;background:#fff;z-index:2147483000';document.body.appendChild(cv0);closeZoom();let n=0,K='',ok=0;
+    const v5150Tr=()=>{const b=document.getElementById('fgBoard'),h=b&&b.parentElement;const im=b&&b.querySelector('svg.fg-base image'),ir=im&&im.getBoundingClientRect();let good=false;if(phone()&&h&&h.classList.contains('v5109b')&&h.clientWidth>=Math.min(300,innerWidth-40)&&h.clientHeight>300&&ir&&ir.height>ir.width){const k=h.clientWidth+'|'+h.clientHeight+'|'+Math.round(ir.width)+'|'+Math.round(ir.height);if(k===K)ok++;else{K=k;ok=0}good=ok>=2}
+      if(good){openZoom();if(Z){const W2=zW(),H2=zH();Z.s=Math.max(Z.fit,Math.min(Math.max(Z.fit,4),Z.fit*rs));Z.x=W2/2-cu*Z.s;Z.y=H2/2-cv*Z.s;zCommit()}requestAnimationFrame(()=>requestAnimationFrame(()=>cv0.remove()))}else if(++n<40)setTimeout(v5150Tr,100);else cv0.remove()};setTimeout(v5150Tr,250)}
+  addEventListener('resize',()=>{if(Z&&Z.rotd)setRot()});
+  // v151.150：写しの見た目を縦のうちに焼き付ける（横にすると本物の指定がタブレットの並びに替わるため）
+  window.__v5150Bake=function(src,dst){const A=[src,...src.querySelectorAll('*')],B=[dst,...dst.querySelectorAll('*')];
+    const SV=['display','visibility','opacity','fill','fill-opacity','stroke','stroke-width','stroke-opacity','stroke-dasharray','stroke-linecap','stroke-linejoin','font-size','font-weight','font-family','font-style','letter-spacing','text-anchor','dominant-baseline','paint-order','transform','transform-origin','transform-box','filter','clip-path'];
+    for(let i=0;i<A.length&&i<B.length;i++){const a=A[i],b=B[i],cs=getComputedStyle(a),child=a instanceof SVGElement&&!(a instanceof SVGSVGElement);
+      let t='';for(const k of (child?SV:[...cs])){if(k==='zoom')continue;const v=cs.getPropertyValue(k);if(v!=='')t+=k+':'+v+' !important;'}b.style.cssText=t;
+      if(a.classList&&a.classList.contains('v154ost')){const pc=getComputedStyle(a,'::before');if(pc.content&&pc.content!=='none'){const sp=document.createElement('span');let u='';for(const k of pc){const v=pc.getPropertyValue(k);if(v!==''&&k!=='content')u+=k+':'+v+' !important;'}sp.style.cssText=u;b.prepend(sp)}}}};
   function openZoom(){
     const hold=document.querySelector('#fgBoard')&&document.querySelector('#fgBoard').parentElement;if(!hold||!hold.classList.contains('v154hold'))return;
     if(!Z){const el=document.createElement('div');el.id='v5109zoom';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','指板を大きく見る');
@@ -42636,7 +42670,7 @@ html.hs-dev-phone #v5109zoom .v5109zp .v154hold.v5109b{margin:${BUB}px 0 0!impor
       gestures()}
     // 写しは id ごと写し、id="fingerPanel" の入れ物に入れて、指板の指定（#fingerPanel・#fgBoard の下）をそのまま効かせる。
     // 入れ物は body の最後に置くので、getElementById などは本物（先にある方）を返す。写しは押せない（inert）
-    const cl=hold.cloneNode(true);
+    const cl=hold.cloneNode(true);window.__v5150Bake(hold,cl);
     cl.querySelectorAll('.v5109zb').forEach(e=>e.remove());
     cl.querySelectorAll('button').forEach(b=>{b.tabIndex=-1});
     const wrap=document.createElement('div');wrap.id='fingerPanel';wrap.className='v5109zp';wrap.setAttribute('aria-hidden','true');wrap.inert=true;wrap.appendChild(cl);
@@ -42645,13 +42679,13 @@ html.hs-dev-phone #v5109zoom .v5109zp .v154hold.v5109b{margin:${BUB}px 0 0!impor
     cl.style.width=w+'px';
     Z.inn.replaceChildren(wrap);vec(cl);Z.inn.style.width=w+'px';Z.inn.style.height=h+'px';Z.w=w;Z.h=h;
     Z.el.classList.add('on');
-    const sw=Z.st.clientWidth,sh=Z.st.clientHeight;
+    const sw=zW(),sh=zH();
     Z.cz=1;Z.sw=sw;Z.sh=sh;Z.fit=Math.min(sw/w,sh/h);Z.f0=Z.fit;Z.s=Z.fit;Z.x=(sw-w*Z.s)/2;Z.y=(sh-h*Z.s)/2;zCommit();
     if(document.documentElement.classList.contains('hs-kbd')){const x=Z.el.querySelector('.x');try{x.focus({preventScroll:true})}catch(e){}}
   }
-  function closeZoom(){if(!Z||!Z.el.classList.contains('on'))return;Z.el.classList.remove('on');Z.inn.replaceChildren();Z.pts.clear();Z.g=null;
+  function closeZoom(){if(!Z||!Z.el.classList.contains('on'))return;if(Z.rotd){Z.rotd=0;document.documentElement.classList.remove('v5150R');const rw=Z.st.querySelector(':scope>.v5150rot');Z.st.appendChild(Z.inn);if(rw)rw.remove()}Z.el.classList.remove('on');Z.inn.replaceChildren();Z.pts.clear();Z.g=null;
     const zb=document.querySelector('.v5109zb');if(zb&&document.documentElement.classList.contains('hs-kbd'))try{zb.focus({preventScroll:true})}catch(e){}}
-  function clamp(){const sw=Z.st.clientWidth,sh=Z.st.clientHeight,W=Z.w*Z.s,H=Z.h*Z.s;
+  function clamp(){const sw=zW(),sh=zH(),W=Z.w*Z.s,H=Z.h*Z.s;
     Z.x=W<=sw?(sw-W)/2:Math.min(0,Math.max(sw-W,Z.x));Z.y=H<=sh?(sh-H)/2:Math.min(0,Math.max(sh-H,Z.y))}
   function draw(){clamp();Z.inn.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.s/(Z.cz||1)})`}
   function gestures(){
@@ -42659,8 +42693,8 @@ html.hs-dev-phone #v5109zoom .v5109zp .v154hold.v5109b{margin:${BUB}px 0 0!impor
     const mid=()=>{const p=[...Z.pts.values()];return {x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2,d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}};
     const start=()=>{const r=st.getBoundingClientRect();if(Z.pts.size>=2){const m=mid();Z.g={two:true,d:m.d,s:Z.s,x:Z.x,y:Z.y,mx:m.x-r.left,my:m.y-r.top}}
       else if(Z.pts.size===1){const p=[...Z.pts.values()][0];Z.g={two:false,px:p.x,py:p.y,x:Z.x,y:Z.y}}else Z.g=null};
-    st.addEventListener('pointerdown',e=>{Z.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});try{st.setPointerCapture(e.pointerId)}catch(_){}start();e.preventDefault()});
-    st.addEventListener('pointermove',e=>{if(!Z.pts.has(e.pointerId))return;Z.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const g=Z.g;if(!g)return;
+    st.addEventListener('pointerdown',e=>{Z.pts.set(e.pointerId,zP(e));try{st.setPointerCapture(e.pointerId)}catch(_){}start();e.preventDefault()});
+    st.addEventListener('pointermove',e=>{if(!Z.pts.has(e.pointerId))return;Z.pts.set(e.pointerId,zP(e));const g=Z.g;if(!g)return;
       const r=st.getBoundingClientRect();
       if(g.two&&Z.pts.size>=2){const m=mid();const s=Math.min(Math.max(Z.fit,4),Math.max(Z.fit,g.s*m.d/Math.max(1,g.d)));
         const cx=(g.mx-g.x)/g.s,cy=(g.my-g.y)/g.s;Z.s=s;Z.x=(m.x-r.left)-cx*s;Z.y=(m.y-r.top)-cy*s;draw()}
@@ -42668,7 +42702,7 @@ html.hs-dev-phone #v5109zoom .v5109zp .v154hold.v5109b{margin:${BUB}px 0 0!impor
     const up=e=>{if(!Z.pts.has(e.pointerId))return;Z.pts.delete(e.pointerId);start();if(!Z.pts.size&&Z.s!==Z.cz)zCommit()};
     st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
     // PC で試すとき：ホイールで拡大・縮小
-    st.addEventListener('wheel',e=>{e.preventDefault();const r=st.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;const s=Math.min(Math.max(Z.fit,4),Math.max(Z.fit,Z.s*Math.exp(-e.deltaY/300)));
+    st.addEventListener('wheel',e=>{e.preventDefault();const r=st.getBoundingClientRect(),mx=zP(e).x-r.left,my=zP(e).y-r.top;const s=Math.min(Math.max(Z.fit,4),Math.max(Z.fit,Z.s*Math.exp(-e.deltaY/300)));
       const cx=(mx-Z.x)/Z.s,cy=(my-Z.y)/Z.s;Z.s=s;Z.x=mx-cx*s;Z.y=my-cy*s;draw();clearTimeout(wt);wt=setTimeout(zCommit,150)},{passive:false});
   }
   // 見張り：指板の中の描き直し・#fgCall の中身・タブ・端末の切り替え（自分の足した物の変化は数えない）
@@ -42679,7 +42713,7 @@ html.hs-dev-phone #v5109zoom .v5109zp .v154hold.v5109b{margin:${BUB}px 0 0!impor
     const b=document.getElementById('fgBoard');const h=b&&b.parentElement;if(h&&h.classList.contains('v154hold')&&!h.dataset.v5109w){h.dataset.v5109w='1';mo.observe(h,{childList:true})}};
   {const sh=document.getElementById('shell');if(sh)new MutationObserver(()=>{if(!onTab())closeZoom();soon()}).observe(sh,{attributes:true,attributeFilter:['data-tab']})}
   document.addEventListener('hs-dev-change',()=>setTimeout(()=>{watch();soon()},30));
-  window.addEventListener('resize',()=>setTimeout(()=>{watch();soon();if(Z&&Z.el.classList.contains('on')){const sw=Z.st.clientWidth,sh2=Z.st.clientHeight;const ow=Z.sw||sw,oh=Z.sh||sh2,cu=(ow/2-Z.x)/Z.s,cv=(oh/2-Z.y)/Z.s;Z.fit=Math.min(sw/Z.w,sh2/Z.h);if(Z.s<Z.fit||Z.s===Z.f0)Z.s=Z.fit;Z.x=sw/2-cu*Z.s;Z.y=sh2/2-cv*Z.s;Z.sw=sw;Z.sh=sh2;Z.f0=Z.fit;zCommit()}},30));
+  window.addEventListener('resize',()=>setTimeout(()=>{watch();soon();if(Z&&Z.el.classList.contains('on')){const sw=zW(),sh2=zH();const ow=Z.sw||sw,oh=Z.sh||sh2,cu=(ow/2-Z.x)/Z.s,cv=(oh/2-Z.y)/Z.s;Z.fit=Math.min(sw/Z.w,sh2/Z.h);if(Z.s<Z.fit||Z.s===Z.f0)Z.s=Z.fit;Z.x=sw/2-cu*Z.s;Z.y=sh2/2-cv*Z.s;Z.sw=sw;Z.sh=sh2;Z.f0=Z.fit;zCommit()}},30));
   setTimeout(()=>{watch();soon()},0);window.addEventListener('load',()=>setTimeout(()=>{watch();soon()},50));
   // v154 は並べ直したときに #fgBoard の入れ物を作るので、少しの間は入れ物ができたかを見る
   {let n=0;const t=setInterval(()=>{watch();soon();if(++n>=20)clearInterval(t)},500)}
@@ -43531,11 +43565,12 @@ ${P} #helpMain>.v51117ghost{max-height:100vh;overflow:hidden}
     setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(recopy)),30);
   }
   // 写し直し（v151.109 の openZoom と同じ作り。大きさ・位置（.in の transform）は変えない）
-  function recopy(){
+  window.__v5150Recopy=()=>recopy();
+  function recopy(){if(document.documentElement.classList.contains('v5150R'))return;
     const zm=document.getElementById('v5109zoom');if(!zm||!zm.classList.contains('on'))return;
     const wrap=zm.querySelector('.v5109zp'),old=wrap&&wrap.firstElementChild;const bd=board();const hold=bd&&bd.parentElement;
     if(!wrap||!old||!hold||!hold.classList.contains('v154hold'))return;
-    const cl=hold.cloneNode(true);cl.querySelectorAll('.v5109zb').forEach(e=>e.remove());cl.querySelectorAll('button').forEach(b=>{b.tabIndex=-1});
+    const cl=hold.cloneNode(true);if(window.__v5150Bake)window.__v5150Bake(hold,cl);cl.querySelectorAll('.v5109zb').forEach(e=>e.remove());cl.querySelectorAll('button').forEach(b=>{b.tabIndex=-1});
     cl.style.width=old.style.width;wrap.replaceChildren(cl);
     try{wrap.dispatchEvent(new CustomEvent('v51125recopy',{bubbles:true}))}catch(e){} // あとの版（拡大の窓の直し）が写しに焼き付けを付け直すための知らせ
   }
@@ -44732,6 +44767,92 @@ function v5149hook(){const bb=document.getElementById('v1BB');if(!bb){setTimeout
   addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#v1Grip'))v5149bump()},true)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',v5149hook);else v5149hook();
 })();
+// ===================== v151.150：スマホの指板の拡大の窓（2026-12-22 内藤さん決定、試し5の形） =====================
+// ① 窓の見出しに「目盛り 分数｜mm」（PC・タブレットの .fgn-unitbox と同じ働き。押すと本物を切り替えて窓に写す）
+// ② 横にしたとき（窓ごと -90度回す、v151.150 で v5109 の中に追加）の ▶G〜▶E：ボタンは横長のまま縦に並べ、字だけ起こす
+// ③ 横で目盛りを切り替えたら、窓の中の目盛りだけ書き直す（本物はタブレットの並びになっているため写し直せない）
+(function(){try{
+  const css=`
+#v5109zoom .hd .v5150t{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+#v5109zoom .hd .v5150t small{margin:2px 0 0!important;font-size:10.5px}
+#v5109zoom .hd .v5150u{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none}
+#v5109zoom .hd .v5150u .l{font-size:11px;color:#5c6b70;font-weight:600}
+#v5109zoom .hd .v5150u .sg{display:flex;gap:4px}
+#v5109zoom .hd .v5150u button{font-family:inherit;font-weight:700;font-size:11px;line-height:1;height:24px;min-height:0;padding:0 8px;border-radius:8px;border:1px solid #a3b4b1;background:#fff;color:#1d3e55;box-shadow:0 1px 2px rgba(0,0,0,.08);cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative}
+#v5109zoom .hd .v5150u button::after{content:'';position:absolute;left:-2px;right:-2px;top:-10px;bottom:-10px}
+#v5109zoom .hd .v5150u button:active{background:#e3f0ec}
+#v5109zoom .hd .v5150u button.on{background:#0a6f66;border-color:#0a6f66;color:#fff;box-shadow:inset 0 2px 3px rgba(0,0,0,.25)}
+#v5109zoom .hd .v5150u button:focus{outline:none}
+html.hs-kbd #v5109zoom .hd .v5150u button:focus-visible{box-shadow:0 0 0 2px #1f6f62}
+@media (max-width:359px){#v5109zoom .hd .v5150u .l{display:none}}
+#v5109zoom .v154ost::before{display:none!important}
+#v5109zoom .v5150up{display:inline-flex;align-items:center;justify-content:center;transform:rotate(90deg)}
+html.v5150R #v5109zoom.on{display:flex;position:fixed;inset:0;z-index:1200;flex-direction:column;background:#fff;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+#v5109zoom .v5150rot{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+#v5109zoom .v5150rot>.in{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}`;
+  const st=document.createElement('style');st.id='v51150Css';st.textContent=css;document.head.appendChild(st);
+  const BW=52,BH=30,TOP=-56,STEP=BH+18,TB=5;
+  const isFrac=()=>!document.querySelector('#fgBoard .fgn-unitbox button[data-unit="mm"].on');
+  const realBtn=u=>document.querySelector('#fgBoard .fgn-unitbox button[data-unit="'+u+'"]');
+  const rot=()=>document.documentElement.classList.contains('v5150R');
+  // 本物の指板の目盛りの字（分数か mm）：.fg-base の text で、数直線の行（いちばん多い y）にあるもの
+  function v5150Scale(){return [...document.querySelectorAll('#fgBoard .fg-base text')].filter(t=>/^\d+\/\d+$|^\d+(\.\d+)?$/.test(t.textContent.trim())).map(t=>({x:+t.getAttribute('x'),txt:t.textContent.trim(),fill:t.getAttribute('fill')||'#2b3a40'})).sort((a,b)=>a.x-b.x)}
+  // 縦の本物の指板の左の列の目盛り（v154 が少し遅れて描き直す）
+  const colKey=()=>{const h=document.getElementById('fgBoard');const ov=h&&h.parentElement.querySelector(':scope>svg.v154ov');return ov?[...ov.querySelectorAll('text')].filter(t=>+t.getAttribute('x')<40).map(t=>t.textContent).join():''};
+  // ③ 横のとき：窓の中の目盛り（左の列の短い線と字）を、本物の今の目盛りで書き直す。
+  //    位置は、今の窓の目盛り（線の y と字の値）から「上駒の y」と「弦の長さの px」を求め、値から計算する
+  const lenMm=()=>{const t=document.querySelector('#fingerPanel .fg-strip .fg-sl');const m=t&&t.textContent.match(/([\d.]+)\s*mm/);return m?+m[1]:325};
+  const v5150Val=(txt,L)=>{const f=txt.match(/^(\d+)\/(\d+)$/);return f?(+f[1])/(+f[2]):(/^\d+(\.\d+)?$/.test(txt)?(+txt)/L:null)};
+  function v5150Relabel(){const cl=document.querySelector('#v5109zoom .v5109zp>*');const ov=cl&&cl.querySelector('svg.v154ov');if(!ov)return;
+    const ticks=[...ov.querySelectorAll('line')].filter(l=>+l.getAttribute('x2')-+l.getAttribute('x1')===8&&+l.getAttribute('y1')===+l.getAttribute('y2')&&+l.getAttribute('x1')<40).sort((a,b)=>+a.getAttribute('y1')-+b.getAttribute('y1'));
+    const labs=[...ov.querySelectorAll('text[data-v5150f]')];if(ticks.length<2||labs.length!==ticks.length)return;
+    const L=lenMm();const vs=labs.map(t=>({v:v5150Val(t.textContent.trim(),L),y:+t.dataset.v5150y})).filter(o=>o.v!=null).sort((a,b)=>a.v-b.v);
+    const ty=ticks.map(l=>+l.getAttribute('y1'));const p0={v:vs[0].v,y:ty[0]},p1={v:vs[vs.length-1].v,y:ty[ty.length-1]};if(p1.v===p0.v)return;
+    const Lpx=(p1.y-p0.y)/(p1.v-p0.v),y0=p0.y-p0.v*Lpx;
+    const t0=ticks[0],x1=t0.getAttribute('x1'),x2=t0.getAttribute('x2'),tst=t0.getAttribute('style')||'',lst=labs[0].getAttribute('style')||'';const COLS=+x1+2;
+    ticks.forEach(l=>l.remove());labs.forEach(t=>t.remove());
+    const NS='http://www.w3.org/2000/svg';const mm=!isFrac();
+    let sc=v5150Scale().filter(o=>mm?/^\d+(\.\d+)?$/.test(o.txt):/^\d+\/\d+$/.test(o.txt)).map(o=>({...o,y:y0+v5150Val(o.txt,L)*Lpx}));
+    if(mm){const ax=[...ov.querySelectorAll('line')].find(l=>l.getAttribute('x1')===l.getAttribute('x2')&&+l.getAttribute('x1')<40);const yEnd=ax?Math.max(+ax.getAttribute('y1'),+ax.getAttribute('y2')):Infinity;const half=sc.find(o=>Math.abs(+o.txt-L/2)<0.06);
+      // 縦の指板と同じく 20mm ごと（オクターヴの所に近い目盛りは省く）を、指板の端まで
+      for(let v=0;v<=L*0.62&&y0+v/L*Lpx<=yEnd+0.5;v+=20){ // 縦の指板の mm の目盛りは弦の長さの約0.62まで（325mm で 200）
+        if(half&&Math.abs(v-L/2)<8)continue;if(!sc.some(o=>Math.abs(+o.txt-v)<0.01))sc.push({txt:String(v),fill:'#2b3a40',y:y0+v/L*Lpx})}}
+    sc.sort((a,b)=>a.y-b.y);
+    const items=[];let last=-99;
+    for(const o of sc){const yy=Math.max(o.y,last+13);last=yy;
+      const l=document.createElementNS(NS,'line');for(const [k,v] of [['x1',x1],['x2',x2],['y1',o.y],['y2',o.y],['stroke','#999']])l.setAttribute(k,v);if(tst)l.setAttribute('style',tst);ov.appendChild(l);
+      const t=document.createElementNS(NS,'text');for(const [k,v] of [['x',COLS-4],['y',yy+4],['font-size',10.5],['font-weight',700],['text-anchor','end'],['fill',o.fill]])t.setAttribute(k,v);t.textContent=o.txt;if(lst){t.setAttribute('style',lst);t.style.setProperty('fill',o.fill,'important')}ov.appendChild(t);
+      items.push({t,y:yy,w:t.getBBox().width,x0:COLS-4})}
+    if(window.__v5150uprF)window.__v5150uprF(ov,items)}
+  // ① 見出しの切り替え
+  function v5150Seg(){const hd=document.querySelector('#v5109zoom .hd');if(!hd)return;let u=hd.querySelector('.v5150u');
+    if(!u){const b=hd.querySelector(':scope>b'),sm=hd.querySelector(':scope>small');const t=document.createElement('div');t.className='v5150t';hd.insertBefore(t,b);t.append(b,sm);
+      u=document.createElement('div');u.className='v5150u';u.setAttribute('role','group');u.setAttribute('aria-label','目盛り');
+      u.innerHTML='<span class="l">目盛り</span><span class="sg"><button type="button" data-u="frac" title="弦の長さの何分の一か">分数</button><button type="button" data-u="mm" title="上駒からの距離">mm</button></span>';
+      hd.insertBefore(u,hd.querySelector('.x'));
+      u.querySelectorAll('button').forEach(x=>x.addEventListener('click',e=>{e.stopPropagation();const want=x.dataset.u;if((want==='frac')===isFrac())return;const r=realBtn(want);if(!r)return;
+        const R=rot(),key=R?v5150Scale().map(o=>o.txt).join():colKey();r.click();let n=0;
+        const v5150Wait=()=>{const now=R?v5150Scale().map(o=>o.txt).join():colKey();if(now!==key||++n>90){if(R)v5150Relabel();else if(window.__v5150Recopy)window.__v5150Recopy();v5150Sync()}else requestAnimationFrame(v5150Wait)};requestAnimationFrame(v5150Wait)}))}
+    v5150Sync()}
+  function v5150Sync(){const u=document.querySelector('#v5109zoom .hd .v5150u');if(!u)return;const f=isFrac();u.querySelectorAll('button').forEach(x=>{const o=(x.dataset.u==='frac')===f;x.classList.toggle('on',o);x.setAttribute('aria-pressed',String(o))})}
+  // ② 横の ▶G〜▶E（upright から呼ばれる。cl＝窓の中の写し）
+  window.__v5150bub=function(cl){
+    cl.style.setProperty('transform','translateY('+(BW-BH)+'px)','important'); // 吹き出しを上（横では左）へ伸ばした分だけ中身をずらす
+    const cp=getComputedStyle(cl).clipPath||'';if(/^inset\(/.test(cp))cl.style.setProperty('clip-path',cp.replace(/inset\(\s*-?[\d.]+px/,'inset(-'+(58+BW-BH+4)+'px'),'important');
+    const bs=[...cl.querySelectorAll(':scope>.v154ost')].sort((a,b)=>a.offsetLeft-b.offsetLeft);
+    bs.forEach(e=>{if(e.querySelector(':scope>.v5150up'))return;
+      for(const [k,v] of [['transform','translateX(-50%)'],['width',BH+'px'],['height',BW+'px'],['top',(TOP+BH-BW)+'px'],['min-width','0'],['padding','0'],['margin-top','0px'],['border-radius','8px']])e.style.setProperty(k,v,'important');
+      const w=document.createElement('span');w.className='v5150up';w.style.gap=getComputedStyle(e).gap;w.append(...e.childNodes);e.append(w)});
+    const nt=cl.querySelector(':scope>svg.v51123tl');if(!nt)return;const fs=[...nt.querySelectorAll('path.v51123f')];const ln=[...nt.querySelectorAll('path:not(.v51123f)')];if(fs.length!==bs.length||!fs.length)return;
+    const P=fs.map(p=>(p.getAttribute('d').match(/M([\d.]+),([\d.]+) L([\d.]+),([\d.]+) L([\d.]+),([\d.]+)/)||[]).slice(1).map(Number));if(P.some(q=>q.length<6))return;
+    const mid=P.reduce((a,q)=>a+q[4],0)/P.length,n=bs.length;
+    bs.forEach((b,i)=>{const cx=mid+(i-(n-1)/2)*STEP;b.style.setProperty('left',cx.toFixed(1)+'px','important');const [,Y0,,,tx,ty]=P[i];const a=cx-TB,c=cx+TB;
+      fs[i].setAttribute('d',`M${a.toFixed(2)},${Y0} L${c.toFixed(2)},${Y0} L${tx},${ty} Z`);const Y1=Y0+2.1,v5150Ex=x=>(x+(tx-x)*(Y1-Y0)/(ty-Y0)).toFixed(2);if(ln[i])ln[i].setAttribute('d',`M${v5150Ex(a)},${Y1} L${tx},${ty} M${v5150Ex(c)},${Y1} L${tx},${ty}`)})};
+  // 窓ができたら見出しに付け、開くたびに今の目盛りに合わせる
+  const v5150Hook=()=>{const z=document.getElementById('v5109zoom');if(!z)return false;v5150Seg();new MutationObserver(()=>{if(z.classList.contains('on'))v5150Sync()}).observe(z,{attributes:true,attributeFilter:['class']});return true};
+  if(!v5150Hook()){const mo=new MutationObserver(()=>{if(v5150Hook())mo.disconnect()});mo.observe(document.body,{childList:true})}
+}catch(e){console.warn('v151.150',e)}})();
+
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
