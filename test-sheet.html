@@ -3759,16 +3759,16 @@ html.v151p #v1BB #v1Hero,html.v151p #v1BB #v1ChBand,html.v151p #v1BB #v1ScK1,htm
 /* v151.41（2026-12-16）：スマホ縦ドローンの送る枠（#shell）の地を白に。下の端のはね返りで後ろの body #f1f4f3（灰）が見えていた。和音（v1ch）・指板（v1fg）と同じ形 */
 html.v151p.v1dr:not(#v1a):not(#v1b) body #shell{background:#fff!important;background-image:none!important}
 </style>
-<script>/* 試し③：箱を引き出すときを軽く（札 B）。A はいまのまま */
-(function(){const B=localStorage.getItem('hsJank3')!=='a';
+<script>/* 試し③：箱を引き出すときを軽く。A いま／B 軽く／C 軽く＋当たり */
+(function(){const M=({a:'a',b:'b',c:'c'})[localStorage.getItem('hsJank3')]||'c';const B=M!=='a';window.__v3k227=M==='c';
  const W=window.__v3mv={on:B,until:0,q:new Set(),moving(){return this.on&&performance.now()<this.until},later(f){this.q.add(f)}};
  if(B&&window.CSS&&CSS.registerProperty){for(const n of ['--v1bt','--v1sh'])try{CSS.registerProperty({name:n,syntax:'<length>',inherits:false,initialValue:'0px'})}catch(e){}}
  let t=0;function bump(){W.until=performance.now()+250;clearTimeout(t);t=setTimeout(flush,260)}
  function flush(){if(performance.now()<W.until){t=setTimeout(flush,W.until-performance.now()+10);return}const fs=[...W.q];W.q.clear();for(const f of fs)try{f()}catch(e){console.error(e)}}
  function tag(){const b=document.createElement('button');b.type='button';b.id='tsTagJ3';
-  b.style.cssText='position:fixed;left:6px;top:calc(env(safe-area-inset-top,0px) + 46px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
-  b.textContent='試し③ '+(B?'B 軽く':'A いま')+' 18:22 ▸';
-  b.addEventListener('click',e=>{e.stopPropagation();localStorage.setItem('hsJank3',B?'a':'b');location.reload()});document.body.appendChild(b)}
+  b.style.cssText='position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
+  b.textContent='試し③ '+({a:'A いま',b:'B 軽く',c:'C 軽く＋当たり'})[M]+' 18:36 ▸';
+  b.addEventListener('click',e=>{e.stopPropagation();localStorage.setItem('hsJank3',({a:'b',b:'c',c:'a'})[M]);location.reload()});document.body.appendChild(b)}
  function hook(){const bb=document.getElementById('v1BB');if(!bb||!document.body){setTimeout(hook,300);return}tag();if(!B)return;
   new MutationObserver(bump).observe(bb,{attributes:true,attributeFilter:['style','class']});
   addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#v1Grip'))bump()},true)}
@@ -19961,7 +19961,7 @@ body.k227-touch .k227-ha::after,body.k227-touch .k227-hb::before{content:'';posi
         l=Math.max(0,Math.min(l,r.left-lim.l));rt=Math.max(0,Math.min(rt,lim.r-r.right));t=Math.max(0,Math.min(t,r.top-lim.t));b=Math.max(0,Math.min(b,lim.b-r.bottom));
         if(t+b+l+rt<1)continue;
         {const vt=(t+bw('Top')).toFixed(1),vb=(b+bw('Bottom')).toFixed(1),vl=(l+bw('Left')).toFixed(1),vr=(rt+bw('Right')).toFixed(1),cl=kind==='a'?'k227-ha':'k227-hb',rel=cs.position==='static';
-         W.push(()=>{el.style.setProperty('--k227t',vt);el.style.setProperty('--k227b',vb);el.style.setProperty('--k227l',vl);el.style.setProperty('--k227r',vr);el.classList.add(cl);if(rel)el.classList.add('k227-rel')})}
+         W.push(()=>{if(!window.__v3k227){el.style.setProperty('--k227t',vt);el.style.setProperty('--k227b',vb);el.style.setProperty('--k227l',vl);el.style.setProperty('--k227r',vr);el.classList.add(cl);if(rel)el.classList.add('k227-rel');return}const S=el.style;if(S.getPropertyValue('--k227t')!==vt)S.setProperty('--k227t',vt);if(S.getPropertyValue('--k227b')!==vb)S.setProperty('--k227b',vb);if(S.getPropertyValue('--k227l')!==vl)S.setProperty('--k227l',vl);if(S.getPropertyValue('--k227r')!==vr)S.setProperty('--k227r',vr);if(!el.classList.contains(cl))el.classList.add(cl);if(rel&&!el.classList.contains('k227-rel'))el.classList.add('k227-rel')})}
         next.add(el);
       }
       for(const f of W)f(); /* 改20 */
