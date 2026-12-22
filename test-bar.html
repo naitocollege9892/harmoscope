@@ -44075,9 +44075,9 @@ addEventListener('touchmove',e=>{const r=v5135tr;if(!r)return;if(e.touches.lengt
        横に送れる枠（鍵盤など）の上では、縦が横の2倍より大きいときだけ引く（斜めの横送りをじゃましないため） */
     if(dx===0&&dy===0)return;
     r.mode=(dy>0&&dy>=Math.abs(dx)*(r.hs?2:1))?'pull':'sc'
-    if(r.mode==='pull'&&!e.cancelable)r.mode='sc';
+    if(r.mode==='pull'&&!e.cancelable&&!document.documentElement.classList.contains('tbNat'))r.mode='sc';
     if(r.mode!=='pull'){v5135tr=null;return}}
-  e.preventDefault();
+  if(document.documentElement.classList.contains('tbNat'))return;e.preventDefault();
   if(!v5135calm())v5135rb(v5135rubber(Math.max(0,dy)))},{capture:true,passive:false});
 addEventListener('touchend',()=>{const r=v5135tr;v5135tr=null;if(!r||r.mode!=='pull')return;
   const now=performance.now(),rec=r.pts.filter(q=>now-q[0]<100);let v=0;
@@ -44087,7 +44087,7 @@ addEventListener('touchend',()=>{const r=v5135tr;v5135tr=null;if(!r||r.mode!=='p
 addEventListener('touchcancel',()=>{const r=v5135tr;v5135tr=null;if(r&&r.mode==='pull')v5135rbBack()},{capture:true,passive:true});
 })();
 
-/* ==== 試し（test-bar）：スマホ縦の下の箱の再生の帯を箱の上端に固定し、はね返るのは帯の下の中身だけにする　札：帯 いま／帯 固定 ====
+/* ==== 試し（test-bar）：スマホ縦の下の箱の再生の帯を箱の上端に固定し、はね返るのは帯の下の中身だけにする　札：固定・全部iPhone（一番上で下へ引くのも iPhone のはね返り）／固定・上は描く（v151.135 の G7 のまま）／帯 いま ====
    ・固定：4タブの再生の帯（#v1Hero・#v1ChBand・#v1ScK1・#v1FgBand）を、箱の中の貼り付き（sticky）から position:fixed に変え、
      箱の上端（--v1bt＋6px、箱と同じ式）に置く。帯がいた分の高さは箱の padding-top で空ける（中身の並ぶ位置は前と同じ）。
      iPhone のはね返りは箱の中の送られる中身だけを動かすので、箱の外の層になった帯は動かない（境目 #v1Grip を固定した v151.11 と同じ考え）。
@@ -44095,7 +44095,7 @@ addEventListener('touchcancel',()=>{const r=v5135tr;v5135tr=null;if(r&&r.mode===
    ・v151.135 の「勢いよく下へ→半分」は、描くはね返りから帯を外し、半分へ動く間（箱に transform が付く間）だけ帯を箱の上端 0 に置く。 */
 (function(){'use strict';
 if(window.__tsBar)return;window.__tsBar=1;
-const H=document.documentElement,K='hsBarFix';let M=({a:'a',f:'f'})[localStorage.getItem(K)]||'f';
+const H=document.documentElement,K='hsBarFix';let M=({a:'a',f:'f',n:'n'})[localStorage.getItem('hsBarFix2')]||'n';
 const BANDS=['v1Hero','v1ChBand','v1ScK1','v1FgBand'];
 const P='html.tbFix.v151p.v1bb:not(#v1a):not(#v1b):not(#v1c):not(#v1d)';
 const sel=s=>BANDS.map(id=>P+' #v1BB'+s+'>#'+id).join(',');
@@ -44116,9 +44116,9 @@ window.__tsBarPad=pad;
 // 札
 const tag=document.createElement('button');tag.type='button';tag.id='tsTagBar';
 tag.style.cssText='position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
-const name={a:'帯 いま 15:30',f:'帯 固定 15:30'};/* 時刻＝この試しを上げた時刻（古い写しが開いていないかの目印） */
-const paint=()=>{H.classList.toggle('tbFix',M==='f');tag.textContent=name[M];pad()};
-tag.addEventListener('click',e=>{e.stopPropagation();M=M==='f'?'a':'f';localStorage.setItem(K,M);paint()});
+const name={a:'帯 いま 17:40',f:'固定・上は描く 17:40',n:'固定・全部iPhone 17:40'};/* 時刻＝この試しを上げた時刻（古い写しが開いていないかの目印） */
+const paint=()=>{H.classList.toggle('tbFix',M!=='a');H.classList.toggle('tbNat',M==='n');tag.textContent=name[M];pad()};
+tag.addEventListener('click',e=>{e.stopPropagation();M=({n:'f',f:'a',a:'n'})[M];localStorage.setItem('hsBarFix2',M);paint()});
 function hook(){if(!document.body||!document.getElementById('v1BB')){setTimeout(hook,300);return}
   document.body.appendChild(tag);paint();
   new MutationObserver(pad).observe(H,{attributes:true,attributeFilter:['class']});addEventListener('resize',pad)}
