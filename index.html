@@ -14643,7 +14643,7 @@ button.listen.listen:focus-visible,button.ck-pb.ck-pb:focus-visible{outline-offs
   // so the press is used); the click that follows is swallowed, so that it does not land on the dark back and close it.
   // The second press also does not select the letters of the scale.
   document.addEventListener('mousedown',e=>{
-    if(e.detail<2||!inBoard(e.target))return;e.preventDefault();
+    if(e.detail<2||!inBoard(e.target))return;if(document.documentElement.classList.contains('hs-dev-phone'))return; /* v151.126：スマホ縦では2回タップで開かない（印を続けて押して聴くため） */e.preventDefault();
     if(e.detail!==2||e.button!==0||inOv(e.target))return;
     const b=document.getElementById('fgZoomOpen');if(!b)return;
     try{getSelection().removeAllRanges()}catch(err){}
@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.125';
+var HARMOSCOPE_VERSION='v151.126';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -42590,7 +42590,8 @@ html.hs-dev-phone #v5109zoom .v5109zp .v154hold.v5109b{margin:${BUB}px 0 0!impor
   function apply(){
     if(busy)return;busy=true;
     try{
-      if(!phone()){clear();closeZoom();return}
+      if(!phone()){clear();if(Z&&Z.el.classList.contains('on')){closeZoom();Z.rot=1;setTimeout(()=>{const o=document.getElementById('fgZoomOpen');if(o&&!document.querySelector('#fingerPanel .fgz-ov'))o.click()},1500)}return} /* v151.126 */
+      if(Z&&Z.rot){Z.rot=0;const ox=document.querySelector('#fingerPanel .fgz-ov .fgz-x');if(ox){ox.click();let n=0;const tr=()=>{const b=document.getElementById('fgBoard'),h=b&&b.parentElement;if(h&&h.classList.contains('v5109b')&&h.clientWidth>=Math.min(300,innerWidth-40)&&h.clientHeight>300)setTimeout(openZoom,200);else if(++n<40)setTimeout(tr,100)};setTimeout(tr,300)}}
       const board=document.getElementById('fgBoard');const hold=board&&board.parentElement&&board.parentElement.classList.contains('v154hold')?board.parentElement:null;
       if(!hold){clear();return}
       if(!onTab())return;
@@ -42604,6 +42605,17 @@ html.hs-dev-phone #v5109zoom .v5109zp .v154hold.v5109b{margin:${BUB}px 0 0!impor
   let q=0;function soon(){if(q)return;q=requestAnimationFrame(()=>{q=0;apply()})}
   // ④ 拡大の窓
   let Z=null;
+  // v151.126：窓の中だけ、指板の絵（改42 の blob の画像）を図形のまま描く（iPhone で拡大しても絵がぼやけない）
+  function vec(cl){cl.querySelectorAll('svg.fg-base image').forEach(im=>{const h=im.getAttribute('href')||'';if(!h.startsWith('blob:'))return;
+    fetch(h).then(r=>r.text()).then(t=>{const d=new DOMParser().parseFromString(t,'image/svg+xml').documentElement;if(!d||d.nodeName!=='svg'||!im.isConnected)return;
+      const v=document.importNode(d,true);for(const k of ['x','y','width','height'])v.setAttribute(k,im.getAttribute(k));v.setAttribute('preserveAspectRatio',im.getAttribute('preserveAspectRatio')||'none');
+      v.querySelectorAll('[id]').forEach(e=>{const o=e.id,n='zv-'+o;e.id=n;v.querySelectorAll('*').forEach(x=>{for(const at of [...x.attributes])if(at.value.includes('#'+o+')')||at.value==='#'+o)x.setAttribute(at.name,at.value.split('#'+o+')').join('#'+n+')').replace(new RegExp('^#'+o+'$'),'#'+n))})});
+      im.replaceWith(v)}).catch(()=>{})})}
+  // v151.126：指を離したら、その倍率で描き直す（入れ物に CSS の zoom。動かしている間だけ transform の scale）
+  function zCommit(){const wp=Z&&Z.inn.firstChild;if(!wp)return;Z.cz=Z.s;wp.style.zoom=Z.s;Z.inn.style.width=Z.w*Z.s+'px';Z.inn.style.height=Z.h*Z.s+'px';draw()}
+  let wt=0;
+  // v151.125 の写し直しのあとに、図形化を付け直す
+  document.addEventListener('v51125recopy',e=>{try{const wp=e.target;if(!Z||!wp||!wp.classList||!wp.classList.contains('v5109zp'))return;const cl=wp.firstElementChild;if(cl)vec(cl)}catch(_){}});
   function openZoom(){
     const hold=document.querySelector('#fgBoard')&&document.querySelector('#fgBoard').parentElement;if(!hold||!hold.classList.contains('v154hold'))return;
     if(!Z){const el=document.createElement('div');el.id='v5109zoom';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','指板を大きく見る');
@@ -42621,17 +42633,17 @@ html.hs-dev-phone #v5109zoom .v5109zp .v154hold.v5109b{margin:${BUB}px 0 0!impor
     const ext=parseFloat(hold.style.getPropertyValue('--v5109ext'))||0;
     const w=hold.clientWidth,h=BUB+hold.clientHeight+ext;
     cl.style.width=w+'px';
-    Z.inn.replaceChildren(wrap);Z.inn.style.width=w+'px';Z.inn.style.height=h+'px';Z.w=w;Z.h=h;
+    Z.inn.replaceChildren(wrap);vec(cl);Z.inn.style.width=w+'px';Z.inn.style.height=h+'px';Z.w=w;Z.h=h;
     Z.el.classList.add('on');
     const sw=Z.st.clientWidth,sh=Z.st.clientHeight;
-    Z.fit=Math.min(sw/w,sh/h);Z.s=Z.fit;Z.x=(sw-w*Z.s)/2;Z.y=(sh-h*Z.s)/2;draw();
+    Z.cz=1;Z.sw=sw;Z.sh=sh;Z.fit=Math.min(sw/w,sh/h);Z.f0=Z.fit;Z.s=Z.fit;Z.x=(sw-w*Z.s)/2;Z.y=(sh-h*Z.s)/2;zCommit();
     if(document.documentElement.classList.contains('hs-kbd')){const x=Z.el.querySelector('.x');try{x.focus({preventScroll:true})}catch(e){}}
   }
   function closeZoom(){if(!Z||!Z.el.classList.contains('on'))return;Z.el.classList.remove('on');Z.inn.replaceChildren();Z.pts.clear();Z.g=null;
     const zb=document.querySelector('.v5109zb');if(zb&&document.documentElement.classList.contains('hs-kbd'))try{zb.focus({preventScroll:true})}catch(e){}}
   function clamp(){const sw=Z.st.clientWidth,sh=Z.st.clientHeight,W=Z.w*Z.s,H=Z.h*Z.s;
     Z.x=W<=sw?(sw-W)/2:Math.min(0,Math.max(sw-W,Z.x));Z.y=H<=sh?(sh-H)/2:Math.min(0,Math.max(sh-H,Z.y))}
-  function draw(){clamp();Z.inn.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`}
+  function draw(){clamp();Z.inn.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.s/(Z.cz||1)})`}
   function gestures(){
     const st=Z.st;
     const mid=()=>{const p=[...Z.pts.values()];return {x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2,d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}};
@@ -42643,11 +42655,11 @@ html.hs-dev-phone #v5109zoom .v5109zp .v154hold.v5109b{margin:${BUB}px 0 0!impor
       if(g.two&&Z.pts.size>=2){const m=mid();const s=Math.min(Math.max(Z.fit,4),Math.max(Z.fit,g.s*m.d/Math.max(1,g.d)));
         const cx=(g.mx-g.x)/g.s,cy=(g.my-g.y)/g.s;Z.s=s;Z.x=(m.x-r.left)-cx*s;Z.y=(m.y-r.top)-cy*s;draw()}
       else if(!g.two){const p=Z.pts.get(e.pointerId);Z.x=g.x+(p.x-g.px);Z.y=g.y+(p.y-g.py);draw()}});
-    const up=e=>{if(!Z.pts.has(e.pointerId))return;Z.pts.delete(e.pointerId);start()};
+    const up=e=>{if(!Z.pts.has(e.pointerId))return;Z.pts.delete(e.pointerId);start();if(!Z.pts.size&&Z.s!==Z.cz)zCommit()};
     st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
     // PC で試すとき：ホイールで拡大・縮小
     st.addEventListener('wheel',e=>{e.preventDefault();const r=st.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;const s=Math.min(Math.max(Z.fit,4),Math.max(Z.fit,Z.s*Math.exp(-e.deltaY/300)));
-      const cx=(mx-Z.x)/Z.s,cy=(my-Z.y)/Z.s;Z.s=s;Z.x=mx-cx*s;Z.y=my-cy*s;draw()},{passive:false});
+      const cx=(mx-Z.x)/Z.s,cy=(my-Z.y)/Z.s;Z.s=s;Z.x=mx-cx*s;Z.y=my-cy*s;draw();clearTimeout(wt);wt=setTimeout(zCommit,150)},{passive:false});
   }
   // 見張り：指板の中の描き直し・#fgCall の中身・タブ・端末の切り替え（自分の足した物の変化は数えない）
   const MINE='.v5109tl,.v5109ln,.v5109fd,.v5109zb,.v5109note,.v5109det';
@@ -42657,7 +42669,7 @@ html.hs-dev-phone #v5109zoom .v5109zp .v154hold.v5109b{margin:${BUB}px 0 0!impor
     const b=document.getElementById('fgBoard');const h=b&&b.parentElement;if(h&&h.classList.contains('v154hold')&&!h.dataset.v5109w){h.dataset.v5109w='1';mo.observe(h,{childList:true})}};
   {const sh=document.getElementById('shell');if(sh)new MutationObserver(()=>{if(!onTab())closeZoom();soon()}).observe(sh,{attributes:true,attributeFilter:['data-tab']})}
   document.addEventListener('hs-dev-change',()=>setTimeout(()=>{watch();soon()},30));
-  window.addEventListener('resize',()=>setTimeout(()=>{watch();soon();if(Z&&Z.el.classList.contains('on')){const sw=Z.st.clientWidth,sh2=Z.st.clientHeight;Z.fit=Math.min(sw/Z.w,sh2/Z.h);if(Z.s<Z.fit)Z.s=Z.fit;draw()}},30));
+  window.addEventListener('resize',()=>setTimeout(()=>{watch();soon();if(Z&&Z.el.classList.contains('on')){const sw=Z.st.clientWidth,sh2=Z.st.clientHeight;const ow=Z.sw||sw,oh=Z.sh||sh2,cu=(ow/2-Z.x)/Z.s,cv=(oh/2-Z.y)/Z.s;Z.fit=Math.min(sw/Z.w,sh2/Z.h);if(Z.s<Z.fit||Z.s===Z.f0)Z.s=Z.fit;Z.x=sw/2-cu*Z.s;Z.y=sh2/2-cv*Z.s;Z.sw=sw;Z.sh=sh2;Z.f0=Z.fit;zCommit()}},30));
   setTimeout(()=>{watch();soon()},0);window.addEventListener('load',()=>setTimeout(()=>{watch();soon()},50));
   // v154 は並べ直したときに #fgBoard の入れ物を作るので、少しの間は入れ物ができたかを見る
   {let n=0;const t=setInterval(()=>{watch();soon();if(++n>=20)clearInterval(t)},500)}
@@ -43519,6 +43531,14 @@ ${P} #helpMain>.v51117ghost{max-height:100vh;overflow:hidden}
   }
 }catch(e){console.warn('v151.125',e)}})();
 
+// ===================== v151.126：スマホ縦の指板の拡大の窓（2026-12-22 内藤さん決定、すべておすすめ） =====================
+// 処理は、前の版の同じ役目の所を置き換えた（古い処理を残さない）：
+//  ① v148 改76「指板を2回たたくと大きく見る」：スマホ縦（hs-dev-phone）では何もしない。PC・iPad・スマホ横は今までどおり。
+//  ② v151.109 の拡大の窓（#v5109zoom）：指を離したら（ホイールは150ms後）その倍率で描き直す（写しの入れ物 .v5109zp に CSS の zoom）。
+//     動かしている間だけ transform の scale。窓の中だけ、指板の絵（改42 の blob の画像）を図形のまま描く（案B）。
+//     v151.125 の写し直し（v51125recopy）のあとも図形にし直す。
+//  ③ 窓を開いたまま横にすると、窓を閉じて PC・タブレットの「大きく見る」（楽器が横向き）を開く。縦に戻すと縦の窓を開き直す（拡大していた所は引き継がない）。
+//  ④ 横の画面（タブレットの並び）の「大きく見る」は、幅だけでなく高さにも合わせて、全体が入る大きさで開く（844×390 で 147%→約94%）。
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
@@ -58224,7 +58244,7 @@ const fgTopName=()=>{const o=fgOpen()[0],m=Math.round(o[2]+12*Math.log2(1/(1-0.8
       const w=Math.min(innerWidth-48,1700);
       ov.innerHTML=`<div class="fgz-box" style="width:${w}px"><div class="fgz-h">指板で押さえる所<span>${esc(document.querySelector('#fingerPanel .fg-tune').textContent)}</span></div><div class="fgz-r">ホイールで拡大・縮小　ドラッグで移動<b></b><button type="button" class="fg-chip fgz-x">✕ 閉じる（Esc）</button></div><div class="fgz-sc"></div></div>`;
       fgEl('fingerPanel').append(ov);Z.ov=ov;FG.k41Geo(ov);const sc=ov.querySelector('.fgz-sc');bd.style.marginTop='0';bd.style.width=W0+'px';sc.append(bd);fgBigView(true);FG.boardW=-1;fgRender(); /* 改187 */
-      Z.fit=sc.clientWidth/W0;Z.z=1;apply(1,null);FG.k41After(sc,r41,W0);
+      Z.fit=sc.clientWidth/W0;{const H0=bd.offsetHeight,mh=innerHeight-(sc.getBoundingClientRect().top-ov.getBoundingClientRect().top)-24;if(H0&&H0*Z.fit>mh)Z.fit=Math.max(.2,mh/H0)} /* v151.126：高さにも合わせる */Z.z=1;apply(1,null);FG.k41After(sc,r41,W0);
       sc.addEventListener('wheel',e=>{e.preventDefault(); /* 改76: the wheel zooms without Ctrl too; sideways (or Shift) moves sideways; nothing reaches the page behind */
         if(!e.ctrlKey&&(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))){sc.scrollLeft+=e.deltaX||e.deltaY;return}if(!e.deltaY)return;
         const r=sc.getBoundingClientRect();apply(Math.max(1,Math.min(FG.k41Max(),Z.z*(e.deltaY<0?1.15:1/1.15))),(e.clientX-r.left)*FG.k41S(),(e.clientY-r.top)*FG.k41S())},{passive:false});
