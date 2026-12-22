@@ -59859,7 +59859,7 @@ const K='hsTopHalf2';let M=({a:'a',h:'h',s:'s',u:'u',r:'r'})[localStorage.getIte
 const H=document.documentElement,W0=0.0184,C={GD:380,GE:'cubic-bezier(.4,0,.2,1)',/* 14:14「離れる瞬間がパッと一瞬すぎる」：出だしをゆっくりに（前は .3,.7,.3,1 の340ms） */WH:0.009,VH:1.0,DEAD:40,SOFT:0.2,DMIN:100,VMIN:1.2,VMOM:1.5};
 const tag=document.createElement('button');tag.type='button';tag.id='tsTagG';
 tag.style.cssText='position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
-const name={a:'② いま 14:30',h:'② G4 半分へ 14:30',s:'② G5 半分へ 14:30',u:'② G6 半分へ 14:30',r:'② G7 半分へ 14:30'};/* 札の時刻＝この試しを上げた時刻（古い写しが開いていないかの目印） */
+const name={a:'② いま 14:40',h:'② G4 半分へ 14:40',s:'② G5 半分へ 14:40',u:'② G6 半分へ 14:40',r:'② G7 半分へ 14:40'};/* 札の時刻＝この試しを上げた時刻（古い写しが開いていないかの目印） */
 const paint=()=>{tag.textContent='試し '+name[M]+' ▸'};
 tag.addEventListener('click',e=>{e.stopPropagation();M=({a:'r',r:'u',u:'s',s:'h',h:'a'})[M];localStorage.setItem(K,M);paint()});
 const V1=()=>window.__v151;
@@ -59882,10 +59882,19 @@ function toHalf(vDown){glide()}/* G3・慣性も同じ動きに */
 /* 13:41 内藤さん「遅すぎ・カクカク」：毎こま JS で高さを書く（html の変数→全体の見た目計算）のをやめ、
    本体のタップと同じ top の transition で動かす（長さ C.GD ms、本体のタップは260ms）。 */
 let gT=0;
+/* 14:28 内藤さん「半分になる直前で一回ひっかかり」：録画で着く直前に帯が1〜6px戻っていた。箱の top（画面の計算）と中身の transform（画面の合成）が
+   別々に進んでずれたため。→ 箱は先に半分の位置に置き、transform で元の所から戻す。箱・境目・中身をすべて transform にして同じ時計で動かす。 */
 function glide(){const v=V1(),b=bb(),g=document.getElementById('v1Grip');if(!v||!b)return;stopAnim();clearTimeout(gT);
-  const tr='top '+C.GD+'ms '+C.GE;b.style.transition=tr;if(g)g.style.transition=tr+',background-color .15s,border-color .15s';
-  const to=v.halfBh();v.setBh(to,true);
-  gT=setTimeout(()=>{b.style.transition='';if(g)g.style.transition='';halfed=to;unlock()},C.GD+60)}
+  const kids=rbEls(),y0=b.getBoundingClientRect().top,to=v.halfBh();
+  const tf=kids.map(c=>c.style.transform||'');
+  v.setBh(to,false);const d=b.getBoundingClientRect().top-y0;/* 下がる量 */
+  const moving=[b];if(g&&!b.contains(g))moving.push(g);
+  for(const e of moving){e.style.transition='none';e.style.transform='translateY('+(-d).toFixed(1)+'px)'}
+  kids.forEach((c,k)=>{c.style.transition='none';c.style.transform=tf[k]});
+  b.getBoundingClientRect();
+  requestAnimationFrame(()=>{const T='transform '+C.GD+'ms '+C.GE;
+    for(const e of [...moving,...kids]){e.style.transition=T;e.style.transform=''}});
+  gT=setTimeout(()=>{for(const e of [...moving,...kids])e.style.transition='';if(g)g.style.transition='';halfed=to;unlock()},C.GD+80)}
 window.__tsG={toHalf,atTop,maxBh,C};/* 検査用（この試しのページだけ） */
 // 半分へ戻したあとの境目のタップは、本体の順（上→半分→下）に合わせて下へ（本体ならタップの向き tdir=-1 の1行）
 let gd=null;
@@ -59921,7 +59930,7 @@ addEventListener('touchend',e=>{const r=tr;tr=null;if(!r||r.y==null||M==='a')ret
   if(r.mode==='pull'){const dy=r.y-r.y0;
     if(M==='r'){const off=rubber(Math.max(0,dy));
       if(dy>=C.DMIN&&dy>=Math.abs(r.x-r.x0)*1.5&&v>=C.VMIN){/* 14:14：箱の上端を一気に下げず、箱の動きと中身のずれの戻りを同じ長さ・同じ曲線で同時に（帯は止まらず下へ、上端は上からなめらかに離れる） */
-        const els=rbEls();for(const c of els){c.style.transition='transform '+C.GD+'ms '+C.GE;c.style.transform=''}glide();setTimeout(()=>{for(const c of els)c.style.transition=''},C.GD+60)}
+        glide()}
       else rbBack();return}
     if(M==='s'){if(dy>=C.DMIN&&dy>=Math.abs(r.x-r.x0)*1.5&&v>=C.VMIN)glide();return}
     if(dy>=C.DMIN&&v>=C.VMIN)toHalf(v);else springTo(maxBh(),Math.max(0,-v));return}
