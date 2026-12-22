@@ -59902,6 +59902,9 @@ addEventListener('touchstart',e=>{stopAnim();unlock();watch=null;tr=null;
   tr={top0:bb().scrollTop<=0,x0:p.clientX,y0:p.clientY,mode:null/* null 未定・'pull' 箱を引く・'sc' ふつうに中身を送る */,h0:V1().bh(),pts:[[performance.now(),p.clientY]]}},{capture:true,passive:true});
 addEventListener('touchmove',e=>{if(!tr)return;const p=e.touches[0],dx=p.clientX-tr.x0,dy=p.clientY-tr.y0;tr.x=p.clientX;tr.y=p.clientY;
   tr.pts.push([performance.now(),p.clientY]);if(tr.pts.length>12)tr.pts.shift();
+  /* 13:57：iPhone は最初の touchmove を止めないとスクロールが始まり、あとから止められない（録画で G5 でも中身がはね返っていた）。
+     G3・G5 は最初の動きの向きで決める（下向きで縦なら引く＝止める、それ以外はふつうに送る） */
+  if(!tr.mode&&(M==='g'||M==='s')){if(dx===0&&dy===0)return;tr.mode=(dy>0&&dy>=Math.abs(dx)&&bb().scrollTop<=0)?'pull':'sc'}
   if(!tr.mode){if(Math.abs(dx)<6&&Math.abs(dy)<6)return;
     tr.mode=((M==='g'||M==='s')&&dy>0&&dy>Math.abs(dx)*1.2&&bb().scrollTop<=0)?'pull':'sc'}
   if(tr.mode!=='pull')return;
