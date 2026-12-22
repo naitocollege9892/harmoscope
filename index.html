@@ -19797,7 +19797,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.148';
+var HARMOSCOPE_VERSION='v151.149';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -19945,7 +19945,7 @@ body.k227-touch .k227-ha::after,body.k227-touch .k227-hb::before{content:'';posi
         l=Math.max(0,Math.min(l,r.left-lim.l));rt=Math.max(0,Math.min(rt,lim.r-r.right));t=Math.max(0,Math.min(t,r.top-lim.t));b=Math.max(0,Math.min(b,lim.b-r.bottom));
         if(t+b+l+rt<1)continue;
         {const vt=(t+bw('Top')).toFixed(1),vb=(b+bw('Bottom')).toFixed(1),vl=(l+bw('Left')).toFixed(1),vr=(rt+bw('Right')).toFixed(1),cl=kind==='a'?'k227-ha':'k227-hb',rel=cs.position==='static';
-         W.push(()=>{el.style.setProperty('--k227t',vt);el.style.setProperty('--k227b',vb);el.style.setProperty('--k227l',vl);el.style.setProperty('--k227r',vr);el.classList.add(cl);if(rel)el.classList.add('k227-rel')})}
+         W.push(()=>{/* v151.149：値が違うときだけ書く（同じ値の書き直しが見張りを起こし、0.7秒ごとに回り続けていた） */const S=el.style;if(S.getPropertyValue('--k227t')!==vt)S.setProperty('--k227t',vt);if(S.getPropertyValue('--k227b')!==vb)S.setProperty('--k227b',vb);if(S.getPropertyValue('--k227l')!==vl)S.setProperty('--k227l',vl);if(S.getPropertyValue('--k227r')!==vr)S.setProperty('--k227r',vr);if(!el.classList.contains(cl))el.classList.add(cl);if(rel&&!el.classList.contains('k227-rel'))el.classList.add('k227-rel')})}
         next.add(el);
       }
       for(const f of W)f(); /* 改20 */
@@ -29441,7 +29441,7 @@ body.k23-t #scoreView>.score-toolbar{position:static!important;margin:8px 0 0!im
       const h=V.querySelector(':scope > h2');if(!h)return;
       put(h,'k112ScoreGo',g);
     }
-    let raf=0;const soon=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;placeChord();placeScore()})};
+    let raf=0;const soon=()=>{if(window.__v5149mv&&__v5149mv.moving()){__v5149mv.later(soon);return}/* v151.149 */if(!raf)raf=requestAnimationFrame(()=>{raf=0;placeChord();placeScore()})};
     setTimeout(()=>{ // 起動の初期化（指板の札を作る処理はこのあと）が終わってから
       placeChord();placeScore();
       // 見張るのは、区画の出し入れ・見出しの文字・札の hidden だけ（再生中の細かい変化では動かない）
@@ -41523,7 +41523,7 @@ function v90Rel(row,dx,commit){const bs=v90Btns(row),cb=v90On(row),i=bs.indexOf(
 
 // ---- 下線の置き直し（タブ・モード・幅が替わったとき） ----
 function v90UlAll(){for(const id of IDS){const r=document.getElementById(id);if(r&&!r.classList.contains('v90drag'))v90Ul(r,false)}}
-let qd=0,v120W=0;const v90Q=()=>{if(qd)return;const sh=document.getElementById('v1Sheet');if(sh&&sh.classList.contains('on')){if(!v120W){v120W=1;const mo=new MutationObserver(()=>{if(!sh.classList.contains('on')){mo.disconnect();v120W=0;v90Q()}});mo.observe(sh,{attributes:true,attributeFilter:['class']})}return}qd=requestAnimationFrame(()=>{qd=0;if(!run)v90UlAll()})};
+let qd=0,v120W=0;const v90Q=()=>{if(qd)return;if(window.__v5149mv&&__v5149mv.moving()){__v5149mv.later(v90Q);return}/* v151.149 */const sh=document.getElementById('v1Sheet');if(sh&&sh.classList.contains('on')){if(!v120W){v120W=1;const mo=new MutationObserver(()=>{if(!sh.classList.contains('on')){mo.disconnect();v120W=0;v90Q()}});mo.observe(sh,{attributes:true,attributeFilter:['class']})}return}qd=requestAnimationFrame(()=>{qd=0;if(!run)v90UlAll()})};
 const hooked=new WeakSet();
 function v90Hook(){for(const id of IDS){const r=document.getElementById(id);if(!r||hooked.has(r))continue;hooked.add(r);
   /* v151.100：行そのものの class で v90 の印（v90read・v90now など）だけが変わった記録は自分の付け外しなので見ない（毎こま回り続けていた） */new MutationObserver(rs=>{if(run||pre)return;const own=x=>{if(x.target!==r||x.attributeName!=='class')return false;const a=new Set((x.oldValue||'').split(/\s+/).filter(Boolean)),b=new Set([...r.classList]);for(const c of new Set([...a,...b]))if(a.has(c)!==b.has(c)&&!/^v90/.test(c))return false;return true};if(rs.every(own))return;v90Q()}).observe(r,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['class','hidden']});
@@ -41544,7 +41544,7 @@ document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='shell')v90SpC
 'use strict';
 const H=document.documentElement;
 /* ---------- ① 帯の量を動く部品にだけ書く ---------- */
-const MAP={'--v1bo':'.appbar,#v1ChMode,#v1ChSec,#v1FgMode,#v1FgSec,#v1Sec,#v1Mode','--v1sh':'#shell','--v1bt':'#v1BB,#v1Grip'};
+const MAP={'--v1bo':'.appbar,#v1ChMode,#v1ChSec,#v1FgMode,#v1FgSec,#v1Sec,#v1Mode','--v1sh':'#shell','--v1bt':'#v1BB,#v1Grip,#v1Hero,#v1ChBand,#v1ScK1,#v1FgBand'/* v151.149：帯にも */};
 const last={},seeded={};const SP=CSSStyleDeclaration.prototype.setProperty,RP=CSSStyleDeclaration.prototype.removeProperty;const hs=H.style;
 function b92Put(k){const v=last[k];if(!v)return;const els=document.querySelectorAll(MAP[k]);for(let i=0;i<els.length;i++)SP.call(els[i].style,k,v[0],v[1])}
 hs.setProperty=function(k,v,pr){if(MAP[k]){last[k]=[String(v),pr||''];b92Put(k);if(!seeded[k]){seeded[k]=1;SP.call(hs,k,v,pr)}return}return SP.call(hs,k,v,pr)};
@@ -44715,6 +44715,22 @@ setTimeout(watch,1500);
   }
   if(!make()){let n=0;const t=setInterval(()=>{if(make()||++n>40)clearInterval(t)},250)}
   window.__ic148=1;
+})();
+/* v151.149（スマホ縦）：下の箱を引き出すときを軽く（12-22 内藤さん、試し③の C に決定）
+   ① 箱の位置の変数 --v1bt・--v1sh を「中に引き継がない」変数として登録する。v151.92 から部品にだけ書いているが、変数は中へ引き継がれるので、
+      書くたびに箱の中身全体（指板で約1350個）と #shell の中身全体の見た目計算がやり直しになっていた。固定の再生の帯4つ（v151.138）にも同じ値を直接書く（v151.92 の MAP に足した）。
+   ② 箱が動く間（#v1BB の style・class が変わってから250ms）は、和音・スコアの札の置き直し（placeChord・placeScore）と区画の行の下線の置き直し（v90Q）を待たせ、止まってから1回だけ行う。
+   ③ 押す所の当たり（改227）は、値が違うときだけ書く（同じ値の書き直し→下線の見張り→画面全体の計算し直しが、指板で約0.7秒ごとに回り続けていた）。③は元の行を直接書き換えた。 */
+(function(){'use strict';
+const W=window.__v5149mv={until:0,q:new Set(),moving(){return performance.now()<this.until},later(f){this.q.add(f)}};
+if(window.CSS&&CSS.registerProperty){for(const n of ['--v1bt','--v1sh'])try{CSS.registerProperty({name:n,syntax:'<length>',inherits:false,initialValue:'0px'})}catch(e){}}
+let t=0;
+function v5149bump(){W.until=performance.now()+250;clearTimeout(t);t=setTimeout(v5149flush,260)}
+function v5149flush(){if(performance.now()<W.until){t=setTimeout(v5149flush,W.until-performance.now()+10);return}const fs=[...W.q];W.q.clear();for(const f of fs)try{f()}catch(e){console.error('v151.149',e)}}
+function v5149hook(){const bb=document.getElementById('v1BB');if(!bb){setTimeout(v5149hook,300);return}
+  new MutationObserver(v5149bump).observe(bb,{attributes:true,attributeFilter:['style','class']});
+  addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#v1Grip'))v5149bump()},true)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',v5149hook);else v5149hook();
 })();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
