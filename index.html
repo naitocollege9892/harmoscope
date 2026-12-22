@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.137';
+var HARMOSCOPE_VERSION='v151.138';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -44043,7 +44043,7 @@ function v5135blocked(t,b){
 function v5135inHScroll(t,b){for(let e=t;e&&e!==b;e=e.parentElement){const cs=getComputedStyle(e);if((cs.overflowX==='auto'||cs.overflowX==='scroll')&&e.scrollWidth>e.clientWidth+2)return true}return false}
 // はね返りを描く
 function v5135rubber(d){const D=Math.max(200,v5135bb().clientHeight);return (1-1/(d*0.55/D+1))*D}
-function v5135kids(){const b=v5135bb();return b?[...b.children].filter(c=>c.id!=='v1Grip'):[]}
+function v5135kids(){const b=v5135bb();return b?[...b.children].filter(c=>c.id!=='v1Grip'&&!/^(v1Hero|v1ChBand|v1ScK1|v1FgBand)$/.test(c.id)):[]}/* v151.138：帯は固定なので描くはね返りから外す */
 function v5135rb(y){for(const c of v5135kids()){c.style.transition='none';c.style.transform=y>0.5?'translateY('+y.toFixed(1)+'px)':''}}
 function v5135rbBack(){const els=v5135kids();for(const c of els){c.style.transition='transform .3s cubic-bezier(.2,.8,.2,1)';c.style.transform=''}
   setTimeout(()=>{for(const c of els)c.style.transition=''},340)}
@@ -44055,12 +44055,12 @@ function v5135glide(){const v=v5135V1(),b=v5135bb(),g=document.getElementById('v
   if(v5135calm()){for(const c of kids){c.style.transition='';c.style.transform=''}return}
   const d=b.getBoundingClientRect().top-y0;if(d<=0.5){for(const c of kids){c.style.transition='';c.style.transform=''}return}
   const moving=[b];if(g&&!b.contains(g))moving.push(g);
-  for(const e of moving){e.style.transition='none';e.style.transform='translateY('+(-d).toFixed(1)+'px)'}
+  H.classList.add('v5138gl');/* v151.138 */for(const e of moving){e.style.transition='none';e.style.transform='translateY('+(-d).toFixed(1)+'px)'}
   kids.forEach((c,k)=>{c.style.transition='none';c.style.transform=tf[k]});
   const bot0=parseFloat(getComputedStyle(b).bottom)||0;b.style.bottom=(bot0-d).toFixed(1)+'px';
   b.getBoundingClientRect();
   requestAnimationFrame(()=>{const T='transform '+D5135.GD+'ms '+D5135.GE;for(const e of [...moving,...kids]){e.style.transition=T;e.style.transform=''}});
-  v5135T=setTimeout(()=>{b.style.bottom='';for(const e of [...moving,...kids]){e.style.transition='';e.style.transform=''}},D5135.GD+80)}
+  v5135T=setTimeout(()=>{H.classList.remove('v5138gl');b.style.bottom='';for(const e of [...moving,...kids]){e.style.transition='';e.style.transform=''}},D5135.GD+80)}
 // 指
 let v5135tr=null;
 addEventListener('touchstart',e=>{v5135tr=null;
@@ -44146,6 +44146,36 @@ function v5137end(cancel){const r=v5137tr;v5137tr=null;if(!r||r.mode!=='pull')re
     queueMicrotask(()=>{s.style.transition='translate '+dur+'ms cubic-bezier(.33,0,.25,1)'})}}
 addEventListener('touchend',()=>v5137end(false),{capture:true,passive:true});
 addEventListener('touchcancel',()=>v5137end(true),{capture:true,passive:true});
+})();
+
+/* ===================== v151.138：スマホ縦の下の箱の再生の帯を箱の上端に固定し、はね返るのは帯の下の中身だけにする（2026-12-22 内藤さん「よい」「記録に書いてよい」「良きタイミングで実装に勝手にはいって」、試し test-bar.html の「固定・上は描く 18:00」） =====================
+   ・4タブの再生の帯（#v1Hero・#v1ChBand・#v1ScK1・#v1FgBand）を、箱の中の貼り付き（sticky）から position:fixed に変え、箱の上端（箱と同じ式 --v1bt＋6px）に置く。
+     iPhone のはね返りは箱の中で送られる層だけを動かすので、別の層になった帯は動かない（境目 #v1Grip を固定した v151.11 と同じ考え）。
+   ・帯の分の高さは箱の padding-top（--v5138pad＝見えている帯の高さ、ResizeObserver）で空ける。中身の並ぶ位置は前と同じ。
+   ・境目のタップで箱が動く間（#v1BB.anim）は、帯も箱と同じ top .26s の曲線で動く。
+   ・v151.135（一番上で勢いよく下へ→半分）：描くはね返り（v5135kids）から帯を外す。半分へ動く間（箱に transform）は html.v5138gl で帯を箱の上端0に置き、
+     箱に will-change:transform を付けて帯の基準を箱にしておく（transform が外れた最後のこまで帯が画面の上へ飛ばないよう）。中身は止めてあるので帯は箱に付いたまま。
+   ・スマホ縦以外（iPad・PC）は変えない。 */
+(function(){'use strict';
+if(window.__v5138)return;window.__v5138=1;
+const H=document.documentElement,B5138=['v1Hero','v1ChBand','v1ScK1','v1FgBand'];
+const P='html.v151p.v1bb:not(#v1a):not(#v1b):not(#v1c):not(#v1d)';
+const s5138=x=>B5138.map(id=>P+' #v1BB'+x+'>#'+id).join(',');
+const st=document.createElement('style');st.id='v5138Css';
+st.textContent=
+ s5138('')+'{position:fixed!important;left:0!important;right:0!important;top:calc(var(--v1bt,calc(100vh - 120px)) + 6px)!important;margin-top:0!important;transition:none!important}'+
+ s5138('.anim')+'{transition:top .26s cubic-bezier(.2,.8,.2,1)!important}'+
+ P+' #v1BB{padding-top:var(--v5138pad,66px)!important}'+
+ B5138.map(id=>'html.v5138gl.v151p.v1bb:not(#v1a):not(#v1b):not(#v1c):not(#v1d) #v1BB>#'+id).join(',')+'{top:0!important;transition:none!important}'+
+ 'html.v5138gl #v1BB{will-change:transform}';
+document.head.appendChild(st);
+function v5138band(){for(const id of B5138){const e=document.getElementById(id);if(e&&e.getClientRects().length)return e}return null}
+let v5138ro=null,v5138w=null;
+function v5138pad(){const e=v5138band();if(e!==v5138w){if(v5138ro)v5138ro.disconnect();v5138w=e;if(e&&window.ResizeObserver){v5138ro=new ResizeObserver(v5138pad);v5138ro.observe(e)}}
+  if(e)H.style.setProperty('--v5138pad',e.offsetHeight+'px')}
+function v5138hook(){if(!document.getElementById('v1BB')){setTimeout(v5138hook,300);return}
+  v5138pad();new MutationObserver(v5138pad).observe(H,{attributes:true,attributeFilter:['class']});addEventListener('resize',v5138pad)}
+v5138hook();
 })();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
