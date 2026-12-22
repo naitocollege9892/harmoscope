@@ -59856,10 +59856,10 @@ hook();
    ・中身の途中から払い、慣性で先頭に着いたとき 1.5px/ms 以上なら、中身のはね返りを止めて半分へ。 */
 (function(){'use strict';
 const K='hsTopHalf2';let M=({a:'a',h:'h',s:'s',u:'u',r:'r'})[localStorage.getItem(K)]||'r';
-const H=document.documentElement,W0=0.0184,C={GD:340,GE:'cubic-bezier(.3,.7,.3,1)',WH:0.009,VH:1.0,DEAD:40,SOFT:0.2,DMIN:100,VMIN:1.2,VMOM:1.5};
+const H=document.documentElement,W0=0.0184,C={GD:380,GE:'cubic-bezier(.4,0,.2,1)',/* 14:14「離れる瞬間がパッと一瞬すぎる」：出だしをゆっくりに（前は .3,.7,.3,1 の340ms） */WH:0.009,VH:1.0,DEAD:40,SOFT:0.2,DMIN:100,VMIN:1.2,VMOM:1.5};
 const tag=document.createElement('button');tag.type='button';tag.id='tsTagG';
 tag.style.cssText='position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
-const name={a:'② いま 14:25',h:'② G4 半分へ 14:25',s:'② G5 半分へ 14:25',u:'② G6 半分へ 14:25',r:'② G7 半分へ 14:25'};/* 札の時刻＝この試しを上げた時刻（古い写しが開いていないかの目印） */
+const name={a:'② いま 14:30',h:'② G4 半分へ 14:30',s:'② G5 半分へ 14:30',u:'② G6 半分へ 14:30',r:'② G7 半分へ 14:30'};/* 札の時刻＝この試しを上げた時刻（古い写しが開いていないかの目印） */
 const paint=()=>{tag.textContent='試し '+name[M]+' ▸'};
 tag.addEventListener('click',e=>{e.stopPropagation();M=({a:'r',r:'u',u:'s',s:'h',h:'a'})[M];localStorage.setItem(K,M);paint()});
 const V1=()=>window.__v151;
@@ -59920,7 +59920,8 @@ addEventListener('touchend',e=>{const r=tr;tr=null;if(!r||r.y==null||M==='a')ret
   if(rec.length>1){const a=rec[0],z=rec[rec.length-1];v=(z[1]-a[1])/Math.max(1,z[0]-a[0])}/* 下向き＝正 px/ms */
   if(r.mode==='pull'){const dy=r.y-r.y0;
     if(M==='r'){const off=rubber(Math.max(0,dy));
-      if(dy>=C.DMIN&&dy>=Math.abs(r.x-r.x0)*1.5&&v>=C.VMIN){const V=V1();rbClear();V.setBh(V.bh()-off,false);bb().getBoundingClientRect();requestAnimationFrame(()=>glide())}
+      if(dy>=C.DMIN&&dy>=Math.abs(r.x-r.x0)*1.5&&v>=C.VMIN){/* 14:14：箱の上端を一気に下げず、箱の動きと中身のずれの戻りを同じ長さ・同じ曲線で同時に（帯は止まらず下へ、上端は上からなめらかに離れる） */
+        const els=rbEls();for(const c of els){c.style.transition='transform '+C.GD+'ms '+C.GE;c.style.transform=''}glide();setTimeout(()=>{for(const c of els)c.style.transition=''},C.GD+60)}
       else rbBack();return}
     if(M==='s'){if(dy>=C.DMIN&&dy>=Math.abs(r.x-r.x0)*1.5&&v>=C.VMIN)glide();return}
     if(dy>=C.DMIN&&v>=C.VMIN)toHalf(v);else springTo(maxBh(),Math.max(0,-v));return}
