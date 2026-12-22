@@ -59856,7 +59856,7 @@ hook();
    ・中身の途中から払い、慣性で先頭に着いたとき 1.5px/ms 以上なら、中身のはね返りを止めて半分へ。 */
 (function(){'use strict';
 const K='hsTopHalf';let M=({a:'a',g:'g',h:'h'})[localStorage.getItem(K)]||'h';
-const H=document.documentElement,W=0.0184,C={DEAD:40,SOFT:0.2,DMIN:100,VMIN:1.2,VMOM:1.5};
+const H=document.documentElement,W0=0.0184,C={WH:0.009,VH:1.0,DEAD:40,SOFT:0.2,DMIN:100,VMIN:1.2,VMOM:1.5};
 const tag=document.createElement('button');tag.type='button';tag.id='tsTagG';
 tag.style.cssText='position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
 const name={a:'② いま',g:'② G3 半分へ',h:'② G4 半分へ'};
@@ -59873,11 +59873,12 @@ let raf=0,halfed=0,lockSc=null;
 function unlock(){if(lockSc){lockSc.style.overflowY='';lockSc=null}}
 function stopAnim(){if(raf)cancelAnimationFrame(raf);raf=0}
 // ばね：本体の v151.47 と同じ式（v0：箱の高さの速さ px/ms、下がる向きが負）
-function springTo(to,v0,done){const v=V1();if(!v)return;stopAnim();const from=v.bh(),d=from-to,t0=performance.now();
+function springTo(to,v0,done,w){const W=w||W0;const v=V1();if(!v)return;stopAnim();const from=v.bh(),d=from-to,t0=performance.now();
   const step=now=>{if(!phone()){raf=0;unlock();return}const t=now-t0;let x=to+(d+(v0+W*d)*t)*Math.exp(-W*t);if((d>0&&x<to)||(d<0&&x>to))x=to;
-    v.setBh(x,false);if(t<700&&Math.abs(x-to)>0.5)raf=requestAnimationFrame(step);else{raf=0;v.setBh(to,false);unlock();done&&done(to)}};
+    v.setBh(x,false);if(t<1400&&Math.abs(x-to)>0.5)raf=requestAnimationFrame(step);else{raf=0;v.setBh(to,false);unlock();done&&done(to)}};
   raf=requestAnimationFrame(step)}
-function toHalf(vDown){const v=V1();if(!v)return;springTo(v.halfBh(),-Math.min(3,vDown),to=>{halfed=to})}
+/* 12-22 内藤さん「半分に移る速度が速すぎ」：録画で約0.13秒→ばねを ω9/秒・初めの速さを1px/msまでに（9割まで約0.4秒） */
+function toHalf(vDown){const v=V1();if(!v)return;springTo(v.halfBh(),-Math.min(C.VH,vDown),to=>{halfed=to},C.WH)}
 window.__tsG={toHalf,atTop,maxBh,C};/* 検査用（この試しのページだけ） */
 // 半分へ戻したあとの境目のタップは、本体の順（上→半分→下）に合わせて下へ（本体ならタップの向き tdir=-1 の1行）
 let gd=null;
