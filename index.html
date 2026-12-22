@@ -19797,7 +19797,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.145';
+var HARMOSCOPE_VERSION='v151.146';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -44391,6 +44391,164 @@ const V51142audio=(()=>{try{
     }).observe(h,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});};
   if(document.getElementById('fgTable'))go();else document.addEventListener('DOMContentLoaded',go);
 }catch(e){console.warn('v151.145',e)}})();
+
+/* ===================== v151.146：和音タブ「調の中で聴く」の直し（2026-12-22 内藤さん「それでよい」「良きタイミングで実装に勝手にはいって」、記録8節） =====================
+   ①PC・iPad：鳴らしている間のボタンを v148 改24 の濃い地（#3d5753・白い字、カーソルで #2f4744）に戻す。
+     改215 の「押せる物は白地」（body .hj-tonic-btn{background:#fff!important}）と v151.61 のカーソルの薄い地が上書きして、白地に白い字になっていた。
+   ②この和音が主和音そのもの（調と度数が I／i の長三和音・短三和音、転回形も）のときは、主和音とこの和音が同じ音になり交互に鳴らしても変わらないので、
+     灰色の押せない形にし、理由「この和音が主和音」を出す（PCはカーソルの一言、スマホは押すと札に一瞬出す）。鳴らしている途中で I になったら止める。
+   ③主和音を鳴らしている間も、PCの「■ 和音を止める」と見出しの札「再生中」をそのままにする（前は主和音の間だけ「▶ 和音を再生」「停止中」に戻った）。
+     その間に「■ 和音を止める」を押すと、交互の再生ごと止める。
+   ④スマホ縦の再生の帯：札を小さく（S2、高さ 34→26px・字 11px）「▶ Iと交互」（鳴らしている間「■ 止める」）。押せる範囲は見た目の上下に 9px ずつ足す。
+     12平均律・読めない和音・I の和音では灰色にし（前は札が出たまま押しても鳴らなかった）、押すと理由を約1.6秒出す。
+   ・本体の「調の中で聴く」の鳴らし方（主和音1.5秒・この和音2.5秒）は v148 改24 のまま変えない。 */
+(function(){
+'use strict';
+const H=document.documentElement,$=s=>document.querySelector(s);
+const tb=()=>$('#chordStage .hj-tonic-btn');
+// ---------- ① 鳴らしている間の濃い地（改215・v151.61 の !important より重く） ----------
+{
+  const N=Array.from({length:14},(_,i)=>':not(#v5146z'+i+')').join('');
+  const P='html'+N+' body #chordStage .button.hj-tonic-btn';
+  const st=document.createElement('style');st.id='v151146Css';
+  st.textContent=
+    P+'.is-on{background:#3d5753!important;background-color:#3d5753!important;border-color:#3d5753!important;color:#fff!important}\n'+
+    'html.hs-hov'+N+' body #chordStage .button.hj-tonic-btn.is-on:hover{background:#2f4744!important;background-color:#2f4744!important;border-color:#2f4744!important;color:#fff!important}\n'+
+    // ④ スマホ縦の帯の札
+    'html.v151p.v1ch #v1ChBand .v1ChKey{height:26px;padding:0 8px;font-size:11px;border-radius:13px;position:relative}\n'+
+    'html.v151p.v1ch #v1ChBand .v1ChKey::after{content:"";position:absolute;inset:-9px -3px}\n'+
+    'html.v151p.v1ch #v1ChBand .v1ChKey.v5146off{color:#b9a49a;border-color:#e3d6cf;background:#f6f2f0;box-shadow:none!important;cursor:default}\n'+
+    'html.v151p.v1ch #v1ChBand .v1ChKey.v5146off:active{background:#f6f2f0}\n'+
+    'html.v151p.v1ch #v1ChBand .v1ChKey.v5146why{color:#8a3f26}\n';
+  document.head.appendChild(st);
+}
+// ---------- ② この和音が主和音そのものか ----------
+function isTonicChord(){
+  const k=$('#chordKicker');if(!k)return false;
+  const m=(k.textContent||'').match(/調の\s*([^\s・／\/（(]+)/);
+  if(!m||(m[1]!=='I'&&m[1]!=='i'))return false;
+  const n=$('#chordName');if(!n)return false;
+  let nm='';for(const c of n.childNodes){if(c.nodeType===3||(c.classList&&!c.classList.contains('title-note')))nm+=c.textContent}
+  nm=nm.replace(/（[^）]*）|\([^)]*\)/g,'').replace(/\s+/g,'');
+  return /^[A-G][♯♭#b]?(長三和音|短三和音)$/.test(nm);
+}
+// v148 改38 の一言は、止めたあと2行目（説明）が空になることがあった（v151.138 でも同じ）。空なら書き直す
+function repairTip(){
+  const b=tb();if(!b||!b.dataset.tip||!/\n$/.test(b.dataset.tip))return;
+  const k=$('#chordKicker'),I=k&&/短調/.test(k.textContent||'')?'i':'I';
+  if(b.dataset.v5146==='1')b.dataset.tip='この和音が主和音\nこの和音は主和音と同じ音なので、交互に鳴らしても変わりません';
+  else if(!b.disabled&&!b.classList.contains('is-on'))b.dataset.tip='調の中で聴く\n主和音（'+I+'）を1.5秒、この和音を2.5秒、止めるまで交互に鳴らします';
+}
+let inFix=false;
+function fixTonic(){
+  const b=tb();if(!b||inFix)return;
+  const same=isTonicChord();
+  inFix=true;
+  try{
+    if(same){
+      if(b.classList.contains('is-on')){b.click()} // 鳴らしている途中で I になったら止める（もう一度押す＝止める）
+      if(!b.disabled||b.dataset.v5146!=='1'){
+        b.disabled=true;b.classList.add('is-off');b.dataset.v5146='1';
+        b.title='この和音は主和音と同じ音なので、交互に鳴らしても変わりません';
+        b.innerHTML='▶ 調の中で聴く<small>この和音が主和音</small>';
+      }
+    }else if(b.dataset.v5146==='1'){
+      delete b.dataset.v5146;
+      // 本体の描き直し（renderChord）に任せる。本体は押せるとき disabled=false にし、押せなかったなら字を書き直す
+    }
+  }finally{inFix=false}
+}
+// 本体の描き直し（v148 改24 の renderChord の包み）が押せる・押せないを決めたあとに合わせる。
+// renderChord はこのあと（改24 の行）でもう一度包まれ、その中で disabled を書き直すので、包まずに変化を見て合わせる。
+function watchTonic(){
+  const b=tb();if(!b)return false;
+  const mo=new MutationObserver(()=>{if(!inFix)try{fixTonic()}catch(e){console.error('v151.146',e)}try{repairTip()}catch(e){}});
+  mo.observe(b,{childList:true,attributes:true,attributeFilter:['disabled','class']});
+  for(const id of ['chordKicker','chordName']){const e=document.getElementById(id);if(e)mo.observe(e,{childList:true,characterData:true,subtree:true})}
+  try{fixTonic()}catch(e){}
+  return true;
+}
+if(!watchTonic())document.addEventListener('DOMContentLoaded',watchTonic,{once:true});
+// ---------- ③ 主和音の間も「■ 和音を止める」「再生中」のまま ----------
+function syncPlay(){
+  const b=tb(),pb=$('#chordPlay'),k=$('#chordKicker');if(!b||!pb)return;
+  const on=b.classList.contains('is-on');
+  if(on){
+    if(pb.textContent!=='■ 和音を止める'){pb.dataset.v5146f='1';pb.textContent='■ 和音を止める';pb.setAttribute('aria-pressed','true');pb.classList.add('is-playing')}
+    if(k&&k.dataset.v15031!=='再生中'){k.dataset.v5146f='1';k.dataset.v15031='再生中';k.classList.add('v15031-on')}
+  }else{
+    if(pb.dataset.v5146f){delete pb.dataset.v5146f;
+      const s=$('#chordVisualStatus'),live=!!(s&&s.classList.contains('is-playing'));
+      if(!live&&pb.textContent==='■ 和音を止める'){pb.textContent='▶ 和音を再生';pb.setAttribute('aria-pressed','false');pb.classList.remove('is-playing')}}
+    if(k&&k.dataset.v5146f){delete k.dataset.v5146f;
+      const s=$('#chordVisualStatus'),live=!!(s&&s.classList.contains('is-playing'));
+      k.dataset.v15031=live?'再生中':'停止中';k.classList.toggle('v15031-on',live)}
+  }
+}
+function wire(){
+  const b=tb(),pb=$('#chordPlay'),k=$('#chordKicker');if(!b||!pb)return false;
+  const mo=new MutationObserver(()=>{try{syncPlay()}catch(e){console.error('v151.146',e)}});
+  mo.observe(b,{attributes:true,attributeFilter:['class']});
+  mo.observe(pb,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+  if(k)mo.observe(k,{attributes:true,attributeFilter:['data-v15031']});
+  // 主和音の間に人が「■ 和音を止める」を押したら、交互の再生ごと止める（本体が鳴らし始めるための押し＝人でない押しは通す）
+  document.addEventListener('click',e=>{
+    if(!e.isTrusted||!e.target.closest)return;
+    const t=e.target.closest('#chordPlay');if(!t)return;
+    const x=tb();if(!x||!x.classList.contains('is-on')||!t.dataset.v5146f)return;
+    e.preventDefault();e.stopImmediatePropagation();x.click();
+  },true);
+  try{fixTonic()}catch(e){}
+  return true;
+}
+if(!wire())document.addEventListener('DOMContentLoaded',wire,{once:true});
+// ---------- ④ スマホ縦の帯の札 ----------
+const V1=window.__v151;
+function reasonOf(b){
+  if(b.dataset.v5146==='1')return '主和音と同じ';
+  const eq=(document.getElementById('tuningSelect')||{}).value==='equal';
+  return eq?'平均律は差なし':'調で読めない';
+}
+let whyT=0;
+function syncKey(){
+  const kb=$('#v1ChBand .v1ChKey');if(!kb)return;
+  const b=tb();const off=!!(b&&b.disabled&&!b.classList.contains('is-on'));
+  const on=kb.classList.contains('on');
+  if(kb.classList.contains('v5146why'))return; // 理由を出している間はそのまま
+  const lab=on?'■ 止める':'▶ Iと交互';
+  if(kb.textContent!==lab)kb.textContent=lab;
+  kb.classList.toggle('v5146off',off);
+  kb.setAttribute('aria-disabled',off?'true':'false');
+  const al=on?'止める（主和音とこの和音を交互に鳴らしています）':off?'主和音と交互に鳴らす（使えません：'+(b?reasonOf(b):'')+'）':'主和音（I）とこの和音を交互に鳴らす';
+  if(kb.getAttribute('aria-label')!==al)kb.setAttribute('aria-label',al);
+}
+if(V1&&V1.syncs)V1.syncs.push(()=>{try{syncKey()}catch(e){console.error('v151.146',e)}});
+document.addEventListener('click',e=>{
+  if(!e.target.closest)return;const kb=e.target.closest('#v1ChBand .v1ChKey');if(!kb||!kb.classList.contains('v5146off'))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const b=tb();clearTimeout(whyT);kb.classList.add('v5146why');kb.textContent=b?reasonOf(b):'使えません';
+  whyT=setTimeout(()=>{kb.classList.remove('v5146why');try{syncKey()}catch(_){}},1600);
+},true);
+// 帯は描き直しのたびに字が戻るので、帯の中が変わったら合わせる
+{
+  const hook=()=>{const band=document.getElementById('v1ChBand');if(!band)return false;new MutationObserver(()=>{try{syncKey()}catch(e){}}).observe(band,{childList:true,subtree:true});syncKey();return true};
+  if(!hook()){let n=0;const t=setInterval(()=>{if(hook()||++n>40)clearInterval(t)},250)}
+}
+// ---------- 使い方（3章「構成音どうしの関係」の「▶ 調の中で聴く」の詳しく）に、押せないときの3つ目とスマホの札を書き足す ----------
+{
+  // 文の途中に用語の点線（v149.118）が入って文字が分かれるので、文を含むいちばん小さい要素の終わりに書き足す
+  const KEY='カーソルを乗せると理由が出ます',KEY2='調の中で聴く';
+  const ADD='この和音が主和音そのもの（たとえばイ長調の I）のときも、交互に鳴らしても同じ音になるので灰色になります。鳴っている間は、主和音の間も上のボタンは「■ 和音を止める」のままです。スマホの縦では、下の再生の帯の小さな札「▶ Iと交互」が同じボタンで、灰色の札を押すと理由が少しの間出ます。';
+  const run=()=>{const d=document.getElementById('helpDialog');if(!d)return;
+    const els=[...d.querySelectorAll('p,li,div,dd,td')].filter(e=>(e.textContent||'').indexOf(KEY)>=0&&![...e.children].some(c=>(c.textContent||'').indexOf(KEY)>=0)
+      &&((e.closest('.k90-row,.help-item')||e).textContent||'').indexOf(KEY2)>=0);
+    for(const e of els){if(e.dataset.v5146h)continue;
+      const sp=document.createElement('span');sp.dataset.v5146h='1';sp.textContent=' '+ADD;e.appendChild(sp);e.dataset.v5146h='1'}};
+  if(document.readyState==='complete')setTimeout(run,0);else addEventListener('load',()=>setTimeout(run,0));
+  const hook=()=>{const d=document.getElementById('helpDialog');if(d)new MutationObserver(()=>{if(d.open)run()}).observe(d,{attributes:true,attributeFilter:['open']})};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
+}
+})();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
