@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.120';
+var HARMOSCOPE_VERSION='v151.121';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -43326,6 +43326,25 @@ ${P} #helpMain>.v51117ghost{max-height:100vh;overflow:hidden}
   L.add=function(...k){for(const x of k){if(!L.contains(x))return add0.apply(L,k)}};
   L.remove=function(...k){for(const x of k){if(L.contains(x))return rm0.apply(L,k)}};
 })();
+/* ===================== v151.121：停止ボタンの■の大きさと、停止中の上の白い線（2026-12-22 内藤さん決定「おすすめで」、「良きタイミングで実装に勝手にはいって」） =====================
+   いきさつ：スマホ縦の表の▶は v151.72 で 38×30・▶10×12px にしたが、停止の■は 8×8px のまま残った（比 0.71）。
+   また表の▶の影「内側の上端に白100%の1px」（v151.40）が濃い緑の停止中にも残り、光の反射のように見えた。
+   ・■の1辺は▶の高さの約8割にそろえる（変えない所：PC 和音の表 0.85・iPad 0.83・和音の2つの音の▶ 0.81）。
+   ・スマホ縦：表の停止（#v1Tbl・#v1Rel の .pl）の■を 9px（比 0.80）。停止中の上の白い線を 18% に。和音タブ上の帯の「■ 止める」（.v1ChKey.on）も 18%。
+   ・PC・iPad：ドローンの表の停止（#rows .listen.is-active、28×24）の字を 10→11px（■約8px、比 PC 0.83・iPad 0.78）。和音の表・スマホ横・旋律的の▶は変えない。
+   ・押している間（.k227-down、v151.104 の内影）は消さない。濃い主ボタンの白30%の線はそのまま（立体感のため）。 */
+(function(){try{
+  if(window.V51121)return;window.V51121=1;
+  var P='html.v151p:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8) ';
+  var Q='html:not(.v151p):not(.hs-dev-phone):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7):not(#q8) body #shell ';
+  var SH='inset 0 1px 0 rgba(255,255,255,.18),0 1px 0 rgba(30,60,58,.1),0 2px 4px rgba(30,60,58,.22)';
+  var css=
+    P+'#v1Tbl .pl[aria-pressed=true]::before,'+P+'#v1Rel .pl[aria-pressed=true]::before{width:9px!important;height:9px!important}\n'+
+    P+'#v1Tbl .pl[aria-pressed=true]:not(.k227-down),'+P+'#v1Rel .pl[aria-pressed=true]:not(.k227-down),'+P+'#v1ChBand .v1ChKey.on:not(.k227-down){box-shadow:'+SH+'!important}\n'+
+    Q+'#rows .listen.is-active{font-size:11px!important}\n';
+  var st=document.createElement('style');st.id='v51121Css';st.textContent=css;document.head.appendChild(st);
+}catch(e){console.warn('v151.121',e)}})();
+
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
