@@ -19797,7 +19797,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.141';
+var HARMOSCOPE_VERSION='v151.142';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -44281,6 +44281,65 @@ if(V1.builds)V1.builds.push(v141Watch);
 document.addEventListener('DOMContentLoaded',()=>setTimeout(v141Watch,0));
 setTimeout(v141Watch,1500);
 })();
+
+// ===================== v151.142: iPhone で音の仕組み（AudioContext）が止まったまま戻らない件 =====================
+// ・2026-12-22 の録画（iPhone・本体 v151.137）：ドローンが「再生中■」のまま0.4秒で無音になり、そのあと何を押しても鳴らない
+//   （札は■になる＝アプリは鳴らしているつもり）。アプリを開き直すと鳴った。Chromium では鳴る。
+//   setupAudio は AudioContext を1つだけ作り、止まっていれば resume() を頼むだけで、作り直す処理がどこにもなかった。
+// ・A：押したとき（pointerdown・touchend）に音の仕組みが止まっていれば作り直す。鳴っている物がなければすぐ、鳴っている物があれば
+//      resume を頼んで0.4秒待ち、まだ止まっていれば作り直す。「動いている」と言うのに時刻が進まないときも0.35秒後に作り直す。
+// ・B′：引っぱるリロードで「その場で初めに戻す」とき（window.__hsSoftReset）にも作り直す（新しい版があるときはもともと読み込み直す）。
+// ・C：音を出すボタン（data-play・▶・聴く・鳴らす）を押したとき、押した瞬間（click の先取り）に音の仕組みを用意する。
+//      「音階を聴く」は最初の音も setTimeout の中で鳴らすので、その日最初の音だとタップの外で作られていた。
+// ・作り直すとき：鳴っている音を全部止め（v151.12 のその場で初めに戻すと同じ止め方）、古い仕組みを閉じる。周期波の控え（waveCache）は
+//   仕組みごとの物なので空にする。楽器の録音（SF）・響きの通り道（SE.bus）・声の揺れ（VX）などは ctx を見て作り直す作りのまま。
+//   画面は何も変えない。
+const V51142audio=(()=>{try{
+  const T=f=>{try{f()}catch(e){}};
+  let busyUntil=0;
+  function stopAllSound(){
+    T(()=>{if(PB.on)pbPause(true)});T(()=>scoreStopTones());T(()=>svAuditionStop());T(()=>stopAll());T(()=>fgStop());
+    T(()=>slStop());T(()=>tonicStop(true));T(()=>k171Stop());T(()=>seStop());T(()=>sfStop());
+  }
+  function rebuild(why){
+    const old=audioCtx;if(!old)return false;
+    stopAllSound();
+    audioCtx=null;masterGain=null;soundGroup=null;
+    T(()=>waveCache.clear());T(()=>activeTones.clear());T(()=>updateWakeLock());
+    T(()=>{old.onstatechange=null});T(()=>{const p=old.close();if(p&&p.catch)p.catch(()=>{})});
+    T(()=>{reportAudioState.notified=false});
+    rebuild.n=(rebuild.n||0)+1;rebuild.last=why||'';
+    return true;
+  }
+  // A
+  function check(){
+    const c=audioCtx;if(!c)return;
+    const now=performance.now();if(now<busyUntil)return;busyUntil=now+300;
+    if(c.state==='closed'){rebuild('closed');return}
+    if(c.state!=='running'){
+      if(!activeTones.size&&!(typeof PB!=='undefined'&&PB.on)){rebuild('stopped');return}
+      T(()=>c.resume().catch(()=>{}));
+      setTimeout(()=>{if(audioCtx===c&&c.state!=='running')rebuild('stuck')},400);
+      return;
+    }
+    const t=c.currentTime,p=performance.now();
+    setTimeout(()=>{if(audioCtx===c&&c.state==='running'&&c.currentTime===t&&performance.now()-p>=300)rebuild('frozen')},350);
+  }
+  document.addEventListener('pointerdown',check,true);
+  document.addEventListener('touchend',check,{capture:true,passive:true});
+  // C
+  const SOUND=/[▶■]|聴く|鳴らす/;
+  document.addEventListener('click',e=>{
+    const b=e.target&&e.target.closest&&e.target.closest('button,[role="button"]');if(!b||b.disabled)return;
+    if(!(b.hasAttribute('data-play')||SOUND.test(b.textContent||'')||SOUND.test(b.getAttribute('aria-label')||'')))return;
+    if(audioCtx&&audioCtx.state==='running')return;
+    T(()=>setupAudio());
+  },true);
+  // B′
+  const soft0=window.__hsSoftReset;
+  if(typeof soft0==='function')window.__hsSoftReset=function(){const r=soft0.apply(this,arguments);rebuild('reload');return r};
+  return {rebuild,check};
+}catch(e){console.error('v151.142',e);return null}})();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
