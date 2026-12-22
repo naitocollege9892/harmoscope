@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.133';
+var HARMOSCOPE_VERSION='v151.134';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -43994,6 +43994,24 @@ ${S} details.sl-more .sl-note+.sl-note{border-top:1px dashed var(--v131-line3);p
   new MutationObserver(v133Later).observe(H,{attributes:true,attributeFilter:['class']});
 })();
 
+/* ===================== v151.134：PC・タブレット 和音「和音の高さの基準」を狭く・「開放弦を重ねて鳴らす」の▶を横長に（2026-12-22 内藤さん決定＝案A、「良きタイミングで実装に勝手にはいって」） =====================
+   いきさつ：基準の区切りボタン（#chordPins）は欄の幅いっぱいで PC 1440 では1つ140px、▶G3 など（#openStrings）は 48×44px でほぼ正方形だった。
+   ・基準：並び全体の幅を「1つ96px×数＋すき間3px」まで（5つ以上＝.v78many は1つ66px）。欄より狭いときは今のまま欄いっぱい（max-width:100%）。
+   ・▶：4つを同じ幅で並べ、横幅は最大72px・最小48px。高さ44pxは変えない。色・影・押した・鳴っている間の見た目は触らない。
+   スマホは縦（html.hs-dev-phone）も横（hs-dev-tablet だが短い辺が600px未満）も変えない：PC は html.hs-dev-pc、タブレットは hs-dev-tablet かつ縦横とも600px以上のときだけ。 */
+(function(){
+  if(document.getElementById('v51134Css'))return;
+  var N=':not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not(#z9):not(#z10)';
+  function rules(Z){return [
+    Z+' #chordPins{width:calc(var(--v78n,3) * 96px + (var(--v78n,3) + 1) * 3px)!important;max-width:100%!important;box-sizing:border-box!important}',
+    Z+' #chordPins.v78many{width:calc(var(--v78n,5) * 66px + (var(--v78n,5) + 1) * 3px)!important}',
+    Z+' #openStrings{flex-wrap:nowrap!important}',
+    Z+' #openStrings .open-string{flex:1 1 0!important;width:auto!important;max-width:72px!important;min-width:48px!important}'].join('\n')}
+  var st=document.createElement('style');st.id='v51134Css';
+  st.textContent=rules('html.hs-dev-pc:not(.hs-dev-phone)'+N)+
+    '\n@media (min-width:600px) and (min-height:600px){\n'+rules('html.hs-dev-tablet:not(.hs-dev-phone)'+N)+'\n}';
+  document.head.appendChild(st);
+})();
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
