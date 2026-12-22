@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.116';
+var HARMOSCOPE_VERSION='v151.118';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -41579,6 +41579,8 @@ function b92Trig(el){return el.id==='fgSet'?document.querySelector('#fingerPanel
 function b92Clean(){if(cur){cur.classList.remove('v192card');['--v192t','--v192l','--v192w','--v192h'].forEach(k=>cur.style.removeProperty(k))}
   if(trig)trig.classList.remove('v192on');if(dim)dim.remove();document.querySelectorAll('.v192host').forEach(e=>e.classList.remove('v192host'));cur=trig=dim=null}
 function b92Close(){const d=document.getElementById('v155Dim');if(d)d.click();else b92Clean()}
+/* v151.118：送る箱 sh を dl だけ 260ms で送る（出だし速く終わりゆっくり 1-(1-t)^3）。板が閉じた・別の板になったら止める。動きを減らす設定ならすぐ送る */
+function b118Glide(sh,dl,el){const s0=sh.scrollTop;if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){sh.scrollTop=s0+dl;return}const t0=performance.now(),D=260;const f=n=>{if(cur!==el)return;const q=Math.min(1,(n-t0)/D);sh.scrollTop=s0+dl*(1-Math.pow(1-q,3));if(q<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function b92Place(el){
   const t=b92Trig(el);const sh=document.getElementById('shell');if(!t||!sh||!t.offsetParent){b92Clean();return}
   cur=el;trig=t;t.classList.add('v192on');el.classList.add('v192card');
@@ -41586,15 +41588,15 @@ function b92Place(el){
   // 札の下に場所が足りなければ、札が上の行のすぐ下へ来るまで送る
   const shR=sh.getBoundingClientRect();let tR=t.getBoundingClientRect();
   const topLine=shR.top+(parseFloat(getComputedStyle(H).getPropertyValue('--v1bo'))>=39.5?0:40)+80;
-  if(shR.bottom-tR.bottom-14<300&&tR.top>topLine){sh.scrollTop+=Math.min(tR.top-topLine,sh.scrollHeight-sh.clientHeight-sh.scrollTop);tR=t.getBoundingClientRect()}
+  /* v151.118：一瞬で送らず、送る量 dl だけ求めて札の位置は送る前のまま計算し、最後に260msでなめらかに送る */let dl=0;if(shR.bottom-tR.bottom-14<300&&tR.top>topLine){dl=Math.max(0,Math.min(tR.top-topLine,sh.scrollHeight-sh.clientHeight-sh.scrollTop))}
   const op=el.offsetParent||sh;const oR=op.getBoundingClientRect();
   const top=tR.bottom-oR.top+(op===document.body?0:op.scrollTop)-op.clientTop+6;
-  const room=sh.getBoundingClientRect().bottom-tR.bottom-14;
+  const room=sh.getBoundingClientRect().bottom-(tR.bottom-dl)-14;
   el.style.setProperty('--v192t',Math.round(top)+'px');el.style.setProperty('--v192l',Math.round(10-oR.left-op.clientLeft)+'px');
   el.style.setProperty('--v192w',Math.round(innerWidth-20)+'px');el.style.setProperty('--v192h',Math.round(Math.max(200,room))+'px');
   // 暗い幕：送る箱の中、カードと札の下
   if(!dim){dim=document.createElement('div');dim.id='v192Dim';dim.setAttribute('aria-hidden','true');dim.addEventListener('click',b92Close)}
-  if(dim.parentNode!==op)op.appendChild(dim);dim.style.top='-2000px';dim.style.height=(op.scrollHeight+4000)+'px';
+  if(dim.parentNode!==op)op.appendChild(dim);dim.style.top='-2000px';dim.style.height=(op.scrollHeight+4000)+'px';if(dl>0)b118Glide(sh,dl,el);
 }
 function b92Watch(){const fp=document.getElementById('fingerPanel');if(!fp||fp.dataset.v192)return;fp.dataset.v192='1';
   new MutationObserver(rs=>{for(const r of rs){const e=r.target;if(!e.matches||!e.matches('.fg-pick,#fgSet'))continue;
@@ -43295,6 +43297,15 @@ ${P} #helpMain>.v51117ghost{max-height:100vh;overflow:hidden}
   },true);
   if(d)new MutationObserver(()=>{if(!d.open)finish()}).observe(d,{attributes:true,attributeFilter:['open']});
 }catch(e){console.warn('v151.117',e)}})();
+
+/* ===================== v151.118：スマホ縦 指板「表示」を押したときの送りをなめらかに（260ms）・「表示」ボタンを 34→30px（2026-12-22 内藤さん決定 案B＋30px、「良きタイミングで実装に勝手にはいって」） =====================
+   送りは v151.92 の b92Place の中で直した（b118Glide）。ここは高さだけ。押せる範囲は .k227-ha の ::after を上8px・下6px に広げて44px（下は注意の札の手前まで）。 */
+(function(){try{
+  if(window.V51118)return;window.V51118=1;
+  const st=document.createElement('style');st.id='v51118Css';
+  st.textContent='html.v151p body #fingerPanel#fingerPanel .fg-board-card .v155show.v155show{height:30px!important;min-height:0!important;max-height:30px!important}\nhtml.v151p body #fingerPanel#fingerPanel .fg-board-card .v155show.v155show::after{top:-8px!important;bottom:-6px!important}';
+  document.head.appendChild(st);
+}catch(e){console.warn('v151.118',e)}})();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
