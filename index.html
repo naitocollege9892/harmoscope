@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.134';
+var HARMOSCOPE_VERSION='v151.135';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -35159,7 +35159,7 @@ function build(){if(built)return;built=true;
   // 下の箱
   const bb=el('div',{id:'v1BB'});const grip=el('div',{id:'v1Grip',html:'<i></i><b></b>'});bb.appendChild(grip);
   const hero=el('div',{id:'v1Hero'});bb.appendChild(hero);document.body.appendChild(bb);document.body.appendChild(el('div',{id:'v1Fd'}));
-  let y0=null,h0=0,moved=false,tdir=1;/* v151.87：タップで進む向き（1＝上へ） */
+  let y0=null,h0=0,moved=false,tdir=1;V1.setTdir=d=>{tdir=d};/* v151.135：半分へ戻したあとのタップを下へ *//* v151.87：タップで進む向き（1＝上へ） */
   let hist=[],sprRaf=0;const sprStop=()=>{if(sprRaf)cancelAnimationFrame(sprRaf);sprRaf=0};V1.sprStop=sprStop;/* v151.47：はじいた速さを覚える・ばねを止める */
   grip.addEventListener('pointerdown',e=>{sprStop();y0=e.clientY;h0=bh;moved=false;hist=[[performance.now(),e.clientY]];try{grip.setPointerCapture(e.pointerId)}catch(x){}});
   grip.addEventListener('pointermove',e=>{if(y0==null)return;const dy=y0-e.clientY;if(Math.abs(dy)>4)moved=true;hist.push([performance.now(),e.clientY]);if(hist.length>24)hist.shift();if(moved){bh=h0+dy;layout(false)}});
@@ -44012,6 +44012,81 @@ ${S} details.sl-more .sl-note+.sl-note{border-top:1px dashed var(--v131-line3);p
     '\n@media (min-width:600px) and (min-height:600px){\n'+rules('html.hs-dev-tablet:not(.hs-dev-phone)'+N)+'\n}';
   document.head.appendChild(st);
 })();
+/* ===================== v151.135：スマホ縦の下の箱を一番上まで出しているとき、中身を大きく勢いよく下へ払うと半分に戻す（2026-12-22 内藤さん「確認した、よさそう」「書いて」「良きタイミングで実装に勝手にはいって」、試し test-sheet.html の G7） =====================
+   ・一番上で中身が先頭のとき、下へ引く間は iPhone のはね返りを止め、同じ形のはね返り（iOS の式 (1-1/(d*0.55/D+1))*D）を中身に transform で描く。
+     （iPhone のはね返りのままだと、離した瞬間にずれの量が読めず帯が跳ねる・半分に着いてから中身が跳ねるため）
+   ・離したとき、指で100px以上・離す速さ1.2px/ms以上なら半分へ。箱を先に半分の位置に置き、箱・境目・中身を translateY で元の位置から
+     同じ時計で戻す（380ms cubic-bezier(.4,0,.2,1)）。動く間は箱の下端を同じだけ伸ばす。足りなければ中身のずれを0.3秒で戻す。
+   ・中身の途中から送ったとき（慣性で先頭に着いたときも）は何もしない。半分に戻したあとの境目のタップは下へ（上→半分→下の順）。
+   ・次のときは何もしない（いままでどおり）：スマホ縦以外、一番上でない、板（#v1Sheet）が開いている、一覧の幕が出ている、境目・入力欄から、
+     音符を引いている間、中の別の縦に送れる枠から、指2本。横に送れる枠（鍵盤など）の上では、最初のひと動きの縦が横の2倍より大きいときだけ。動きを減らす設定では、はね返りを描かず、半分へもすぐ動く。 */
+(function(){
+'use strict';
+if(window.__v5135)return;window.__v5135=1;
+const H=document.documentElement,D5135={DMIN:100,VMIN:1.2,GD:380,GE:'cubic-bezier(.4,0,.2,1)'};
+const v5135V1=()=>window.__v151;
+const v5135bb=()=>document.getElementById('v1BB');
+const v5135calm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+function v5135tabsH(){const n=document.querySelector('nav.v150-tabs');return n?n.getBoundingClientRect().height||48:48}
+function v5135maxBh(){return innerHeight-v5135tabsH()-40}/* 本体の maxBh()（v151.100）と同じ */
+function v5135phone(){return H.classList.contains('v151p')&&H.classList.contains('v1bb')}
+function v5135atTop(){const v=v5135V1();return !!(v&&v.bh&&v.bh()>=v5135maxBh()-4)}
+function v5135blocked(t,b){
+  const s=document.getElementById('v1Sheet');if(s&&s.classList.contains('on'))return true;
+  if(document.querySelector('.list-dim'))return true;
+  if(document.body.classList.contains('staff-dragging')||document.body.classList.contains('scale-dragging'))return true;
+  if(!t.closest||t.closest('#v1Grip,input,select,textarea,[contenteditable="true"]'))return true;
+  for(let e=t;e&&e!==b;e=e.parentElement){const cs=getComputedStyle(e);
+    if(cs.touchAction==='none'||cs.touchAction==='pan-x')return true;
+    if((cs.overflowY==='auto'||cs.overflowY==='scroll')&&e.scrollHeight>e.clientHeight+2)return true}
+  return false}
+function v5135inHScroll(t,b){for(let e=t;e&&e!==b;e=e.parentElement){const cs=getComputedStyle(e);if((cs.overflowX==='auto'||cs.overflowX==='scroll')&&e.scrollWidth>e.clientWidth+2)return true}return false}
+// はね返りを描く
+function v5135rubber(d){const D=Math.max(200,v5135bb().clientHeight);return (1-1/(d*0.55/D+1))*D}
+function v5135kids(){const b=v5135bb();return b?[...b.children].filter(c=>c.id!=='v1Grip'):[]}
+function v5135rb(y){for(const c of v5135kids()){c.style.transition='none';c.style.transform=y>0.5?'translateY('+y.toFixed(1)+'px)':''}}
+function v5135rbBack(){const els=v5135kids();for(const c of els){c.style.transition='transform .3s cubic-bezier(.2,.8,.2,1)';c.style.transform=''}
+  setTimeout(()=>{for(const c of els)c.style.transition=''},340)}
+// 半分へ：箱を先に半分に置き、箱・境目・中身を transform で同じ時計に戻す
+let v5135T=0;
+function v5135glide(){const v=v5135V1(),b=v5135bb(),g=document.getElementById('v1Grip');if(!v||!b)return;clearTimeout(v5135T);
+  const kids=v5135kids(),y0=b.getBoundingClientRect().top,to=v.halfBh(),tf=kids.map(c=>c.style.transform||'');
+  v.setBh(to,false);if(v.setTdir)v.setTdir(-1);
+  if(v5135calm()){for(const c of kids){c.style.transition='';c.style.transform=''}return}
+  const d=b.getBoundingClientRect().top-y0;if(d<=0.5){for(const c of kids){c.style.transition='';c.style.transform=''}return}
+  const moving=[b];if(g&&!b.contains(g))moving.push(g);
+  for(const e of moving){e.style.transition='none';e.style.transform='translateY('+(-d).toFixed(1)+'px)'}
+  kids.forEach((c,k)=>{c.style.transition='none';c.style.transform=tf[k]});
+  const bot0=parseFloat(getComputedStyle(b).bottom)||0;b.style.bottom=(bot0-d).toFixed(1)+'px';
+  b.getBoundingClientRect();
+  requestAnimationFrame(()=>{const T='transform '+D5135.GD+'ms '+D5135.GE;for(const e of [...moving,...kids]){e.style.transition=T;e.style.transform=''}});
+  v5135T=setTimeout(()=>{b.style.bottom='';for(const e of [...moving,...kids]){e.style.transition='';e.style.transform=''}},D5135.GD+80)}
+// 指
+let v5135tr=null;
+addEventListener('touchstart',e=>{v5135tr=null;
+  if(!v5135phone()||e.touches.length!==1||!v5135atTop())return;
+  const b=v5135bb(),t=e.target;if(!b||!t||!b.contains(t)||b.scrollTop>0)return;
+  if(v5135blocked(t,b))return;const p=e.touches[0];
+  v5135tr={x0:p.clientX,y0:p.clientY,hs:v5135inHScroll(t,b),mode:null,pts:[[performance.now(),p.clientY]]}},{capture:true,passive:true});
+addEventListener('touchmove',e=>{const r=v5135tr;if(!r)return;if(e.touches.length!==1){if(r.mode==='pull')v5135rbBack();v5135tr=null;return}
+  const p=e.touches[0],dx=p.clientX-r.x0,dy=p.clientY-r.y0;r.x=p.clientX;r.y=p.clientY;r.pts.push([performance.now(),p.clientY]);if(r.pts.length>12)r.pts.shift();
+  if(!r.mode){
+    /* iPhone は最初の touchmove を止めないと送りが始まり、あとから止められない（G5 で確認）ので、最初のひと動きの向きで決める。
+       横に送れる枠（鍵盤など）の上では、縦が横の2倍より大きいときだけ引く（斜めの横送りをじゃましないため） */
+    if(dx===0&&dy===0)return;
+    r.mode=(dy>0&&dy>=Math.abs(dx)*(r.hs?2:1))?'pull':'sc'
+    if(r.mode==='pull'&&!e.cancelable)r.mode='sc';
+    if(r.mode!=='pull'){v5135tr=null;return}}
+  e.preventDefault();
+  if(!v5135calm())v5135rb(v5135rubber(Math.max(0,dy)))},{capture:true,passive:false});
+addEventListener('touchend',()=>{const r=v5135tr;v5135tr=null;if(!r||r.mode!=='pull')return;
+  const now=performance.now(),rec=r.pts.filter(q=>now-q[0]<100);let v=0;
+  if(rec.length>1){const a=rec[0],z=rec[rec.length-1];v=(z[1]-a[1])/Math.max(1,z[0]-a[0])}/* 下向き＝正 px/ms */
+  const dy=(r.y==null?r.y0:r.y)-r.y0,dx=Math.abs((r.x==null?r.x0:r.x)-r.x0);
+  if(dy>=D5135.DMIN&&dy>=dx*1.5&&v>=D5135.VMIN&&v5135atTop())v5135glide();else v5135rbBack()},{capture:true,passive:true});
+addEventListener('touchcancel',()=>{const r=v5135tr;v5135tr=null;if(r&&r.mode==='pull')v5135rbBack()},{capture:true,passive:true});
+})();
+
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
   let historyLast=null,historyLock=false,historyTimer=null,historyToast=null;
