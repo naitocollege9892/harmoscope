@@ -3483,10 +3483,8 @@ html.v151p.v1dr:not(#v1a):not(#v1b) #v1How.more #droneHow>p::before{content:'';p
 /* ⑨ 下の箱の譜面：切り替えの行を試作の22pxに、譜面をその24px下から（鍵盤も上がる） */
 html.v151p.v1dr:not(#v1a):not(#v1b) #v1BB .staff-switches{height:22px!important;min-height:0!important;margin-top:0!important}
 html.v151p.v1dr:not(#v1a):not(#v1b) #v1BB .staff-switches>*{height:22px!important;min-height:0!important}
-/* ⑩ スコアの再生の帯：左は試作の ♪、枠なし・影は小さく */
+/* ⑩ スコアの再生の帯：枠なし・影は小さく（左の ♪ は v151.141 でやめ、ほかのタブと同じ波の線に） */
 html.v151p.v1sc:not(#v1a):not(#v1b) #v1ScK1 .pc{border:0!important;box-shadow:0 2px 6px rgba(0,0,0,.12)!important}
-html.v151p.v1sc:not(#v1a):not(#v1b) #v1ScK1 .ic>i{display:none!important}
-html.v151p.v1sc:not(#v1a):not(#v1b) #v1ScK1 .ic::before{content:'\266A';color:#fff;font-size:15px;letter-spacing:-1px;font-family:HSSym,inherit}
 /* ⑪ 指板の区画の見出しを試作の大きさに */
 html.v151p.v1fg:not(#v1a):not(#v1b) #shell .work .panel.card>h2,html.v151p.v1fg:not(#v1a):not(#v1b) #shell .work .panel.card>.panel-head>h2{font-size:19px!important;font-weight:800!important;letter-spacing:.01em}
 /* 表の▶：試作の形（PCの▶と同じ）で 34×28px。押せる範囲は周りに広げる */
@@ -19799,7 +19797,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.140';
+var HARMOSCOPE_VERSION='v151.141';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -44235,6 +44233,54 @@ v5138hook();
   hook();
   document.addEventListener('click',()=>setTimeout(soon,0),true);
 }catch(e){console.warn('v151.139',e)}})();
+
+/* ===================== v151.141：スマホ縦の再生の帯をタブでそろえる（2026-12-22 内藤さん「ここの再生の帯の左のマーク、他のタブとちがってる」「停止ボタンも違ってない？」「おすすめで」、記録8節） =====================
+   ① スコアの帯の左（#v1ScK1 .ic）を、ドローン（#v1Play .bars）と同じ白い波の5本線（2.4px、高さ 8/14.4/20.8/14.4/8px）にし、鳴らしている間（#v1ScK1.on）は同じ v1Bar で動かす。
+      v151.9 ⑩ の ♪（.ic::before）と線を隠す指定は、組み立てで消した（build51141.py）。
+   ② スコアの停止ボタン（.st）を、ドローン・和音と同じ濃紺 #26393f＋白い■14px（角3px）にする。
+   ③ ▶の三角を、ドローン・和音と同じ形（16の箱に 11×13、左へ3px寄せない＝margin-left:3px）にする。スコア・指板の帯の▶（M4 2l10 6-10 6z、10×12）を描き直す。
+      指板の帯の■（鳴っている間）は v151.139 の受け持ち。ここでは▶の三角だけを替え、■の絵には触らない。
+   帯の枠と影（v151.9 で枠なし）・帯の置き場所と動きは変えない。効くのはスマホ縦（html.v151p）だけ。 */
+(function(){
+'use strict';
+const V1=window.__v151;if(!V1||V1.__v51141)return;V1.__v51141=1;
+const P='html.v151p:not(#v1a):not(#v1b)';
+const st=document.createElement('style');st.id='v51141Css';
+st.textContent=[
+ P+'.v1sc #v1ScK1 .ic{gap:2.4px}',
+ P+'.v1sc #v1ScK1 .ic>i{display:block;width:2.4px;border-radius:2px;background:#fff}',
+ P+'.v1sc #v1ScK1 .ic>i:nth-child(1){height:8px!important;animation-delay:0s}',
+ P+'.v1sc #v1ScK1 .ic>i:nth-child(2){height:14.4px!important;animation-delay:-.3s}',
+ P+'.v1sc #v1ScK1 .ic>i:nth-child(3){height:20.8px!important;animation-delay:-.6s}',
+ P+'.v1sc #v1ScK1 .ic>i:nth-child(4){height:14.4px!important;animation-delay:-.15s}',
+ P+'.v1sc #v1ScK1 .ic>i:nth-child(5){height:8px!important;animation-delay:-.45s}',
+ P+'.v1sc #v1ScK1.on .ic>i{animation-name:v1Bar;animation-duration:.9s;animation-timing-function:ease-in-out;animation-iteration-count:infinite}',
+ '@media (prefers-reduced-motion:reduce){'+P+'.v1sc #v1ScK1.on .ic>i{animation:none}}',
+ '#v1ScK1.on .st:not(:disabled){background:#26393f}',
+ '#v1ScK1 .st i.v51141s{display:block;width:14px;height:14px;border-radius:3px;background:#fff}',
+ '#v1ScK1 .st svg.v51141p,.v1FgPlay svg.v51141p{width:16px;height:16px;fill:#fff;margin-left:3px;display:block}'
+].join('\n');
+(document.head||document.documentElement).appendChild(st);
+const OLD='M4 2l10 6-10 6z',TRI='M3 1.5v13l11-6.5z';
+// ▶：古い三角だけを描き直す（■やほかの絵には触らない）
+function v141Tri(b){if(!b)return;const p=b.querySelector('svg>path');if(!p||p.getAttribute('d')!==OLD)return;
+  const s=p.parentNode;p.setAttribute('d',TRI);p.removeAttribute('fill');s.removeAttribute('width');s.removeAttribute('height');s.classList.add('v51141p')}
+// ■：スコアの停止の絵（rect 10×10 を 14 の箱に＝約9px）をドローンと同じ 14px の角3px に
+function v141Stop(b){if(!b)return;const r=b.querySelector('svg>rect');if(!r)return;b.innerHTML='<i class="v51141s"></i>'}
+function v141Fix(){if(!V1.isP||!V1.isP())return;
+  const b=document.querySelector('#v1ScK1 .st');v141Stop(b);v141Tri(b);
+  document.querySelectorAll('.v1FgPlay').forEach(v141Tri)}
+V1.syncs.push(v141Fix);
+// 帯の中が書き換わったときにも（sync を通らない描き直しに備えて）。自分の書き換えは d と rect で見分けるので回り続けない
+const mo=new MutationObserver(v141Fix);
+function v141Watch(){const a=document.getElementById('v1ScK1'),c=document.getElementById('v1FgBand');
+  if(a&&!a.__v51141){a.__v51141=1;mo.observe(a,{childList:true,subtree:true})}
+  if(c&&!c.__v51141){c.__v51141=1;mo.observe(c,{childList:true,subtree:true})}
+  v141Fix()}
+if(V1.builds)V1.builds.push(v141Watch);
+document.addEventListener('DOMContentLoaded',()=>setTimeout(v141Watch,0));
+setTimeout(v141Watch,1500);
+})();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
