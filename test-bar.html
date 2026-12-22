@@ -44049,7 +44049,7 @@ function v5135rbBack(){const els=v5135kids();for(const c of els){c.style.transit
   setTimeout(()=>{for(const c of els)c.style.transition=''},340)}
 // 半分へ：箱を先に半分に置き、箱・境目・中身を transform で同じ時計に戻す
 let v5135T=0;
-function v5135glide(){if(document.documentElement.classList.contains('tbFix')&&window.__tsGlide)return window.__tsGlide();const v=v5135V1(),b=v5135bb(),g=document.getElementById('v1Grip');if(!v||!b)return;clearTimeout(v5135T);
+function v5135glide(){if(document.documentElement.classList.contains('tbNat')&&window.__tsGlide)return window.__tsGlide();const v=v5135V1(),b=v5135bb(),g=document.getElementById('v1Grip');if(!v||!b)return;clearTimeout(v5135T);
   const kids=v5135kids(),y0=b.getBoundingClientRect().top,to=v.halfBh(),tf=kids.map(c=>c.style.transform||'');
   v.setBh(to,false);if(v.setTdir)v.setTdir(-1);
   if(v5135calm()){for(const c of kids){c.style.transition='';c.style.transform=''}return}
@@ -44095,7 +44095,7 @@ addEventListener('touchcancel',()=>{const r=v5135tr;v5135tr=null;if(r&&r.mode===
    ・v151.135 の「勢いよく下へ→半分」は、描くはね返りから帯を外し、半分へ動く間（箱に transform が付く間）だけ帯を箱の上端 0 に置く。 */
 (function(){'use strict';
 if(window.__tsBar)return;window.__tsBar=1;
-const H=document.documentElement,K='hsBarFix';let M=({a:'a',f:'f',n:'n'})[localStorage.getItem('hsBarFix2')]||'n';
+const H=document.documentElement,K='hsBarFix';let M=({a:'a',f:'f',n:'n'})[localStorage.getItem('hsBarFix3')]||'f';
 const BANDS=['v1Hero','v1ChBand','v1ScK1','v1FgBand'];
 const P='html.tbFix.v151p.v1bb:not(#v1a):not(#v1b):not(#v1c):not(#v1d)';
 const sel=s=>BANDS.map(id=>P+' #v1BB'+s+'>#'+id).join(',');
@@ -44132,9 +44132,9 @@ window.__tsBarPad=pad;
 // 札
 const tag=document.createElement('button');tag.type='button';tag.id='tsTagBar';
 tag.style.cssText='position:fixed;right:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);z-index:2147483647;background:#d9480f;color:#fff;font:700 12px/1 system-ui;border:1.5px solid #fff;border-radius:12px;padding:6px 9px;box-shadow:0 1px 4px rgba(0,0,0,.3)';
-const name={a:'帯 いま 17:50',f:'固定・上は描く 17:50',n:'固定・全部iPhone 17:50'};/* 時刻＝この試しを上げた時刻（古い写しが開いていないかの目印） */
+const name={a:'帯 いま 18:00',f:'固定・上は描く 18:00',n:'固定・全部iPhone 18:00'};/* 時刻＝この試しを上げた時刻（古い写しが開いていないかの目印） */
 const paint=()=>{H.classList.toggle('tbFix',M!=='a');H.classList.toggle('tbNat',M==='n');tag.textContent=name[M];pad()};
-tag.addEventListener('click',e=>{e.stopPropagation();M=({n:'f',f:'a',a:'n'})[M];localStorage.setItem('hsBarFix2',M);paint()});
+tag.addEventListener('click',e=>{e.stopPropagation();M=({f:'n',n:'a',a:'f'})[M];localStorage.setItem('hsBarFix3',M);paint()});
 function hook(){if(!document.body||!document.getElementById('v1BB')){setTimeout(hook,300);return}
   document.body.appendChild(tag);paint();
   new MutationObserver(pad).observe(H,{attributes:true,attributeFilter:['class']});addEventListener('resize',pad)}
