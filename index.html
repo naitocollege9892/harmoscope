@@ -19799,7 +19799,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.121';
+var HARMOSCOPE_VERSION='v151.122';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -43344,6 +43344,18 @@ ${P} #helpMain>.v51117ghost{max-height:100vh;overflow:hidden}
     Q+'#rows .listen.is-active{font-size:11px!important}\n';
   var st=document.createElement('style');st.id='v51121Css';st.textContent=css;document.head.appendChild(st);
 }catch(e){console.warn('v151.121',e)}})();
+
+/* ===================== v151.122：スマホ縦 ドローン・和音・指板の上の、音と調を選ぶボタンを細く（2026-12-22 内藤さん決定＝案A、「良きタイミングで実装に勝手にはいって」） =====================
+   ・ドローンの調の札・ドローン音、和音の調と度数、指板の見る音の札：40→34px。和音の根音・和音の種類・最低音の高さ：44→38px。
+   ・ドローン音は音名の下に度数の2段のまま（音名15px・度数8.5px）。和音の3つの小見出し 9.5px。
+   ・押せる範囲：ドローン・指板は改227の自動の当たりで44px。和音の3つは押せる物を44pxのまま上下3pxずつ外へ出し、見える枠は外の箱（.control::before）に描く（押している間・開いている間の見た目もそこへ）。調と度数の当たりは上7px・下3px で42px。
+   ・見る音は札の高さだけ。開く板は変えない。PC・タブレット・スマホ横は変えない。 */
+(function(){try{
+  if(window.V51122)return;window.V51122=1;
+  const st=document.createElement('style');st.id='v51122Css';
+  st.textContent="html.v151p:not(#v122a):not(#v122b):not(#v122c):not(#v122d):not(#v122e):not(#v122f) body #v1Key{height:34px!important;min-height:0!important}\nhtml.v151p:not(#v122a):not(#v122b):not(#v122c):not(#v122d):not(#v122e):not(#v122f) body #v1Key b{font-size:16px!important}\nhtml.v151p:not(#v122a):not(#v122b):not(#v122c):not(#v122d):not(#v122e):not(#v122f) body #v1Deg button{height:34px!important;min-height:0!important}\nhtml.v151p:not(#v122a):not(#v122b):not(#v122c):not(#v122d):not(#v122e):not(#v122f) body #v1Deg button b{font-size:15px!important;line-height:16px!important}\nhtml.v151p:not(#v122a):not(#v122b):not(#v122c):not(#v122d):not(#v122e):not(#v122f) body #v1Deg button small{font-size:8.5px!important;line-height:9px!important}\nhtml.v151p:not(#v122a):not(#v122b):not(#v122c):not(#v122d):not(#v122e):not(#v122f) body #hjRead#hjRead{height:34px!important;min-height:0!important}\nhtml.v151p:not(#v122a):not(#v122b):not(#v122c):not(#v122d):not(#v122e):not(#v122f) body #hjRead#hjRead .hj-read-row{height:32px!important}\nhtml.v151p:not(#v122a):not(#v122b):not(#v122c):not(#v122d):not(#v122e):not(#v122f) body #hjRead#hjRead .hj-read-open{height:30px!important;line-height:30px!important;font-size:16px!important}\nhtml.v151p:not(#v122a):not(#v122b):not(#v122c):not(#v122d):not(#v122e):not(#v122f) body #hjRead#hjRead .hj-read-open::before{top:-7px!important;bottom:-3px!important}\nhtml.v151p:not(#v122a):not(#v122b):not(#v122c):not(#v122d):not(#v122e):not(#v122f) body #chordSelectCard .chord-fields .control:not(.inv-field){height:38px!important;min-height:0!important;position:relative!important}\nhtml.v151p:not(#v122a):not(#v122b):not(#v122c):not(#v122d):not(#v122e):not(#v122f) body #chordSelectCard .chord-fields .control:not(.inv-field)::before{content:\"\";position:absolute;inset:0;border:1px solid #a3b4b1;border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(30,60,58,.16);pointer-events:none;transition:box-shadow .12s,border-color .12s}\nhtml.v151p:not(#v122a):not(#v122b):not(#v122c):not(#v122d):not(#v122e):not(#v122f) body #chordSelectCard .chord-fields .control:not(.inv-field):has(> [aria-expanded=\"true\"])::before{border-color:#4fa797;box-shadow:0 0 0 3px rgba(79,167,151,.18)}\nhtml.v151p:not(#v122a):not(#v122b):not(#v122c):not(#v122d):not(#v122e):not(#v122f) body #chordSelectCard .chord-fields .control:not(.inv-field):has(> .k227-down)::before,html.v151p:not(#v122a):not(#v122b):not(#v122c):not(#v122d):not(#v122e):not(#v122f) body #chordSelectCard .chord-fields .control:not(.inv-field):has(> :active)::before{border-color:#c3d3cf;box-shadow:inset 0 0 0 999px rgba(20,50,45,.16);transition:none}\nhtml.v151p:not(#v122a):not(#v122b):not(#v122c):not(#v122d):not(#v122e):not(#v122f) body #chordSelectCard .chord-fields .control:not(.inv-field) > .key-open,html.v151p:not(#v122a):not(#v122b):not(#v122c):not(#v122d):not(#v122e):not(#v122f) body #chordSelectCard .chord-fields .control:not(.inv-field) > select:not(.hidden-select){position:absolute!important;left:0!important;right:0!important;width:100%!important;top:-3px!important;height:44px!important;min-height:0!important;padding-top:15px!important;padding-bottom:3px!important;background-color:transparent!important;border-color:transparent!important;box-shadow:none!important;z-index:1}\nhtml.v151p:not(#v122a):not(#v122b):not(#v122c):not(#v122d):not(#v122e):not(#v122f) body #chordSelectCard .chord-fields .control:not(.inv-field) > label{top:4px!important;font-size:9.5px!important;z-index:2;pointer-events:none}\nhtml.v151p:not(#v122a):not(#v122b):not(#v122c):not(#v122d):not(#v122e):not(#v122f) body #fingerPanel#fingerPanel > .v155ent{height:34px!important;min-height:0!important}\nhtml.v151p:not(#v122a):not(#v122b):not(#v122c):not(#v122d):not(#v122e):not(#v122f) body #fingerPanel#fingerPanel > .v155ent b{font-size:16px!important}";
+  document.head.appendChild(st);
+}catch(e){console.warn('v151.122',e)}})();
 
 // Undo: one history for the whole app. Each settled change stores the state before it.
   const HISTORY_LIMIT=50;
