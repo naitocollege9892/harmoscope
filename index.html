@@ -19797,7 +19797,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.157';
+var HARMOSCOPE_VERSION='v151.159';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -35882,7 +35882,7 @@ const H=document.documentElement,{el,$,$$}=V1;
 const isS=()=>H.classList.contains('v151p')&&H.classList.contains('v1sc');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const setT=(e,v)=>{if(e&&e.textContent!==v)e.textContent=v};
-let list,head,k1,body,metas=[],curId=null,opening=false,lastTitle='',emptyT=0;
+let list,head,k1,body,metas=[],curId=null,opening=false,lastKey=null,emptyT=0;
 
 // ---------- 保存した楽譜（本体と同じ IndexedDB harmoscope-scores の meta を読むだけ） ----------
 function metasLoad(){return new Promise(res=>{try{const r=indexedDB.open('harmoscope-scores',1);
@@ -35908,7 +35908,7 @@ async function openId(id,play){const m=metas.find(x=>x.id===id);if(!m)return;
   if(window.__v151openStored){try{await window.__v151openStored(m)}catch(e){console.error(e)}}
   // 開き終わり（別の曲に替わり、楽譜の絵ができる）を待って鳴らす。v151.7：前の曲の絵が残っている間は待つ。大きな曲は時間がかかるので見る画面のまま待ち、
   // 曲が替わらないまま45秒たったら（開けなかった）一覧へ戻す。替わったあとは描き終わるまで待つ（最長3分）
-  const t0=performance.now();const wait=()=>{const el=performance.now()-t0,chg=same||k0===null||sKey()!==k0;if(chg&&loaded()&&curTitle()){opening=false;lastTitle=curTitle();go();return}
+  const t0=performance.now();const wait=()=>{const el=performance.now()-t0,chg=same||k0===null||sKey()!==k0;if(chg&&loaded()&&curTitle()){opening=false;lastKey=sKey();go();return}
     if((!chg&&el>45000)||el>180000){opening=false;if(!hasScore())showList(true);return}setTimeout(wait,200)};wait()}
 // 撮る・写真を選ぶ：本体の「写真から読み取る」の窓を開き（部品の確かめもそこで）、写真を選ぶ画面になったらその場でカメラ／写真の選択を出す。
 // 写真を選ぶ画面にならない（部品がまだない等）ときは窓のまま、本体の案内に任せる
@@ -35951,8 +35951,11 @@ addEventListener('v151p-change',()=>{if(!V1.isP()){for(const s of ['#v1ScBody > 
 function sync(){if(!isS()||!k1)return;const ok=loaded(),pl=playing();
   if(head){setT(head.querySelector('b'),curTitle()||'（題名なし）');const l=$('#svLabel');setT(head.querySelector('small'),l?l.textContent.trim():'')}
   // 楽譜がなければ一覧。ほかの入口（写真の読み取りなど）で別の曲が開いたら見るだけの画面へ
-  if(!ok){if(!opening&&!H.classList.contains('v1scL')&&!emptyT&&!hasScore())emptyT=setTimeout(()=>{emptyT=0;if(isS()&&!hasScore()&&!opening)showList(true)},1000)}
-  else{const t=curTitle();if(t&&t!==lastTitle){lastTitle=t;if(!opening&&H.classList.contains('v1scL'))showList(false)}}
+  // v151.159：別の曲が開いたかは、絵（見えている小節の数）でなく曲の中身 sKey で見る。一覧で楽譜が隠れていると小節が数えられず、
+  // 「開き終わり」にならないまま一覧に戻ったきりになっていた（開き直し・隠れたファイルの入口で大きな総譜を開いたとき）
+  const k=sKey();
+  if(k&&k!==lastKey){lastKey=k;if(!opening&&H.classList.contains('v1scL'))showList(false)}
+  else if(!ok&&!opening&&!H.classList.contains('v1scL')&&!emptyT&&!hasScore())emptyT=setTimeout(()=>{emptyT=0;if(isS()&&!hasScore()&&!opening)showList(true)},1000);
   // v151.7: 描き直しの間（楽譜は開いているが絵がまだ）は題名と「楽譜を描いています」を出す
   const prep=!ok&&hasScore();
   setT(k1.querySelector('.tx b'),ok||prep?(curTitle()||'（題名なし）'):'楽譜を選んでください');
