@@ -19797,7 +19797,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.159';
+var HARMOSCOPE_VERSION='v151.160';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -36058,10 +36058,10 @@ function syncTop(){if(!isC())return;place();
 function syncBand(){if(!isC()||!band)return;
   const nmE=$('#chordName');let nm='';if(nmE)for(const n of nmE.childNodes){if(n.nodeType===3||(n.classList&&!n.classList.contains('title-note')))nm+=n.textContent}nm=nm.replace(/\s+/g,' ').trim();
   const free=curMode()==='chordModeFree';
-  const hasN=!free||!!$('#inputChips .input-chip');
+  const hasN=curMode()==='chordModeStandard'||!!$('#inputChips .input-chip'); // v151.160：保存した和音が空でも「音なし」
   if(!hasN||!nm||/^[-–—]$/.test(nm))nm='音なし';
   const kick=txt($('#chordKicker'));const st=txt($('#chordEditState'));
-  const sub=(free?'自分で入力':kick.replace(/\s*[／\/]\s*/g,' ・ '))+(st&&!free?' ・ '+st:'');
+  const sub=(free?'自分で入力':kick.replace(/^ライブラリの和音\s*[／\/]\s*/,'').replace(/\s*[／\/]\s*/g,' ・ '))+(st&&!free?' ・ '+st:'');
   const live=playing();const tb=$('#chordStage .hj-tonic-btn'),tk=!!tb,ton=!!(tb&&tb.classList.contains('is-on'));
   const key=[nm,sub,live,tk,ton,hasN].join('|');if(band.dataset.k===key)return;band.dataset.k=key;
   band.innerHTML='<div class="v1ChK1'+(live?' live':'')+'"><span class="side" aria-hidden="true"><span class="bars"><i style="--h:8px;--d:0s"></i><i style="--h:14.4px;--d:-.3s"></i><i style="--h:20.8px;--d:-.6s"></i><i style="--h:14.4px;--d:-.15s"></i><i style="--h:8px;--d:-.45s"></i></span></span>'+
@@ -42552,8 +42552,8 @@ html.hs-dev-phone #v5109zoom .v5109zp .v154hold.v5109b{margin:${BUB}px 0 0!impor
     if(n.dataset.k!==key){n.dataset.k=key;const open=n.getAttribute('aria-expanded')==='true';
       n.innerHTML='<i aria-hidden="true">!</i><span class="t"></span><span class="ar">'+(open?'とじる ‹':'くわしく ›')+'</span>';
       const t=n.querySelector('.t');
-      if(mm){t.append('同じ指でも ');const b=document.createElement('b');b.textContent=mm.textContent.trim();t.append(b,' ずれる所があります')}
-      else t.textContent=tt?tt.textContent.trim():''}
+      if(mm){t.append('同じ指で ');const b=document.createElement('b');b.textContent=mm.textContent.trim();t.append(b,' ずれる所あり')} // v151.160：幅320で切れない長さに
+      else t.textContent=tt?tt.textContent.trim().replace('調・音律で、押さえる所は変わります','調・音律で押さえる所が変わる'):''}
     if(d.dataset.h!==call.innerHTML){d.dataset.h=call.innerHTML;d.innerHTML=call.innerHTML;d.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'))}
     d.classList.toggle('on',n.getAttribute('aria-expanded')==='true');
   }
