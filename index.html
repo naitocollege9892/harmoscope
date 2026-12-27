@@ -8966,28 +8966,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     try{buffer=await file.arrayBuffer()}catch(e){scoreEl('scoreLoad').textContent='ファイルを読めませんでした。';return false}
     return openScoreBuffer(buffer,file.name);
   }
-  async function openScoreBuffer(buffer,name){
-    const status=scoreEl('scoreLoad');status.textContent='読み込んでいます…';pbPause(false);pbReset();
-    await new Promise(r=>setTimeout(r,20));
-    try{
-      const zipped=new Uint8Array(buffer,0,Math.min(2,buffer.byteLength));
-      const text=zipped[0]===0x50&&zipped[1]===0x4b?await unzipScore(buffer):new TextDecoder().decode(buffer);
-      const parsed=parseScore(text),doc=parsed.doc;delete parsed.doc;
-      score.data={...parsed,file:name,hash:scoreHash(buffer)};try{score.data._sd=sdBuild(score.data,doc)}catch(e){}score.buffer=buffer;score.index=0;score.off=new Set();score.sel=null;score.group='';score.storedOpen=false;
-      score.data.byId=new Map();for(const l of score.data.byMeasure.values())for(const e of l)score.data.byId.set(e.id,e);
-      const fixed=scoreFixTuplets(doc),xml=new XMLSerializer().serializeToString(doc);
-      const ig=score.data.ignored;
-      const chip=scoreEl('scoreFixChip');chip.hidden=!fixed;chip.textContent=fixed?`ⓘ 連符の表示を${fixed}か所補正`:'';
-      score.data.loadNote=[ig.grace?`装飾音${ig.grace}個は分析から除いています（曲の再生では、トリル・前打音の設定どおりに鳴らします）`:'',ig.unpitched?`音高のない打楽器${ig.unpitched}個は除いています`:'',ig.micro?`微分音${ig.micro}個は最も近い半音にしています`:''].filter(Boolean).join('｜');status.textContent='';
-      renderScoreGroups();renderScoreStored();renderScore();
-      score.xml=xml;svArrDecide();scoreFitEstimate();SV.frameVh=0;svFrameReset();svFrame();svLoad(svDisplayXml());
-      return true;
-    }catch(e){
-      score.data=null;score.buffer=null;svClear();renderScore();
-      status.textContent={timewise:'この形式（score-timewise）にはまだ対応していません。',empty:'音符が見つかりませんでした。',zip:'圧縮ファイルを開けませんでした。'}[e.message]||'MusicXMLとして読み込めませんでした。';
-      return false;
-    }
-  }
   function wireScore(){
     scoreEl('scoreOpen').addEventListener('click',openScoreChooser);
     scoreEl('scoreFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)openScoreFile(f)});
@@ -9046,26 +9024,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
   // Score view: Verovio (kept in this file) draws the whole score page by page in a worker.
   const SV={zoom:100,fit:false,worker:null,ready:null,calls:new Map(),seq:0,gen:0,pages:0,pg:0,width:0,cols:[],sys:[],mis:[],el:new Map(),measurePage:new Map(),queue:Promise.resolve(),timer:null,clock:null};
   const SV_SCALE=30;
-  function svWorkerMain(){
-    let tk=null;
-    self.onmessage=e=>{
-      const m=e.data;
-      if(m.type==='lib'){
-        try{(0,eval)(m.src)}catch(err){postMessage({type:'fail',err:String(err)});return}
-        const start=Date.now();
-        const go=()=>{try{tk=new self.verovio.toolkit();self.verovio.enableLog(self.verovio.LOG_OFF);postMessage({type:'ready',version:tk.getVersion()})}catch(err){if(Date.now()-start>30000)postMessage({type:'fail',err:String(err)});else setTimeout(go,10)}};
-        go();return;
-      }
-      try{
-        let r=null;
-        if(m.type==='load'){tk.setOptions(m.opt);if(!tk.loadData(m.data))throw new Error('load');r={pages:tk.getPageCount()}}
-        else if(m.type==='layout'){tk.setOptions(m.opt);tk.redoLayout();r={pages:tk.getPageCount()}}
-        else if(m.type==='render')r={svg:tk.renderToSVG(m.page)};
-        else if(m.type==='page')r={page:tk.getPageWithElement(m.el)};
-        postMessage({type:'done',id:m.id,ok:true,r});
-      }catch(err){postMessage({type:'done',id:m.id,ok:false,err:String(err&&err.message||err)})}
-    };
-  }
   function svLibText(){
     const el=scoreEl('verovioLib'),raw=el?el.textContent.trim():'';
     if(!raw)return Promise.reject(new Error('lib'));
@@ -9102,162 +9060,11 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     if(!SV.worker)return Promise.reject(new Error('worker'));
     return new Promise((res,rej)=>{const id=++SV.seq;SV.calls.set(id,{res,rej});SV.worker.postMessage({...msg,id})});
   }
-  function svWidth(){return scoreEl('svScroll').clientWidth||860}
-  function svOptions(width){
-    const s=SV_SCALE*(SV.zoom||100)/100,units=px=>Math.round(px*100/s);
-    return {scale:Math.round(s*100)/100,pageWidth:Math.max(units(document.documentElement.classList.contains('hs-dev-phone')?240:420),units(width-2)),pageHeight:SV.fit?units(Math.max(240,svAvailH()-8)):units(Math.max(640,width*1.3)),adjustPageHeight:true,breaks:'auto',mnumInterval:SV.mnum||0,
-      footer:'none',header:'none',pageMarginLeft:30,pageMarginRight:30,pageMarginTop:30,pageMarginBottom:30,justifyVertically:false};
-  }
-  function svStatus(text,waiting){
-    clearInterval(SV.clock);SV.clock=null;
-    const wrap=scoreEl('svStatus'),box=scoreEl('svStatusText');box.textContent=text;wrap.classList.toggle('is-wait',!!(text&&waiting));wrap.classList.toggle('is-empty',!text);
-    if(waiting){const t0=Date.now();SV.clock=setInterval(()=>{box.textContent=text+'　'+Math.round((Date.now()-t0)/1000)+'秒'},1000)}
-  }
-  function svBar(){
-    const d=score.data,ready=SV.pages>0&&SV.pg>0;
-    scoreEl('svPrev').disabled=!ready||SV.pg<=1;scoreEl('svNext').disabled=!ready||SV.pg>=SV.pages;
-    scoreEl('svLabel').textContent=ready&&d?`${SV.pg} / ${SV.pages}ページ`:'— ページ';
-    scoreEl('svMeas').textContent=ready&&d&&SV.mis.length?`第${d.measures[SV.mis[0]].number}〜${d.measures[SV.mis[SV.mis.length-1]].number}小節`:'';
-  }
   function svClear(){
     SV.gen++;SV.pages=0;SV.pg=0;SV.cols=[];SV.sys=[];SV.mis=[];SV.el=new Map();SV.measurePage=new Map();
     scoreEl('svStage').replaceChildren();scoreEl('svCol').hidden=true;svStatus('');svBar();
   }
-  async function svLoad(xml){
-    svClear();const gen=SV.gen;
-    svStatus('楽譜を描く準備をしています。大きな総譜では数秒かかります。その間も下の一覧は使えます。',true);
-    try{
-      await svStart();if(gen!==SV.gen)return;
-      SV.width=svWidth();
-      const z=SV.zoom,r=await svCall({type:'load',data:xml,opt:svOptions(SV.width)});if(gen!==SV.gen)return;SV.doneZoom=z;
-      SV.pages=r.pages;svStatus('');
-      await svSyncNow();
-      if(gen===SV.gen)scoreFitAfterLoad();
-    }catch(e){
-      if(gen!==SV.gen)return;
-      svStatus(e.message==='stream'?'このブラウザでは楽譜を表示できません（圧縮の展開に未対応）。下の一覧から音を選ぶことはできます。':'楽譜を表示できませんでした。下の一覧から音を選ぶことはできます。');
-    }
-  }
   // Columns: one per moment on this page, placed at the middle of the noteheads that start there.
-  function svIndex(){
-    const stage=scoreEl('svStage'),base=scoreEl('svInner').getBoundingClientRect(),d=score.data;
-    const systems=[...stage.querySelectorAll('g.system')];
-    SV.sys=systems.map(s=>{const r=s.getBoundingClientRect();return {top:r.top-base.top,bottom:r.bottom-base.top}});
-    const byId=new Map(),measures=new Set();
-    for(const el of stage.querySelectorAll('[id^="n"]')){const m=/^n(\d+)_(\d+)_\d+$/.exec(el.id);if(m){byId.set(el.id,el);measures.add(Number(m[2]))}}
-    SV.el=byId;SV.mis=[...measures].sort((a,b)=>a-b);SV.cols=[];
-    for(const mi of SV.mis){
-      SV.measurePage.set(mi,SV.pg);
-      const list=d.byMeasure.get(mi)||[];
-      for(const i of d.momentsOf.get(mi)||[]){
-        const time=d.moments[i].time,xs=[];let sy=-1;
-        for(const e of list){
-          if(e.start!==time||e.tied)continue;
-          const el=byId.get(e.id);if(!el)continue;
-          const r=(el.querySelector('.notehead')||el).getBoundingClientRect();if(!r.width)continue;
-          xs.push(r.left+r.width/2-base.left);if(sy<0)sy=systems.indexOf(el.closest('g.system'));
-        }
-        if(xs.length){xs.sort((a,b)=>a-b);SV.cols.push({i,x:xs[xs.length>>1],sy})}
-      }
-    }
-  }
-  async function svShow(page){
-    const gen=SV.gen,r=await svCall({type:'render',page});if(gen!==SV.gen)return false;
-    scoreEl('svStage').innerHTML=r.svg;svTextScale();SV.pg=page;svIndex();svBar();return true;
-  }
-  function svMark(reveal){
-    const stage=scoreEl('svStage'),d=score.data;if(!d||!SV.pg)return;
-    for(const el of stage.querySelectorAll('.sv-on,.sv-held,.sv-mute,.sv-sel'))el.classList.remove('sv-on','sv-held','sv-mute','sv-sel');
-    const col=scoreEl('svCol'),box=scoreEl('svScroll');
-    if(score.sel){
-      col.hidden=true;let first=null;
-      for(const id of score.sel){
-        const el=SV.el.get(id);if(!el)continue;const e=d.byId.get(id),head=el.querySelector('.notehead')||el;
-        head.classList.add(e&&score.off.has(e.part)?'sv-mute':'sv-sel');if(!first)first=head;
-      }
-      if(reveal&&first){
-        const base=scoreEl('svInner').getBoundingClientRect(),r=first.getBoundingClientRect(),x=r.left-base.left,y=r.top-base.top;
-        if(x<box.scrollLeft||x>box.scrollLeft+box.clientWidth)box.scrollLeft=Math.max(0,x-box.clientWidth*.4);
-        if(y<box.scrollTop||y>box.scrollTop+box.clientHeight)box.scrollTop=Math.max(0,y-box.clientHeight*.4);
-      }
-      svBands();svSelInfo();return;
-    }
-    svBands();svSelInfo();
-    const moment=d.moments[score.index];
-    for(const e of scoreSounding(moment)){
-      const el=SV.el.get(e.id);if(!el)continue;
-      (el.querySelector('.notehead')||el).classList.add(score.off.has(e.part)?'sv-mute':e.start<moment.time||e.tied?'sv-held':'sv-on');
-    }
-    const c=SV.cols.find(x=>x.i===score.index),s=c&&SV.sys[c.sy];
-    if(!s){col.hidden=true;return}
-    Object.assign(col.style,{left:c.x+'px',top:s.top+'px',height:(s.bottom-s.top)+'px'});col.hidden=false;
-    if(reveal){
-      if(c.x<box.scrollLeft+20||c.x>box.scrollLeft+box.clientWidth-20)box.scrollLeft=Math.max(0,c.x-box.clientWidth*.4);
-      if(s.bottom<box.scrollTop||s.top>box.scrollTop+box.clientHeight)box.scrollTop=Math.max(0,s.top-10);
-    }
-  }
-  async function svSyncNow(){
-    const d=score.data;if(!d||!SV.pages)return;
-    if(score.sel&&score.sel.size){
-      // A range stays where it is; only when none of it is on this page, go to its first note.
-      if([...score.sel].some(id=>SV.el.has(id))){svMark(false);return}
-      const g=SV.gen,ids=[...score.sel].filter(id=>d.byId.has(id)).sort((a,b)=>{const x=d.byId.get(a),y=d.byId.get(b);return x.measure-y.measure||x.start-y.start||x.part-y.part});
-      let pg=0;try{pg=ids.length?(await svCall({type:'page',el:ids[0]})).page:0}catch(e){pg=0}
-      if(g!==SV.gen)return;if(!pg)pg=SV.pg||1;
-      if(pg!==SV.pg&&!(await svShow(pg)))return;
-      if(g===SV.gen&&score.sel)svMark(true);return;
-    }
-    const gen=SV.gen,i=score.index,moment=d.moments[i];
-    let page=SV.measurePage.get(moment.measure);
-    if(!page){
-      const list=scoreSounding(moment),first=list.find(e=>e.start===moment.time&&!e.tied)||list[0];
-      try{page=first?(await svCall({type:'page',el:first.id})).page:0}catch(e){page=0}
-      if(gen!==SV.gen)return;
-      if(!page)page=SV.pg||1;
-    }
-    const moved=page!==SV.pg;
-    if(moved&&!(await svShow(page)))return;
-    if(gen!==SV.gen||i!==score.index)return;
-    svMark(moved||!score.sel);
-  }
-  function svSync(){SV.queue=SV.queue.then(svSyncNow,svSyncNow).catch(()=>{});return SV.queue}
-  function svTurn(step){
-    SV.queue=SV.queue.then(async()=>{
-      if(!SV.pages)return;
-      const page=Math.max(1,Math.min(SV.pages,SV.pg+step));if(page===SV.pg)return;
-      if(!(await svShow(page)))return;
-      const box=scoreEl('svScroll');box.scrollTop=0;box.scrollLeft=0;
-      const c=SV.cols[0];if(score.sel)svMark(false);else if(c){score.index=c.i;renderScore()}else svMark(false);
-    }).catch(()=>{});
-  }
-  function svRelayout(force){
-    SV.queue=SV.queue.then(async()=>{
-      const w=svWidth();if(!SV.pages||(!force&&Math.abs(w-SV.width)<12))return;
-      const gen=SV.gen;SV.width=w;svStatus('幅に合わせてページ割りを直しています。',true);
-      try{
-        const z=SV.zoom,r=await svCall({type:'layout',opt:svOptions(w)});if(gen!==SV.gen)return;SV.doneZoom=z;
-        SV.pages=r.pages;SV.pg=0;SV.measurePage=new Map();svStatus('');
-        await svSyncNow();
-      }catch(e){if(gen===SV.gen)svStatus('ページ割りを直せませんでした。')}
-    }).catch(()=>{});
-  }
-  function svPick(e){
-    if(!SV.cols.length||!score.data)return;
-    const base=scoreEl('svInner').getBoundingClientRect(),x=e.clientX-base.left,y=e.clientY-base.top;
-    let sy=-1,best=null,bd=Infinity;
-    SV.sys.forEach((s,k)=>{const dd=y<s.top?s.top-y:y>s.bottom?y-s.bottom:0;if(dd<bd){bd=dd;sy=k}});
-    bd=Infinity;for(const c of SV.cols)if(c.sy===sy&&Math.abs(c.x-x)<bd){bd=Math.abs(c.x-x);best=c}
-    if(best&&(best.i!==score.index||score.sel)){score.sel=null;score.index=best.i;renderScore()}
-  }
-  function wireScoreView(){
-    scoreEl('svPrev').addEventListener('click',()=>svTurn(-1));
-    scoreEl('svNext').addEventListener('click',()=>svTurn(1));
-    if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{
-      const w=scoreEl('svScroll').clientWidth;
-      if(!SV.pages||!w||Math.abs(w-SV.width)<12)return;
-      clearTimeout(SV.timer);SV.timer=setTimeout(()=>{if(SV.fit)svFitPage();else svRelayout()},500);
-    }).observe(scoreEl('svScroll'));
-  }
   // Saved scores: the original file is kept in this browser (IndexedDB), never sent anywhere.
   let scoreDbPromise=null,scoreStoredList=[];
   function scoreDb(){
@@ -10109,73 +9916,9 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
       put();
     }
   }
-  function svSelInfo(){
-    const el=scoreEl('svSelInfo');
-    if(!score.sel){el.hidden=true;return}
-    let here=0;for(const id of score.sel)if(SV.el.has(id))here++;
-    el.hidden=false;el.textContent=`範囲 ${score.sel.size}音`+(here<score.sel.size?`（このページ ${here}音）`:'');
-  }
-  function wireScoreDrag(){
-    const inner=scoreEl('svInner'),rect=scoreEl('svRect'),box=scoreEl('svScroll');
-    const at=e=>{const b=inner.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
-    inner.addEventListener('pointerdown',e=>{
-      if(e.button!==0||!SV.cols.length||!score.data)return;
-      const [x,y]=at(e);Object.assign(scoreDrag,{on:true,moved:false,x0:x,y0:y,x1:x,y1:y,id:e.pointerId,mode:e.altKey?'remove':e.shiftKey?'add':'new',toggle:e.ctrlKey||e.metaKey,heads:null,lit:new Set(),raf:0});
-      try{inner.setPointerCapture(e.pointerId)}catch(err){}
-      e.preventDefault();
-    });
-    inner.addEventListener('pointermove',e=>{
-      if(!scoreDrag.on||e.pointerId!==scoreDrag.id)return;
-      const [x,y]=at(e);scoreDrag.x1=x;scoreDrag.y1=y;
-      if(!scoreDrag.moved&&Math.hypot(x-scoreDrag.x0,y-scoreDrag.y0)<6)return;
-      if(!scoreDrag.moved){scoreDrag.moved=true;scoreDrag.heads=scoreHeads();rect.classList.toggle('is-remove',scoreDrag.mode==='remove')}
-      Object.assign(rect.style,{left:Math.min(x,scoreDrag.x0)+'px',top:Math.min(y,scoreDrag.y0)+'px',width:Math.abs(x-scoreDrag.x0)+'px',height:Math.abs(y-scoreDrag.y0)+'px'});rect.hidden=false;
-      if(!scoreDrag.raf)scoreDrag.raf=requestAnimationFrame(scorePreview);
-      const v=box.getBoundingClientRect(),edge=24;
-      if(e.clientY>v.bottom-edge)box.scrollTop+=14;else if(e.clientY<v.top+edge)box.scrollTop-=14;
-      if(e.clientX>v.right-edge)box.scrollLeft+=14;else if(e.clientX<v.left+edge)box.scrollLeft-=14;
-    });
-    const end=e=>{
-      if(!scoreDrag.on||e.pointerId!==scoreDrag.id)return;
-      scoreDrag.on=false;rect.hidden=true;if(scoreDrag.raf)cancelAnimationFrame(scoreDrag.raf);scoreDrag.raf=0;scoreClearPreview();
-      if(e.type==='pointercancel')return;
-      scoreEl('scoreStatus').textContent='';
-      if(scoreDrag.moved){scoreSelectRect(scoreDrag.x0,scoreDrag.y0,scoreDrag.x1,scoreDrag.y1,scoreDrag.mode,scoreDrag.heads);return}
-      if(scoreDrag.toggle){
-        const id=scoreNoteAt(scoreDrag.x0,scoreDrag.y0);if(!id)return;
-        const set=scoreStartSet();if(set.has(id))set.delete(id);else set.add(id);score.sel=set.size?set:null;renderScore();return;
-      }
-      svPick({clientX:e.clientX,clientY:e.clientY});
-    };
-    inner.addEventListener('pointerup',end);inner.addEventListener('pointercancel',end);
-  }
   // Zoom, whole page, and focus.
   const SV_ZOOMS=[40,50,60,70,80,90,100,115,130,150,175,200];
-  function svZoom(step){
-    const now=SV.zoom;let next;
-    if(step>0)next=SV_ZOOMS.find(z=>z>now+.5)??SV_ZOOMS[SV_ZOOMS.length-1];
-    else next=[...SV_ZOOMS].reverse().find(z=>z<now-.5)??SV_ZOOMS[0];
-    SV.zoom=next;SV.fit=false;svFitSave();svZoomLabel();svRelayout(true);
-  }
   // The height the score can use: the frame's own limit, not the height of the page drawn now.
-  function svAvailH(){
-    const box=scoreEl('svScroll'),mh=parseFloat(getComputedStyle(box).maxHeight);
-    return Number.isFinite(mh)?mh:box.clientHeight;
-  }
-  function svFitZoom(){
-    const view=svAvailH()-14,tallest=Math.max(...SV.sys.map(s=>s.bottom-s.top))+20;
-    // the systems on screen were drawn at doneZoom, whatever was asked since
-    return Math.max(20,Math.min(200,(SV.doneZoom||SV.zoom)*view/tallest));
-  }
-  function svFitPage(only){
-    if(!SV.pages||!SV.sys.length)return;
-    if(!SV.fit)SV.zoomBefore=SV.zoom;
-    const z=svFitZoom();SV.fit=true;SV.fitH=svAvailH();SV.fitW=scoreEl('svScroll').clientWidth;
-    try{if(score.data)localStorage.setItem(FIT_K_KEY,String(z*score.data.parts.length))}catch(e){}
-    // Drawn already close enough: keep it, no second layout.
-    if(only&&Math.abs(z-(SV.doneZoom||SV.zoom))/z<.08){svZoomLabel();return}
-    SV.zoom=z;svZoomLabel();svRelayout(true);
-  }
   // Whole page is the starting view; someone who leaves it keeps their choice next time.
   const FIT_KEY='harmoscopeFit',FIT_K_KEY='harmoscopeFitK';
   function svFitSave(){try{localStorage.setItem(FIT_KEY,SV.fit?'1':'0')}catch(e){}}
@@ -10189,25 +9932,9 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
   // Text in the score (tempo, expressions, part names, measure numbers) can be made smaller or larger;
   // the note in a tempo mark is drawn at the size of the words around it.
   const TEXT_KEY='harmoscopeScoreText',SV_TEXT={s:['小',.85],m:['標準',1],l:['大',1.2]};
-  function svTextScale(){
-    const f=(SV_TEXT[SV.text]||SV_TEXT.m)[1];
-    for(const ts of scoreEl('svStage').querySelectorAll('tspan[font-size]')){
-      const v=parseFloat(ts.getAttribute('font-size'));if(!v)continue;
-      let s=v*f;if(ts.getAttribute('font-family')&&ts.closest('g.tempo'))s*=.6;
-      ts.style.fontSize=s+'px';
-    }
-  }
   function renderTextButton(){scoreEl('svTextText').textContent=(SV_TEXT[SV.text]||SV_TEXT.m)[0];svNarrowCheck()}
-  function svFitToggle(){
-    if(!SV.fit){svFitPage();svFitSave();return}
-    SV.fit=false;svFitSave();SV.zoom=SV.zoomBefore||100;svZoomLabel();svRelayout(true);
-  }
   function svToggle(id,on){const b=scoreEl(id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}
   function svTg(id,icon,text,short){const b=scoreEl(id);b.querySelector('i').textContent=icon;b.querySelector('span').textContent=text;b.title=text;const sl=b.querySelector('.sv-sl');if(sl&&short!==undefined)sl.textContent=short;svNarrowCheck()}
-  function svZoomLabel(){
-    scoreEl('svZoomLabel').textContent=Math.round(SV.zoom)+'%';svToggle('svFit',!!SV.fit);
-    svTg('svFit',SV.fit?'✓':'⤢',SV.fit?'ページ全体を表示中':'ページ全体を表示','全体');
-  }
   let scoreFull=false;
   function setScoreFocus(on){
     document.body.classList.toggle('score-focus',on);if(!on)document.body.classList.remove('score-focus-panel');
@@ -10315,12 +10042,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     if(save){try{localStorage.setItem(HOWTO_KEY,on?'open':'closed')}catch(e){}}
   }
   // The toggles keep their words while the bar fits on one row; otherwise they show only their marks.
-  function svNarrowCheck(){
-    const sv=scoreEl('sv'),bar=sv.querySelector('.sv-bar');if(!sv.clientWidth)return;
-    sv.classList.remove('sv-narrow','sv-tight','sv-mini');
-    const wraps=()=>{const items=[...bar.children].filter(e=>e.offsetParent);if(!items.length)return false;const top=items[0].offsetTop,row=items[0].offsetHeight;return items.some(e=>e.offsetTop>=top+row)};
-    if(!wraps())return;sv.classList.add('sv-tight');if(!wraps())return;sv.classList.add('sv-narrow');if(wraps())sv.classList.add('sv-mini');
-  }
 
   // Chord name as in the chord tab: root and type large (a trailing gloss in parentheses small),
   // the inversion on its own line ("基本形" when not inverted).
@@ -10347,28 +10068,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     const box=scoreEl('svScroll');
     if(h){box.style.setProperty('--sv-user-h',Math.round(h)+'px');box.classList.add('sv-user-h')}else{box.style.removeProperty('--sv-user-h');box.classList.remove('sv-user-h')}
     if(save)try{h?localStorage.setItem(SVH_KEY,String(Math.round(h))):localStorage.removeItem(SVH_KEY)}catch(e){}
-  }
-  function wireSvGrip(){
-    const g=scoreEl('svGrip'),box=scoreEl('svScroll');let y0=0,h0=0,on=false,noteT=0;
-    {let v=null;try{v=Number(localStorage.getItem(SVH_KEY))}catch(e){}if(v>0)svSetUserH(v,false)}
-    const note=document.createElement('div');note.className='sv-note';note.hidden=true;note.setAttribute('role','status');scoreEl('sv').append(note);
-    const say=t=>{clearTimeout(noteT);note.textContent=t;note.hidden=false;noteT=setTimeout(()=>{note.hidden=true},2200)};
-    // After the frame changes, lay the pages out again; when the music cannot grow to the height asked for,
-    // the frame shrinks to the music and a short note says why.
-    const settle=want=>{
-      box.style.height=want+'px';const fit=SV.fit&&!SV.strip;if(fit&&typeof svFitPage==='function')svFitPage();
-      const t0=performance.now();
-      const check=()=>{if(scoreEl('svStatus').textContent&&performance.now()-t0<10000){setTimeout(check,150);return}
-        box.style.height='';
-        requestAnimationFrame(()=>{const got=Math.round(box.getBoundingClientRect().height);if(want-got>24)say((fit?'横幅いっぱいのため、':'今の縮尺では、')+'高さは'+got+'pxまでです')})};
-      setTimeout(check,fit?400:60);
-    };
-    g.addEventListener('pointerdown',e=>{if(e.button!==0)return;on=true;y0=e.clientY;h0=box.getBoundingClientRect().height;box.style.height=Math.round(h0)+'px';g.setPointerCapture(e.pointerId);g.classList.add('is-drag');note.hidden=true;e.preventDefault()});
-    g.addEventListener('pointermove',e=>{if(!on)return;const h=Math.max(200,Math.min(Math.max(400,innerHeight*2),h0+e.clientY-y0));box.style.height=Math.round(h)+'px';svSetUserH(h,false)});
-    const end=e=>{if(!on)return;on=false;g.classList.remove('is-drag');const h=parseFloat(box.style.height)||h0;if(Math.abs(h-h0)<2){box.style.height='';return}svSetUserH(h,true);settle(Math.round(h))};
-    g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
-    g.addEventListener('dblclick',()=>{box.style.height='';svSetUserH(0,true);if(SV.fit&&typeof svFitPage==='function')svFitPage()});
-    g.addEventListener('keydown',e=>{if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();const h=Math.max(200,box.getBoundingClientRect().height+(e.key==='ArrowDown'?40:-40));svSetUserH(h,true);settle(Math.round(h))});
   }
   // A notes line that must stay one line while playing: shrink the type down to 70 %, then cut with "…".
   function fitOneLine(el){
@@ -10797,94 +10496,13 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     const key=svDisplayKey(),off=new Set(key?key.split(',').map(Number):[]);
     return svStaves().reduce((a,n,i)=>a+(off.has(i)?0:n),0);
   }
-  function svArrDecide(){
-    const saved=svArrSaved();SV.strip=saved?saved==='h':svShownStaves()>2;
-    SV.enc=!!(score.xml&&/new-page\s*=\s*"yes"/.test(score.xml));
-    renderStripButtons();
-  }
-  function svOptions(width){
-    const mn=SV.mnum||0;
-    if(SV.strip){
-      const base={scale:40,pageHeight:60000,adjustPageHeight:true,mnumInterval:mn,footer:'none',header:'none',pageMarginLeft:20,pageMarginRight:20,pageMarginTop:30,pageMarginBottom:20,justifyVertically:false,spacingStaff:24,svgViewBox:true};
-      // the file's own pages; a file without page breaks is cut into systems of about one screen
-      return SV.enc?{...base,breaks:'encoded',pageWidth:60000,adjustPageWidth:true,noJustification:true,systemMaxPerPage:0}
-        :{...base,breaks:'auto',pageWidth:6000,adjustPageWidth:false,noJustification:false,systemMaxPerPage:1};
-    }
-    const s=SV_SCALE*(SV.zoom||100)/100,units=px=>Math.round(px*100/s);
-    // the page keeps its length in music units, so a larger zoom makes a taller page (and frame)
-    let ph;if(SV.fit){ph=units(Math.max(240,svAvailH()-8));SV.vU=ph}else{if(!SV.vU)SV.vU=Math.round(Math.max(240,svAvailH()-8)*100/SV_SCALE);ph=SV.vU}
-    return {scale:Math.round(s*100)/100,pageWidth:Math.max(units(document.documentElement.classList.contains('hs-dev-phone')?240:420),units(width-2)),pageHeight:ph,adjustPageHeight:true,breaks:'auto',mnumInterval:mn,
-      footer:'none',header:'none',pageMarginLeft:30,pageMarginRight:30,pageMarginTop:30,pageMarginBottom:30,justifyVertically:false,systemMaxPerPage:0,spacingStaff:12,svgViewBox:false,adjustPageWidth:false,noJustification:false};
-  }
   // The height one page may take: from where the frame starts on the page down to the bottom of the window,
   // less the grip (and in 横長ページ the scroll bar), so that with the page scrolled to the top all of it is in view.
   // Measured from the status line above the frame, so a message shown there does not change it.
   let SV_SB=-1;
   function svScrollbarH(){if(SV_SB<0){const d=document.createElement('div');d.style.cssText='position:absolute;top:-999px;left:0;width:100px;height:100px;overflow:scroll';document.body.append(d);SV_SB=d.offsetHeight-d.clientHeight;d.remove()}return SV_SB}
-  function svAvailH(){
-    const box=scoreEl('svScroll');
-    if(document.body.classList.contains('score-focus'))return box.clientHeight;
-    const st=scoreEl('svStatus'),ref=st.offsetParent?st:box;
-    const top=ref.getBoundingClientRect().top+__k91Y(),grip=scoreEl('svGrip').offsetHeight;
-    return Math.max(240,Math.round(innerHeight-top-grip-(SV.strip?svScrollbarH():0)-10));
-  }
   // The frame's height follows the zoom (and with "ページ全体を表示" the window), not the page in view.
-  function svFrameReset(){SV.frameDirty=true}
-  function svFrameTarget(){
-    if(SV.strip){
-      const sp=SV.sp,vh=SV.frameVh||sp&&sp.vh||0;
-      if(SV.fit&&(!vh||svAvailH()/vh*4000/SV_SCALE<=SV_KMAX_FIT))return svAvailH()+svScrollbarH();
-      if(!vh)return 0;
-      return Math.round(vh*svK()+4+svScrollbarH());
-    }
-    if(SV.fit)return Math.max(240,svAvailH()-8)+2;
-    const vU=SV.vU||Math.round(Math.max(240,svAvailH()-8)*100/SV_SCALE);
-    return Math.round(vU*SV_SCALE*(SV.zoom||100)/10000)+2;
-  }
-  function svFrame(){
-    const box=scoreEl('svScroll');
-    if(document.body.classList.contains('score-focus')){box.style.height='';return}
-    const h=svFrameTarget();if(h>0)box.style.height=h+'px';
-    SV.frameDirty=false;
-  }
   function svPageOf(el){const p=el.closest&&el.closest('.sv-pg');return p?Number(p.dataset.pg):SV.pg}
-  function svIndex(){
-    const stage=scoreEl('svStage'),base=scoreEl('svInner').getBoundingClientRect(),d=score.data;
-    const systems=[...stage.querySelectorAll('g.system')];
-    SV.sys=systems.map(s=>{const r=s.getBoundingClientRect();return {top:r.top-base.top,bottom:r.bottom-base.top}});
-    const byId=new Map(),measures=new Map();
-    for(const el of stage.querySelectorAll('[id^="n"]')){const m=/^n(\d+)_(\d+)_\d+$/.exec(el.id);if(m){byId.set(el.id,el);const mi=Number(m[2]);if(!measures.has(mi))measures.set(mi,svPageOf(el))}}
-    // the zoom the systems on screen were drawn at (a new layout may have finished but not been drawn yet)
-    SV.sysZoom=SV.doneZoom||SV.zoom;
-    SV.el=byId;SV.mis=[...measures.keys()].sort((a,b)=>a-b);SV.cols=[];
-    for(const mi of SV.mis){
-      SV.measurePage.set(mi,measures.get(mi));
-      const list=d.byMeasure.get(mi)||[];
-      for(const i of d.momentsOf.get(mi)||[]){
-        const time=d.moments[i].time,xs=[];let sy=-1;
-        for(const e of list){
-          if(e.start!==time||e.tied)continue;
-          const el=byId.get(e.id);if(!el)continue;
-          const r=(el.querySelector('.notehead')||el).getBoundingClientRect();if(!r.width)continue;
-          xs.push(r.left+r.width/2-base.left);if(sy<0)sy=systems.indexOf(el.closest('g.system'));
-        }
-        if(xs.length){xs.sort((a,b)=>a-b);SV.cols.push({i,x:xs[xs.length>>1],sy})}
-      }
-    }
-    if(SV.strip)svStripNames();
-  }
-  async function svShow(page){
-    if(!SV.strip){
-      const gen=SV.gen,r=await svCall({type:'render',page});if(gen!==SV.gen)return false;
-      const inn=scoreEl('svInner');if(inn.classList.contains('sv-preview')&&SV.doneZoom===SV.zoom){inn.classList.remove('sv-preview');inn.style.transform=''}
-      scoreEl('svStage').innerHTML=r.svg;svTextScale();SV.pg=page;svIndex();svBar();return true;
-    }
-    const gen=SV.gen;svStripBuild();
-    if(!(await svStripEnsure([page-1,page,page+1,page+2],gen)))return false;
-    // and whatever else is in view now that the sizes are known
-    const vis=svStripVisible();if(vis.length&&!(await svStripEnsure([...vis,vis[vis.length-1]+1],gen)))return false;
-    SV.pg=page;svIndex();svBar();return true;
-  }
   function svStripBuild(){
     const stage=scoreEl('svStage');
     if(SV.sp&&SV.sp.n===SV.pages&&stage.querySelector('.sv-pg'))return;
@@ -10940,7 +10558,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     for(const el of scoreEl('svStage').querySelectorAll('.sv-pg')){const l=el.offsetLeft,r=l+el.offsetWidth;if(r>=a&&l<=b)out.push(Number(el.dataset.pg))}
     return out;
   }
-  function svNamesW(){const n=scoreEl('svNames');return n&&SV.strip?n.offsetWidth:0}
   // Part names stay at the left edge: the names Verovio writes at the start of the page now at the left,
   // in the same type and size as in the score.
   function svStripNames(){
@@ -10981,127 +10598,11 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     svStripNames();
   }
   function svCurPage(){return SV.strip?svStripLeftPage():SV.pg}
-  function svBar(){
-    const d=score.data,ready=SV.pages>0&&SV.pg>0,lab=scoreEl('svLabel');
-    if(lab.querySelector('input'))return;
-    if(SV.strip){
-      const box=scoreEl('svScroll'),n=ready?svStripLeftPage():0;
-      scoreEl('svPrev').disabled=!ready||box.scrollLeft<=1;
-      scoreEl('svNext').disabled=!ready||n>=SV.pages||box.scrollLeft+box.clientWidth>=box.scrollWidth-24;
-      let lo=Infinity,hi=-1;const vis=new Set(ready?svStripVisible():[]);
-      for(const [mi,p] of SV.measurePage)if(vis.has(p)){if(mi<lo)lo=mi;if(mi>hi)hi=mi}
-      // at the end several pages may be in view at once: say so
-      const end=box.scrollLeft+box.clientWidth>=box.scrollWidth-24&&n<SV.pages;
-      if(ready&&d)lab.innerHTML=`${n}${end?'〜'+SV.pages:''} / ${SV.pages}<span class="sv-pgw">ページ</span>`;else lab.textContent='— ページ';
-      scoreEl('svMeas').textContent=ready&&d&&hi>=0?`第${d.measures[lo].number}〜${d.measures[hi].number}小節`:'';return;
-    }
-    scoreEl('svPrev').disabled=!ready||SV.pg<=1;scoreEl('svNext').disabled=!ready||SV.pg>=SV.pages;
-    if(ready&&d)lab.innerHTML=`${SV.pg} / ${SV.pages}<span class="sv-pgw">ページ</span>`;else lab.textContent='— ページ';
-    scoreEl('svMeas').textContent=ready&&d&&SV.mis.length?`第${d.measures[SV.mis[0]].number}〜${d.measures[SV.mis[SV.mis.length-1]].number}小節`:'';
-  }
   // ◀ ▶ and the page number: go to the start of a page. Not while playing, the first chord there is chosen.
-  function svTurn(step){
-    if(!SV.pages)return;
-    if(SV.strip){
-      const box=scoreEl('svScroll'),n=svStripLeftPage(),el=scoreEl('svStage').querySelector(`.sv-pg[data-pg="${n}"]`);
-      // back from the middle of a page goes to its start first
-      if(step<0&&el&&box.scrollLeft>el.offsetLeft+4){svGoPage(n);return}
-      svGoPage(n+step);return;
-    }
-    svGoPage(SV.pg+step);
-  }
-  function svGoPage(p){
-    svFollowOn();
-    SV.queue=SV.queue.then(async()=>{
-      if(!SV.pages)return;
-      const page=Math.max(1,Math.min(SV.pages,Math.round(p)||1)),box=scoreEl('svScroll');
-      if(SV.strip){
-        const gen=SV.gen;svStripBuild();if(!(await svStripEnsure([page-1,page,page+1,page+2],gen)))return;
-        const el=scoreEl('svStage').querySelector(`.sv-pg[data-pg="${page}"]`);if(!el)return;
-        box.scrollLeft=el.offsetLeft;SV.pg=page;svIndex();svStripNames();
-        const c=!score.sel&&SV.cols.find(c=>c.x>=el.offsetLeft&&c.x<el.offsetLeft+el.offsetWidth);
-        if(c&&c.i!==score.index){score.index=c.i;renderScore()}else{svMark(false);svBar()}
-        return;
-      }
-      if(page===SV.pg)return;
-      if(!(await svShow(page)))return;
-      box.scrollTop=0;box.scrollLeft=0;
-      const c=SV.cols[0];if(score.sel)svMark(false);else if(c){score.index=c.i;renderScore()}else svMark(false);
-    }).catch(()=>{});
-  }
   // the page label can be pressed to type a page number
-  function svPageInput(){
-    const lab=scoreEl('svLabel');if(!SV.pages||lab.querySelector('input'))return;
-    const inp=document.createElement('input');inp.type='number';inp.min='1';inp.max=String(SV.pages);inp.value=String(svCurPage()||1);inp.setAttribute('aria-label','ページ番号');
-    lab.replaceChildren(inp,document.createTextNode(` / ${SV.pages}ページ`));inp.focus();inp.select();
-    let done=false;const finish=go=>{if(done)return;done=true;const v=Number(inp.value);lab.replaceChildren();svBar();if(go&&v>=1)svGoPage(v)};
-    inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();finish(true)}else if(e.key==='Escape'){e.preventDefault();finish(false)}});
-    inp.addEventListener('blur',()=>finish(true));
-  }
-  function svMark(reveal){
-    const stage=scoreEl('svStage'),d=score.data;if(!d||!SV.pg)return;
-    for(const el of stage.querySelectorAll('.sv-on,.sv-held,.sv-mute,.sv-sel'))el.classList.remove('sv-on','sv-held','sv-mute','sv-sel');
-    const col=scoreEl('svCol'),box=scoreEl('svScroll');
-    if(score.sel){
-      col.hidden=true;let first=null;
-      for(const id of score.sel){
-        const el=SV.el.get(id);if(!el)continue;const e=d.byId.get(id),head=el.querySelector('.notehead')||el;
-        head.classList.add(e&&score.off.has(e.part)?'sv-mute':'sv-sel');if(!first)first=head;
-      }
-      if(reveal&&first){
-        const base=scoreEl('svInner').getBoundingClientRect(),r=first.getBoundingClientRect(),x=r.left-base.left,y=r.top-base.top,nw=svNamesW();
-        if(x<box.scrollLeft+nw||x>box.scrollLeft+box.clientWidth)svRevealX(x,first);
-        if(y<box.scrollTop||y>box.scrollTop+box.clientHeight)box.scrollTop=Math.max(0,y-box.clientHeight*.4);
-      }
-      svBands();svSelInfo();return;
-    }
-    svBands();svSelInfo();
-    const moment=d.moments[score.index];
-    for(const e of scoreSounding(moment)){
-      const el=SV.el.get(e.id);if(!el)continue;
-      (el.querySelector('.notehead')||el).classList.add(score.off.has(e.part)?'sv-mute':e.start<moment.time||e.tied?'sv-held':'sv-on');
-    }
-    const c=SV.cols.find(x=>x.i===score.index),s=c&&SV.sys[c.sy];
-    if(!s){col.hidden=true;return}
-    Object.assign(col.style,{left:c.x+'px',top:s.top+'px',height:(s.bottom-s.top)+'px'});col.hidden=false;
-    if(!reveal)return;
-    if(PB.on){
-      // scrolled away by hand: leave the view alone until the music is in view again
-      if(!SV.follow){if(svColVisible(c,s)){SV.follow=true;svFollowUi()}else return}
-      svFollowReveal(c,s,false);return;
-    }
-    if(SV.strip){
-      const nw=svNamesW(),l=box.scrollLeft,r=l+box.clientWidth;
-      if(c.x<l+nw+4||c.x>r-20)svRevealX(c.x,null,svPageEl(c));
-    }else{
-      if(c.x<box.scrollLeft+20||c.x>box.scrollLeft+box.clientWidth-20)box.scrollLeft=Math.max(0,c.x-box.clientWidth*.4);
-      if(s.bottom<box.scrollTop||s.top>box.scrollTop+box.clientHeight)box.scrollTop=Math.max(0,s.top-10);
-    }
-  }
   // While playing, the view moves only when a page is turned: in 横長ページ when the music enters a page
   // not wholly in view, in ふつうのページ when it reaches another system whose top is out of the window.
   function svHeadY(){return (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h'))||0)+8}
-  function svColVisible(c,s){
-    const box=scoreEl('svScroll'),r=box.getBoundingClientRect(),x=r.left+c.x-box.scrollLeft;
-    const top=r.top+s.top-box.scrollTop,bot=r.top+s.bottom-box.scrollTop;
-    // the top of the system being played must be in view: looking further down the same system is not "back"
-    return x>=r.left+svNamesW()-2&&x<=r.right+2&&top>=Math.max(r.top,svHeadY())-6&&top<Math.min(r.bottom,innerHeight)-60&&bot>top;
-  }
-  function svFollowReveal(c,s,force){
-    const box=scoreEl('svScroll');
-    if(SV.strip){
-      const nw=svNamesW(),l=box.scrollLeft,r=l+box.clientWidth,pgEl=svPageEl(c);
-      if(pgEl&&pgEl.offsetLeft>l+2&&pgEl.offsetLeft+pgEl.offsetWidth>r+2){box.scrollLeft=pgEl.offsetLeft;svStripScrolled()}
-      else if(force||c.x<l+nw+4||c.x>r-20)svRevealX(c.x,null,pgEl);
-    }else if(c.x<box.scrollLeft+20||c.x>box.scrollLeft+box.clientWidth-20)box.scrollLeft=Math.max(0,c.x-box.clientWidth*.4);
-    if(document.body.classList.contains('score-focus')){
-      if(s.bottom<box.scrollTop||s.top>box.scrollTop+box.clientHeight)box.scrollTop=Math.max(0,s.top-10);return;
-    }
-    const key=SV.pg+':'+c.sy;
-    if(!force&&key===SV.lastSys)return;SV.lastSys=key;
-    const top=box.getBoundingClientRect().top-box.scrollTop+s.top,head=svHeadY();
-    if(force||top<head||top>innerHeight-80)__k91By({top:top-head,behavior:'smooth'});
-  }
   function svFollowUi(){
     const b=scoreEl('svBack');if(!b)return;const show=!!(PB.on&&!SV.follow);b.hidden=!show;
     if(show){const r=scoreEl('sv').getBoundingClientRect();b.style.left=Math.round(r.left+r.width/2)+'px'}
@@ -11116,88 +10617,8 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     return null;
   }
   // bring a place into view: in 横 at the start of its page when the page fits, otherwise a little left of middle
-  function svRevealX(x,head,pgEl){
-    const box=scoreEl('svScroll');
-    if(SV.strip){
-      if(!pgEl)pgEl=svPageEl({x});
-      if(pgEl&&x-pgEl.offsetLeft<box.clientWidth-40){box.scrollLeft=pgEl.offsetLeft}
-      else box.scrollLeft=Math.max(0,x-svNamesW()-40);
-      svStripScrolled();return;
-    }
-    box.scrollLeft=Math.max(0,x-box.clientWidth*.4);
-  }
-  function svRelayout(force){
-    if(SV.strip&&!force){svStripScale();return}
-    SV.queue=SV.queue.then(async()=>{
-      const w=svWidth();if(!SV.pages||(!force&&Math.abs(w-SV.width)<12))return;
-      const gen=SV.gen;SV.width=w;svStatus('ページ割りを直しています。',true);
-      try{
-        const z=SV.zoom,r=await svCall({type:'layout',opt:svOptions(w)});if(gen!==SV.gen)return;SV.doneZoom=z;
-        SV.pages=r.pages;SV.pg=0;SV.measurePage=new Map();SV.sp=null;svStatus('');
-        await svSyncNow();
-      }catch(e){if(gen===SV.gen)svStatus('ページ割りを直せませんでした。')}
-    }).catch(()=>{});
-  }
   const SV_ZOOMS2=[20,25,30,35,40,50,60,70,80,90,100,115,130,150,175,200];
-  function svZoomTo(z,keepFit){
-    SV.zoom=Math.max(20,Math.min(200,z));if(!keepFit)SV.fit=false;svFitSave();svZoomLabel();svFrameReset();
-    if(SV.strip)svStripScale();else{svFrame();svRelayout(true)}
-  }
-  function svZoom(step){
-    const now=SV.zoom;let next;
-    if(step>0)next=SV_ZOOMS2.find(z=>z>now+.5)??200;
-    else next=[...SV_ZOOMS2].reverse().find(z=>z<now-.5)??20;
-    svZoomTo(next);
-  }
-  function svFitPage(only){
-    if(SV.strip){if(!SV.fit)SV.zoomBefore=SV.zoom;SV.fit=true;svFrameReset();svStripScale();svZoomLabel();return}
-    if(!SV.pages||!SV.sys.length)return;
-    if(!SV.fit)SV.zoomBefore=SV.zoom;
-    SV.fit=true;svFrameReset();svFrame();
-    // with parts hidden, a page holds several systems rather than one huge one
-    const z=svFitZoom();SV.fit=true;SV.fitH=svAvailH();SV.fitW=scoreEl('svScroll').clientWidth;
-    try{if(score.data&&!SV.dispKey)localStorage.setItem(FIT_K_KEY,String(z*score.data.parts.length))}catch(e){}
-    if(only&&Math.abs(z-(SV.doneZoom||SV.zoom))/z<.08){svZoomLabel();return}
-    SV.zoom=z;svZoomLabel();svRelayout(true);
-  }
-  function svFitZoom(){
-    const view=svAvailH()-14,tallest=Math.max(...SV.sys.map(s=>s.bottom-s.top))+20;
-    // music of one or two staves stops at 100 %, as in 横
-    return Math.max(20,Math.min(SV_KMAX_FIT,(SV.sysZoom||SV.doneZoom||SV.zoom)*view/tallest));
-  }
-  function svFitToggle(){
-    if(!SV.fit){svFitPage();svFitSave();return}
-    SV.fit=false;svFitSave();svZoomTo(SV.zoomBefore||100);
-  }
-  function svPick(e){
-    if(!SV.cols.length||!score.data)return;
-    const base=scoreEl('svInner').getBoundingClientRect(),x=e.clientX-base.left,y=e.clientY-base.top;
-    let sy=-1,best=null,bd=Infinity;
-    if(SV.strip){for(const c of SV.cols){const dd=Math.abs(c.x-x);if(dd<bd){bd=dd;best=c}}}
-    else{
-      SV.sys.forEach((s,k)=>{const dd=y<s.top?s.top-y:y>s.bottom?y-s.bottom:0;if(dd<bd){bd=dd;sy=k}});
-      bd=Infinity;for(const c of SV.cols)if(c.sy===sy&&Math.abs(c.x-x)<bd){bd=Math.abs(c.x-x);best=c}
-    }
-    svFollowOn();
-    if(best&&(best.i!==score.index||score.sel)){score.sel=null;score.index=best.i;renderScore()}
-  }
   // 横 ⇄ 縦. Chosen by hand, it is kept for this score.
-  function setScoreStrip(on,user){
-    if(user)svArrSave(on?'h':'v');
-    if(on===SV.strip)return;SV.strip=on;
-    const box=scoreEl('svScroll');SV.frameVh=0;svFrameReset();svFrame();
-    renderStripButtons();SV.sp=null;scoreEl('svStage').replaceChildren();scoreEl('svNames').replaceChildren();scoreEl('svNames').dataset.key='';
-    box.scrollLeft=0;box.scrollTop=0;scoreEl('svCol').hidden=true;
-    if(score.data&&SV.pages){
-      if(svDisplayKey()!==SV.dispKey){clearTimeout(SV.hideT);svLoad(svDisplayXml())}
-      else{svRelayout(true);if(!on&&SV.fit)SV.queue=SV.queue.then(()=>svFitPage(true)).catch(()=>{})}
-    }
-  }
-  function renderStripButtons(){
-    scoreEl('sv').classList.toggle('is-strip',SV.strip);
-    for(const [id,on] of [['svModePage',!SV.strip],['svModeStrip',SV.strip]]){const b=scoreEl(id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}
-    svNarrowCheck();if(typeof renderViewMenu==='function')renderViewMenu();
-  }
   // Hiding the parts turned off: the score is drawn again from a copy without those parts.
   // What is analysed and played still follows the check boxes alone.
   function svHideKey(){return SV.hide&&score.data&&score.off.size&&score.off.size<score.data.parts.length?[...score.off].sort((a,b)=>a-b).join(','):''}
@@ -11221,21 +10642,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     for(const sp of [...top.getElementsByTagName('score-part')])if(ids.has(sp.getAttribute('id')))sp.remove();
     return new XMLSerializer().serializeToString(doc);
   }
-  function svHideCheck(){
-    if(!score.data||!score.xml)return;
-    if(svDisplayKey()===SV.dispKey){clearTimeout(SV.hideT);return}
-    clearTimeout(SV.hideT);SV.hideT=setTimeout(()=>{
-      if(!score.data||svDisplayKey()===SV.dispKey)return;
-      // keep the frame as tall as it is while the score is drawn again, and start near the fitting size
-      const box=scoreEl('svScroll');SV.sp=null;
-      // without a choice made by hand, one or two staves shown go to 縦, more to 横
-      if(!svArrSaved()){const want=svShownStaves()>2;if(want!==SV.strip){SV.strip=want;renderStripButtons();scoreEl('svNames').replaceChildren();scoreEl('svNames').dataset.key='';box.scrollLeft=0}}
-      SV.frameVh=0;svFrameReset();svFrame();
-      const xml=svDisplayXml(),shown=score.data.parts.length-(svHideKey()?svHideKey().split(',').length:0);
-      if(SV.fit&&!SV.strip){let k=0;try{k=Number(localStorage.getItem(FIT_K_KEY))}catch(e){}if(k>0)SV.zoom=Math.max(20,Math.min(svHideKey()?100:200,k/shown))}
-      svLoad(xml);
-    },600);
-  }
   function svSync(){svHideCheck();SV.queue=SV.queue.then(svSyncNow,svSyncNow).catch(()=>{});return SV.queue}
   function setScoreHide(on){
     SV.hide=on;try{localStorage.setItem(HIDE_KEY,on?'1':'0')}catch(e){}
@@ -11243,34 +10649,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
   }
   // The grip under the frame: dragging changes the size of the music, and the frame follows.
   // In ふつうのページ the drawing is stretched while dragging and kept so until the new pages are drawn.
-  function wireSvGrip(){
-    const g=scoreEl('svGrip'),box=scoreEl('svScroll'),inner=scoreEl('svInner');let y0=0,h0=0,z0=100,on=false,raf=0,noteT=0,zNow=100;
-    try{localStorage.removeItem('harmoscopeScoreH')}catch(e){}
-    const note=document.createElement('div');note.className='sv-note';note.hidden=true;note.setAttribute('role','status');scoreEl('sv').append(note);
-    const say=(t,keep)=>{clearTimeout(noteT);note.textContent=t;note.hidden=false;if(!keep)noteT=setTimeout(()=>{note.hidden=true},1600)};
-    const zFor=h=>{
-      if(SV.strip&&SV.sp&&SV.sp.vh)return (h-4-svScrollbarH())/SV.sp.vh*4000/SV_SCALE;
-      return z0*h/h0;
-    };
-    g.addEventListener('pointerdown',e=>{if(e.button!==0||!SV.pages)return;on=true;y0=e.clientY;h0=box.getBoundingClientRect().height;z0=SV.zoom;zNow=z0;g.setPointerCapture(e.pointerId);g.classList.add('is-drag');e.preventDefault()});
-    g.addEventListener('pointermove',e=>{
-      if(!on)return;if(typeof tipHide==='function')tipHide();const h=Math.max(120,h0+e.clientY-y0);zNow=Math.max(20,Math.min(200,zFor(h)));say('縮尺 '+Math.round(zNow)+'%',true);
-      if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!on)return;
-        if(SV.strip){SV.zoom=zNow;SV.fit=false;svFrameReset();svStripScale(true);svZoomLabel()}
-        else{const f=zNow/z0;inner.classList.add('sv-preview');inner.style.transform=`scale(${f})`;box.style.height=Math.round(h0*f)+'px';scoreEl('svZoomLabel').textContent=Math.round(zNow)+'%'}
-      });
-    });
-    const end=()=>{if(!on)return;on=false;g.classList.remove('is-drag');noteT=setTimeout(()=>{note.hidden=true},900);
-      if(Math.abs(zNow-z0)<.5){inner.classList.remove('sv-preview');inner.style.transform='';svFrame();return}
-      if(SV.strip){svZoomTo(zNow);return}
-      // keep the stretched drawing until the pages are drawn again at the new size
-      svZoomTo(zNow);
-      const clear=()=>{inner.classList.remove('sv-preview');inner.style.transform=''};SV.queue.then(clear,clear);
-    };
-    g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
-    g.addEventListener('dblclick',()=>{if(!SV.pages)return;svFitPage();svFitSave()});
-    g.addEventListener('keydown',e=>{if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();svZoom(e.key==='ArrowDown'?1:-1);say('縮尺 '+Math.round(SV.zoom)+'%')});
-  }
   // The display menu (☰ 表示): bar numbers, text size, lyrics and, quietly at the bottom, the arrangement.
   function renderViewMenu(){
     const m=scoreEl('svViewMenu');if(!m)return;
@@ -11286,73 +10664,7 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     const sv=scoreEl('sv').getBoundingClientRect(),r=b.getBoundingClientRect();
     m.style.top=Math.round(r.bottom-sv.top+6)+'px';m.style.right=Math.max(6,Math.round(sv.right-r.right))+'px';
   }
-  function wireViewMenu(){
-    const m=scoreEl('svViewMenu'),b=scoreEl('svView');if(!m||!b)return;
-    b.addEventListener('click',()=>setViewMenu(m.hidden));
-    addEventListener('mousedown',e=>{if(!m.hidden&&!m.contains(e.target)&&!b.contains(e.target))setViewMenu(false)},true);
-    addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden){setViewMenu(false);b.focus()}});
-    m.addEventListener('click',e=>{
-      const btn=e.target.closest('button');if(!btn)return;const seg=btn.closest('.svm-seg[data-k]');if(!seg)return;const v=btn.dataset.v;
-      if(seg.dataset.k==='mnum'){if(String(SV.mnum)!==v){SV.mnum=Number(v);try{localStorage.setItem(MNUM_KEY,String(SV.mnum))}catch(err){}renderMnumButton();svRelayout(true)}}
-      else if(seg.dataset.k==='text'){if(SV.text!==v){SV.text=v;try{localStorage.setItem(TEXT_KEY,v)}catch(err){}renderTextButton();svTextScale();if(SV.strip)svStripNames()}}
-      else if(seg.dataset.k==='lyr'){const want=v==='1';if(scoreEl('sv').classList.contains('sv-show-lyrics')!==want){scoreEl('sv').classList.toggle('sv-show-lyrics',want);renderLyricsButton()}}
-      renderViewMenu();
-    });
-  }
-  function wireStripMode(){
-    scoreEl('svModePage').addEventListener('click',()=>setScoreStrip(false,true));
-    scoreEl('svModeStrip').addEventListener('click',()=>setScoreStrip(true,true));
-    scoreEl('svLabel').addEventListener('click',svPageInput);
-    scoreEl('svLabel').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===e.currentTarget){e.preventDefault();svPageInput()}});
-    renderStripButtons();
-    const box=scoreEl('svScroll');
-    box.addEventListener('scroll',()=>{if(SV.strip)svStripScrolled()},{passive:true});
-    // full screen: the frame takes the room left; a fitting size follows it
-    if(typeof ResizeObserver!=='undefined'){let h=0;new ResizeObserver(()=>{const nh=box.clientHeight;if(!SV.strip||!document.body.classList.contains('score-focus')||Math.abs(nh-h)<4){h=nh;return}h=nh;clearTimeout(SV.stripRT);SV.stripRT=setTimeout(()=>svStripScale(),150)}).observe(box)}
-    // a window of another size: the frame is set again (and with "ページ全体を表示" the size too)
-    addEventListener('resize',()=>{clearTimeout(SV.stripWT);SV.stripWT=setTimeout(()=>{svFrameReset();if(SV.strip&&SV.sp&&SV.sp.vh)svStripScale();else if(!SV.fit||!SV.strip)svFrame();svFollowUi()},200)});
-    // while playing, a scroll made by hand (wheel, touch, keys, the scroll bars) stops the following
-    const intent=()=>{SV.userAt=performance.now()};
-    for(const ev of ['wheel','touchstart','touchmove'])addEventListener(ev,intent,{passive:true,capture:true});
-    addEventListener('keydown',e=>{if(/^(Arrow|Page|Home|End)/.test(e.key))intent()},true);
-    addEventListener('mousedown',e=>{const t=e.target;if(t===document.documentElement||t===document.body||t===box)intent()},true);
-    const manual=()=>{if(PB.on&&SV.follow&&performance.now()-SV.userAt<1000){SV.follow=false;svFollowUi()}};
-    addEventListener('scroll',manual,{passive:true});box.addEventListener('scroll',manual,{passive:true});
-    scoreEl('svBack').addEventListener('click',svFollowBack);
-    wireViewMenu();
-    scoreEl('scoreHide').checked=SV.hide;
-    scoreEl('scoreHide').addEventListener('change',e=>setScoreHide(e.target.checked));
-    addEventListener('keydown',e=>{
-      if(!SV.strip||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||document.getElementById('shell').dataset.tab!=='score')return;
-      const t=e.target;if(t&&(t.closest('input,select,textarea,[contenteditable],dialog,.mini-list')||t.matches('button')&&t.closest('.sv-seg,.score-groups')))return;
-      e.preventDefault();box.scrollBy({left:(e.key==='ArrowRight'?1:-1)*box.clientWidth*.4,behavior:'smooth'});
-    });
-  }
 
-  async function svSyncNow(){
-	const d=score.data;if(!d||!SV.pages)return;
-	if(score.sel&&score.sel.size){
-	  // A range stays where it is; only when none of it is on this page, go to its first note.
-	  if([...score.sel].some(id=>SV.el.has(id))){svMark(false);return}
-	  const g=SV.gen,ids=[...score.sel].filter(id=>d.byId.has(id)).sort((a,b)=>{const x=d.byId.get(a),y=d.byId.get(b);return x.measure-y.measure||x.start-y.start||x.part-y.part});
-	  let pg=0;try{pg=ids.length?(await svCall({type:'page',el:ids[0]})).page:0}catch(e){pg=0}
-	  if(g!==SV.gen)return;if(!pg)pg=SV.pg||1;
-	  if(pg!==SV.pg&&!(await svShow(pg)))return;
-	  if(g===SV.gen&&score.sel)svMark(true);return;
-	}
-	const gen=SV.gen,i=score.index,moment=d.moments[i];
-	let page=SV.measurePage.get(moment.measure);
-	if(!page){
-	  const list=scoreSounding(moment),first=list.find(e=>e.start===moment.time&&!e.tied)||list[0];
-	  try{page=first?(await svCall({type:'page',el:first.id})).page:0}catch(e){page=0}
-	  if(gen!==SV.gen)return;
-	  if(!page)page=SV.pg||1;
-	}
-	const moved=page!==SV.pg||(SV.strip&&SV.sp&&!SV.sp.done.has(page));
-	if(moved&&!(await svShow(page)))return;
-	if(gen!==SV.gen||i!==score.index)return;
-	svMark(moved||!score.sel);
-  }
 
   // ===== v112/v113: one kind of page; the zoom enlarges the drawing inside a frame of fixed height =====
   // The pages are laid out to the frame (its width, and its height at the zoom of the layout); − ＋, Ctrl＋−/＋/0,
@@ -11392,13 +10704,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
   }
   // the drawing at the zoom asked for: the layout was made at doneZoom
   function svScaleF(){return (SV.zoom||100)/(SV.doneZoom||SV.zoom||100)}
-  function svApplyScale(){
-    const f=svScaleF();
-    for(const svg of scoreEl('svStage').querySelectorAll(':scope > svg, .sv-pg > svg')){
-      const vb=svg.viewBox&&svg.viewBox.baseVal;if(!vb||!vb.width)continue;
-      svg.style.width=(vb.width*f)+'px';svg.style.height=(vb.height*f)+'px';
-    }
-  }
   async function svShow(page){
     const gen=SV.gen,r=await svCall({type:'render',page});if(gen!==SV.gen)return false;
     const box=scoreEl('svScroll'),changed=page!==SV.pg;
@@ -11406,58 +10711,9 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     if(changed&&!PB.on)box.scrollTop=0;
     svIndex();svBar();return true;
   }
-  function svIndex(){
-    const stage=scoreEl('svStage'),base=scoreEl('svInner').getBoundingClientRect(),d=score.data;
-    const systems=[...stage.querySelectorAll('g.system')];
-    SV.sys=systems.map(s=>{const r=s.getBoundingClientRect();return {top:r.top-base.top,bottom:r.bottom-base.top}});
-    SV.sysZoom=SV.zoom;
-    const byId=new Map(),measures=new Set();
-    for(const el of stage.querySelectorAll('[id^="n"]')){const m=/^n(\d+)_(\d+)_\d+$/.exec(el.id);if(m){byId.set(el.id,el);measures.add(Number(m[2]))}}
-    SV.el=byId;SV.mis=[...measures].sort((a,b)=>a-b);SV.cols=[];
-    for(const mi of SV.mis){
-      SV.measurePage.set(mi,SV.pg);
-      const list=d.byMeasure.get(mi)||[];
-      for(const i of d.momentsOf.get(mi)||[]){
-        const time=d.moments[i].time,xs=[];let sy=-1;
-        for(const e of list){
-          if(e.start!==time||e.tied)continue;
-          const el=byId.get(e.id);if(!el)continue;
-          const r=(el.querySelector('.notehead')||el).getBoundingClientRect();if(!r.width)continue;
-          xs.push(r.left+r.width/2-base.left);if(sy<0)sy=systems.indexOf(el.closest('g.system'));
-        }
-        if(xs.length){xs.sort((a,b)=>a-b);SV.cols.push({i,x:xs[xs.length>>1],sy})}
-      }
-    }
-    svPageNames();
-  }
   // Part names kept at the left edge, in the type and size of the score, at the height of each staff.
   // The panel sticks to the left edge by itself (CSS sticky), so it does not shake while scrolling.
-  function svPageNames(){
-    const names=scoreEl('svNames');if(!names)return;
-    let pane=names.querySelector('.svn-in');if(!pane){pane=document.createElement('div');pane.className='svn-in';names.append(pane)}
-    const base=scoreEl('svInner').getBoundingClientRect();pane.replaceChildren();let wmax=0,lmin=Infinity;
-    for(const g of scoreEl('svStage').querySelectorAll('g.label, g.labelAbbr')){
-      const t=g.textContent.replace(/\s+/g,' ').trim();if(!t)continue;const r=g.getBoundingClientRect();if(!r.height)continue;
-      const ts=g.querySelector('tspan[font-size]')||g.querySelector('text');let px=11;
-      if(ts){const v=parseFloat(ts.style.fontSize)||parseFloat(ts.getAttribute('font-size'));const m=ts.getScreenCTM&&ts.getScreenCTM();if(v&&m)px=v*Math.hypot(m.a,m.b)}
-      const sp=document.createElement('span');sp.textContent=t;sp.style.top=(r.top+r.height/2-base.top)+'px';sp.style.fontSize=px.toFixed(2)+'px';
-      if(ts){const ff=getComputedStyle(ts).fontFamily;if(ff)sp.style.fontFamily=ff}
-      pane.append(sp);lmin=Math.min(lmin,r.left-base.left);
-    }
-    const was=names.classList.contains('on');names.classList.add('on','svn-measure');
-    for(const sp of pane.children)wmax=Math.max(wmax,sp.offsetWidth);
-    names.classList.remove('svn-measure');if(!was)names.classList.remove('on');
-    SV.namesAt=Number.isFinite(lmin)?lmin:Infinity;SV.namesW=Math.round(wmax+40);
-    pane.style.width=SV.namesW+'px';pane.style.height=scoreEl('svStage').offsetHeight+'px';
-    svNamesShow();
-  }
   // shown once the score's own names have begun to scroll out of view on the left
-  function svNamesShow(){
-    const names=scoreEl('svNames'),box=scoreEl('svScroll');if(!names)return;
-    const pane=names.querySelector('.svn-in');
-    names.classList.toggle('on',!!(pane&&pane.children.length)&&box.scrollLeft>(SV.namesAt||0)+2);
-  }
-  function svNamesW(){const n=scoreEl('svNames');return n&&n.classList.contains('on')?(SV.namesW||0):0}
   // Messages (laying out, loading) float over the top of the score instead of pushing it down.
   function svStatus(text,waiting){
     clearInterval(SV.clock);SV.clock=null;
@@ -11466,18 +10722,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     if(waiting){const t0=Date.now();SV.clock=setInterval(()=>{box.textContent=text+'　'+Math.round((Date.now()-t0)/1000)+'秒'},1000)}
   }
   // − ＋ in steps of 10 %, Ctrl＋0 back to 100 %, the wheel and pinching in small steps, around the pointer
-  function svZoomTo(z,ax,ay){
-    z=Math.max(SV_ZMIN,Math.min(SV_ZMAX,Math.round(z*10)/10));if(!SV.pages||Math.abs(z-SV.zoom)<.05)return;
-    if(SV.fitJob){SV.fitJob.cancel=true;SV.fitJob=null}
-    const box=scoreEl('svScroll'),f0=svScaleF();
-    if(ax===undefined){ax=box.clientWidth/2;ay=box.clientHeight/2}
-    const cx=(box.scrollLeft+ax)/f0,cy=(box.scrollTop+ay)/f0;
-    SV.zoom=z;SV.fit=false;svFitSave();svZoomLabel();
-    const f1=svScaleF();svApplyScale();
-    box.scrollLeft=Math.max(0,cx*f1-ax);box.scrollTop=Math.max(0,cy*f1-ay);
-    scoreEl('svCol').hidden=true;scoreEl('svBands').replaceChildren();
-    clearTimeout(SV.zoomT);SV.zoomT=setTimeout(()=>{svIndex();svMark(false);svBar()},140);
-  }
   function svZoom(step){
     const now=SV.zoom;svZoomTo(step>0?Math.floor(now/10+1e-6)*10+10:Math.ceil(now/10-1e-6)*10-10);
   }
@@ -11488,15 +10732,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
   // "ページ全体を表示": the button turns on at once, the score stays as it is while the new pages are laid out,
   // and changes once when they are ready. Pressed again before that, the work is dropped and the score is
   // left exactly as it was (if the layout had already been made, the old one is restored quietly).
-  function svFitPage(only){
-    if(!SV.pages||!SV.sys.length)return;
-    if(!SV.fit)SV.zoomBefore=SV.zoom;
-    svFrame();const z=svFitZoom();
-    try{if(score.data&&!SV.dispKey)localStorage.setItem(FIT_K_KEY,String(z*score.data.parts.length))}catch(e){}
-    SV.fit=true;SV.fitH=svAvailH();SV.fitW=scoreEl('svScroll').clientWidth;svZoomLabel();
-    if(only&&Math.abs(z-(SV.doneZoom||SV.zoom))/z<.08&&Math.abs(SV.zoom-(SV.doneZoom||SV.zoom))<.05)return;
-    svLayoutAt(z,true);
-  }
   function svLayoutAt(z,fit){
     const job={z,fit,cancel:false};SV.fitJob=fit?job:null;
     SV.queue=SV.queue.then(async()=>{
@@ -11518,35 +10753,7 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
       finally{if(SV.fitJob===job)SV.fitJob=null}
     }).catch(()=>{});
   }
-  function svFitToggle(){
-    if(SV.fitJob&&!SV.fitJob.cancel){
-      // pressed again while the pages are being laid out: drop it, nothing on screen changes
-      SV.fitJob.cancel=true;SV.fitJob=null;SV.fit=false;svFitSave();svZoomLabel();svStatus('');return;
-    }
-    if(!SV.fit){svFitPage();svFitSave();return}
-    SV.fit=false;svFitSave();svZoomTo(SV.zoomBefore||100);svZoomLabel();
-  }
-  function svRelayout(force){
-    SV.queue=SV.queue.then(async()=>{
-      const w=svWidth();if(!SV.pages||(!force&&Math.abs(w-SV.width)<12))return;
-      const gen=SV.gen;SV.width=w;svStatus('ページ割りを直しています。',true);
-      try{
-        const z=SV.zoom,opt=svOptions(w),r=await svCall({type:'layout',opt});if(gen!==SV.gen)return;SV.doneZoom=z;SV.layoutOpt=opt;
-        SV.pages=r.pages;SV.pg=0;SV.measurePage=new Map();svStatus('');
-        const box=scoreEl('svScroll');box.scrollLeft=0;
-        await svSyncNow();
-      }catch(e){if(gen===SV.gen)svStatus('ページ割りを直せませんでした。')}
-    }).catch(()=>{});
-  }
   // The bar shows the measures on screen (always, in a width kept for the longest), not a page count.
-  function svBar(){
-    const d=score.data,ready=SV.pages>0&&SV.pg>0,lab=scoreEl('svLabel');
-    if(lab.querySelector('input'))return;
-    scoreEl('svPrev').disabled=!ready||SV.pg<=1;scoreEl('svNext').disabled=!ready||SV.pg>=SV.pages;
-    if(ready&&d&&SV.mis.length){const a=d.measures[SV.mis[0]].number,b=d.measures[SV.mis[SV.mis.length-1]].number;lab.textContent=a===b?`第${a}小節`:`第${a}〜${b}小節`}
-    else if(!SV.pages)lab.textContent='— 小節';
-    scoreEl('svMeas').textContent='';
-  }
   // the label can be pressed to type a measure number
   function svPageInput(){
     const lab=scoreEl('svLabel'),d=score.data;if(!SV.pages||!d||lab.querySelector('input'))return;
@@ -11563,7 +10770,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     const list=mi>=0&&d.momentsOf.get(mi);if(!list||!list.length)return;
     svFollowOn();score.sel=null;score.index=list[0];renderScore();
   }
-  function svTurn(step){if(SV.pages)svGoPage(SV.pg+step)}
   function svGoPage(p){
     svFollowOn();
     SV.queue=SV.queue.then(async()=>{
@@ -11580,89 +10786,8 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     const box=scoreEl('svScroll'),l=box.scrollLeft+svNamesW(),r=box.scrollLeft+box.clientWidth;
     return c.x>=l-2&&c.x<=r+2&&s.top>=box.scrollTop-6&&s.top<box.scrollTop+box.clientHeight-40;
   }
-  function svFollowReveal(c,s,force){
-    const box=scoreEl('svScroll'),nw=svNamesW();
-    if(force||c.x<box.scrollLeft+nw+10||c.x>box.scrollLeft+box.clientWidth-30)box.scrollLeft=Math.max(0,c.x-nw-40);
-    const key=SV.pg+':'+c.sy;
-    if(!force&&key===SV.lastSys)return;SV.lastSys=key;
-    if(force||s.top<box.scrollTop||s.top>box.scrollTop+box.clientHeight-60)box.scrollTop=Math.max(0,s.top-10);
-    // and the frame itself into the window when it is out of it
-    const r=box.getBoundingClientRect(),head=svHeadY();
-    if(force&&(r.top<head||r.top>innerHeight-120))__k91By({top:r.top-head-56,behavior:'smooth'});
-  }
-  function svHideCheck(){
-    if(!score.data||!score.xml)return;
-    if(svDisplayKey()===SV.dispKey){clearTimeout(SV.hideT);return}
-    clearTimeout(SV.hideT);SV.hideT=setTimeout(()=>{
-      if(!score.data||svDisplayKey()===SV.dispKey)return;
-      SV.sp=null;
-      const xml=svDisplayXml(),shown=score.data.parts.length-(svHideKey()?svHideKey().split(',').length:0);
-      if(SV.fit){let k=0;try{k=Number(localStorage.getItem(FIT_K_KEY))}catch(e){}if(k>0)SV.zoom=Math.max(SV_ZMIN,Math.min(100,k/shown))}
-      svLoad(xml);
-    },600);
-  }
   // The grip: the height of the frame, nothing else.
-  function wireSvGrip(){
-    const g=scoreEl('svGrip'),box=scoreEl('svScroll');let y0=0,h0=0,on=false,noteT=0;
-    try{localStorage.removeItem('harmoscopeScoreH')}catch(e){}
-    const note=document.createElement('div');note.className='sv-note';note.hidden=true;note.setAttribute('role','status');scoreEl('sv').append(note);
-    const say=(t,keep)=>{clearTimeout(noteT);note.textContent=t;note.hidden=false;if(!keep)noteT=setTimeout(()=>{note.hidden=true},1600)};
-    // the grip only changes how much of the page is in view: no new layout (press 全体 to fit the pages to it)
-    // with "全体" on, the pages no longer fit the new height: the button shows it can be pressed again to fit
-    const apply=h=>{SV.frameUser=Math.round(h);try{localStorage.setItem(SVH2_KEY,String(SV.frameUser))}catch(e){}svFrame();svNamesShow();if(SV.fit){SV.fit=false;svZoomLabel()}};
-    g.addEventListener('pointerdown',e=>{if(e.button!==0||document.body.classList.contains('score-focus'))return;on=true;y0=e.clientY;h0=box.getBoundingClientRect().height;g.setPointerCapture(e.pointerId);g.classList.add('is-drag');e.preventDefault()});
-    g.addEventListener('pointermove',e=>{if(!on)return;if(typeof tipHide==='function')tipHide();const h=Math.max(200,Math.min(Math.max(400,innerHeight*1.5),h0+e.clientY-y0));box.style.height=Math.round(h)+'px';say('枠の高さ '+Math.round(h)+'px',true)});
-    const end=()=>{if(!on)return;on=false;g.classList.remove('is-drag');noteT=setTimeout(()=>{note.hidden=true},900);const h=parseFloat(box.style.height)||h0;if(Math.abs(h-h0)<2)return;apply(h)};
-    g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
-    g.addEventListener('dblclick',()=>{SV.frameUser=0;try{localStorage.removeItem(SVH2_KEY)}catch(e){}const h0=box.offsetHeight;svFrame();if(SV.fit&&Math.abs(box.offsetHeight-h0)>4){SV.fit=false;svZoomLabel()}say('窓に合わせた高さ')});
-    g.addEventListener('keydown',e=>{if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();apply(Math.max(200,box.getBoundingClientRect().height+(e.key==='ArrowDown'?40:-40)))});
-  }
   // Ctrl＋wheel, pinching, Ctrl＋−/＋/0 over the score; a long press or the middle button to move it.
-  function wireZoomPan(){
-    const box=scoreEl('svScroll'),inner=scoreEl('svInner');
-    box.addEventListener('pointerenter',()=>{SV.hover=true});box.addEventListener('pointerleave',()=>{SV.hover=false});
-    box.addEventListener('wheel',e=>{
-      if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();if(!SV.pages)return;
-      const dy=e.deltaMode===1?e.deltaY*33:e.deltaMode===2?e.deltaY*400:e.deltaY;
-      const k=Math.max(.8,Math.min(1.25,Math.exp(-dy*Math.log(1.08)/100))),r=box.getBoundingClientRect();
-      svZoomTo(SV.zoom*k,e.clientX-r.left,e.clientY-r.top);
-    },{passive:false});
-    // Safari's own pinch (未確認 on a real Mac)
-    let gz=0;
-    box.addEventListener('gesturestart',e=>{e.preventDefault();gz=SV.zoom});
-    box.addEventListener('gesturechange',e=>{e.preventDefault();if(!gz||!SV.pages)return;const r=box.getBoundingClientRect();svZoomTo(gz*e.scale,e.clientX-r.left,e.clientY-r.top)});
-    addEventListener('keydown',e=>{
-      if(!(e.ctrlKey||e.metaKey)||e.altKey||!SV.hover||!SV.pages||document.getElementById('shell').dataset.tab!=='score')return;
-      const t=e.target;if(t&&t.closest&&t.closest('input,select,textarea,[contenteditable]'))return;
-      if(e.key==='+'||e.key==='='||e.key===';'){e.preventDefault();svZoom(1)}
-      else if(e.key==='-'||e.key==='_'){e.preventDefault();svZoom(-1)}
-      else if(e.key==='0'){e.preventDefault();svZoomTo(100)}
-    },true);
-    // grabbing: after 0.2 s pressed without moving, or at once with the middle button
-    let lp=null,pan=null;
-    const canPan=()=>box.scrollWidth>box.clientWidth+1||box.scrollHeight>box.clientHeight+1;
-    const startPan=e=>{pan={x:e.clientX,y:e.clientY,l:box.scrollLeft,t:box.scrollTop,id:e.pointerId};inner.classList.add('sv-grabbing');try{inner.setPointerCapture(e.pointerId)}catch(err){}};
-    inner.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});
-    inner.addEventListener('pointerdown',e=>{
-      if(e.button===1){if(canPan()){startPan(e);e.preventDefault()}return}
-      if(e.button!==0||e.__k228||e.shiftKey||e.altKey||e.ctrlKey||e.metaKey||!canPan())return;
-      const ev={clientX:e.clientX,clientY:e.clientY,pointerId:e.pointerId};
-      lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{
-        if(!lp)return;lp=null;if(scoreDrag.moved)return;
-        // the press becomes a grab: what the press would have chosen is dropped
-        scoreDrag.on=false;scoreEl('svRect').hidden=true;if(scoreDrag.raf)cancelAnimationFrame(scoreDrag.raf);scoreDrag.raf=0;scoreClearPreview();
-        startPan(ev);
-      },200)};
-    });
-    inner.addEventListener('pointermove',e=>{
-      if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>4){clearTimeout(lp.t);lp=null}
-      if(!pan||e.pointerId!==pan.id)return;
-      SV.userAt=performance.now();box.scrollLeft=pan.l-(e.clientX-pan.x);box.scrollTop=pan.t-(e.clientY-pan.y);
-    });
-    const stop=e=>{if(lp){clearTimeout(lp.t);lp=null}if(pan&&(!e||e.pointerId===pan.id)){pan=null;inner.classList.remove('sv-grabbing')}};
-    inner.addEventListener('pointerup',stop);inner.addEventListener('pointercancel',stop);
-    box.addEventListener('scroll',svNamesShow,{passive:true});
-  }
   function wireStripMode(){
     scoreEl('svLabel').addEventListener('click',svPageInput);
     scoreEl('svLabel').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===e.currentTarget){e.preventDefault();svPageInput()}});
@@ -11691,41 +10816,8 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
 
   // The frame's width (and in full screen its height) is watched: when it has stopped changing, the pages are
   // laid out again once for the new width; with "全体" they are fitted again. Full screen waits for the browser.
-  function wireScoreView(){
-    scoreEl('svPrev').addEventListener('click',()=>svTurn(-1));
-    scoreEl('svNext').addEventListener('click',()=>svTurn(1));
-    const box=scoreEl('svScroll');
-    if(typeof ResizeObserver==='undefined')return;
-    let w0=0,h0=0;
-    new ResizeObserver(()=>{
-      const w=box.offsetWidth,h=box.offsetHeight;if(!w)return;
-      const dw=Math.abs(w-w0)>8,dh=Math.abs(h-h0)>8;w0=w;h0=h;
-      if(!SV.pages||(!dw&&!dh))return;
-      clearTimeout(SV.timer);SV.timer=setTimeout(()=>{
-        const focus=document.body.classList.contains('score-focus');
-        if(Math.abs(svWidth()-SV.width)>=12){if(SV.fit)svFitPage();else svRelayout(true)}
-        else if(focus&&SV.fit)svFitPage(true);
-      },350);
-    }).observe(box);
-    document.addEventListener('fullscreenchange',()=>{clearTimeout(SV.timer);SV.timer=setTimeout(()=>{svFrame();if(!SV.pages)return;if(Math.abs(svWidth()-SV.width)>=12||SV.fit){if(SV.fit)svFitPage();else svRelayout(true)}},250)});
-  }
 
   // loading keeps the options of the layout, so a dropped "全体" can put it back
-  async function svLoad(xml){
-    svClear();const gen=SV.gen;
-    svStatus('楽譜を描く準備をしています。大きな総譜では数秒かかります',true);
-    try{
-      await svStart();if(gen!==SV.gen)return;
-      SV.width=svWidth();
-      const z=SV.zoom,opt=svOptions(SV.width),r=await svCall({type:'load',data:xml,opt});if(gen!==SV.gen)return;SV.doneZoom=z;SV.layoutOpt=opt;
-      SV.pages=r.pages;svStatus('');
-      await svSyncNow();
-      if(gen===SV.gen)scoreFitAfterLoad();
-    }catch(e){
-      if(gen!==SV.gen)return;
-      svStatus(e.message==='stream'?'このブラウザでは楽譜を表示できません（圧縮の展開に未対応）。下の一覧から音を選ぶことはできます。':'楽譜を表示できませんでした。下の一覧から音を選ぶことはできます。');
-    }
-  }
 
   // ===== v114: the score flows to the right in one long row when the frame holds only one system,
   // and is folded at the frame's width into pages when it holds two or more. No switch to choose.
@@ -11741,76 +10833,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
 
   // The worker keeps two documents: the one on screen ("cur") and the one being made ("next").
   // A page of the one on screen can still be drawn while the next one waits to be shown.
-  function svWorkerMain(){
-    let cur=null,next=null;
-    const mk=()=>new self.verovio.toolkit();
-    const kill=t=>{if(t)try{t.destroy()}catch(e){}};
-    // the staff lines of each staff in the first measure of a drawn page: [top, bottom, number of lines]
-    const staffLines=svg=>{
-      const i=svg.indexOf('class="measure"');if(i<0)return null;
-      let j=svg.indexOf('class="measure"',i+15);if(j<0)j=svg.length;
-      const out=[];
-      for(const s of svg.slice(i,j).split('class="staff"').slice(1)){
-        const g=s.indexOf('<g'),head=g<0?s:s.slice(0,g),ys=[];
-        const re=/<path d="M-?\d+ (-?\d+) L-?\d+ (-?\d+)"/g;let m;
-        while((m=re.exec(head)))if(m[1]===m[2])ys.push(Number(m[1]));
-        if(ys.length)out.push([Math.min(...ys),Math.max(...ys),ys.length]);
-      }
-      return out;
-    };
-    self.onmessage=e=>{
-      const m=e.data;
-      if(m.type==='lib'){
-        try{(0,eval)(m.src)}catch(err){postMessage({type:'fail',err:String(err)});return}
-        const start=Date.now();
-        const go=()=>{try{cur=mk();self.verovio.enableLog(self.verovio.LOG_OFF);postMessage({type:'ready',version:cur.getVersion()})}catch(err){if(Date.now()-start>30000)postMessage({type:'fail',err:String(err)});else setTimeout(go,10)}};
-        go();return;
-      }
-      try{
-        let r=null;
-        if(m.type==='load'){
-          kill(next);next=mk();next.setOptions(m.opt);if(!next.loadData(m.data))throw new Error('load');
-          r={pages:next.getPageCount()};if(m.first&&r.pages)r.svg=next.renderToSVG(1);
-        }else if(m.type==='flow'){
-          // the drawing comes from Verovio's own MEI, so the distances are measured on that too
-          kill(next);next=mk();let gaps=m.gaps;
-          next.setOptions({...m.opt,breaks:'none'});if(!next.loadData(m.data))throw new Error('load');
-          const mei0=next.getMEI();
-          if(!gaps){
-            kill(next);next=mk();next.setOptions(m.opt);if(!next.loadData(mei0))throw new Error('load');
-            const n=next.getPageCount();let lines=null;const far=[];
-            for(let p=1;p<=n;p++){
-              const st=staffLines(next.renderToSVG(p));if(!st||!st.length)continue;if(!lines)lines=st;if(st.length!==lines.length)continue;
-              for(let k=1;k<st.length;k++)far[k-1]=Math.max(far[k-1]||0,st[k][0]-st[k-1][0]);
-            }
-            // in MEI units (half a staff space): the room between the bottom line of a staff and the top of the next
-            gaps=far.map((g,k)=>{const a=lines[k],sp=a[2]>1?(a[1]-a[0])/(a[2]-1):180;return Math.max(0,Math.ceil((g-(a[1]-a[0]))/(sp/2)))});
-          }
-          const base=mei0.replace(/(<staffDef\b[^>]*?)\sspacing="[^"]*"/g,'$1');
-          const put=g=>{kill(next);next=mk();next.setOptions(m.opt);if(!next.loadData(base.replace(/<staffDef\b([^>]*?)\bn="(\d+)"/g,(t,pre,n)=>{const k=Number(n)-2;return k>=0&&g[k]>0?'<staffDef spacing="'+g[k]+'"'+pre+'n="'+n+'"':t})))throw new Error('load')};
-          put(gaps);
-          // A first time, checked: something placed between two staves can move with the room given, and then
-          // need a little more. The distances are widened until every system keeps them (at most three times).
-          if(!m.gaps){
-            for(let it=0;it<3;it++){
-              const n=next.getPageCount();let more=false;const need=gaps.slice();
-              for(let p=1;p<=n;p++){
-                const st=staffLines(next.renderToSVG(p));if(!st||st.length!==gaps.length+1)continue;
-                for(let k=1;k<st.length;k++){const a=st[k-1],sp=a[2]>1?(a[1]-a[0])/(a[2]-1):180,u=Math.ceil((st[k][0]-st[k-1][0]-(a[1]-a[0]))/(sp/2));if(u>need[k-1]){need[k-1]=u;more=true}}
-              }
-              if(!more)break;gaps=need;put(gaps);
-            }
-          }
-          r={pages:next.getPageCount(),gaps};
-        }else if(m.type==='commit'){if(next){kill(cur);cur=next;next=null}r={}}
-        else if(m.type==='drop'){kill(next);next=null;r={}}
-        else if(m.type==='render')r={svg:cur.renderToSVG(m.page)};
-        else if(m.type==='page')r={page:cur.getPageWithElement(m.el)};
-        else if(m.type==='layout'){cur.setOptions(m.opt);cur.redoLayout();r={pages:cur.getPageCount()}}
-        postMessage({type:'done',id:m.id,ok:true,r});
-      }catch(err){postMessage({type:'done',id:m.id,ok:false,err:String(err&&err.message||err)})}
-    };
-  }
 
   // ---- options ----
   function svFoldOpt(z,w,h){
@@ -11857,11 +10879,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     else scan(scoreEl('svStage'));
     return out;
   }
-  function svAnchorMeasure(){
-    const d=score.data;if(!d)return 0;
-    if(SV.pages&&!PB.on){const v=svSeenMeasures();if(v.length)return Math.min(...v)}
-    const mo=d.moments[score.index];return mo?mo.measure:0;
-  }
 
   // ---- making a layout: only the last request is drawn ----
   function svPlan(why){SV.want=Object.assign(SV.want||{},why||{});if(!SV.planning)svPlanRun()}
@@ -11907,35 +10924,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
       svStatus(SV.pages?'譜面を並べ直せませんでした。':'楽譜を表示できませんでした。下の一覧から音を選ぶことはできます。');
     }
   }
-  async function svShowLayout(mode,r,o){
-    const gen=SV.gen,box=scoreEl('svScroll'),stage=scoreEl('svStage'),names=scoreEl('svNames');
-    SV.mode=mode;SV.pages=r.pages;SV.pg=0;SV.measurePage=new Map();SV.layoutKey=o.key;SV.layoutW=o.W;SV.layoutH=o.H;SV.width=o.W;SV.sp=null;
-    scoreEl('sv').classList.toggle('is-flow',mode==='flow');
-    scoreEl('svCol').hidden=true;scoreEl('svBands').replaceChildren();
-    if(names){names.replaceChildren();names.classList.remove('on')}
-    stage.style.paddingLeft='';
-    // a "枠に合わせる" asked for and still on: its size; otherwise the zoom stays as it is now
-    if(mode==='fold'){
-      SV.fl=null;SV.doneZoom=o.z;if(SV.fit)SV.zoom=o.z;svZoomLabel();
-      let page=1;const id=svMeasureNoteId(o.anchor);
-      if(id){try{page=(await svCall({type:'page',el:id})).page||1}catch(e){page=1}}
-      if(gen!==SV.gen)return;
-      stage.replaceChildren();box.scrollLeft=0;box.scrollTop=0;
-      if(!(await svShow(page)))return;
-      svMark(false);svBar();return;
-    }
-    SV.doneZoom=100;
-    SV.fl={n:r.pages,top:new Map(),vh:new Map(),vw:new Map(),done:new Set(),maxTop:0,h:0,staffY:null,parts:svFlowParts(o.xml)};
-    let h='';for(let p=1;p<=r.pages;p++)h+=`<div class="sv-ck" data-ck="${p}"></div>`;
-    stage.innerHTML=h;
-    let p=1;const id=svMeasureNoteId(o.anchor);
-    if(id){try{p=(await svCall({type:'page',el:id})).page||1}catch(e){p=1}}
-    if(gen!==SV.gen)return;
-    if(!(await svFlowEnsure([p,p+1,p-1])))return;
-    if(SV.fit)svFlowFit(true);else svFlowApply();
-    svFlowTo(o.anchor);
-    await svFlowScrolledNow();
-  }
   // put a measure at the left edge, just after the names
   function svFlowTo(mi){
     const box=scoreEl('svScroll'),base=scoreEl('svInner').getBoundingClientRect(),id=svMeasureNoteId(mi);
@@ -11947,28 +10935,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
   // ---- the flowing row ----
   function svFlowF(){return (SV.zoom||100)/100}
   function svFlowLeftOf(p){const ck=scoreEl('svStage').querySelector(`.sv-ck[data-ck="${p}"]`);return ck?ck.offsetLeft:0}
-  async function svFlowEnsure(list){
-    const fl=SV.fl,gen=SV.gen,stage=scoreEl('svStage');let added=false;
-    for(const p of list){
-      if(!fl||p<1||p>fl.n||fl.done.has(p))continue;
-      let r;try{r=await svCall({type:'render',page:p})}catch(e){return false}
-      if(gen!==SV.gen||fl!==SV.fl)return false;
-      const el=stage.querySelector(`.sv-ck[data-ck="${p}"]`);if(!el)continue;
-      el.innerHTML=r.svg;const svg=el.firstElementChild,vb=svg&&svg.viewBox&&svg.viewBox.baseVal;
-      if(!vb||!vb.height){el.innerHTML='';continue}
-      for(const g of svg.querySelectorAll('g.label, g.labelAbbr'))g.remove();
-      if(p>1)for(const g of svg.querySelectorAll('g.grpSym'))g.style.display='none';
-      svg.style.width=vb.width+'px';svg.style.height=vb.height+'px';svg.style.marginTop='0px';
-      const line=svg.querySelector('g.staff > path'),sr=svg.getBoundingClientRect();
-      const top=line?(line.getBoundingClientRect().top-sr.top)*vb.height/(sr.height||vb.height):0;
-      fl.top.set(p,top);fl.vh.set(p,vb.height);fl.vw.set(p,vb.width);fl.done.add(p);added=true;
-      // put it in line at once (a system drawn later may move the others down a little)
-      fl.maxTop=Math.max(...fl.top.values());
-      fl.h=Math.max(...[...fl.done].map(q=>fl.maxTop-fl.top.get(q)+fl.vh.get(q)));
-      svTextScale(el);svFlowApply();
-    }
-    return true;
-  }
   // sizes at the zoom: the staves of every system on one line
   function svFlowApply(){
     const fl=SV.fl;if(!fl)return;const f=svFlowF(),stage=scoreEl('svStage');
@@ -12025,28 +10991,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     return [a||1,b||a||1];
   }
   function svFlowKick(){SV.flowRun=SV.flowRun.then(svFlowScrolledNow).catch(()=>{})}
-  async function svFlowScrolledNow(){
-    const fl=SV.fl;if(SV.mode!=='flow'||!fl)return;
-    const [a,b]=svFlowRange(),seen=[];for(let p=a;p<=b;p++)seen.push(p);
-    // what is in view first, then the systems on either side
-    if(seen.some(p=>!fl.done.has(p))){if(!(await svFlowEnsure(seen)))return;svIndex();svMark(false);svBar()}
-    if(!(await svFlowEnsure([b+1,a-1])))return;
-    if(fl!==SV.fl)return;
-    // systems far from the view are dropped again, so a long score stays light (not while a range is dragged)
-    if(!scoreDrag.on){
-      let dropped=false;
-      for(const p of [...fl.done])if(p<a-3||p>b+3){const el=scoreEl('svStage').querySelector(`.sv-ck[data-ck="${p}"]`);if(el)el.replaceChildren();fl.done.delete(p);dropped=true}
-      if(dropped)svFlowApply();
-    }
-    SV.pg=a;svIndex();svMark(false);svBar();
-    if(scoreDrag.on&&scoreDrag.moved)scoreDrag.heads=scoreHeads();
-    if(SV.turnPick){
-      SV.turnPick=false;
-      const box=scoreEl('svScroll'),L=box.scrollLeft+svNamesW();
-      const c=SV.cols.filter(x=>x.x>=L).sort((x,y)=>x.x-y.x)[0];
-      if(c&&!PB.on&&!score.sel&&c.i!==score.index){score.index=c.i;renderScore()}
-    }
-  }
 
   // ---- what the earlier versions did, for both ways of showing ----
   // the text of the score at the size chosen in the menu (only within one system when given)
@@ -12126,42 +11070,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     const box=scoreEl('svScroll');
     box.scrollLeft=SV.mode==='flow'?Math.max(0,x-svNamesW()-40):Math.max(0,x-box.clientWidth*.4);
   }
-  function svMark(reveal){
-    const stage=scoreEl('svStage'),d=score.data;if(!d||!SV.pages)return;
-    for(const el of stage.querySelectorAll('.sv-on,.sv-held,.sv-mute,.sv-sel'))el.classList.remove('sv-on','sv-held','sv-mute','sv-sel');
-    const col=scoreEl('svCol'),box=scoreEl('svScroll');
-    if(score.sel){
-      col.hidden=true;let first=null;
-      for(const id of score.sel){
-        const el=SV.el.get(id);if(!el)continue;const e=d.byId.get(id),head=el.querySelector('.notehead')||el;
-        head.classList.add(e&&score.off.has(e.part)?'sv-mute':'sv-sel');if(!first)first=head;
-      }
-      if(reveal&&first){
-        const base=scoreEl('svInner').getBoundingClientRect(),r=first.getBoundingClientRect(),x=r.left-base.left,y=r.top-base.top,nw=svNamesW();
-        if(x<box.scrollLeft+nw||x>box.scrollLeft+box.clientWidth)svRevealX(x);
-        if(y<box.scrollTop||y>box.scrollTop+box.clientHeight)box.scrollTop=Math.max(0,y-box.clientHeight*.4);
-      }
-      svBands();svSelInfo();return;
-    }
-    svBands();svSelInfo();
-    const moment=d.moments[score.index];
-    for(const e of scoreSounding(moment)){
-      const el=SV.el.get(e.id);if(!el)continue;
-      (el.querySelector('.notehead')||el).classList.add(score.off.has(e.part)?'sv-mute':e.start<moment.time||e.tied?'sv-held':'sv-on');
-    }
-    const c=SV.cols.find(x=>x.i===score.index),s=c&&SV.sys[c.sy];
-    if(!s){col.hidden=true;return}
-    Object.assign(col.style,{left:c.x+'px',top:s.top+'px',height:(s.bottom-s.top)+'px'});col.hidden=false;
-    if(!reveal)return;
-    if(PB.on){
-      // scrolled away by hand: leave the view alone until the music is in view again
-      if(!SV.follow){if(svColVisible(c,s)){SV.follow=true;svFollowUi()}else return}
-      svFollowReveal(c,s,false);return;
-    }
-    const nw=svNamesW();
-    if(c.x<box.scrollLeft+nw+4||c.x>box.scrollLeft+box.clientWidth-20)svRevealX(c.x);
-    if(s.bottom<box.scrollTop||s.top>box.scrollTop+box.clientHeight)box.scrollTop=Math.max(0,s.top-10);
-  }
   // While playing, the view moves only when the music is not in view: flowing, the place being played goes
   // just right of the names; folded, as before (the page is turned, the frame scrolls to another system).
   function svFollowReveal(c,s,force){
@@ -12172,30 +11080,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     if(force||s.top<box.scrollTop||s.top>box.scrollTop+box.clientHeight-60)box.scrollTop=Math.max(0,s.top-10);
     const r=box.getBoundingClientRect(),head=svHeadY();
     if(force&&(r.top<head||r.top>innerHeight-120))__k91By({top:r.top-head-56,behavior:'smooth'});
-  }
-  function svPick(e){
-    if(!SV.cols.length||!score.data)return;
-    const base=scoreEl('svInner').getBoundingClientRect(),x=e.clientX-base.left,y=e.clientY-base.top;
-    let sy=-1,best=null,bd=Infinity;
-    if(SV.mode==='flow'){for(const c of SV.cols){const dd=Math.abs(c.x-x);if(dd<bd){bd=dd;best=c}}}
-    else{
-      SV.sys.forEach((s,k)=>{const dd=y<s.top?s.top-y:y>s.bottom?y-s.bottom:0;if(dd<bd){bd=dd;sy=k}});
-      bd=Infinity;for(const c of SV.cols)if(c.sy===sy&&Math.abs(c.x-x)<bd){bd=Math.abs(c.x-x);best=c}
-    }
-    svFollowOn();
-    if(best&&(best.i!==score.index||score.sel)){score.sel=null;score.index=best.i;renderScore()}
-  }
-  function svSelInfo(){
-    const el=scoreEl('svSelInfo');
-    if(!score.sel){el.hidden=true;return}
-    let here=0;
-    if(SV.mode==='flow'){
-      const r=scoreEl('svScroll').getBoundingClientRect(),L=r.left+svNamesW();
-      for(const id of score.sel){const n=SV.el.get(id);if(!n)continue;const q=(n.querySelector('.notehead')||n).getBoundingClientRect();if(q.right>=L&&q.left<=r.right&&q.bottom>=r.top&&q.top<=r.bottom)here++}
-      el.hidden=false;el.textContent=`範囲 ${score.sel.size}音`+(here<score.sel.size?`（見えている範囲 ${here}音）`:'');return;
-    }
-    for(const id of score.sel)if(SV.el.has(id))here++;
-    el.hidden=false;el.textContent=`範囲 ${score.sel.size}音`+(here<score.sel.size?`（このページ ${here}音）`:'');
   }
   // The bar: the measures in view (always), ◀ ▶ a frame's width at a time (folded: a page at a time).
   function svBar(){
@@ -12284,22 +11168,8 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     scoreEl('svCol').hidden=true;scoreEl('svBands').replaceChildren();
     clearTimeout(SV.zoomT);SV.zoomT=setTimeout(()=>{if(SV.mode==='flow')svFlowKick();else{svIndex();svMark(false);svBar()}},140);
   }
-  function svZoomLabel(){
-    scoreEl('svZoomLabel').textContent=Math.round(SV.zoom)+'%';svToggle('svFit',!!SV.fit);
-    svTg('svFit',SV.fit?'✓':'↕',SV.fit?'枠に合わせて表示中':'枠に合わせる','合わせる');
-  }
   // Pressed: all the staves fit the height of the frame (up to 100 %), and the way of showing is decided again.
   // Pressed while on, or while that is being worked out, nothing changes.
-  function svFitToggle(){
-    if(!SV.pages||SV.fit)return;
-    SV.fit=true;svFitSave();svZoomLabel();
-    const H=svContentH();
-    if(SV.mode==='flow'&&!svFoldMaybe(100,H)){svFlowFit();return}
-    if(SV.mode==='fold'&&SV.doneZoom===100&&Math.abs(svWidth()-SV.layoutW)<12&&Math.abs(H-SV.layoutH)<8){
-      svZoomTo(100);SV.fit=true;svFitSave();svZoomLabel();return;
-    }
-    svPlan({});
-  }
   function svFitPage(){svFrameChanged()}
   function svRelayout(){svFrameChanged()}
   // How many systems the frame holds at the zoom now: laid out again only when that number changes
@@ -12326,13 +11196,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     if(!score.data||!score.xml)return;
     if(svDisplayKey()===SV.dispKey){clearTimeout(SV.hideT);return}
     clearTimeout(SV.hideT);SV.hideT=setTimeout(()=>{if(score.data&&svDisplayKey()!==SV.dispKey)svPlan({})},600);
-  }
-  async function svLoad(){
-    svClear();SV.mode='';SV.fl=null;SV.layoutKey='';SV.want=null;
-    const names=scoreEl('svNames');if(names){names.replaceChildren();names.classList.remove('on')}
-    scoreEl('svStage').style.paddingLeft='';scoreEl('sv').classList.remove('is-flow');
-    svStatus('楽譜を描く準備をしています。大きな総譜では数秒かかります',true);
-    svPlan({});
   }
   // The grip: the height of the frame; when let go, the number of systems that fit is counted again (with 枠に合わせる
   // on, the score is fitted to the new height: v138).
@@ -12366,55 +11229,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
   // The frame watched: once its size has stopped changing (not while the grip is held), the systems that fit
   // are counted again. The wheel: Alt (Option) moves the whole page; past the frame's end, the page moves
   // once the wheel has rested 0.15 s. Dragging a range near the frame's edge scrolls the frame.
-  function wireScoreView(){
-    scoreEl('svPrev').addEventListener('click',()=>svTurn(-1));
-    scoreEl('svNext').addEventListener('click',()=>svTurn(1));
-    const box=scoreEl('svScroll'),inner=scoreEl('svInner');
-    if(typeof ResizeObserver!=='undefined'){
-      let w0=0,h0=0;
-      new ResizeObserver(()=>{
-        const w=box.offsetWidth,h=box.offsetHeight;if(!w)return;
-        if(Math.abs(w-w0)<=8&&Math.abs(h-h0)<=8)return;w0=w;h0=h;
-        if(!SV.pages||SV.gripOn)return;
-        clearTimeout(SV.timer);SV.timer=setTimeout(svFrameChanged,350);
-      }).observe(box);
-    }
-    document.addEventListener('fullscreenchange',()=>{clearTimeout(SV.timer);SV.timer=setTimeout(()=>{svFrame();svFrameChanged()},250)});
-    let barRaf=0;
-    box.addEventListener('scroll',()=>{
-      if(SV.mode!=='flow')return;
-      if(!barRaf)barRaf=requestAnimationFrame(()=>{barRaf=0;svBar()});
-      clearTimeout(SV.flowT);SV.flowT=setTimeout(svFlowKick,90);
-    },{passive:true});
-    box.addEventListener('wheel',e=>{
-      if(e.ctrlKey||e.metaKey)return;
-      const now=performance.now(),rest=now-SV.wheelAt>=SVF_EDGE;SV.wheelAt=now;
-      const k=e.deltaMode===1?33:e.deltaMode===2?innerHeight:1,dy=e.deltaY*k,dx=e.deltaX*k;
-      if(e.altKey){e.preventDefault();__k91By({left:0,top:dy||dx,behavior:'instant'});return}
-      if(e.shiftKey||Math.abs(dy)<=Math.abs(dx))return;
-      const max=box.scrollHeight-box.clientHeight;
-      if(max<=1)return;
-      const atEnd=dy>0?box.scrollTop>=max-1:box.scrollTop<=0;
-      if(rest)SV.wheelPage=atEnd;
-      if(SV.wheelPage){e.preventDefault();__k91By({left:0,top:dy,behavior:'instant'});return}
-      if(atEnd)e.preventDefault();
-    },{passive:false,capture:true});
-    let last=null,auto=0;
-    const step=()=>{
-      auto=0;if(!scoreDrag.on||!scoreDrag.moved||!last)return;
-      const r=box.getBoundingClientRect(),E=28,sp=d=>d<E?Math.min(24,(E-d)*.7+2):0;
-      const vx=sp(last.x-r.left-svNamesW())*-1+sp(r.right-last.x),vy=sp(last.y-r.top)*-1+sp(r.bottom-last.y);
-      if(!vx&&!vy)return;
-      box.scrollLeft+=vx;box.scrollTop+=vy;
-      const b=inner.getBoundingClientRect(),x=last.x-b.left,y=last.y-b.top;scoreDrag.x1=x;scoreDrag.y1=y;
-      Object.assign(scoreEl('svRect').style,{left:Math.min(x,scoreDrag.x0)+'px',top:Math.min(y,scoreDrag.y0)+'px',width:Math.abs(x-scoreDrag.x0)+'px',height:Math.abs(y-scoreDrag.y0)+'px'});
-      if(!scoreDrag.raf)scoreDrag.raf=requestAnimationFrame(scorePreview);
-      auto=requestAnimationFrame(step);
-    };
-    inner.addEventListener('pointermove',e=>{last={x:e.clientX,y:e.clientY};if(scoreDrag.on&&scoreDrag.moved&&!auto)auto=requestAnimationFrame(step)});
-    const stop=()=>{if(auto)cancelAnimationFrame(auto);auto=0;last=null};
-    inner.addEventListener('pointerup',stop);inner.addEventListener('pointercancel',stop);
-  }
 
   // ===== v115: a range dragged across systems is taken in reading order; dragged out of the frame of a folded
   // score, the score turns into one flowing row (prepared beforehand) and comes back when the range is let go of.
@@ -12425,81 +11239,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
 
   // The worker keeps the document on screen ("cur"), the one being made ("next"), and one more ("alt"):
   // the flowing row prepared for a folded score, or the folded score while its flowing row is shown.
-  function svWorkerMain(){
-    let cur=null,next=null,alt=null;
-    const mk=()=>new self.verovio.toolkit();
-    const kill=t=>{if(t)try{t.destroy()}catch(e){}};
-    const staffLines=svg=>{
-      const i=svg.indexOf('class="measure"');if(i<0)return null;
-      let j=svg.indexOf('class="measure"',i+15);if(j<0)j=svg.length;
-      const out=[];
-      for(const s of svg.slice(i,j).split('class="staff"').slice(1)){
-        const g=s.indexOf('<g'),head=g<0?s:s.slice(0,g),ys=[];
-        const re=/<path d="M-?\d+ (-?\d+) L-?\d+ (-?\d+)"/g;let m;
-        while((m=re.exec(head)))if(m[1]===m[2])ys.push(Number(m[1]));
-        if(ys.length)out.push([Math.min(...ys),Math.max(...ys),ys.length]);
-      }
-      return out;
-    };
-    // the flowing row: every system with the same distances between its staves
-    const makeFlow=m=>{
-      let t=mk(),gaps=m.gaps;
-      t.setOptions({...m.opt,breaks:'none'});if(!t.loadData(m.data))throw new Error('load');
-      const mei0=t.getMEI();
-      if(!gaps){
-        kill(t);t=mk();t.setOptions(m.opt);if(!t.loadData(mei0))throw new Error('load');
-        const n=t.getPageCount();let lines=null;const far=[];
-        for(let p=1;p<=n;p++){
-          const st=staffLines(t.renderToSVG(p));if(!st||!st.length)continue;if(!lines)lines=st;if(st.length!==lines.length)continue;
-          for(let k=1;k<st.length;k++)far[k-1]=Math.max(far[k-1]||0,st[k][0]-st[k-1][0]);
-        }
-        gaps=far.map((g,k)=>{const a=lines[k],sp=a[2]>1?(a[1]-a[0])/(a[2]-1):180;return Math.max(0,Math.ceil((g-(a[1]-a[0]))/(sp/2)))});
-      }
-      const base=mei0.replace(/(<staffDef\b[^>]*?)\sspacing="[^"]*"/g,'$1');
-      const put=g=>{kill(t);t=mk();t.setOptions(m.opt);if(!t.loadData(base.replace(/<staffDef\b([^>]*?)\bn="(\d+)"/g,(x,pre,n)=>{const k=Number(n)-2;return k>=0&&g[k]>0?'<staffDef spacing="'+g[k]+'"'+pre+'n="'+n+'"':x})))throw new Error('load')};
-      put(gaps);
-      if(!m.gaps){
-        for(let it=0;it<3;it++){
-          const n=t.getPageCount();let more=false;const need=gaps.slice();
-          for(let p=1;p<=n;p++){
-            const st=staffLines(t.renderToSVG(p));if(!st||st.length!==gaps.length+1)continue;
-            for(let k=1;k<st.length;k++){const a=st[k-1],sp=a[2]>1?(a[1]-a[0])/(a[2]-1):180,u=Math.ceil((st[k][0]-st[k-1][0]-(a[1]-a[0]))/(sp/2));if(u>need[k-1]){need[k-1]=u;more=true}}
-          }
-          if(!more)break;gaps=need;put(gaps);
-        }
-      }
-      return {t,gaps};
-    };
-    self.onmessage=e=>{
-      const m=e.data;
-      if(m.type==='lib'){
-        try{(0,eval)(m.src)}catch(err){postMessage({type:'fail',err:String(err)});return}
-        const start=Date.now();
-        const go=()=>{try{cur=mk();self.verovio.enableLog(self.verovio.LOG_OFF);postMessage({type:'ready',version:cur.getVersion()})}catch(err){if(Date.now()-start>30000)postMessage({type:'fail',err:String(err)});else setTimeout(go,10)}};
-        go();return;
-      }
-      try{
-        let r=null;
-        if(m.type==='load'){
-          kill(next);next=mk();next.setOptions(m.opt);if(!next.loadData(m.data))throw new Error('load');
-          r={pages:next.getPageCount()};if(m.first&&r.pages)r.svg=next.renderToSVG(1);
-        }else if(m.type==='flow'){kill(next);next=null;const f=makeFlow(m);next=f.t;r={pages:next.getPageCount(),gaps:f.gaps}}
-        else if(m.type==='prepAlt'){kill(alt);alt=null;const f=makeFlow(m);alt=f.t;r={pages:alt.getPageCount(),gaps:f.gaps}}
-        else if(m.type==='swapAlt'){if(!alt)throw new Error('alt');const t=cur;cur=alt;alt=t;r={pages:cur.getPageCount()}}
-        else if(m.type==='park'){if(self.__park)kill(self.__park);self.__park=cur;cur=mk();r={}}  // v148 改174: 入れ替えのために裏に置く
-        else if(m.type==='swapPark'){if(!self.__park)throw new Error('park');const t=cur;cur=self.__park;self.__park=t;r={pages:cur.getPageCount()}}
-        else if(m.type==='unpark'){if(self.__park){kill(cur);cur=self.__park;self.__park=null}r={}}
-        else if(m.type==='dropPark'){if(self.__park)kill(self.__park);self.__park=null;r={}}
-        else if(m.type==='dropAlt'){kill(alt);alt=null;r={}}
-        else if(m.type==='commit'){if(next){kill(cur);cur=next;next=null}r={}}
-        else if(m.type==='drop'){kill(next);next=null;r={}}
-        else if(m.type==='render')r={svg:cur.renderToSVG(m.page)};
-        else if(m.type==='page')r={page:cur.getPageWithElement(m.el)};
-        else if(m.type==='layout'){cur.setOptions(m.opt);cur.redoLayout();r={pages:cur.getPageCount()}}
-        postMessage({type:'done',id:m.id,ok:true,r});
-      }catch(err){postMessage({type:'done',id:m.id,ok:false,err:String(err&&err.message||err)})}
-    };
-  }
 
   // ---- the bar ----
   function svZoomLabel(){
@@ -12507,33 +11246,8 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     svTg('svFit',SV.fit?'✓':'↕',SV.fit?'枠に合わせて表示中':'枠に合わせる','枠合わせ');
   }
   // the range's label changes the bar's width: the bar is measured again so that it stays on one line
-  function svSelInfo(){
-    const el=scoreEl('svSelInfo'),was=el.hidden+'|'+el.textContent;
-    if(!score.sel){el.hidden=true}
-    else{
-      let here=0;
-      if(SV.mode==='flow'){
-        const r=scoreEl('svScroll').getBoundingClientRect(),L=r.left+svNamesW();
-        for(const id of score.sel){const n=SV.el.get(id);if(!n)continue;const q=(n.querySelector('.notehead')||n).getBoundingClientRect();if(q.right>=L&&q.left<=r.right&&q.bottom>=r.top&&q.top<=r.bottom)here++}
-        el.textContent=`範囲 ${score.sel.size}音`+(here<score.sel.size?`（見えている範囲 ${here}音）`:'');
-      }else{
-        for(const id of score.sel)if(SV.el.has(id))here++;
-        el.textContent=`範囲 ${score.sel.size}音`+(here<score.sel.size?`（このページ ${here}音）`:'');
-      }
-      el.hidden=false;
-    }
-    if(was!==el.hidden+'|'+el.textContent)svNarrowCheck();
-    // the range let go of while the folded score is shown as one row: back to the folded pages
-    if(SV.tempFlow&&!score.sel&&!scoreDrag.on&&!SV.flipping)setTimeout(()=>{if(SV.tempFlow&&!score.sel&&!scoreDrag.on)svTempFlowEnd()},0);
-  }
 
   // ---- a word on the wheel at the frame's end (once an opening, three times in all) ----
-  function svEdgeHint(){
-    if(SV.hintShown)return;let n=0;try{n=Number(localStorage.getItem(SVF_HINT_KEY))||0}catch(e){}
-    if(n>=3)return;SV.hintShown=true;try{localStorage.setItem(SVF_HINT_KEY,String(n+1))}catch(e){}
-    const note=scoreEl('svHint');if(!note)return;
-    note.hidden=false;clearTimeout(SV.hintT);SV.hintT=setTimeout(()=>{note.hidden=true},1600);
-  }
 
   // ---- loaded again in the same tab: the score and the place come back ----
   function svrTabId(){try{let t=sessionStorage.getItem(SVR_TAB);if(!t){t=Date.now().toString(36)+Math.random().toString(36).slice(2,8);sessionStorage.setItem(SVR_TAB,t)}return t}catch(e){return ''}}
@@ -12659,23 +11373,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     SV.doneZoom=100;
     await svShowFlow(r.pages,o.xml,o.anchor,true);
   }
-  async function svShowFlow(pages,xml,anchor,fit){
-    const gen=SV.gen,stage=scoreEl('svStage'),names=scoreEl('svNames');
-    SV.mode='flow';SV.pages=pages;SV.pg=0;SV.measurePage=new Map();SV.sp=null;SV.doneZoom=100;
-    scoreEl('sv').classList.add('is-flow');scoreEl('svCol').hidden=true;scoreEl('svBands').replaceChildren();
-    if(names){names.replaceChildren();names.classList.remove('on')}
-    SV.fl={n:pages,top:new Map(),vh:new Map(),vw:new Map(),done:new Set(),maxTop:0,h:0,staffY:null,parts:svFlowParts(xml)};
-    let h='';for(let p=1;p<=pages;p++)h+=`<div class="sv-ck" data-ck="${p}"></div>`;
-    stage.innerHTML=h;
-    let p=1;const id=svMeasureNoteId(anchor);
-    if(id){try{p=(await svCall({type:'page',el:id})).page||1}catch(e){p=1}}
-    if(gen!==SV.gen)return false;
-    if(!(await svFlowEnsure([p,p+1,p-1])))return false;
-    if(fit&&SV.fit)svFlowFit(true);else svFlowApply();
-    svFlowTo(anchor);
-    await svFlowScrolledNow();
-    return true;
-  }
   // A folded score gets its flowing row made behind it (a few seconds, once; the distances are kept).
   function svPrepAlt(){
     if(SV.mode!=='fold'||!score.data)return Promise.resolve(false);
@@ -12695,64 +11392,7 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     SV.altBusy={key,p};return p;
   }
   // Dragged out of the frame of a folded score: the score turns into the flowing row, at the same size.
-  async function svTempFlowStart(dir){
-    if(SV.tempFlow||SV.flipping||SV.mode!=='fold'||!SV.pages)return;
-    SV.flipping=true;const gen=SV.gen;
-    try{
-      if(!SV.alt||SV.alt.kind!=='flow'||SV.alt.key!==SV.layoutKey){
-        svStatus('横1列に並べています',true);const ok=await svPrepAlt();if(gen===SV.gen)svStatus('');
-        if(!ok)return;
-      }
-      if(gen!==SV.gen||!scoreDrag.on||!SV.alt||SV.alt.kind!=='flow')return;
-      const a=SV.alt,box=scoreEl('svScroll');
-      SV.foldSave={pages:SV.pages,doneZoom:SV.doneZoom,layoutW:SV.layoutW,layoutH:SV.layoutH,layoutKey:SV.layoutKey,fit:SV.fit,zoom:SV.zoom,xml:SV.layoutXml};
-      await svCall({type:'swapAlt'});if(gen!==SV.gen)return;
-      SV.alt={kind:'fold'};SV.tempFlow=true;SV.fit=false;svZoomLabel();
-      const s=scoreDrag.start,mi=s&&score.data.moments[s.i]?score.data.moments[s.i].measure:svAnchorMeasure();
-      if(!(await svShowFlow(a.pages,a.xml,mi,false)))return;
-      svFoldBackUi();
-      // the range goes on from where it began: that place stays in view, at the side it came from
-      if(s){
-        const c=SV.cols.filter(x=>x.i>=s.i).sort((x,y)=>x.i-y.i||x.x-y.x)[0];
-        if(c){
-          const nw=svNamesW();box.scrollLeft=Math.max(0,dir>0?c.x-nw-40:c.x-box.clientWidth+60);
-          await svFlowScrolledNow();
-          const c2=SV.cols.filter(x=>x.i>=s.i).sort((x,y)=>x.i-y.i||x.x-y.x)[0];
-          if(c2){const pt=svDragPoint(c2.x-3,(scoreDrag.y1||0));if(pt){s.sy=pt.sy;s.x=c2.x-3}}
-        }
-      }
-      scoreDrag.heads=svDragHeads();
-      if(scoreDrag.lastClient){const b=scoreEl('svInner').getBoundingClientRect();svDragTo(scoreDrag.lastClient.x-b.left,scoreDrag.lastClient.y-b.top)}
-    }finally{SV.flipping=false}
-  }
   // Back to the folded pages: the page with the start of the range (or of the place chosen).
-  async function svTempFlowEnd(){
-    if(!SV.tempFlow||SV.flipping)return;
-    SV.flipping=true;const gen=SV.gen;
-    try{
-      const f=SV.foldSave,flowPages=SV.pages,key=f.layoutKey,flowXml=SV.fl&&SV.alt?null:null;
-      await svCall({type:'swapAlt'});if(gen!==SV.gen)return;
-      SV.alt={kind:'flow',pages:flowPages,key,xml:f.xml};
-      SV.tempFlow=false;svFoldBackUi();
-      SV.mode='fold';SV.fl=null;SV.pages=f.pages;SV.pg=0;SV.doneZoom=f.doneZoom;SV.layoutW=f.layoutW;SV.layoutH=f.layoutH;SV.layoutKey=f.layoutKey;SV.width=f.layoutW;SV.layoutXml=f.xml;SV.measurePage=new Map();
-      if(f.fit&&Math.abs(SV.zoom-f.zoom)<.05)SV.fit=true;
-      SV.foldSave=null;svZoomLabel();
-      scoreEl('sv').classList.remove('is-flow');scoreEl('svCol').hidden=true;scoreEl('svBands').replaceChildren();
-      const names=scoreEl('svNames');if(names){names.replaceChildren();names.classList.remove('on')}
-      const stage=scoreEl('svStage'),box=scoreEl('svScroll');stage.style.paddingLeft='';stage.replaceChildren();box.scrollLeft=0;box.scrollTop=0;
-      const d=score.data;let mi=0;
-      if(score.sel&&score.sel.size){const ids=[...score.sel].filter(x=>d.byId.has(x)).map(x=>d.byId.get(x));mi=Math.min(...ids.map(e=>e.measure))}
-      else{const mo=d.moments[score.index];mi=mo?mo.measure:0}
-      let page=1;const id=svMeasureNoteId(mi);
-      if(id){try{page=(await svCall({type:'page',el:id})).page||1}catch(e){page=1}}
-      if(gen!==SV.gen)return;
-      await svShow(page);svMark(false);svBar();
-    }finally{SV.flipping=false}
-  }
-  function svFoldBackUi(){
-    const b=scoreEl('svFoldBack');if(!b)return;b.hidden=!SV.tempFlow;
-    if(SV.tempFlow){const box=scoreEl('svScroll');b.style.top=(box.offsetTop+box.offsetHeight-52)+'px'}
-  }
   function svFitToggle(){
     if(!SV.pages)return;
     if(SV.tempFlow){svTempFlowEnd().then(()=>{if(!SV.fit)svFitToggle()});return}
@@ -12893,149 +11533,10 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     renderScore();
     if(!set.size)scoreEl('scoreStatus').textContent='選んだ音をすべて外したので、瞬間の選択に戻りました。';
   }
-  function wireScoreDrag(){
-    const inner=scoreEl('svInner'),rect=scoreEl('svRect'),box=scoreEl('svScroll');
-    const layer=document.createElement('div');layer.className='sv-bands';layer.id='svPreBands';inner.insertBefore(layer,scoreEl('svStage'));
-    const at=(cx,cy)=>{const b=inner.getBoundingClientRect();return [cx-b.left,cy-b.top]};
-    let raf=0;
-    const edge=()=>{
-      raf=0;const p=scoreDrag.lastClient;if(!scoreDrag.on||!scoreDrag.moved||!p)return;
-      const r=box.getBoundingClientRect(),E=24,nw=svNamesW();
-      const toL=p.x<r.left+nw+E,toR=p.x>r.right-E,toT=p.y<r.top+E,toB=p.y>r.bottom-E;
-      if(!(toL||toR||toT||toB))return;
-      const sp=d=>Math.min(24,Math.max(4,(E-d)*.7+4));
-      const vx=toR?sp(r.right-p.x):toL?-sp(p.x-r.left-nw):0,vy=toB?sp(r.bottom-p.y):toT?-sp(p.y-r.top):0;
-      const maxL=box.scrollWidth-box.clientWidth,maxT=box.scrollHeight-box.clientHeight;
-      const canX=vx>0?box.scrollLeft<maxL-1:vx<0?box.scrollLeft>0:false,canY=vy>0?box.scrollTop<maxT-1:vy<0?box.scrollTop>0:false;
-      if(canX)box.scrollLeft=Math.max(0,Math.min(maxL,box.scrollLeft+vx));
-      if(canY)box.scrollTop=Math.max(0,Math.min(maxT,box.scrollTop+vy));
-      if(canX||canY){const [x,y]=at(p.x,p.y);svDragTo(x,y)}
-      // a folded score with nothing more to scroll that way: on in one flowing row
-      else if(SV.mode==='fold'&&!SV.tempFlow&&!SV.flipping)svTempFlowStart((vx||vy)>0?1:-1);
-      raf=requestAnimationFrame(edge);
-    };
-    inner.addEventListener('pointerdown',e=>{
-      if(e.button!==0||!SV.cols.length||!score.data)return;
-      const [x,y]=at(e.clientX,e.clientY);
-      Object.assign(scoreDrag,{on:true,moved:false,x0:x,y0:y,x1:x,y1:y,id:e.pointerId,mode:e.altKey?'remove':e.shiftKey?'add':'new',toggle:e.ctrlKey||e.metaKey,heads:null,lit:new Set(),raf:0,start:null,cur:null,read:false,lastClient:{x:e.clientX,y:e.clientY}});
-      try{inner.setPointerCapture(e.pointerId)}catch(err){}
-      e.preventDefault();
-    });
-    inner.addEventListener('pointermove',e=>{
-      if(!scoreDrag.on||e.pointerId!==scoreDrag.id)return;
-      scoreDrag.lastClient={x:e.clientX,y:e.clientY};
-      const [x,y]=at(e.clientX,e.clientY);
-      if(!scoreDrag.moved&&Math.hypot(x-scoreDrag.x0,y-scoreDrag.y0)<6)return;
-      if(!scoreDrag.moved){scoreDrag.moved=true;scoreDrag.heads=svDragHeads();scoreDrag.start=svDragStart(scoreDrag.x0,scoreDrag.y0);rect.classList.toggle('is-remove',scoreDrag.mode==='remove')}
-      svDragTo(x,y);
-      if(!raf)raf=requestAnimationFrame(edge);
-    });
-    const end=e=>{
-      if(!scoreDrag.on||e.pointerId!==scoreDrag.id)return;
-      scoreDrag.on=false;rect.hidden=true;if(raf)cancelAnimationFrame(raf);raf=0;
-      if(scoreDrag.raf)cancelAnimationFrame(scoreDrag.raf);scoreDrag.raf=0;
-      const read=scoreDrag.read,hits=read?svReadHits(scoreDrag.start,scoreDrag.cur):null;
-      scoreClearPreview();scoreEl('svPreBands').replaceChildren();
-      if(e.type==='pointercancel')return;
-      scoreEl('scoreStatus').textContent='';
-      if(scoreDrag.moved){
-        if(read)svSelectIds(hits.map(h=>h.id),scoreDrag.mode);
-        else scoreSelectRect(scoreDrag.x0,scoreDrag.y0,scoreDrag.x1,scoreDrag.y1,scoreDrag.mode,scoreDrag.heads);
-        return;
-      }
-      if(scoreDrag.toggle){
-        const id=scoreNoteAt(scoreDrag.x0,scoreDrag.y0);if(!id)return;
-        const set=scoreStartSet();if(set.has(id))set.delete(id);else set.add(id);score.sel=set.size?set:null;renderScore();return;
-      }
-      svPick({clientX:e.clientX,clientY:e.clientY});
-    };
-    inner.addEventListener('pointerup',end);inner.addEventListener('pointercancel',end);
-  }
 
   // ---- the frame (v114, less the dragging, which is above) ----
-  function wireScoreView(){
-    scoreEl('svPrev').addEventListener('click',()=>svTurn(-1));
-    scoreEl('svNext').addEventListener('click',()=>svTurn(1));
-    const box=scoreEl('svScroll'),sv=scoreEl('sv');
-    const back=document.createElement('button');back.type='button';back.className='sv-back sv-fold-back';back.id='svFoldBack';back.hidden=true;back.textContent='↩ 折り返しに戻す';back.title='折り返しに戻す\n選んだ範囲はそのままで、段を折り返したページに戻します';
-    back.addEventListener('click',()=>svTempFlowEnd());sv.append(back);
-    const hint=document.createElement('div');hint.className='sv-note';hint.id='svHint';hint.hidden=true;hint.setAttribute('role','status');
-    hint.textContent='画面全体を動かすには、Alt（MacはOption）＋ホイール、またはホイールを少し止めてから回します';sv.append(hint);
-    if(typeof ResizeObserver!=='undefined'){
-      let w0=0,h0=0;
-      new ResizeObserver(()=>{
-        const w=box.offsetWidth,h=box.offsetHeight;if(!w)return;
-        svFoldBackUi();
-        if(Math.abs(w-w0)<=8&&Math.abs(h-h0)<=8)return;w0=w;h0=h;
-        if(!SV.pages||SV.gripOn)return;
-        clearTimeout(SV.timer);SV.timer=setTimeout(svFrameChanged,350);
-      }).observe(box);
-    }
-    document.addEventListener('fullscreenchange',()=>{clearTimeout(SV.timer);SV.timer=setTimeout(()=>{svFrame();svFrameChanged()},250)});
-    let barRaf=0;
-    box.addEventListener('scroll',()=>{
-      if(SV.mode!=='flow')return;
-      if(!barRaf)barRaf=requestAnimationFrame(()=>{barRaf=0;svBar()});
-      clearTimeout(SV.flowT);SV.flowT=setTimeout(svFlowKick,90);
-    },{passive:true});
-    box.addEventListener('wheel',e=>{
-      if(e.ctrlKey||e.metaKey)return;
-      const now=performance.now(),rest=now-SV.wheelAt>=SVF_EDGE;SV.wheelAt=now;
-      const k=e.deltaMode===1?33:e.deltaMode===2?innerHeight:1,dy=e.deltaY*k,dx=e.deltaX*k;
-      if(e.altKey){e.preventDefault();__k91By({left:0,top:dy||dx,behavior:'instant'});return}
-      if(e.shiftKey||Math.abs(dy)<=Math.abs(dx))return;
-      const max=box.scrollHeight-box.clientHeight;
-      if(max<=1)return;
-      const atEnd=dy>0?box.scrollTop>=max-1:box.scrollTop<=0;
-      if(rest)SV.wheelPage=atEnd;
-      if(SV.wheelPage){e.preventDefault();__k91By({left:0,top:dy,behavior:'instant'});return}
-      if(atEnd){e.preventDefault();svEdgeHint()}
-    },{passive:false,capture:true});
-  }
 
   // Ctrl＋wheel, pinching, Ctrl＋−/＋/0 over the score; a long press (0.12 s) or the middle button to move it.
-  function wireZoomPan(){
-    const box=scoreEl('svScroll'),inner=scoreEl('svInner');
-    box.addEventListener('pointerenter',()=>{SV.hover=true});box.addEventListener('pointerleave',()=>{SV.hover=false});
-    box.addEventListener('wheel',e=>{
-      if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();if(!SV.pages)return;
-      const dy=e.deltaMode===1?e.deltaY*33:e.deltaMode===2?e.deltaY*400:e.deltaY;
-      const k=Math.max(.8,Math.min(1.25,Math.exp(-dy*Math.log(1.08)/100))),r=box.getBoundingClientRect();
-      svZoomTo(SV.zoom*k,e.clientX-r.left,e.clientY-r.top);
-    },{passive:false});
-    let gz=0;
-    box.addEventListener('gesturestart',e=>{e.preventDefault();gz=SV.zoom});
-    box.addEventListener('gesturechange',e=>{e.preventDefault();if(!gz||!SV.pages)return;const r=box.getBoundingClientRect();svZoomTo(gz*e.scale,e.clientX-r.left,e.clientY-r.top)});
-    addEventListener('keydown',e=>{
-      if(!(e.ctrlKey||e.metaKey)||e.altKey||!SV.hover||!SV.pages||document.getElementById('shell').dataset.tab!=='score')return;
-      const t=e.target;if(t&&t.closest&&t.closest('input,select,textarea,[contenteditable]'))return;
-      if(e.key==='+'||e.key==='='||e.key===';'){e.preventDefault();svZoom(1)}
-      else if(e.key==='-'||e.key==='_'){e.preventDefault();svZoom(-1)}
-      else if(e.key==='0'){e.preventDefault();svZoomTo(100)}
-    },true);
-    let lp=null,pan=null;
-    const canPan=()=>box.scrollWidth>box.clientWidth+1||box.scrollHeight>box.clientHeight+1;
-    const startPan=e=>{pan={x:e.clientX,y:e.clientY,l:box.scrollLeft,t:box.scrollTop,id:e.pointerId};inner.classList.add('sv-grabbing');try{inner.setPointerCapture(e.pointerId)}catch(err){}};
-    inner.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});
-    inner.addEventListener('pointerdown',e=>{
-      if(e.button===1){if(canPan()){startPan(e);e.preventDefault()}return}
-      if(e.button!==0||e.__k228||e.shiftKey||e.altKey||e.ctrlKey||e.metaKey||!canPan())return;
-      const ev={clientX:e.clientX,clientY:e.clientY,pointerId:e.pointerId};
-      lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{
-        if(!lp)return;lp=null;if(scoreDrag.moved)return;
-        scoreDrag.on=false;scoreEl('svRect').hidden=true;if(scoreDrag.raf)cancelAnimationFrame(scoreDrag.raf);scoreDrag.raf=0;scoreClearPreview();
-        startPan(ev);
-      },120)};
-    });
-    inner.addEventListener('pointermove',e=>{
-      if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>4){clearTimeout(lp.t);lp=null}
-      if(!pan||e.pointerId!==pan.id)return;
-      SV.userAt=performance.now();box.scrollLeft=pan.l-(e.clientX-pan.x);box.scrollTop=pan.t-(e.clientY-pan.y);
-    });
-    const stop=e=>{if(lp){clearTimeout(lp.t);lp=null}if(pan&&(!e||e.pointerId===pan.id)){pan=null;inner.classList.remove('sv-grabbing')}};
-    inner.addEventListener('pointerup',stop);inner.addEventListener('pointercancel',stop);
-    box.addEventListener('scroll',svNamesShow,{passive:true});
-  }
   // The bar on one line at every width: after the shortest names, the spacing is tightened and the range's
   // label moves from the bar to the top left corner of the frame.
   function svNarrowCheck(){
@@ -13073,14 +11574,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     clearTimeout(note._t);note._t=setTimeout(()=>{note.hidden=true},ms||1600);
   }
   // ⑤ just under the drawn music (14 px), never lower than 52 px above the frame's bottom
-  function svFoldBackUi(){
-    const b=scoreEl('svFoldBack');if(!b)return;b.hidden=!SV.tempFlow;if(!SV.tempFlow)return;
-    const sv=scoreEl('sv'),box=scoreEl('svScroll'),r=sv.getBoundingClientRect();
-    const floor=box.offsetTop+box.offsetHeight-SVN_FLOOR;
-    let bottom=-Infinity;for(const s of scoreEl('svStage').querySelectorAll('g.system')){const q=s.getBoundingClientRect();if(q.height)bottom=Math.max(bottom,q.bottom)}
-    const want=Number.isFinite(bottom)?bottom-r.top+SVN_GAP:floor;
-    b.style.top=Math.round(Math.max(box.offsetTop+8,Math.min(floor,want)))+'px';
-  }
   // ④ the range's label: its words, and a button that lets the range go (as Esc does)
   function svSelInfo(){
     const el=scoreEl('svSelInfo');
@@ -13182,51 +11675,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
   }
   // ⑥ Ctrl＋wheel, pinching, Ctrl＋−/＋/0 (as v115); a long press (0.12 s) grabs the score when it can move,
   // and otherwise says why; either way, letting go after a long press picks no chord.
-  function wireZoomPan(){
-    const box=scoreEl('svScroll'),inner=scoreEl('svInner'),sv=scoreEl('sv');
-    const note=document.createElement('div');note.className='sv-note';note.id='svGrabNote';note.hidden=true;note.setAttribute('role','status');sv.append(note);
-    box.addEventListener('pointerenter',()=>{SV.hover=true});box.addEventListener('pointerleave',()=>{SV.hover=false});
-    box.addEventListener('wheel',e=>{
-      if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();if(!SV.pages)return;
-      const dy=e.deltaMode===1?e.deltaY*33:e.deltaMode===2?e.deltaY*400:e.deltaY;
-      const k=Math.max(.8,Math.min(1.25,Math.exp(-dy*Math.log(1.08)/100))),r=box.getBoundingClientRect();
-      svZoomTo(SV.zoom*k,e.clientX-r.left,e.clientY-r.top);
-    },{passive:false});
-    let gz=0;
-    box.addEventListener('gesturestart',e=>{e.preventDefault();gz=SV.zoom});
-    box.addEventListener('gesturechange',e=>{e.preventDefault();if(!gz||!SV.pages)return;const r=box.getBoundingClientRect();svZoomTo(gz*e.scale,e.clientX-r.left,e.clientY-r.top)});
-    addEventListener('keydown',e=>{
-      if(!(e.ctrlKey||e.metaKey)||e.altKey||!SV.hover||!SV.pages||document.getElementById('shell').dataset.tab!=='score')return;
-      const t=e.target;if(t&&t.closest&&t.closest('input,select,textarea,[contenteditable]'))return;
-      if(e.key==='+'||e.key==='='||e.key===';'){e.preventDefault();svZoom(1)}
-      else if(e.key==='-'||e.key==='_'){e.preventDefault();svZoom(-1)}
-      else if(e.key==='0'){e.preventDefault();svZoomTo(100)}
-    },true);
-    let lp=null,pan=null;
-    const canPan=()=>box.scrollWidth>box.clientWidth+1||box.scrollHeight>box.clientHeight+1;
-    const startPan=e=>{pan={x:e.clientX,y:e.clientY,l:box.scrollLeft,t:box.scrollTop,id:e.pointerId};inner.classList.add('sv-grabbing');try{inner.setPointerCapture(e.pointerId)}catch(err){}};
-    inner.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});
-    inner.addEventListener('pointerdown',e=>{
-      if(e.button===1){if(canPan()){startPan(e);e.preventDefault()}return}
-      if(e.button!==0||e.__k228||e.shiftKey||e.altKey||e.ctrlKey||e.metaKey||!SV.pages)return;
-      const ev={clientX:e.clientX,clientY:e.clientY,pointerId:e.pointerId};
-      lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{
-        if(!lp)return;lp=null;if(scoreDrag.moved)return;
-        // a long press: the press is no longer a click (no chord is picked when it is let go)
-        scoreDrag.on=false;scoreEl('svRect').hidden=true;if(scoreDrag.raf)cancelAnimationFrame(scoreDrag.raf);scoreDrag.raf=0;scoreClearPreview();
-        if(canPan())startPan(ev);
-        else{note.textContent=SV.fit?'枠に合わせて表示中なので、譜面は動かせません（＋で拡大すると動かせます）':'譜面が枠に収まっているので、動かせません';svNoteAt(note,1600)}
-      },120)};
-    });
-    inner.addEventListener('pointermove',e=>{
-      if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>4){clearTimeout(lp.t);lp=null}
-      if(!pan||e.pointerId!==pan.id)return;
-      SV.userAt=performance.now();box.scrollLeft=pan.l-(e.clientX-pan.x);box.scrollTop=pan.t-(e.clientY-pan.y);
-    });
-    const stop=e=>{if(lp){clearTimeout(lp.t);lp=null}if(pan&&(!e||e.pointerId===pan.id)){pan=null;inner.classList.remove('sv-grabbing')}};
-    inner.addEventListener('pointerup',stop);inner.addEventListener('pointercancel',stop);
-    box.addEventListener('scroll',svNamesShow,{passive:true});
-  }
 
   // ===== v117: a chord or a range picked on the score sounds for a moment (as a note entered on the chord tab);
   // the notes of a range are coloured whole, in a deeper purple, their heads a little bolder.
@@ -13353,69 +11801,7 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
   }
   function svUnfreeze(w){if(w)w.remove()}
   // Dragged out of the frame of a folded score: the score turns into the flowing row, at the same size.
-  async function svTempFlowStart(dir){
-    if(SV.tempFlow||SV.flipping||SV.mode!=='fold'||!SV.pages)return;
-    SV.flipping=true;const gen=SV.gen;let fz=null,slow=0,said=false;
-    try{
-      if(!SV.alt||SV.alt.kind!=='flow'||SV.alt.key!==SV.layoutKey){
-        svStatus('横1列に並べています',true);const ok=await svPrepAlt();if(gen===SV.gen)svStatus('');
-        if(!ok)return;
-      }
-      if(gen!==SV.gen||!scoreDrag.on||!SV.alt||SV.alt.kind!=='flow')return;
-      fz=svFreeze();
-      // a large score can take a moment: say so over the still copy
-      slow=setTimeout(()=>{said=true;svStatus('横1列に並べています',true)},300);
-      scoreEl('svPreBands').replaceChildren();scoreClearPreview();
-      const a=SV.alt,box=scoreEl('svScroll');
-      SV.foldSave={pages:SV.pages,doneZoom:SV.doneZoom,layoutW:SV.layoutW,layoutH:SV.layoutH,layoutKey:SV.layoutKey,fit:SV.fit,zoom:SV.zoom,xml:SV.layoutXml};
-      await svCall({type:'swapAlt'});if(gen!==SV.gen)return;
-      SV.alt={kind:'fold'};SV.tempFlow=true;SV.fit=false;svZoomLabel();
-      const s=scoreDrag.start,mi=s&&score.data.moments[s.i]?score.data.moments[s.i].measure:svAnchorMeasure();
-      if(!(await svShowFlow(a.pages,a.xml,mi,false)))return;
-      // the range goes on from where it began: that place stays in view, at the side it came from
-      if(s){
-        const c=SV.cols.filter(x=>x.i>=s.i).sort((x,y)=>x.i-y.i||x.x-y.x)[0];
-        if(c){
-          const nw=svNamesW();box.scrollLeft=Math.max(0,dir>0?c.x-nw-40:c.x-box.clientWidth+60);
-          await svFlowScrolledNow();
-          const c2=SV.cols.filter(x=>x.i>=s.i).sort((x,y)=>x.i-y.i||x.x-y.x)[0];
-          if(c2){const pt=svDragPoint(c2.x-3,(scoreDrag.y1||0));if(pt){s.sy=pt.sy;s.x=c2.x-3}}
-        }
-      }
-      svFoldBackUi();
-      scoreDrag.heads=svDragHeads();
-      if(scoreDrag.lastClient){const b=scoreEl('svInner').getBoundingClientRect();svDragTo(scoreDrag.lastClient.x-b.left,scoreDrag.lastClient.y-b.top)}
-    }finally{
-      clearTimeout(slow);if(said&&gen===SV.gen)svStatus('');
-      SV.flipping=false;svUnfreeze(fz);
-      if(fz&&SV.tempFlow&&scoreDrag.on){scoreDrag.rampT=performance.now();scoreDrag.outT=0}
-    }
-  }
   // Back to the folded pages: the page with the start of the range (or of the place chosen), shown in one frame.
-  async function svTempFlowEnd(){
-    if(!SV.tempFlow||SV.flipping)return;
-    SV.flipping=true;const gen=SV.gen;const fz=svFreeze();let said=false;
-    const slow=setTimeout(()=>{said=true;svStatus('折り返したページに戻しています',true)},300);
-    try{
-      const f=SV.foldSave,flowPages=SV.pages,key=f.layoutKey;
-      await svCall({type:'swapAlt'});if(gen!==SV.gen)return;
-      SV.alt={kind:'flow',pages:flowPages,key,xml:f.xml};
-      SV.tempFlow=false;svFoldBackUi();
-      SV.mode='fold';SV.fl=null;SV.pages=f.pages;SV.pg=0;SV.doneZoom=f.doneZoom;SV.layoutW=f.layoutW;SV.layoutH=f.layoutH;SV.layoutKey=f.layoutKey;SV.width=f.layoutW;SV.layoutXml=f.xml;SV.measurePage=new Map();
-      if(f.fit&&Math.abs(SV.zoom-f.zoom)<.05)SV.fit=true;
-      SV.foldSave=null;svZoomLabel();
-      scoreEl('sv').classList.remove('is-flow');scoreEl('svCol').hidden=true;scoreEl('svBands').replaceChildren();scoreEl('svPreBands').replaceChildren();
-      const names=scoreEl('svNames');if(names){names.replaceChildren();names.classList.remove('on')}
-      const stage=scoreEl('svStage'),box=scoreEl('svScroll');stage.style.paddingLeft='';stage.replaceChildren();box.scrollLeft=0;box.scrollTop=0;
-      const d=score.data;let mi=0;
-      if(score.sel&&score.sel.size){const ids=[...score.sel].filter(x=>d.byId.has(x)).map(x=>d.byId.get(x));mi=Math.min(...ids.map(e=>e.measure))}
-      else{const mo=d.moments[score.index];mi=mo?mo.measure:0}
-      let page=1;const id=svMeasureNoteId(mi);
-      if(id){try{page=(await svCall({type:'page',el:id})).page||1}catch(e){page=1}}
-      if(gen!==SV.gen)return;
-      await svShow(page);svMark(false);svBar();
-    }finally{clearTimeout(slow);if(said&&gen===SV.gen)svStatus('');SV.flipping=false;svUnfreeze(fz)}
-  }
   function wireScoreDrag(){
     const inner=scoreEl('svInner'),rect=scoreEl('svRect'),box=scoreEl('svScroll');
     const layer=document.createElement('div');layer.className='sv-bands';layer.id='svPreBands';inner.insertBefore(layer,scoreEl('svStage'));
@@ -13739,95 +12125,8 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     b.style.top=Math.round(Math.max(box.offsetTop+8,Math.min(floor,want)))+'px';
   }
   // Out of the frame (dir) with a range, or held (grab): the folded score turns into the flowing row, at the same size.
-  async function svTempFlowStart(dir,grab){
-    if(SV.tempFlow||SV.flipping||SV.mode!=='fold'||!SV.pages)return false;
-    SV.flipping=true;const gen=SV.gen;let fz=null,slow=0,said=false,ok=false;
-    const live=()=>grab?SV.grab===grab&&grab.on:scoreDrag.on;
-    try{
-      if(!SV.alt||SV.alt.kind!=='flow'||SV.alt.key!==SV.layoutKey){
-        if(grab)return false;
-        svStatus('横1列に並べています',true);const r=await svPrepAlt();if(gen===SV.gen)svStatus('');
-        if(!r)return false;
-      }
-      if(gen!==SV.gen||!live()||!SV.alt||SV.alt.kind!=='flow')return false;
-      const box=scoreEl('svScroll'),s=grab?null:scoreDrag.start;
-      const want=svSysStaffY(grab?grab.sy:s?s.sy:0);
-      fz=svFreeze();
-      slow=setTimeout(()=>{said=true;svStatus('横1列に並べています',true)},300);
-      scoreEl('svPreBands').replaceChildren();scoreClearPreview();
-      const a=SV.alt;
-      SV.preUse=SV.pre&&SV.pre.alt===a&&SV.pre.key===svPreKey()?SV.pre:null;SV.pre=null;
-      SV.foldSave={pages:SV.pages,doneZoom:SV.doneZoom,layoutW:SV.layoutW,layoutH:SV.layoutH,layoutKey:SV.layoutKey,fit:SV.fit,zoom:SV.zoom,xml:SV.layoutXml};
-      // the worker takes its calls in order: what is drawn after this is drawn from the row (not waited for)
-      const sw=svCall({type:'swapAlt'});sw.catch(()=>{});
-      SV.alt={kind:'fold'};SV.tempFlow=true;SV.fit=false;svZoomLabel();
-      const mi=grab?grab.mi:s&&score.data.moments[s.i]?score.data.moments[s.i].measure:svAnchorMeasure();
-      SV.rowWant=want;SV.rowAt=null;
-      const shown=await svShowFlow(a.pages,a.xml,mi,false);SV.rowWant=null;
-      if(!shown)return false;
-      if(gen!==SV.gen)return false;
-      if(svGhostOn(fz))fz=null;
-      // the range goes on from where it began: that place stays in view, at the side it came from
-      if(s){
-        const c=SV.cols.filter(x=>x.i>=s.i).sort((x,y)=>x.i-y.i||x.x-y.x)[0];
-        if(c){
-          const nw=svNamesW();box.scrollLeft=Math.max(0,dir>0?c.x-nw-40:c.x-box.clientWidth+60);
-          await svFlowScrolledNow();
-          const c2=SV.cols.filter(x=>x.i>=s.i).sort((x,y)=>x.i-y.i||x.x-y.x)[0];
-          if(c2){const pt=svDragPoint(c2.x-3,(scoreDrag.y1||0));if(pt){s.sy=pt.sy;s.x=c2.x-3}}
-        }
-      }
-      // held: the moment held stays under the hand
-      if(grab){
-        const c=SV.cols.filter(x=>x.i>=grab.i).sort((x,y)=>x.i-y.i||x.x-y.x)[0];
-        if(c){const bb=scoreEl('svInner').getBoundingClientRect();box.scrollLeft=Math.max(0,box.scrollLeft+(c.x+bb.left)-(grab.x-grab.dx));await svFlowScrolledNow()}
-      }
-      if(SV.ghost){SV.ghost.shut=false;svGhostFit()}
-      svFoldBackUi();
-      if(!grab){
-        scoreDrag.heads=svDragHeads();
-        if(scoreDrag.lastClient){const b=scoreEl('svInner').getBoundingClientRect();svDragTo(scoreDrag.lastClient.x-b.left,scoreDrag.lastClient.y-b.top)}
-      }
-      ok=true;return true;
-    }finally{
-      clearTimeout(slow);if(said&&gen===SV.gen)svStatus('');
-      SV.flipping=false;svUnfreeze(fz);
-      if(ok&&!grab&&SV.tempFlow&&scoreDrag.on){scoreDrag.rampT=performance.now();scoreDrag.outT=0}
-    }
-  }
   // Back to the folded pages: the page with the measure given (held), or with the start of the range (or of the
   // place chosen). The faint page stays on top until the folded page is there.
-  async function svTempFlowEnd(mi){
-    if(!SV.tempFlow||SV.flipping)return;
-    SV.flipping=true;const gen=SV.gen;const fz=svFreeze();let said=false;
-    if(fz&&SV.ghost)fz.parentNode.insertBefore(fz,SV.ghost.el);
-    const slow=setTimeout(()=>{said=true;svStatus('折り返したページに戻しています',true)},300);
-    let ghost=null;
-    try{
-      const f=SV.foldSave,flowPages=SV.pages,key=f.layoutKey;
-      await svCall({type:'swapAlt'});if(gen!==SV.gen)return;
-      SV.alt={kind:'flow',pages:flowPages,key,xml:f.xml};SV.preUse=null;
-      if(SV.ghost){ghost=SV.ghost.el;SV.ghost.el=document.createElement('div')}
-      svGhostOff();
-      SV.tempFlow=false;svFoldBackUi();
-      SV.mode='fold';SV.fl=null;SV.pages=f.pages;SV.pg=0;SV.doneZoom=f.doneZoom;SV.layoutW=f.layoutW;SV.layoutH=f.layoutH;SV.layoutKey=f.layoutKey;SV.width=f.layoutW;SV.layoutXml=f.xml;SV.measurePage=new Map();
-      if(f.fit&&Math.abs(SV.zoom-f.zoom)<.05)SV.fit=true;
-      SV.foldSave=null;svZoomLabel();
-      scoreEl('sv').classList.remove('is-flow');scoreEl('svCol').hidden=true;scoreEl('svBands').replaceChildren();scoreEl('svPreBands').replaceChildren();
-      const names=scoreEl('svNames');if(names){names.replaceChildren();names.classList.remove('on')}
-      const stage=scoreEl('svStage'),box=scoreEl('svScroll');stage.style.paddingLeft='';stage.replaceChildren();box.scrollLeft=0;box.scrollTop=0;
-      const d=score.data;
-      if(mi==null){
-        mi=0;
-        if(score.sel&&score.sel.size){const ids=[...score.sel].filter(x=>d.byId.has(x)).map(x=>d.byId.get(x));mi=Math.min(...ids.map(e=>e.measure))}
-        else{const mo=d.moments[score.index];mi=mo?mo.measure:0}
-      }
-      let page=1;const id=svMeasureNoteId(mi);
-      if(id){try{page=(await svCall({type:'page',el:id})).page||1}catch(e){page=1}}
-      if(gen!==SV.gen)return;
-      await svShow(page);svMark(false);svBar();
-    }finally{clearTimeout(slow);if(said&&gen===SV.gen)svStatus('');SV.flipping=false;svUnfreeze(fz);if(ghost)ghost.remove()}
-  }
   // ---- ⑥ held on a folded score that cannot move: the row while it is held ----
   async function svGrabStart(ev){
     const inner=scoreEl('svInner'),note=scoreEl('svGrabNote'),d=score.data;if(!d||!SV.sys.length||!SV.cols.length)return false;
@@ -13853,15 +12152,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     g.x=e.clientX;g.y=e.clientY;
     if(g.pan){SV.userAt=performance.now();scoreEl('svScroll').scrollLeft=g.pan.l-(e.clientX-g.pan.x)}
     return true;
-  }
-  function svGrabEnd(){
-    const g=SV.grab;if(!g)return;g.on=false;
-    if(SV.flipping||!g.pan)return;
-    SV.grab=null;scoreEl('svInner').classList.remove('sv-grabbing');
-    if(!SV.tempFlow)return;
-    const box=scoreEl('svScroll'),L=box.scrollLeft+svNamesW(),d=score.data;
-    const c=SV.cols.filter(x=>x.x>=L).sort((x,y)=>x.x-y.x)[0],mo=c&&d.moments[c.i];
-    svTempFlowEnd(mo?mo.measure:g.mi);
   }
   function wireZoomPan(){
     const box=scoreEl('svScroll'),inner=scoreEl('svInner'),sv=scoreEl('sv');
@@ -13932,13 +12222,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     const c=SV.cols.filter(x=>x.x>=L).sort((x,y)=>x.x-y.x)[0],mo=c&&d&&d.moments[c.i];return mo?mo.measure:null;
   }
   // the moment a press at (x, y) of the frame's inside picks (as svPick)
-  function svPickCol(x,y){
-    let sy=-1,best=null,bd=Infinity;
-    if(SV.mode==='flow'){for(const c of SV.cols){const dd=Math.abs(c.x-x);if(dd<bd){bd=dd;best=c}}return best}
-    SV.sys.forEach((s,k)=>{const dd=y<s.top?s.top-y:y>s.bottom?y-s.bottom:0;if(dd<bd){bd=dd;sy=k}});
-    bd=Infinity;for(const c of SV.cols)if(c.sy===sy&&Math.abs(c.x-x)<bd){bd=Math.abs(c.x-x);best=c}
-    return best;
-  }
   // Out of the frame (dir) with a range, or held (grab): the folded score turns into the flowing row, at the same size.
   async function svTempFlowStart(dir,grab){
     if(SV.tempFlow||SV.flipping||SV.mode!=='fold'||!SV.pages)return false;
@@ -14052,11 +12335,6 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     SV.grab=null;scoreEl('svInner').classList.remove('sv-grabbing');svFoldBackUi();
   }
   // a press on the faint page: the range goes, and the folded pages come back (at the row's left edge)
-  function svGhostClick(){
-    const mi=svRowLeftMeasure();
-    if(score.sel){score.sel=null;renderScore()}
-    svTempFlowEnd(mi);
-  }
   // Esc on a row taken by a long press (with no range): the folded pages come back
   document.addEventListener('keydown',e=>{
     if(e.key!=='Escape'||!SV.tempFlow||!SV.tempHold||score.sel||scoreDrag.on||SV.grab)return;
@@ -14066,32 +12344,7 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
   },true);
   // ---- the notes a press would pick, under the mouse pointer ----
   const SVH={x:0,y:0,on:false,ctrl:false,key:'',els:[],raf:0};
-  function svHoverClear(){
-    for(const el of SVH.els)el.classList.remove('sv-hov');SVH.els=[];SVH.key='';
-    const c=document.getElementById('svHovCol');if(c)c.hidden=true;
-  }
   function svHoverKick(){if(!SVH.raf)SVH.raf=requestAnimationFrame(svHoverNow)}
-  function svHoverNow(){
-    SVH.raf=0;const d=score.data,inner=scoreEl('svInner');
-    if(!SVH.on||!d||!inner||!SV.cols.length||scoreDrag.on||score.sel||SV.flipping||SV.grab||inner.classList.contains('sv-grabbing')||(SV.ghost&&svGhostHit(SVH.y))){svHoverClear();return}
-    const base=inner.getBoundingClientRect(),x=SVH.x-base.left,y=SVH.y-base.top;
-    if(SVH.ctrl){
-      // Ctrl (Cmd) + click adds or takes away one note: that note
-      const id=scoreNoteAt(x,y),key='n'+(id||'');if(key===SVH.key)return;svHoverClear();SVH.key=key;
-      const el=id&&SV.el.get(id);if(el){const h=el.querySelector('.notehead')||el;h.classList.add('sv-hov');SVH.els=[h]}
-      return;
-    }
-    const c=svPickCol(x,y),key=c?c.i+'|'+c.sy:'-';if(key===SVH.key)return;svHoverClear();SVH.key=key;
-    if(!c||c.i===score.index)return;
-    const mo=d.moments[c.i];if(!mo)return;
-    for(const e of scoreSounding(mo)){
-      if(e.start<mo.time||e.tied||score.off.has(e.part))continue;
-      const el=SV.el.get(e.id);if(!el)continue;const h=el.querySelector('.notehead')||el;h.classList.add('sv-hov');SVH.els.push(h);
-    }
-    const s=SV.sys[c.sy];let col=document.getElementById('svHovCol');
-    if(!col){col=document.createElement('div');col.id='svHovCol';col.className='sv-hovcol';col.setAttribute('aria-hidden','true');inner.append(col)}
-    if(s){Object.assign(col.style,{left:c.x+'px',top:s.top+'px',height:(s.bottom-s.top)+'px'});col.hidden=false}
-  }
   {
     const wire=()=>{
       const inner=scoreEl('svInner'),box=scoreEl('svScroll');if(!inner||!box||inner.dataset.hov)return;inner.dataset.hov='1';
@@ -19797,7 +18050,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.160';
+var HARMOSCOPE_VERSION='v151.161';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
