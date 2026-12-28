@@ -18050,7 +18050,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.162';
+var HARMOSCOPE_VERSION='v151.163';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -43595,8 +43595,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   st.textContent+='body.k227-touch [data-v5157k].k227-ha::after,body.k227-touch [data-v5157k].k227-hb::before{display:none!important}';
   document.head.appendChild(st);
   // 確かめる間だけ当たりを消す（body の class を変えると、ほかの見張りが動いてしまうので、シートの有効・無効で切り替える）
-  const offSt=document.createElement('style');offSt.id='v51157Off';offSt.textContent='.k227-ha::after,.k227-hb::before{display:none!important}';document.head.appendChild(offSt);offSt.disabled=true;
-  const hSt=document.createElement('style');hSt.id='v51157Hide';hSt.textContent='body.k227-touch [data-v5157h].k227-ha::after,body.k227-touch [data-v5157h].k227-hb::before{display:none!important}';document.head.appendChild(hSt);
+  const offSt=document.createElement('style');offSt.id='v51157Off';// v151.163（整理2）：シートの有効・無効の切り替えは文書全体の計算し直しになり重かったので、シートは有効のまま html の data 属性で同じ決まりを効かせる（data-v5160o＝当たりを消す、data-v5160s＝隠した当たりを見せる。ふだんはどちらも付けない）
+  offSt.textContent='html[data-v5160o] .k227-ha::after,html[data-v5160o] .k227-hb::before{display:none!important}';document.head.appendChild(offSt);
+  const v60o=on=>{const D=document.documentElement;if(on)D.setAttribute('data-v5160o','');else D.removeAttribute('data-v5160o')};
+  const v60h=on=>{const D=document.documentElement;if(on)D.removeAttribute('data-v5160s');else D.setAttribute('data-v5160s','')};
+  const hSt=document.createElement('style');hSt.id='v51157Hide';hSt.textContent='html:not([data-v5160s]) body.k227-touch [data-v5157h].k227-ha::after,html:not([data-v5160s]) body.k227-touch [data-v5157h].k227-hb::before{display:none!important}';document.head.appendChild(hSt);
   const OBST='button,a[href],[role=button],[role=tab],[role=radio],[role=option],[role=menuitem],[role=switch],summary,label,input:not([type=hidden]),select,textarea';
   const SURF='#fgBoard,#chordPianoViz,#dronePianoViz,#svInner,#hrFlow .u8f-body';
   const vis=el=>{if(!el.getClientRects().length)return false;const r=el.getBoundingClientRect();if(!(r.width>0&&r.height>0))return false;return getComputedStyle(el).visibility!=='hidden'};
@@ -43607,7 +43610,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   let lastSig='';
   const sig=()=>{const o=document.querySelectorAll('.k227-ha,.k227-hb');let z=innerWidth+'x'+innerHeight+':'+o.length+':'+document.querySelectorAll(OBST).length;
     for(const e of o){const r=e.getBoundingClientRect(),S=e.style;z+='|'+Math.round(r.left)+','+Math.round(r.top)+','+Math.round(r.width)+','+Math.round(r.height)+','+S.getPropertyValue('--k227t')+S.getPropertyValue('--k227r')+S.getPropertyValue('--k227b')+S.getPropertyValue('--k227l')}return z};
-  const pass=()=>{if(!B.classList.contains('k227-touch'))return;const z=sig();if(z===lastSig)return;try{pass0()}finally{offSt.disabled=true;hSt.disabled=false;lastSig=sig()}};
+  const pass=()=>{if(!B.classList.contains('k227-touch'))return;const z=sig();if(z===lastSig)return;try{pass0()}finally{v60o(false);v60h(true);lastSig=sig()}};
   const pass0=()=>{
     if(!B.classList.contains('k227-touch'))return;
     const owners=[...document.querySelectorAll('.k227-ha,.k227-hb')].filter(vis);if(!owners.length)return;
@@ -43657,7 +43660,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       put(el,[0,0,0,0]);cap.set(el,[0,0,0,0])}
     // ⑥ 当たりの広がった所を実際に押してみる：当たりを消したときに、ほかの押せる物・面・開いた一覧が受ける所なら、その辺は広げない
     const P=[];
-    offSt.disabled=true;hSt.disabled=true;const newH=new Set();
+    v60o(false);v60h(false);const newH=new Set();
     for(const el of owners){const c=cap.get(el);if(!c||el.dataset.v5157k)continue;
       const r=el.getBoundingClientRect();const a=getComputedStyle(el,el.classList.contains('k227-hb')?'::before':'::after');const cs=getComputedStyle(el);
       const ext=[-parseFloat(a.top)-(parseFloat(cs.borderTopWidth)||0),-parseFloat(a.right)-(parseFloat(cs.borderRightWidth)||0),-parseFloat(a.bottom)-(parseFloat(cs.borderBottomWidth)||0),-parseFloat(a.left)-(parseFloat(cs.borderLeftWidth)||0)];
@@ -43667,7 +43670,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         const x=i===1?r.right+d:i===3?r.left-d:t,y=i===0?r.top-d:i===2?r.bottom+d:t;
         if(x>=1&&y>=1&&x<=W-1&&y<=H-1)P.push([el,i,x,y,r])}}})}
     if(P.length){
-      offSt.disabled=false;const off=P.map(q=>document.elementFromPoint(q[2],q[3]));offSt.disabled=true;
+      v60o(true);const off=P.map(q=>document.elementFromPoint(q[2],q[3]));v60o(false);
       const on=P.map(q=>document.elementFromPoint(q[2],q[3]));
       const cut=new Map();
       P.forEach((q,k)=>{const el=q[0],h=on[k],a=off[k];if(!h||!(el===h||el.contains(h))||!a||el===a||el.contains(a)||a.contains(el))return;
@@ -43679,7 +43682,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         if(bad){const v=cut.get(el)||new Set();v.add(q[1]);cut.set(el,v)}});
       for(const [el,v] of cut){if(v.has(-1)){newH.add(el);continue}const c=cap.get(el).slice();const cs=getComputedStyle(el);const bw=['Top','Right','Bottom','Left'];v.forEach(i=>c[i]=parseFloat(cs['border'+bw[i]+'Width'])||0);put(el,c)}}
     for(const el of owners){const w=newH.has(el);if(w&&!el.dataset.v5157h)el.dataset.v5157h='1';else if(!w&&el.dataset.v5157h)delete el.dataset.v5157h}
-    hSt.disabled=false;
+    v60h(true);
   };
   let q1=0,q2=0;
   const soon=()=>{if(q1)return;q1=setTimeout(()=>{q1=0;try{pass()}catch(e){console.warn('v151.157',e)}},800);clearTimeout(q2);q2=setTimeout(()=>{try{pass()}catch(e){console.warn('v151.157',e)}},1600)};
