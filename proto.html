@@ -60297,6 +60297,9 @@ html.hs-dev-phone #k64Menu .k64-it[data-k64="kadai"]{display:none!important}
 #kdDlg .kd-ic{min-width:42px;min-height:46px;font-size:15px;padding:4px 8px}
 #kdDlg .kd-sep{width:1px;height:28px;background:#d3ddda;margin:0 4px}
 #kdDlg input.kd-ch{width:100%;height:24px;border:1px solid #c6b8dc;border-radius:6px;padding:0 4px;font:600 13px/1 system-ui,sans-serif;color:#4a3570;background:#faf8fd;text-align:left}
+#kdDlg input.kd-ch.ok{border-color:#2f8a5c;background:#eef8f2;color:#1f6b45}
+#kdDlg input.kd-ch.ng{border-color:#d08a3a;background:#fff5e8;color:#8a4b12}
+#kdDlg input.kd-ch.n,#kdDlg input.kd-ch.x{border-color:#c4cccb;background:#f3f5f5;color:#6c7f7b}
 #kdDlg input.kd-ch:focus{outline:2px solid #8a6fb8;outline-offset:0;background:#fff}
 #kdDlg .kd-kb{color:#5f7d77;text-decoration:underline dotted;cursor:help}
 #kdDlg .kd-score{background:#fff;border:1px solid #d3ddda;border-radius:12px;padding:6px 8px;overflow:hidden;cursor:default;touch-action:manipulation}
@@ -60527,11 +60530,12 @@ function score(width){
       c.q.split('|').forEach((part,i)=>{if(!part&&i)return;const sp2=S('tspan',i%2?{'font-size':10.5,dy:4}:{'font-size':14,dy:i?-4:0});sp2.textContent=(i?'':c.root)+part;if(i%2===0&&i>0)sp2.setAttribute('dy',-4);tx.append(sp2)});
       if(c.bass){const b2=S('tspan',{'font-size':14});b2.textContent='/'+c.bass;tx.append(b2)}
       svg.append(tx)})}
-    if(chordsOn()){const yy=bots.at(-1)+sp*3.2;const lt=S('text',{x:8,y:yy+16,'font-size':11.5,fill:'#6a4f8a','font-weight':700});lt.textContent='記号';svg.append(lt);
+    if(chordsOn()){const yy=bots.at(-1)+sp*3.2;const lt=S('text',{x:8,y:yy+16,'font-size':11.5,fill:'#6a4f8a','font-weight':700});lt.textContent='わたし';svg.append(lt);
       const ts=chordTimes().filter(t=>t>=tA&&t<tZ&&px[t]!=null);
       ts.forEach((t,ix)=>{const nx=ts[ix+1],w=Math.max(40,Math.min(70,(nx!=null?px[nx]:xe)-px[t]-4));const fo=S('foreignObject',{x:px[t]-12,y:yy,width:w,height:26});
-        const inp=document.createElement('input');inp.className='kd-ch';inp.value=(ED.a.chords||{})[t]||'';inp.dataset.t=t;inp.setAttribute('aria-label',(Math.floor(t/ml)+1)+'小節'+(Math.floor(t%ml/beat)+1)+'拍の和音記号');inp.autocomplete='off';inp.spellcheck=false;
+        const inp=document.createElement('input');inp.className='kd-ch';inp.value=(ED.a.chords||{})[t]||'';inp.dataset.t=t;inp.setAttribute('aria-label',(Math.floor(t/ml)+1)+'小節'+(Math.floor(t%ml/beat)+1)+'拍の和音記号');inp.autocomplete='off';inp.spellcheck=false;inp.addEventListener('change',()=>{if(namesOn())drawScore()});
         inp.addEventListener('input',()=>{const c=ED.a.chords||(ED.a.chords={});if(inp.value.trim())c[t]=inp.value.trim();else delete c[t];ED.a.updated=ED.q.updated=Date.now();save();const tt=dlg.querySelector('.kd-txt');if(tt){tt.value=text();const cc=dlg.querySelector('.kd-cnt');if(cc)cc.textContent=[...tt.value].length+'字'}});
+        if(namesOn()){const c=chordName(t),u=normCN(inp.value);inp.classList.add(!inp.value.trim()?'e':!c||c.root==='?'?'n':u==null?'x':u===appCN(c)?'ok':'ng');inp.title=!c||c.root==='?'?'アプリでは読めない拍です':u==null&&inp.value.trim()?'コードネームの形でないので比べていません':''}
         fo.append(inp);svg.append(fo)});
       y=yy+26}
     y+=8;
@@ -60563,7 +60567,13 @@ function chordName(t){const q=ED.q,on=[];q.voices.forEach((v,vi)=>{let a=0;for(c
 function nameText(c){return c.root+c.q.replace(/\|/g,'')+(c.bass?'/'+c.bass:'')}
 // 和音記号の行（解答の画面だけ）：どれかの声部が拍の頭で鳴らし始める所と、いちばん下の声部が動く所
 function namesOn(){return ED.mode==='ans'&&!!ED.q.showNames&&ED.q.voices.length>=2}
-function chordsOn(){return false} // 記号を書く行は内藤さんの判断で外した（12-28 20:10）
+function chordsOn(){return ED.mode==='ans'&&!!ED.q.chordRow&&ED.q.voices.length>=2} // 12-28 内藤さん：自分で書いて、ボタンで答え合わせ（AIの採点には入れない）
+// 答え合わせ：書いたコードネームとアプリの読みを、書き方の違いをならして比べる（仮）
+function normCN(x){x=String(x||'').trim().replace(/\s+/g,'');if(!/^[A-Ga-g]/.test(x))return null;
+  x=x[0].toUpperCase()+x.slice(1);x=x.replace(/♭/g,'b').replace(/♯/g,'#').replace(/[()（）]/g,'').replace(/[₀-₉]/g,c=>String(c.charCodeAt(0)-0x2080));
+  x=x.replace(/^([A-G][#b]?)(maj7|Maj7|△7|△|M7)/,'$1M7').replace(/^([A-G][#b]?)(min|mi|-)(?!5)/,'$1m').replace(/ø7?/,'m7b5').replace(/m7-5/,'m7b5').replace(/[°o]7/,'dim7').replace(/^([A-G][#b]?)[°o]/,'$1dim').replace(/^([A-G][#b]?)\+/,'$1aug');
+  return x}
+const appCN=c=>normCN(c.root+c.q.replace(/\|/g,'')+(c.bass?'/'+c.bass:''));
 function chordTimes(){const q=ED.q,beat=beatLen(q.meter),set=new Set(),low=q.voices.length-1;
   q.voices.forEach((v,vi)=>{let t=0;for(const n of voiceNotes(vi)){if(n.p&&(t%beat===0||vi===low))set.add(t);t+=n.d}});return [...set].sort((a,b)=>a-b)}
 // ---------- AIに渡す文 ----------
@@ -60577,7 +60587,7 @@ function text(){
   L.push('');L.push('■ 声部ごと');
   q.voices.forEach((v,vi)=>{let t=0,m=-1,o='';for(const n of voiceNotes(vi)){const k=Math.floor(t/ml);if(k!==m){o+=(m<0?'':' ')+'|'+(k+1)+'|';m=k}o+=' '+(n.p||'休')+' '+LN[n.d]+(n.tie?'～':'');t+=n.d}
     L.push(vName(q,vi)+(vi===q.given?'（課題）':'')+'：'+(o||'まだ書いていません'))});
-  const CH=(a&&a.chords)||{},hasCh=Object.keys(CH).length>0;
+  const CH={},hasCh=false; // 書いたコードネームはAIの採点に入れない（12-28 内藤さん）
   if(hasCh){L.push('');L.push('和音記号・コードネーム：解答者が書いた記号（「記号：」のあと）も、音と合っているか採点してください。')}
   L.push('');L.push('■ 拍ごとの縦の並び（下の声部から。続いている音も書く）');
   const on=new Set();q.voices.forEach((v,vi)=>{let t=0;for(const n of voiceNotes(vi)){on.add(t);t+=n.d}});
@@ -60658,7 +60668,9 @@ function renderAnswer(b){
   if(q.answers.length>1){const d=btn('この解答を消す','warn',()=>{if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent='本当に消す';setTimeout(()=>{d.classList.remove('sure');d.textContent='この解答を消す'},4000);return}
     q.answers=q.answers.filter(x=>x!==a);q.cur=q.answers.at(-1).id;saveNow();render();msg('解答を消しました。')});tabs.append(d)}
   tabs.append(el('span','kd-note','書いた日 '+hhmm(a.created)));
-  const nmT=seg([[1,'コードネームを出す']],q.showNames?1:0,()=>{q.showNames=!q.showNames;save();draw()});nmT.title='書いた音から、拍ごとのコードネームを譜の上に出す（仮の書き方）';nmT.style.marginLeft='auto';if(q.voices.length>=2)tabs.append(nmT);
+  const wrT=seg([[1,'コードネームを自分で書く']],q.chordRow?1:0,()=>{q.chordRow=!q.chordRow;if(!q.chordRow)q.showNames=false;save();draw();render()});wrT.style.marginLeft='auto';if(q.voices.length>=2)tabs.append(wrT);
+  const nmT=seg([[1,q.chordRow?'答え合わせ（アプリの読み）':'コードネームを出す']],q.showNames?1:0,()=>{q.showNames=!q.showNames;save();nmT.firstChild.setAttribute('aria-pressed',String(!!q.showNames));lg.hidden=!(q.chordRow&&q.showNames);draw()});nmT.title=q.chordRow?'書いたコードネームと、書いた音からアプリが読んだコードネームを比べる（仮の書き方）':'書いた音から、拍ごとのコードネームを譜の上に出す（仮の書き方）';if(q.voices.length>=2)tabs.append(nmT);
+  const lg=el('div','kd-note','<span style="color:#1f6b45;font-weight:700">緑</span>＝アプリの読み（譜の上の紫の字）と同じ、<span style="color:#8a4b12;font-weight:700">橙</span>＝違う、灰＝比べられない拍。アプリの読みは参考です（転回・省略・経過音のある拍では本の答えと違うことがあります）。');lg.style.flexBasis='100%';lg.hidden=!(q.chordRow&&q.showNames);tabs.append(lg);
   b.append(tabs);
   const wrap=el('div','kd-wrap'),main=el('div','kd-main'),side=el('div','kd-side');
   main.append(palette(),el('div','kd-score'));
