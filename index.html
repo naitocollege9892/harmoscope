@@ -18050,7 +18050,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.161';
+var HARMOSCOPE_VERSION='v151.162';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -42487,7 +42487,8 @@ v5138hook();
    P+' .v1FgPlay.v51139on{background:'+K+'!important;box-shadow:0 3px 8px rgba(20,40,40,.3)!important}'+
    P+' .v1FgPlay.v51139on>svg{display:none!important}'+
    P+' .v1FgPlay.v51139on::before{content:""!important;display:block!important;width:14px!important;height:14px!important;border-radius:3px!important;background:#fff!important}';
-  for(let i=0;i<4;i++){const h='.v154hold:has(>.v154ost[data-v51123i="'+i+'"].v51139on)>svg.v51123tl .v51123f[data-i="'+i+'"]';
+  // v151.162（整理2）：:has() は小さな class の変化のたびに譜面の線まで計算し直させて重かったので、同じ決まりを sync() が入れ物に付ける class（v51139h0〜3）で効かせる
+  for(let i=0;i<4;i++){const h='.v154hold.v51139h'+i+'>svg.v51123tl .v51123f[data-i="'+i+'"]';
     css+=P+' '+h+'{fill:'+G+'!important}'+P+' '+h+'+path{stroke:'+G+'!important}'}
   const st=document.createElement('style');st.id='v51139Css';st.textContent=css;document.head.appendChild(st);
   const esc=v=>CSS.escape(String(v));
@@ -42505,6 +42506,8 @@ v5138hook();
     const one=document.querySelector('#fgPress .fg-play button');
     const on=!!one&&one.getAttribute('aria-pressed')==='true';
     for(const b of document.querySelectorAll('.v1FgPlay'))set(b,on&&!b.disabled,'選択中の音を止める','選択中の音を鳴らす');
+    // v151.162：入れ物の直下に鳴っている ▶（data-v51123i が i）がある間だけ v51139h{i}（前の :has() と同じ条件。値が同じなら付け直さない）
+    for(const hd of document.querySelectorAll('.v154hold'))for(let i=0;i<4;i++){const w=!!hd.querySelector(':scope>.v154ost[data-v51123i="'+i+'"].v51139on'),c='v51139h'+i;if(hd.classList.contains(c)!==w)hd.classList.toggle(c,w)}
   }
   let q=0;const soon=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;sync()})};
   const mine=m=>m.type==='attributes'&&m.target.classList&&(m.target.classList.contains('v154ost')||m.target.classList.contains('v1FgPlay'));
