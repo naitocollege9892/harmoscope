@@ -18050,7 +18050,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.166';
+var HARMOSCOPE_VERSION='v151.167';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -50506,7 +50506,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     }
   }
   {const rt=renderPbTempo;renderPbTempo=function(){const r=rt.apply(this,arguments);try{const inp=document.querySelector('.u16-tempo input');if(PB.on&&PF.liveField!=null&&inp&&document.activeElement!==inp)inp.value=String(Math.round(PF.liveField))}catch(e){}return r}}
-  (function pfTick(){requestAnimationFrame(pfTick);try{if(PB.on||PF.live)pfLiveStep(false)}catch(e){console.error(e)}})();
+  // v151.167（整理2）：何も再生していない間はこまごとの呼び出しを止める。PB.on が true になった時にまた回し始める
+  // （前は毎こま呼んで、PB.on も PF.live も無ければ何もしなかった。回っている間の順番と中身は前と同じ）
+  let pfRaf=0;
+  function pfTick(){if(!(PB.on||PF.live)){pfRaf=0;return}pfRaf=requestAnimationFrame(pfTick);try{pfLiveStep(false)}catch(e){console.error(e)}}
+  {let on=PB.on;Object.defineProperty(PB,'on',{configurable:true,enumerable:true,get(){return on},set(v){on=v;if(v&&!pfRaf)pfRaf=requestAnimationFrame(pfTick)}})}
+  pfRaf=requestAnimationFrame(pfTick);
   {
     const st=document.createElement('style');
     st.textContent=
