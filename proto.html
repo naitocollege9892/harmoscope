@@ -60241,7 +60241,7 @@ const hhmm=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+d
 // ---------- 窓 ----------
 const css=document.createElement('style');css.id='kdProtoCss';css.textContent=`
 html.hs-dev-phone #k64Menu .k64-it[data-k64="kadai"]{display:none!important}
-#kdDlg{position:fixed;inset:0;margin:auto;top:calc(var(--kd-top,60px) + 10px);bottom:10px;width:min(1240px,calc(100vw - 20px));height:auto;max-height:none;max-width:none;padding:0;border:0;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.28);background:#fbfdfc;color:#243a40;font-size:14px;overflow:hidden}
+#kdDlg{position:fixed;inset:0;margin:auto;top:10px;bottom:10px;width:calc(100vw - 20px);height:auto;max-height:none;max-width:none;padding:0;border:0;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.28);background:#fbfdfc;color:#243a40;font-size:14px;overflow:hidden}
 #kdDlg[open]{display:flex;flex-direction:column}
 #kdDlg::backdrop{background:rgba(24,44,44,.32)}
 #kdDlg *{box-sizing:border-box}
@@ -60253,7 +60253,7 @@ html.hs-dev-phone #k64Menu .k64-it[data-k64="kadai"]{display:none!important}
 #kdDlg .kd-x{width:34px;height:34px;border-radius:8px;border:1px solid #a3b4b1;background:#fff;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#243a40;box-shadow:0 1px 2px rgba(30,60,58,.12)}
 #kdDlg .kd-bd{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px 14px 14px}
 #kdDlg button{font:inherit;color:inherit}
-#kdDlg .kd-btn{min-height:36px;padding:6px 14px;border:1px solid #a3b4b1;border-radius:9px;background:#fff;cursor:pointer;box-shadow:0 1px 2px rgba(30,60,58,.12);font-size:14px;white-space:nowrap}
+#kdDlg .kd-btn{min-height:38px;padding:6px 14px;border:1px solid #8fa29e;border-radius:9px;background:#fff;cursor:pointer;box-shadow:0 1px 3px rgba(30,60,58,.18);font-size:15px;font-weight:600;color:#1f3a3a;white-space:nowrap}
 #kdDlg .kd-btn.pri{background:var(--accent,#136f63);border-color:var(--accent,#136f63);color:#fff;font-weight:700}
 #kdDlg .kd-btn.warn{color:#a3361f;border-color:#d9a596}
 #kdDlg .kd-btn.warn.sure{background:#a3361f;color:#fff;border-color:#a3361f}
@@ -60261,8 +60261,8 @@ html.hs-dev-phone #k64Menu .k64-it[data-k64="kadai"]{display:none!important}
 @media(hover:hover){#kdDlg .kd-btn:not(:disabled):not(.pri):hover,#kdDlg .kd-x:hover{border-color:var(--accent,#136f63);box-shadow:0 0 0 3px rgba(19,111,99,.14)}#kdDlg .kd-btn.pri:hover{filter:brightness(1.08)}}
 #kdDlg .kd-btn:not(:disabled):active,#kdDlg .kd-x:active{transform:translateY(1px);filter:brightness(.95)}
 #kdDlg .kd-link{border:0;background:none;color:var(--accent,#136f63);cursor:pointer;font-weight:700;padding:6px 4px;font-size:14px}
-#kdDlg .kd-seg{display:inline-flex;flex-wrap:wrap;border:1px solid #b9c6c3;border-radius:9px;overflow:hidden;background:#fff;vertical-align:middle}
-#kdDlg .kd-seg button{border:0;border-right:1px solid #d3ddda;background:#fff;padding:7px 13px;font-size:14px;white-space:nowrap;cursor:pointer;min-height:38px}
+#kdDlg .kd-seg{display:inline-flex;flex-wrap:wrap;border:1px solid #8fa29e;border-radius:9px;overflow:hidden;background:#fff;vertical-align:middle;box-shadow:0 1px 3px rgba(30,60,58,.18)}
+#kdDlg .kd-seg button{border:0;border-right:1px solid #b9c6c3;background:#fff;padding:7px 14px;font-size:15px;font-weight:600;color:#1f3a3a;white-space:nowrap;cursor:pointer;min-height:38px}
 #kdDlg .kd-seg button:last-child{border-right:0}
 #kdDlg .kd-seg button[aria-pressed=true] small{color:inherit;opacity:.85}
 #kdDlg .kd-seg button[aria-pressed=true]{background:var(--accent,#136f63);color:#fff;font-weight:700}
@@ -60270,7 +60270,7 @@ html.hs-dev-phone #k64Menu .k64-it[data-k64="kadai"]{display:none!important}
 @media(hover:hover){#kdDlg .kd-seg button[aria-pressed=false]:not(:disabled):hover{background:#eaf4f1}}
 #kdDlg .kd-card{background:#fff;border:1px solid #d3ddda;border-radius:12px;padding:12px 14px;box-shadow:0 1px 3px rgba(30,60,58,.08)}
 #kdDlg .kd-row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
-#kdDlg .kd-lab{font-size:12.5px;color:#4d625e;font-weight:700}
+#kdDlg .kd-lab{font-size:13.5px;color:#4d625e;font-weight:700}
 #kdDlg .kd-in,#kdDlg select.kd-in{height:38px;border:1px solid #a3b4b1;border-radius:8px;padding:0 10px;font:inherit;font-size:14px;background:#fff;color:#243a40}
 #kdDlg textarea.kd-in{height:auto;padding:8px 10px;line-height:1.5;resize:vertical;width:100%}
 #kdDlg .kd-note{font-size:12.5px;color:#5b6f6b;line-height:1.6}
@@ -60293,11 +60293,11 @@ html.hs-dev-phone #k64Menu .k64-it[data-k64="kadai"]{display:none!important}
 #kdDlg .kd-given b{color:#8a6d3b;margin-right:6px}
 #kdDlg .kd-pal{display:flex;flex-direction:column;gap:6px;position:sticky;top:-14px;z-index:2;background:#fbfdfc;padding:4px 0 6px;border-bottom:1px solid #e3ebe8}
 #kdDlg .kd-pal .kd-row{gap:6px}
-#kdDlg .kd-pal .kd-seg button{min-height:34px;padding:4px 10px;font-size:13.5px}
-#kdDlg .kd-pal .kd-btn{min-height:34px;padding:4px 10px;font-size:13.5px}
+#kdDlg .kd-pal .kd-seg button{min-height:38px;padding:4px 9px;font-size:15px}
+#kdDlg .kd-pal .kd-btn{min-height:38px;padding:4px 10px;font-size:15px}
 #kdDlg .kd-nm{gap:6px}
 #kdDlg .kd-nm button:not(.kd-ic){font-size:15px!important;min-width:44px;min-height:40px!important;padding:2px 6px!important;min-height:46px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-size:16px;font-weight:700}
-#kdDlg .kd-nm button small{font-size:9.5px;font-weight:500;color:#6c7f7b}
+#kdDlg .kd-nm button small{font-size:10.5px;font-weight:500;color:#6c7f7b}
 #kdDlg .kd-pal .kd-ic{min-width:38px;min-height:40px;font-size:14px;padding:2px 7px}
 #kdDlg .kd-sep{width:1px;height:28px;background:#d3ddda;margin:0 4px}
 #kdDlg .kd-ov{position:absolute;inset:0;pointer-events:none}
@@ -60311,17 +60311,32 @@ html.hs-dev-phone #k64Menu .k64-it[data-k64="kadai"]{display:none!important}
 #kdDlg input.kd-ch.ng{border-color:#d08a3a;background:#fff5e8;color:#8a4b12}
 #kdDlg input.kd-ch.n,#kdDlg input.kd-ch.x{border-color:#c4cccb;background:#f3f5f5;color:#6c7f7b}
 #kdDlg input.kd-ch:focus{outline:2px solid #8a6fb8;outline-offset:0;background:#fff}
-#kdDlg details.kd-ai{margin-top:10px;border:1px solid #d3ddda;border-radius:10px;background:#f7faf9;padding:0 12px}
-#kdDlg details.kd-ai>summary{cursor:pointer;padding:8px 0;font-size:13px;font-weight:700;color:#1f5e54}
+#kdDlg details.kd-ai{margin-top:10px;border:1px solid #8db3cc;border-radius:10px;background:#e6f0f7;padding:0 14px;--accent:#2b6a93}
+#kdDlg details.kd-ai>summary{cursor:pointer;padding:10px 0;font-size:15px;font-weight:700;color:#24597c}
+#kdDlg details.kd-ai .kd-btn{border-color:#8db3cc}
+#kdDlg details.kd-ai textarea.kd-ai-ta{border:1px solid #8db3cc;background:#fff}
+@media(hover:hover){#kdDlg details.kd-ai>summary:hover{color:#163f5a}#kdDlg details.kd-ai .kd-btn:not(.pri):hover{border-color:#2b6a93;box-shadow:0 0 0 3px rgba(43,106,147,.15)}}
 #kdDlg details.kd-ai[open]{padding-bottom:10px}
 #kdDlg .kd-ai-in{display:flex;flex-direction:column;gap:8px}
 #kdDlg textarea.kd-ai-ta{width:100%!important;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+/* 試作：大きな窓をアプリの画面いっぱいに（上の帯の上まで。12-29 内藤さん。スマホは対象外） */
+html:not(.hs-dev-phone) #helpDialog.help-dialog{width:calc(100vw - 20px)!important;max-width:none!important;height:calc(100vh - 20px)!important;max-height:calc(100vh - 20px)!important;margin:10px auto!important;inset:0!important}
+html:not(.hs-dev-phone) #slBg{top:0!important;z-index:70!important}
+html:not(.hs-dev-phone) #slWin .sl-tag{display:none!important}
+html:not(.hs-dev-phone) .proto-mark{z-index:65!important}
+html:not(.hs-dev-phone) #slWin{top:10px!important;bottom:10px!important;width:calc(100vw - 20px)!important;z-index:71!important}
 #kdDlg .kd-kb{color:#5f7d77;text-decoration:underline dotted;cursor:help}
 #kdDlg .kd-hov{position:fixed;z-index:61;pointer-events:none;border:2px solid #2f7d6d;border-radius:50%;box-shadow:0 0 0 3px rgba(47,125,109,.15);box-sizing:border-box}
 #kdDlg .kd-htag{position:fixed;z-index:62;pointer-events:none;padding:0 6px;border-radius:6px;background:#2f7d6d;color:#fff;font-size:12px;font-weight:700;line-height:18px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 #kdDlg .kd-ghost{position:fixed;z-index:61;pointer-events:none;border-radius:50%;background:rgba(47,125,109,.35);border:1.5px solid #2f7d6d}
 #kdDlg .kd-fxc{position:fixed;z-index:70;width:372px}
 #kdDlg .kd-fxc .fx-row{flex-wrap:wrap}
+#kdDlg .kd-fxc{width:400px;font-size:14px}
+#kdDlg .kd-fxc h3{font-size:16px}
+#kdDlg .kd-fxc .fx-h{font-size:13.5px}
+#kdDlg .kd-fxc button.fx-b{height:38px;font-size:15px;font-weight:600;border-color:#8fa29e;box-shadow:0 1px 3px rgba(30,60,58,.18)}
+#kdDlg .kd-fxc select{height:38px;font-size:15px;border-color:#8fa29e}
+#kdDlg .kd-seg button[aria-pressed=true]{border-right-color:rgba(255,255,255,.35)}
 #kdDlg .kd-score{background:#fff;border:1px solid #d3ddda;border-radius:12px;padding:6px 8px;overflow:hidden;cursor:default;touch-action:manipulation}
 #kdDlg .kd-score svg{display:block;user-select:none;-webkit-user-select:none}
 #kdDlg .kd-score .hit{cursor:pointer}
@@ -60334,7 +60349,7 @@ html.hs-dev-phone #k64Menu .k64-it[data-k64="kadai"]{display:none!important}
 #kdDlg input.kd-in{width:auto}
 #kdDlg .kd-vrow{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
 #kdDlg .kd-vrow>span.kd-v{display:inline-flex;gap:6px;align-items:center}
-#kdDlg .kd-vrow .kd-seg button{min-height:34px;padding:4px 9px;font-size:13px}
+#kdDlg .kd-vrow .kd-seg button{min-height:36px;padding:4px 11px;font-size:14.5px}
 #kdDlg .kd-vrow input.kd-in{height:34px}
 `;
 document.head.appendChild(css);
