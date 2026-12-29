@@ -60241,7 +60241,7 @@ const hhmm=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+d
 // ---------- 窓 ----------
 const css=document.createElement('style');css.id='kdProtoCss';css.textContent=`
 html.hs-dev-phone #k64Menu .k64-it[data-k64="kadai"]{display:none!important}
-#kdDlg{position:fixed;inset:0;margin:auto;top:10px;bottom:10px;width:calc(100vw - 20px);height:auto;max-height:none;max-width:none;padding:0;border:0;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.28);background:#fbfdfc;color:#243a40;font-size:14px;overflow:hidden}
+#kdDlg{position:fixed;inset:0;margin:auto;top:10px;bottom:10px;width:min(1240px,calc(100vw - 20px));height:auto;max-height:none;max-width:none;padding:0;border:0;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.28);background:#fbfdfc;color:#243a40;font-size:14px;overflow:hidden}
 #kdDlg[open]{display:flex;flex-direction:column}
 #kdDlg::backdrop{background:rgba(24,44,44,.32)}
 #kdDlg *{box-sizing:border-box}
@@ -60320,11 +60320,11 @@ html.hs-dev-phone #k64Menu .k64-it[data-k64="kadai"]{display:none!important}
 #kdDlg .kd-ai-in{display:flex;flex-direction:column;gap:8px}
 #kdDlg textarea.kd-ai-ta{width:100%!important;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
 /* 試作：大きな窓をアプリの画面いっぱいに（上の帯の上まで。12-29 内藤さん。スマホは対象外） */
-html:not(.hs-dev-phone) #helpDialog.help-dialog{width:calc(100vw - 20px)!important;max-width:none!important;height:calc(100vh - 20px)!important;max-height:calc(100vh - 20px)!important;margin:10px auto!important;inset:0!important}
+html:not(.hs-dev-phone) #helpDialog.help-dialog{height:calc(100vh - 20px)!important;max-height:calc(100vh - 20px)!important;margin:10px auto!important;inset:0!important}
 html:not(.hs-dev-phone) #slBg{top:0!important;z-index:70!important}
 html:not(.hs-dev-phone) #slWin .sl-tag{display:none!important}
 html:not(.hs-dev-phone) .proto-mark{z-index:65!important}
-html:not(.hs-dev-phone) #slWin{top:10px!important;bottom:10px!important;width:calc(100vw - 20px)!important;z-index:71!important}
+html:not(.hs-dev-phone) #slWin{top:10px!important;bottom:10px!important;z-index:71!important}
 #kdDlg .kd-kb{color:#5f7d77;text-decoration:underline dotted;cursor:help}
 #kdDlg .kd-hov{position:fixed;z-index:61;pointer-events:none;border:2px solid #2f7d6d;border-radius:50%;box-shadow:0 0 0 3px rgba(47,125,109,.15);box-sizing:border-box}
 #kdDlg .kd-htag{position:fixed;z-index:62;pointer-events:none;padding:0 6px;border-radius:6px;background:#2f7d6d;color:#fff;font-size:12px;font-weight:700;line-height:18px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.18)}
