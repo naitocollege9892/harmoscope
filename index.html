@@ -18050,7 +18050,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.165';
+var HARMOSCOPE_VERSION='v151.166';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -19382,7 +19382,8 @@ body.k9-n #shell.k14-slide:not([data-tab=finger])>.stage>*:not(.k9-open){min-wid
     /* (1) はみ出す表の右端の影：表の外（表を包む欄の親）に重ねる。影が表の中にあると、iPadのはね返りで表の幅が広がり、見切れるまで送れていた */
     const edges=new Map();
     const place=c=>{let e=edges.get(c);
-      if(!c.isConnected||!c.getClientRects().length){if(e)e.classList.remove('on');return}
+      // v151.166（整理2）：見えない表の影は、印が付いているときだけ外す（毎回外し直すと見張りが拾い、0.4秒ごとに調べ直し続けていた）
+      if(!c.isConnected||!c.getClientRects().length){if(e&&e.classList.contains('on'))e.classList.remove('on');return}
       const p=c.parentElement;if(!p)return;
       if(!e||e.parentElement!==p){if(e)e.remove();e=document.createElement('div');e.className='k14-edge';e.setAttribute('aria-hidden','true');c.after(e);edges.set(c,e);
         if(getComputedStyle(p).position==='static')p.style.position='relative'}
