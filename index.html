@@ -18050,7 +18050,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.163';
+var HARMOSCOPE_VERSION='v151.164';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -27655,7 +27655,8 @@ body.k23-t #scoreView>.score-toolbar{position:static!important;margin:8px 0 0!im
     }
     function put(h,id,el){
       let w=$(id);if(!w){w=document.createElement('span');w.className='k112-go';w.id=id}
-      const host=h.parentElement;host.classList.add('k112-host');
+      // v151.164（整理2）：class・style は値が変わるときだけ書く（同じ値を書き直すと見張りが拾い、次のこまでまた置き直す回り続けになっていた）
+      const host=h.parentElement;if(!host.classList.contains('k112-host'))host.classList.add('k112-host');
       if(w.previousElementSibling!==h)h.after(w);
       if(el.parentNode!==w)w.append(el);
       // 見出しが出ていないとき（スコアの全画面など）は札も出さない。右の欄も出ていないので、前と同じ
@@ -27663,18 +27664,18 @@ body.k23-t #scoreView>.score-toolbar{position:static!important;margin:8px 0 0!im
       if(!h.dataset.k112pad)h.dataset.k112pad0=getComputedStyle(h).paddingRight;
       const r0=parseFloat(h.dataset.k112pad0||'0');
       // 帯に入らないとき（幅1024のタブレットの並びなど）は、見出しのすぐ下の行に右寄せで置く
-      w.classList.remove('k112-row');
+      if(w.classList.contains('k112-row'))w.classList.remove('k112-row');
       const hr=h.getBoundingClientRect(),hs=getComputedStyle(h);
       const ww=Math.ceil(w.getBoundingClientRect().width);
       const fit=textW(h)+ww+parseFloat(hs.paddingLeft||0)+r0+20<=hr.width;
       if(!fit){
-        w.classList.add('k112-row');w.style.right='';w.style.top='';
+        w.classList.add('k112-row');if(w.style.right)w.style.right='';if(w.style.top)w.style.top='';
         if(h.dataset.k112pad){h.style.paddingRight='';delete h.dataset.k112pad}
         return w;
       }
       const sr=host.getBoundingClientRect();
-      w.style.right=Math.round(sr.right-hr.right+r0)+'px';
-      w.style.top=Math.round(hr.top-sr.top+hr.height/2)+'px';
+      const rt=Math.round(sr.right-hr.right+r0)+'px',tp=Math.round(hr.top-sr.top+hr.height/2)+'px';
+      if(w.style.right!==rt)w.style.right=rt;if(w.style.top!==tp)w.style.top=tp;
       const need=ww+r0+12;
       if(h.style.paddingRight!==need+'px'){h.style.paddingRight=need+'px';h.dataset.k112pad='1'}
       return w;
