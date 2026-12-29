@@ -18050,7 +18050,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.164';
+var HARMOSCOPE_VERSION='v151.165';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -27570,7 +27570,8 @@ function hsOmrWorker(){
       if(FX.rec&&FX.rec.dots&&FX.rec.dots.length)paintSoon();
       if(!score.data&&FX.on)setOn(false);
       if(FX.place&&(tab!=='score'||!score.data||FX.cmp||!SV.el.get(FX.place.id)||FX.place.n.ownerDocument!==FX.doc))placeEnd();else if(FX.place)bar();
-      const b=$('fxEdit');if(b)b.hidden=!score.data;
+      // v151.165（整理2）：隠すかが変わるときだけ書く（同じ値を1秒ごとに書き直すと、見張りが拾ってほかの所まで書き直しが続いていた）
+      const b=$('fxEdit');if(b&&b.hidden!==!score.data)b.hidden=!score.data;
       row();
     },1000);
   })();
