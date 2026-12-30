@@ -61322,7 +61322,7 @@ if(K&&K.ITEMS&&!K.ITEMS.some(x=>x.id==='kadai')){
 // ===== 12-30 21:08 見本：見出しにはモードだけ（H1＝窓の見出しにモード、H2＝細い帯にモードと小さい戻る） =====
 function hdFix(){if(!dlg)return;const hd=dlg.querySelector('.kd-hd');hd.querySelectorAll('.kd-hmode').forEach(e=>e.remove());
   const mb=dlg.querySelector('.kd-bd .kd-modebar');if(!mb)return;const kind=mb.classList.contains('reg')?'reg':'ans';const raw=mb.querySelector('.kd-mode').textContent;const label={'設問を登録':'設問の登録モード','設問を直す':'設問の修正モード','解答':'解答モード'}[raw]||raw;
-  const back=mb.querySelector('.kd-back');back.classList.add('kd-back-s');back.innerHTML=CHEV+'一覧';back.title='設問の一覧に戻る';
+  const back=mb.querySelector('.kd-back');back.classList.add('kd-back-s');back.innerHTML=CHEV+'<span class="kd-bt">一覧</span>';back.title='設問の一覧に戻る';
   const rest=[...mb.children].filter(c=>c!==back&&!c.classList.contains('kd-mode'));const info=el('div','kd-info');
   const H=window.__kdHead||'h1';
   if(H==='h1'){const chip=el('span','kd-hmode '+kind,label);hd.insertBefore(chip,hd.querySelector('.kd-saved'));info.append(back);mb.replaceWith(info)}
@@ -61341,10 +61341,11 @@ html #kdDlg .kd-hmode{font-size:14px;font-weight:700;color:#fff;border-radius:7p
 html #kdDlg .kd-hmode.reg{background:#7a5a33}html #kdDlg .kd-hmode.ans{background:#136f63}
 html #kdDlg .kd-back-s{min-height:26px!important;padding:1px 9px 1px 5px!important;font-size:12.5px!important;font-weight:600}
 html #kdDlg .kd-back-s svg{width:12px;height:12px}
-html #kdDlg .kd-back.kd-back-s{border:0!important;box-shadow:none!important;background:transparent!important;color:#33433f;padding:4px 8px 2px 4px!important;border-radius:6px!important;font-weight:600;gap:6px}
-html #kdDlg .kd-back.kd-back-s svg{position:relative;top:-1px}
+html #kdDlg .kd-back.kd-back-s{border:0!important;box-shadow:none!important;background:transparent!important;color:#33433f;padding:3px 8px 3px 4px!important;border-radius:6px!important;font-weight:600;gap:5px;align-items:center!important;line-height:1!important}
+html #kdDlg .kd-back.kd-back-s svg{position:static;display:block;flex:none}
+html #kdDlg .kd-back .kd-bt{display:block;line-height:1;padding:0}
 html #kdDlg .kd-back.kd-back-s:hover{background:#e6eeec!important}
-html #kdDlg .kd-back.kd-back-s svg{width:14px;height:14px}
+html #kdDlg .kd-back.kd-back-s svg{width:13px;height:13px}
 html #kdDlg .kd-tempo{gap:5px!important;padding:0 4px 0 6px!important}
 html #kdDlg .kd-tempo>span{margin:0 1px}
 html #kdDlg .kd-info{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:0 0 6px}
