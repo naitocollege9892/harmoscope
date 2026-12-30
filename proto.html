@@ -61063,7 +61063,7 @@ function palette(){
   const tp=el('span','kd-tempo');tp.innerHTML=VI('n4','♩')+'<span>＝</span>';const ti=document.createElement('input');ti.type='number';ti.min=30;ti.max=200;ti.step=2;ti.value=q.bpm||72;ti.title='再生の速さ（1分間の4分音符の数）';ti.setAttribute('aria-label','再生の速さ');ti.addEventListener('change',()=>{let v=Math.round(+ti.value||72);v=Math.max(30,Math.min(200,v));ti.value=v;q.bpm=v;save()});tp.append(ti);r.append(tp);
   if(ED.mode==='ans'&&q.voices.length===2){const iv=seg([[1,'音程の数字']],ED.ivl?1:0,()=>{ED.ivl=!ED.ivl;draw()});iv.title='2つの声部の縦の音程を、音が変わる所ごとに譜の下に出す（色分けや印はなし）';r.append(iv)}
 
-  r.append(el('span','kd-kb kd-i','ⓘ'));r.lastChild.title='段の上を押すと、選んでいる音価の音を、その高さで、書いた音のすぐ後ろ（いちばん左の空いた所）に入れます。\n入れた音を押すとカードが出て、臨時記号・長さ・休符にする・タイ・消すができます。上下に引くと高さが変わります。\nキーボード：C〜B 音名、1〜5 音価、. 付点、R 休符、＋ − ＝ で ♯ ♭ ♮、↑↓ 1つ上・下、Shift＋↑↓ オクターヴ、← → 音を選ぶ、T タイ、Backspace 消す、Ctrl＋Z 元に戻す、Space 再生';
+  // ⓘ はなし（見本49）
   pal.append(r);
   if(false){const r3=el('div','kd-row kd-nm');JA.forEach((j,s)=>{r3.append(btn(j+'<small>'+NM[s]+'</small>','',()=>inputName(s),j+'（'+NM[s]+'）を後ろに足す'))});pal.append(r3)}
   pal.append(el('div','kd-msg'));return pal}
@@ -61341,6 +61341,12 @@ html #kdDlg .kd-hmode{font-size:14px;font-weight:700;color:#fff;border-radius:7p
 html #kdDlg .kd-hmode.reg{background:#7a5a33}html #kdDlg .kd-hmode.ans{background:#136f63}
 html #kdDlg .kd-back-s{min-height:26px!important;padding:1px 9px 1px 5px!important;font-size:12.5px!important;font-weight:600}
 html #kdDlg .kd-back-s svg{width:12px;height:12px}
+html #kdDlg .kd-back.kd-back-s{border:0!important;box-shadow:none!important;background:transparent!important;color:#33433f;padding:4px 8px 2px 4px!important;border-radius:6px!important;font-weight:600;gap:6px}
+html #kdDlg .kd-back.kd-back-s svg{position:relative;top:-1px}
+html #kdDlg .kd-back.kd-back-s:hover{background:#e6eeec!important}
+html #kdDlg .kd-back.kd-back-s svg{width:14px;height:14px}
+html #kdDlg .kd-tempo{gap:5px!important;padding:0 4px 0 6px!important}
+html #kdDlg .kd-tempo>span{margin:0 1px}
 html #kdDlg .kd-info{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:0 0 6px}
 html #kdDlg .kd-info .kd-modesub{color:#5b6f6b}
 html #kdDlg .kd-given2{display:block;margin:0 0 6px;width:fit-content;max-width:100%}
