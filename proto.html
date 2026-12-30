@@ -61395,7 +61395,7 @@ html #kdDlg .kd-mode2{font-size:15px}html #kdDlg .kd-modebar2.reg .kd-mode2{colo
 // ===== 見本55：コードネームを道具の帯へ・下に出す・選んで書く =====
 // 名前の組み方：和音タブ 見本11j の rend.js（アプリ全体でそろえる書き方）
 // 名前を組む（ブラウザ内で使う）。O：数字の左をそろえ、記号は左へ出し、前の字と 3.3px 空ける
-window.__cn=function(el,root,sp,color,gq,al){if(!sp.sub)al='flex-start';const hang=al==='hang';if(hang)al='flex-end';al=al||'flex-start';gq=gq==null?'0px':gq;
+window.__cn=function(el,root,sp,color,gq,al){const __k=(parseFloat(getComputedStyle(el).fontSize)||25)/25;if(!sp.sub)al='flex-start';const hang=al==='hang';if(hang)al='flex-end';al=al||'flex-start';gq=gq==null?'0px':gq;
  const R={根:'#b4532a',3:'#2c6db5',5:'#2f8a57',7:'#8a4fb8'},C=k=>color&&R[k]?`color:${R[k]};`:'';
  const qc=q=>q==='m'?C(3):q==='M'?C(7):'';
  let h=`<span style="${C('根')}">${root}</span>`;
@@ -61415,7 +61415,7 @@ window.__cn=function(el,root,sp,color,gq,al){if(!sp.sub)al='flex-start';const ha
  const col=el.querySelector('.cncol');
  if(col){const prev=col.previousElementSibling;const ink=(e)=>{const cs=getComputedStyle(e);const c=document.createElement('canvas').getContext('2d');c.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;const t=e.childNodes[0].nodeValue||e.textContent;const m=c.measureText(t);const r=e.getBoundingClientRect();return {l:r.left-m.actualBoundingBoxLeft,r:r.left+m.actualBoundingBoxRight}};
   col.style.marginLeft='0px';const pr=ink(prev).r;const accs=[...col.querySelectorAll('.cna')];
-  let need;if(hang){need=pr+1.4-ink(col.querySelector('.cnr:last-child')).l}else if(accs.length){need=Math.max(...accs.map(a=>pr+3.3-ink(a).l))}else{need=pr+1.4-ink(col.querySelector('.cnr:last-child')).l}
+  let need;if(hang){need=pr+1.4*__k-ink(col.querySelector('.cnr:last-child')).l}else if(accs.length){need=Math.max(...accs.map(a=>pr+3.3*__k-ink(a).l))}else{need=pr+1.4*__k-ink(col.querySelector('.cnr:last-child')).l}
   col.style.marginLeft=need+'px';
   // 上の段の幅ぶん列を広げる
   const w=Math.max(...[...col.querySelectorAll('.cnr')].map(r=>r.getBoundingClientRect().width));if(!hang)col.style.minWidth=w+'px';else{const tp=col.querySelector('.cntop');tp.style.left='auto'}}
@@ -61426,12 +61426,12 @@ window.__cn=function(el,root,sp,color,gq,al){if(!sp.sub)al='flex-start';const ha
  const rb=(t,i,j)=>{const r=document.createRange();r.setStart(t,i);r.setEnd(t,j);return r.getBoundingClientRect()};
  el.querySelectorAll('.cna,.cna2').forEach(a=>{const t=a.nextSibling;if(!t||t.nodeType!==3)return;
   const ai=inkOf(a,a.textContent,a.getBoundingClientRect());const di=inkOf(t,t.data[0],rb(t,0,1));const gap=di.l-ai.r;
-  if(a.classList.contains('cna')){const mr=parseFloat(getComputedStyle(a).marginRight);a.style.marginRight=(mr-(gap-0.6))+'px'}
-  else{a.style.marginRight=(-(gap-0.6))+'px';a.style.display='inline-block';
+  if(a.classList.contains('cna')){const mr=parseFloat(getComputedStyle(a).marginRight);a.style.marginRight=(mr-(gap-0.6*__k))+'px'}
+  else{a.style.marginRight=(-(gap-0.6*__k))+'px';a.style.display='inline-block';
    // 前の「(」や「,」との間も字の形で 1px に
-   const pv=a.parentElement.previousSibling;const pt=pv&&pv.nodeType===3?pv:null;if(pt&&pt.data.length){const i=pt.data.length-1;const pi=inkOf(pt,pt.data[i],rb(pt,i,i+1));const ai2=inkOf(a,a.textContent,a.getBoundingClientRect());a.style.marginLeft=(-(ai2.l-pi.r-1))+'px'}}});
+   const pv=a.parentElement.previousSibling;const pt=pv&&pv.nodeType===3?pv:null;if(pt&&pt.data.length){const i=pt.data.length-1;const pi=inkOf(pt,pt.data[i],rb(pt,i,i+1));const ai2=inkOf(a,a.textContent,a.getBoundingClientRect());a.style.marginLeft=(-(ai2.l-pi.r-1*__k))+'px'}}});
  // 列の位置を直したあともう一度：記号が前の字から 3.3px
-if(col&&!hang){const prev=col.previousElementSibling;const pr=inkOf(prev.childNodes[0],prev.textContent,prev.getBoundingClientRect()).r;const accs=[...col.querySelectorAll('.cna')];if(accs.length){const cur=Math.min(...accs.map(a=>inkOf(a,a.textContent,a.getBoundingClientRect()).l));col.style.marginLeft=(parseFloat(col.style.marginLeft)+(pr+3.3-cur))+'px'}}
+if(col&&!hang){const prev=col.previousElementSibling;const pr=inkOf(prev.childNodes[0],prev.textContent,prev.getBoundingClientRect()).r;const accs=[...col.querySelectorAll('.cna')];if(accs.length){const cur=Math.min(...accs.map(a=>inkOf(a,a.textContent,a.getBoundingClientRect()).l));col.style.marginLeft=(parseFloat(col.style.marginLeft)+(pr+3.3*__k-cur))+'px'}}
  return el.querySelector('.cnall').getBoundingClientRect()};
 function cnHTML(c){if(!c)return '';return '<span class="kd-cn" data-r="'+esc(c.root)+'" data-q="'+esc(c.q||'')+'" data-b="'+esc(c.bass||'')+'">'+esc(c.root+(c.q||'').replace(/\|/g,'')+(c.bass?'/'+c.bass:''))+'</span>'}
 const SPQ={'':{},'m':{q:'m'},'|7':{sub:'7'},'M|7':{q:'M',sub:'7'},'m|7':{q:'m',sub:'7'},'m|7|(♭5)':{q:'m',sub:'7',top:[['♭','5']]},'dim|7':{q:'dim',sub:'7'},'dim':{q:'m',top:[['♭','5']]},'aug':{q:'aug'},'mM|7':{q:'mM',sub:'7'},'|6':{sub:'6'},'m|6':{q:'m',sub:'6'},'sus4':{tail:'sus4'},'|7|sus4':{sub:'7',tail:'sus4'},'|7|(9)':{sub:'7',top:[['','9']]},'|7|(♭9)':{sub:'7',top:[['♭','9']]}};
