@@ -61090,9 +61090,10 @@ function cardOpen(){cardClose();if(ED.sel==null||!editable(ED.av))return;const n
   const r2=el('div','kd-mc-r');r2.append(el('span','kd-mc-l','長さ'));const map={16:'n16',8:'n8',4:'n4',2:'n2',1:'n1'};const base=[16,8,4,2,1].find(d=>d===n.d||d*1.5===n.d)||4,dot=base*1.5===n.d;
   const ds=seg([16,8,4,2,1].map(d=>[d,VI(map[d],String(d))]),base,d=>setDur(d,dot));ds.classList.add('kd-mc-seg');const dt=seg([[1,VI('dot','.')]],dot?1:0,()=>setDur(base,!dot));dt.classList.add('kd-mc-seg');r2.append(ds,dt);card.append(r2);
   const r3=el('div','kd-mc-r kd-mc-acts');
-  if(n.p){r3.append(btn('休符にする','kd-mc-b',()=>{snap();n.p=null;n.tie=false;changed()},'この音を休符にする'),btn('タイ','kd-mc-b'+(n.tie?' on':''),tie,'次の音とタイでつなぐ（T）'))}
+  if(!n.p){r3.append(btn('音符にする','kd-mc-b',()=>{snap();const ns2=voiceNotes(ED.av);let q2=n.p0;if(!q2){for(let j=ED.sel-1;j>=0&&!q2;j--)q2=ns2[j].p;for(let j=ED.sel+1;j<ns2.length&&!q2;j++)q2=ns2[j].p}if(!q2)q2=(ED.q.voices[ED.av]||{}).clef==='f'?'D3':'B4';n.p=q2;delete n.p0;changed()},'この休符を音符に戻す'))}
+  if(n.p){r3.append(btn('休符にする','kd-mc-b',()=>{snap();n.p0=n.p;n.p=null;n.tie=false;changed()},'この音を休符にする'),btn('タイ','kd-mc-b'+(n.tie?' on':''),tie,'次の音とタイでつなぐ（T）'))}
   const dl=btn(ICdel+'<span>消す</span>','kd-mc-b kd-mc-del',()=>{del();ED.sel=null;draw()},'消す（Backspace）');r3.append(dl);card.append(r3);
-  card.append(el('div','kd-mc-n',n.p?'上下に引いても高さを直せます。':'段の上の高さを押すと、その高さの音にできます。'));
+  card.append(el('div','kd-mc-n',n.p?'上下に引いても高さを直せます。':'音符に戻すと、休符にする前の高さ（なければ近くの音の高さ）になります。'));
   dlg.append(card);
   const rr=ne?ne.getBoundingClientRect():box.getBoundingClientRect(),W=card.offsetWidth,H=card.offsetHeight;let L=rr.right+16,T=rr.top-10;if(L+W>innerWidth-8)L=rr.left-W-16;if(L<8)L=8;if(T+H>innerHeight-8)T=innerHeight-8-H;if(T<8)T=8;card.style.left=L+'px';card.style.top=T+'px'}
 // 押す：音符＝選ぶ、休符＝そこを音（休符モードなら休符のまま長さ）、空いた所＝いちばん左の空いた所へ
@@ -61101,7 +61102,6 @@ function vrClick(e){const box=e.currentTarget;if(!vrLast||e.target.closest('inpu
   if(gid&&/^k\d+_\d+_\d+$/.test(gid)){const [v,i]=gid.slice(1).split('_').map(Number);
     if(!editable(v)){msg(ED.mode==='reg'?'':'課題の声部は「設問を直す」で直せます。');return}
     const n=voiceNotes(v)[i];
-    if(n&&!n.p&&!ED.rest){const st=g.closest('g.staff'),d=st&&diaAt(st,e.clientY,v);if(d!=null){ED.av=v;snap();n.p=pName(d);n.tie=false;changed();return}}
     ED.av=v;ED.sel=ED.sel===i?null:i;if(ED.sel!=null){const b0=[16,8,4,2,1].find(x=>x===n.d),b1=[16,8,4,2,1].find(x=>x*1.5===n.d);if(b0){ED.dur=b0;ED.dot=false}else if(b1){ED.dur=b1;ED.dot=true}}draw();return}
   const st=staffAtY(box,e.clientX,e.clientY);
   if(ED.sel!=null){ED.sel=null;draw();return}
