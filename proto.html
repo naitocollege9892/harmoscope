@@ -60707,6 +60707,8 @@ function buildMEI(){
         if(t<(m+1)*ml)split((m+1)*ml-t).forEach(d=>{const [dur,dots]=MD[d];s+='<space dur="'+dur+'"'+(dots?' dots="1"':'')+'/>'});
         s+='</layer>'});
       s+='</staff>'});
+    // 12-31 コードネームの字の幅だけの見えない印を拍ごとに置き、触れる所だけ音符の間を広げる（印は描いたあと消す）
+    if(chordsOn()||namesOn()){const un=16/(+mu);chordTimes().filter(t=>Math.floor(t/ml)===m).forEach(t=>{const w=cnWidth(t);s+='<harm staff="'+ST.length+'" place="below" tstamp="'+(1+(t%ml)/un)+'" type="kdgap"><rend fontsize="10%">@@'+Math.ceil(w)+'@@</rend></harm>'})}
     // コードネーム（仮）
     if(false&&namesOn()){const unit=16/Number(mu);chordTimes().filter(t=>Math.floor(t/ml)===m).forEach(t=>{const c=chordName(t);if(!c)return;
       const parts=c.q.split('|');let txt=esc(c.root.replace(/♯/g,'#').replace(/♭/g,'b'));
@@ -60899,10 +60901,10 @@ function drawScore(){const box=dlg&&dlg.querySelector('.kd-score');if(!box||!ED.
   if(VR.failed)return drawScoreOld();
   const b=buildMEI(),w=Math.max(420,box.clientWidth-4);const my=++vrBusy;
   const go=sc=>{const u=px=>Math.round(px*100/sc);
-    const opt={scale:sc,pageWidth:u(w),pageHeight:60000,adjustPageHeight:true,breaks:'auto',header:'none',footer:'none',pageMarginLeft:V4(b)?60:40,pageMarginRight:20,pageMarginTop:60,pageMarginBottom:(chordsOn()&&namesOn())?210:(chordsOn()||namesOn())?160:(ivOn()?90:30),
-      justifyVertically:false,svgViewBox:true,adjustPageWidth:false,mnumInterval:1,spacingStaff:V4(b)?8:10,spacingSystem:(chordsOn()&&namesOn())?26:(chordsOn()||namesOn())?18:(ivOn()?16:10),svgHtml5:true};
-    return vrRender(b.mei,opt)};
-  const show=svg=>{box.innerHTML=svg;const sv=box.querySelector('svg');sv.style.width='100%';sv.style.height='auto';vrLast=b;vrDeco(box,b);ivDraw(box)};
+    const opt={scale:sc,pageWidth:u(w),pageHeight:60000,adjustPageHeight:true,breaks:'auto',header:'none',footer:'none',pageMarginLeft:V4(b)?60:40,pageMarginRight:20,pageMarginTop:60,pageMarginBottom:(chordsOn()&&namesOn())?195:(chordsOn()||namesOn())?145:(ivOn()?90:30),
+      justifyVertically:false,svgViewBox:true,adjustPageWidth:false,mnumInterval:1,spacingStaff:V4(b)?8:10,spacingSystem:(chordsOn()&&namesOn())?25:(chordsOn()||namesOn())?17:(ivOn()?16:10),svgHtml5:true};
+    return vrRender(b.mei.replace(/@@(\d+)@@/g,(x,w)=>'n'.repeat(Math.max(1,Math.round((+w+CNGAP)/(CNCH*sc/60))))),opt)};
+  const show=svg=>{box.innerHTML=svg;box.querySelectorAll('g.harm.kdgap').forEach(x=>{if(window.__kdKeep)return;x.remove()});const sv=box.querySelector('svg');sv.style.width='100%';sv.style.height='auto';vrLast=b;vrDeco(box,b);ivDraw(box)};
   if(!box.firstChild)box.innerHTML='<div class="kd-note" style="padding:20px">楽譜を準備しています…</div>';
   const L=[60,56,52,48,45,42,39,36,34];
   const room=()=>{const bd=dlg.querySelector('.kd-bd');return bd.getBoundingClientRect().bottom-box.getBoundingClientRect().top-14};
@@ -61476,6 +61478,11 @@ window.__cn=function(el,root,sp,color,gq,al){const __k=(parseFloat(getComputedSt
  // 列の位置を直したあともう一度：記号が前の字から 3.3px
 if(col&&!hang){const prev=col.previousElementSibling;const pr=inkOf(prev.childNodes[0],prev.textContent,prev.getBoundingClientRect()).r;const accs=[...col.querySelectorAll('.cna')];if(accs.length){const cur=Math.min(...accs.map(a=>inkOf(a,a.textContent,a.getBoundingClientRect()).l));col.style.marginLeft=(parseFloat(col.style.marginLeft)+(pr+3.3*__k-cur))+'px'}}
  return el.querySelector('.cnall').getBoundingClientRect()};
+// 拍 t の名前（わたし・アプリの広い方）の字の幅（px）
+const CNGAP=-3,CNCH=1.21,cnWs=new Map();
+function chvHTML(v){const p=cnParse(v);if(!p)return esc(v);const kq=(CNK.find(x=>x[0]===p.k)||[p.k,p.k])[1];return cnHTML({root:p.r+p.a,q:kq==='（なし）'?'':kq,bass:p.bass})||esc(v)}
+function cnWidth(t){const hs=[];if(chordsOn()){const v=(ED.a.chords||{})[t];hs.push(['kd-chv',v?chvHTML(v):'＋'])}if(namesOn()){const c=chordName(t);if(c)hs.push(['kd-an',c.root==='?'?'?':cnHTML(c)])}
+  let m=0;for(const [k,h] of hs){const id=k+h;if(!cnWs.has(id)){const w=el('div','kd-score');w.style.cssText='position:absolute;visibility:hidden;left:0;top:0;width:400px;height:60px';const x=el('span',k,h);x.style.position='absolute';w.append(x);dlg.append(w);cnFix(w);const g=document.createRange();g.selectNodeContents(x);const rs=[...g.getClientRects()].filter(q=>q.width);cnWs.set(id,rs.length?Math.max(...rs.map(q=>q.right))-Math.min(...rs.map(q=>q.left)):0);w.remove()}m=Math.max(m,cnWs.get(id))}return m}
 function cnHTML(c){if(!c)return '';return '<span class="kd-cn" data-r="'+esc(c.root)+'" data-q="'+esc(c.q||'')+'" data-b="'+esc(c.bass||'')+'">'+esc(c.root+(c.q||'').replace(/\|/g,'')+(c.bass?'/'+c.bass:''))+'</span>'}
 const SPQ={'':{},'m':{q:'m'},'|7':{sub:'7'},'M|7':{q:'M',sub:'7'},'m|7':{q:'m',sub:'7'},'m|7|(♭5)':{q:'m',sub:'7',top:[['♭','5']]},'dim|7':{q:'dim',sub:'7'},'dim':{q:'m',top:[['♭','5']]},'aug':{q:'aug'},'mM|7':{q:'mM',sub:'7'},'|6':{sub:'6'},'m|6':{q:'m',sub:'6'},'sus4':{tail:'sus4'},'|7|sus4':{sub:'7',tail:'sus4'},'|7|(9)':{sub:'7',top:[['','9']]},'|7|(♭9)':{sub:'7',top:[['♭','9']]}};
 function cnFix(root){if(!root||!window.__cn)return;root.querySelectorAll('.kd-cn[data-q]').forEach(e=>{const q=e.dataset.q,r=e.dataset.r,b=e.dataset.b;const sp=Object.assign({},SPQ[q]||{tail:q.replace(/\|/g,'')});if(b)sp.tail=(sp.tail||'')+'/'+b;if(sp.top)sp.top=sp.top.map(x=>x.slice());const fs=parseFloat(getComputedStyle(e).fontSize)||14;
