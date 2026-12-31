@@ -60724,7 +60724,7 @@ function drawScore(){const box=dlg&&dlg.querySelector('.kd-score');if(!box||!ED.
   if(VR.failed)return drawScoreOld();
   const b=buildMEI(),w=Math.max(420,box.clientWidth-4),u=px=>Math.round(px*100/VSC);
   const opt={scale:VSC,pageWidth:u(w),pageHeight:60000,adjustPageHeight:true,breaks:'auto',header:'none',footer:'none',pageMarginLeft:V4(b)?60:40,pageMarginRight:20,pageMarginTop:namesOn()?120:60,pageMarginBottom:chordsOn()?160:30,
-    justifyVertically:false,svgViewBox:true,adjustPageWidth:false,mnumInterval:1,spacingStaff:V4(b)?8:10,spacingSystem:chordsOn()?18:10,svgHtml5:true};
+    justifyVertically:false,svgViewBox:true,adjustPageWidth:false,mnumInterval:1,spacingStaff:V4(b)?13:10,spacingSystem:chordsOn()?18:10,svgHtml5:true};
   const my=++vrBusy;if(!box.firstChild)box.innerHTML='<div class="kd-note" style="padding:20px">楽譜を準備しています…</div>';
   vrRender(b.mei,opt).then(svg=>{if(my!==vrBusy||!box.isConnected)return;box.innerHTML=svg;const sv=box.querySelector('svg');sv.style.width='100%';sv.style.height='auto';vrLast=b;vrDeco(box,b)})
     .catch(err=>{console.error('課題ノート Verovio',err);VR.failed=true;drawScoreOld()})}
@@ -60902,7 +60902,7 @@ function drawScore(){const box=dlg&&dlg.querySelector('.kd-score');if(!box||!ED.
   const b=buildMEI(),w=Math.max(420,box.clientWidth-4);const my=++vrBusy;
   const go=sc=>{const u=px=>Math.round(px*100/sc);
     const opt={scale:sc,pageWidth:u(w),pageHeight:60000,adjustPageHeight:true,breaks:'auto',header:'none',footer:'none',pageMarginLeft:V4(b)?60:40,pageMarginRight:20,pageMarginTop:60,pageMarginBottom:(chordsOn()&&namesOn())?195:(chordsOn()||namesOn())?145:(ivOn()?90:30),
-      justifyVertically:false,svgViewBox:true,adjustPageWidth:false,mnumInterval:1,spacingStaff:V4(b)?8:10,spacingSystem:(chordsOn()&&namesOn())?25:(chordsOn()||namesOn())?17:(ivOn()?16:10),svgHtml5:true};
+      justifyVertically:false,svgViewBox:true,adjustPageWidth:false,mnumInterval:1,spacingStaff:V4(b)?13:10,spacingSystem:(chordsOn()&&namesOn())?25:(chordsOn()||namesOn())?17:(ivOn()?16:10),svgHtml5:true};
     return vrRender(b.mei.replace(/@@(\d+)@@/g,(x,w)=>'n'.repeat(Math.max(1,Math.round((+w+CNGAP)/(CNCH*sc/60))))),opt)};
   const show=svg=>{box.innerHTML=svg;box.querySelectorAll('g.harm.kdgap').forEach(x=>{if(window.__kdKeep)return;x.remove()});const sv=box.querySelector('svg');sv.style.width='100%';sv.style.height='auto';vrLast=b;vrDeco(box,b);ivDraw(box)};
   if(!box.firstChild)box.innerHTML='<div class="kd-note" style="padding:20px">楽譜を準備しています…</div>';
