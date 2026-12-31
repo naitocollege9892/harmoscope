@@ -60380,7 +60380,7 @@ function open(){try{navigator.storage&&navigator.storage.persist&&navigator.stor
     dlg.innerHTML='<div class="kd-hd"><b>課題ノート</b><span class="kd-tag pr">試作</span><span class="kd-saved"></span><button type="button" class="kd-x sl-x" aria-label="閉じる">×</button></div><div class="kd-bd"></div>';
     document.body.append(dlg);
     dlg.querySelector('.kd-x').addEventListener('click',close);
-    dlg.addEventListener('cancel',e=>{if(view.s!=='list'&&(ED.sel!=null||card)){e.preventDefault();ED.sel=null;draw();return}if(saveT)saveNow()});
+    dlg.addEventListener('cancel',e=>{if(cnCard){e.preventDefault();cnClose();return}if(view.s!=='list'&&(ED.sel!=null||card)){e.preventDefault();ED.sel=null;draw();return}if(saveT)saveNow()});
     dlg.addEventListener('close',()=>{if(saveT)saveNow()});
     // キーは窓が開いている間だけ、ここで受ける（本体の近道（再生など）には渡さない）。字を打つ欄の中は、ふつうの字の入力のまま
     document.addEventListener('keydown',e=>{if(!dlg.open)return;const a=e.target;const typing=a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT');if(!typing&&!['Escape','Tab','Enter'].includes(e.key)&&!(e.key===' '&&a&&a.tagName==='BUTTON'))onKey(e);e.stopPropagation()},true);
@@ -60827,6 +60827,8 @@ function placeAt(d){const ns=voiceNotes(ED.av);snap();const parts=splitBar(endOf
   const p=pName(d);parts.forEach((x,i)=>ns.push({p,d:x,tie:i<parts.length-1}));changed()}
 function hitNote(e,sel){const t=e.target.closest&&e.target.closest(sel);if(t)return t;const box=e.currentTarget&&e.currentTarget.closest?e.currentTarget.closest('.kd-score'):document.querySelector('#kdDlg .kd-score');if(!box)return null;
   for(const g of box.querySelectorAll('g.note[data-id]'+(sel.includes('rest')?',g.rest[data-id]':''))){const h=g.querySelector('.notehead')||g;const r=h.getBoundingClientRect();if(e.clientX>=r.left-3&&e.clientX<=r.right+3&&e.clientY>=r.top-3&&e.clientY<=r.bottom+3)return g}return null}
+// 12-31 その段を押したとき書く声部（押す・当てるで同じ物を使う。書けない声部は null）
+function voiceAt(st,k,y){const vs=vrLast.ST[k]&&vrLast.ST[k].vs;if(!vs)return null;let v=ED.av;if(!vs.includes(v)){const r=st.getBoundingClientRect();v=vs.length>1?vs[y<r.top+r.height/2?0:1]:vs[0]}return editable(v)?v:null}
 let hov=null,ghost=null,drag=null;
 function hovClear(){if(hov){hov.remove();hov=null}if(ghost){ghost.remove();ghost=null}}
 function vrMove(e){const box=e.currentTarget;if(!vrLast||!HOV())return;
@@ -60840,10 +60842,10 @@ function vrMove(e){const box=e.currentTarget;if(!vrLast||!HOV())return;
     const tg=el('span','kd-htag',shown(n.p)+(sel?' ↕':''));tg.style.left=(r.right+6)+'px';tg.style.top=(r.top-18)+'px';hov.append(tg);dlg.append(hov);
     box.style.cursor=sel?'ns-resize':'pointer';return}
   box.style.cursor='';
-  if(ED.sel!=null||!editable(ED.av))return;
+  if(ED.sel!=null)return;
   const st=staffAtY(box,e.clientX,e.clientY);
-  if(!st)return;const k=[...st.parentNode.querySelectorAll(':scope > g.staff')].indexOf(st);if(!(vrLast.ST[k]&&vrLast.ST[k].vs.includes(ED.av)))return;
-  const geo=staffGeo(st),d=diaAt(st,e.clientY,ED.av);if(!geo||d==null)return;const cur=box.querySelector('.kd-cur');
+  if(!st)return;const k=[...st.parentNode.querySelectorAll(':scope > g.staff')].indexOf(st);const tv=voiceAt(st,k,e.clientY);if(tv==null)return;
+  const geo=staffGeo(st),d=diaAt(st,e.clientY,tv);if(!geo||d==null)return;const cur=box.querySelector('.kd-cur');
   const clef=vrLast.ST[k].clef,base=clef==='g'?30:18,y=geo.bot-(d-base)*geo.sp/2,x=e.clientX;
   const gm={16:'n16',8:'n8',4:'n4',2:'n2',1:'n1'}[ED.dur],sp=geo.sp;ghost=el('div','kd-ghost2',ED.rest?VI('r4','𝄽'):VI(gm,'●')+(ED.dot?'<i class="kd-gdot"></i>':''));
   const hh=ED.rest?sp*3:(ED.dur===16?sp*1.02:sp*3.55);ghost.style.height=hh+'px';ghost.style.left=(x-sp*.7)+'px';ghost.style.top=(ED.rest?(geo.bot-sp*2-hh/2):(ED.dur===16?y-hh/2:y+sp*.52-hh))+'px';
@@ -61119,9 +61121,8 @@ function vrClick(e){const box=e.currentTarget;if(!vrLast||e.target.closest('inpu
     ED.av=v;ED.sel=ED.sel===i?null:i;if(ED.sel!=null){const b0=[16,8,4,2,1].find(x=>x===n.d),b1=[16,8,4,2,1].find(x=>x*1.5===n.d);if(b0){ED.dur=b0;ED.dot=false}else if(b1){ED.dur=b1;ED.dot=true}}draw();return}
   const st=staffAtY(box,e.clientX,e.clientY);
   if(ED.sel!=null){ED.sel=null;draw();return}
-  if(st){const k=[...st.parentNode.querySelectorAll(':scope > g.staff')].indexOf(st),vs=vrLast.ST[k]&&vrLast.ST[k].vs;
-    let v=ED.av;if(vs&&!vs.includes(ED.av)){const r=st.getBoundingClientRect();v=vs.length>1?vs[e.clientY<r.top+r.height/2?0:1]:vs[0];if(!editable(v))return;ED.av=v}
-    if(vs&&editable(ED.av)){if(ED.rest)return inputRest();const d=diaAt(st,e.clientY,ED.av);if(d!=null)return placeAt(d)}}}
+  if(st){const k=[...st.parentNode.querySelectorAll(':scope > g.staff')].indexOf(st),v=voiceAt(st,k,e.clientY);if(v==null)return;ED.av=v;
+    if(ED.rest)return inputRest();const d=diaAt(st,e.clientY,v);if(d!=null)return placeAt(d)}}
 // 引いて高さを直す：どの音からでも（押したまま上下に動かす）
 function vrDown(e){if(e.button!==0)return;const g=hitNote(e,'g.note');const gid=g&&g.getAttribute('data-id');if(!gid)return;
   const [v,i]=gid.slice(1).split('_').map(Number);if(!editable(v))return;const n=voiceNotes(v)[i];if(!n||!n.p)return;
@@ -61471,6 +61472,10 @@ function cnFix(root){if(!root||!window.__cn)return;root.querySelectorAll('.kd-cn
 function cnParse(v){const m=String(v||'').trim().match(/^([A-G])([#♯b♭]?)(.*?)(?:\/([A-G][#♯b♭]?))?$/);if(!m)return null;const acc=m[2].replace('#','♯').replace(/^b$/,'♭');return {r:m[1],a:acc,k:m[3],bass:m[4]?m[4].replace('#','♯').replace(/b$/,'♭'):''}}
 const CNK=[['','（なし）'],['m','m'],['7','|7'],['M7','M|7'],['m7','m|7'],['m7(♭5)','m|7|(♭5)'],['dim','dim'],['dim7','dim|7'],['aug','aug'],['sus4','sus4'],['7sus4','|7|sus4'],['6','|6'],['m6','m|6'],['mM7','mM|7'],['7(9)','|7|(9)'],['7(♭9)','|7|(♭9)']];
 let cnCard=null;function cnClose(){if(cnCard){cnCard.remove();cnCard=null}}
+// 12-31 カードの外を押すと閉じるだけ（下の譜面などには届かせない）。ほかの拍の名前はそのまま開く
+let cnEat=false;
+document.addEventListener('pointerdown',e=>{cnEat=false;if(!cnCard||!cnCard.isConnected)return;const t=e.target;if(cnCard.contains(t)||(t.closest&&t.closest('.kd-chv')))return;cnClose();cnEat=true;e.stopPropagation()},true);
+document.addEventListener('click',e=>{if(!cnEat)return;cnEat=false;e.stopPropagation();e.preventDefault()},true);
 function cnOpen(inp,t,anc){cnClose();cardClose&&cardClose();const ml=barLen(ED.q.meter),beat=beatLen(ED.q.meter);const st=cnParse(inp.value)||{r:'C',a:'',k:'',bass:''};
   cnCard=el('div','kd-mc kd-cnc');cnCard.setAttribute('role','dialog');
   const pv=el('b','kd-cnpv');const hd=el('div','kd-mc-h');hd.append(pv,el('span','',(Math.floor(t/ml)+1)+'小節 '+(Math.floor(t%ml/beat)+1)+'拍目'));hd.append(btn('×','kd-mc-x',cnClose,'閉じる'));cnCard.append(hd);
