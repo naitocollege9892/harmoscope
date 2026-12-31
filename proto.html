@@ -24873,7 +24873,7 @@ html body #scoreOpen.v9393-press{box-shadow:inset 0 2px 4px rgba(30,60,58,.28)!i
     b.hidden=!(buttons&&buttons.length);n.hidden=false;n.style.animation='none';void n.offsetWidth;n.style.animation='';
     if(ms)SY2.hideT=setTimeout(syNoticeHide,ms);
   }
-  function syNoticeHide(){clearTimeout(SY2.hideT);if(SY2.note)SY2.note.hidden=true}
+  function syNoticeHide(){clearTimeout(SY2.hideT);if(SY2.note)SY2.note.hidden=true}window.__kdNotice=syNotice;/* 試作：課題ノートの知らせ */
   // ---- どこの拍か ----
   function syWhere(x){
     const m=x.theirs||x.mine||{},d=score.data;
@@ -61500,6 +61500,20 @@ palette=(o=>function(){const p=o.apply(this,arguments);try{const q=ED.q;if(ED.mo
   const a=seg([[1,'自分で書く']],q.chordRow?1:0,()=>{q.chordRow=!q.chordRow;save();render()});a.title='拍の下の「＋」を押して、根音と種類を選んで書きます';g.append(a);
   if(q.voices.length>=3){const n=seg([[1,'アプリの読み']],q.showNames?1:0,()=>{q.showNames=!q.showNames;save();render()});n.title='書いた音から、アプリが読んだコードネームを譜面の下に出します';g.append(n)}
   r.append(g)}}catch(x){}return p})(palette);
+// ===== 12-31 スマホ：☰に「本の課題を撮ってAIに見せる」1行（押すと頼み文をコピー）。課題ノート本体はスマホに出さない =====
+async function kdCopyPrompt(){let ok=false;try{await navigator.clipboard.writeText(AIREAD_PROMPT);ok=true}catch(e){const t=document.createElement('textarea');t.value=AIREAD_PROMPT;t.setAttribute('readonly','');t.style.cssText='position:fixed;left:-9999px;top:0';document.body.append(t);t.select();t.setSelectionRange(0,t.value.length);try{ok=document.execCommand('copy')}catch(x){}t.remove()}return ok}
+const PH_IC='<svg class="dwI" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h2.6l1.6-2.2h5.6L14.4 7H17v9H3z"/><circle cx="10" cy="11.3" r="2.9"/></svg>';
+const PH_CP='<svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="1.6"/><path d="M13 7V5.2A1.2 1.2 0 0 0 11.8 4H5.2A1.2 1.2 0 0 0 4 5.2v6.6A1.2 1.2 0 0 0 5.2 13H7"/></svg>';
+function phRow(){const s=document.getElementById('v150Sheet');if(!s||s.querySelector('[data-kd="photo"]'))return;const sc=s.querySelector('[data-dw="scale"]');if(!sc)return;
+  const r=document.createElement('button');r.type='button';r.className='rw kd-phrw';r.dataset.kd='photo';/* data-dw にすると☰の決まった動き（閉じて項目を開く）に取られる */
+  r.innerHTML=PH_IC+'<span class="lb"><span class="kd-pht">本の課題を撮ってAIに見せる</span><small>AIへの頼み文をコピーします</small></span><span class="v"></span><span class="ch kd-phcp">'+PH_CP+'</span>';
+  r.addEventListener('click',async e=>{e.stopPropagation();const ok=await kdCopyPrompt();if(ok){const x=s.querySelector('[data-a="close"]');if(x)x.click()}
+    const t=ok?'頼み文をコピーしました。AIのアプリに貼り、課題の写真を付けて送ってください。返事は、PC・タブレットの課題ノートの「写真からAIで読み取る」に貼ります。':'コピーできませんでした。もう一度押してください。';
+    if(typeof window.__kdNotice==='function')window.__kdNotice(t,null,ok?9000:5000);else alert(t)});
+  sc.after(r)}
+{const st=document.createElement('style');st.textContent='html.hs-dev-phone #v150Sheet .kd-phrw{height:auto!important;min-height:56px;padding-top:8px!important;padding-bottom:8px!important}html.hs-dev-phone #v150Sheet .kd-phrw .lb{white-space:normal!important;line-height:1.3;min-width:0;flex:1}html.hs-dev-phone #v150Sheet .kd-phrw .kd-pht{display:block;white-space:nowrap;font-size:min(1em,4.5vw)}html.hs-dev-phone #v150Sheet .kd-phrw .lb small{display:block;font-size:12px;font-weight:400;color:#5b726d;margin-top:2px}html.hs-dev-phone #v150Sheet .kd-phrw .kd-phcp{display:inline-flex;align-items:center;color:#5b726d}';document.head.append(st);
+ const go=()=>{if(H.classList.contains('hs-dev-phone'))phRow()};document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#v1Menu'))setTimeout(go,0)},true);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(go,0));else setTimeout(go,0)}
 window.__kdProto={open,load:()=>DB,KEY};
 }catch(e){console.error('課題ノート（試作）',e)}})();
 
