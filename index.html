@@ -9650,23 +9650,32 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     }
     const reset=scoreEl('mxReset');if(reset)reset.disabled=!Object.values(MX.cur).some(v=>v.m||v.s||v.db);
   }
+  // 整理3：前は v151.167 の 9635行の元の定義を 47022行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
   function mxRow(row,i){
-    row.dataset.part=String(i);
-    if(!MX.open)return;
-    mxSync();const v=mxOf(i),name=score.data.parts[i].name;
-    const ctl=document.createElement('span');ctl.className='mx-ctl';
-    ctl.addEventListener('click',e=>{if(e.target.closest('button'))e.preventDefault()});
-    const m=document.createElement('button');m.type='button';m.className='mx-m';m.textContent='ミュート';m.title='ミュート\n'+name+'の音だけ消します（分析には残ります）';
-    const s=document.createElement('button');s.type='button';s.className='mx-s';s.textContent='ソロ';s.title='ソロ\nソロにした楽器だけを鳴らします（いくつでも選べます）';
-    m.addEventListener('click',()=>mxSet(i,{m:!mxOf(i).m},true));
-    s.addEventListener('click',()=>mxSet(i,{s:!mxOf(i).s},true));
-    const r=document.createElement('input');r.type='range';r.className='mx-vol';r.min='-24';r.max='6';r.step='1';r.value=String(v.db);
-    r.setAttribute('aria-label',name+'の音量');r.title='音量\n−24〜+6 dB・ダブルクリックで ±0 dB';
-    r.addEventListener('input',()=>mxSet(i,{db:Number(r.value)},false));
-    r.addEventListener('change',()=>mxSet(i,{db:Number(r.value)},true));
-    r.addEventListener('dblclick',e=>{e.preventDefault();r.value='0';mxSet(i,{db:0},true)});
-    const t=document.createElement('span');t.className='mx-db';
-    ctl.append(m,s);row.append(ctl,r,t);row.classList.add('mx-on');
+    // 整理3：前は v151.167 の 47148行で包み直していた1段を、ここに段の順番どおりまとめた
+    // もとの定義の中身
+    let r3=(()=>{
+      row.dataset.part=String(i);
+      mxSync();const v=mxOf(i),name=score.data.parts[i].name;
+      const ctl=document.createElement('span');ctl.className='mx-ctl';
+      ctl.addEventListener('click',e=>{if(e.target.closest('button'))e.preventDefault()});
+      const m=document.createElement('button');m.type='button';m.className='mx-m';m.textContent='ミュート';m.title='ミュート\n'+name+'の音だけ消します（分析には残ります）';
+      const s=document.createElement('button');s.type='button';s.className='mx-s';s.textContent='ソロ';s.title='ソロ\nソロにした楽器だけを鳴らします（いくつでも選べます）';
+      m.addEventListener('click',()=>mxSet(i,{m:!mxOf(i).m},true));
+      s.addEventListener('click',()=>mxSet(i,{s:!mxOf(i).s},true));
+      ctl.append(m,s);row.append(ctl);row.classList.add('mx-on');
+      if(!MX.open)return;
+      const r=document.createElement('input');r.type='range';r.className='mx-vol';r.min='-24';r.max='6';r.step='1';r.value=String(v.db);
+      r.setAttribute('aria-label',name+'の音量');r.title='音量\n−24〜+6 dB・ダブルクリックで ±0 dB';
+      r.addEventListener('input',()=>mxSet(i,{db:Number(r.value)},false));
+      r.addEventListener('change',()=>mxSet(i,{db:Number(r.value)},true));
+      r.addEventListener('dblclick',e=>{e.preventDefault();r.value='0';mxSet(i,{db:0},true)});
+      const t=document.createElement('span');t.className='mx-db';
+      row.append(r,t);
+    })();
+    // 段（もと v151.167 の 47148行、内側から順に）
+    {let row=arguments[0];const r=r3;const rg=row.querySelector('.mx-vol');if(rg)rg.title='音量（聞こえの大きさ）\n19%〜152%・100%がそのまま（50%で約半分、150%で約1.5倍に聞こえる目安）\nダブルクリックで100%に戻ります';r3=r;}
+    return r3;
   }
   function mxRenderHead(){
     const b=scoreEl('mxToggle'),reset=scoreEl('mxReset'),note=scoreEl('mxNote');if(!b)return;
@@ -10073,13 +10082,17 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     else{el.textContent=fallback||'';inv.textContent='';el.removeAttribute('title')}
     fitChordName();
   }
+  // 整理3：前は v151.167 の 10058行の元の定義を 47911行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
   function fitChordName(){
-    const el=scoreEl('scoreSelName'),inv=scoreEl('scoreSelInv');el.style.fontSize='';inv.style.fontSize='';
-    if(!el.clientWidth)return;
-    const over=x=>x.scrollWidth>x.clientWidth+1,sm=el.querySelector('small');
-    if(sm&&over(el)){sm.remove();inv.textContent=sm.textContent+'・'+inv.textContent}
-    for(const x of [el,inv]){if(!over(x))continue;const base=parseFloat(getComputedStyle(x).fontSize);x.style.fontSize=Math.max(base*.7,base*x.clientWidth/x.scrollWidth*.98)+'px'}
-  }
+      const el=scoreEl('scoreSelName'),inv=scoreEl('scoreSelInv');el.style.fontSize='';inv.style.fontSize='';
+      if(!el.clientWidth)return;
+      const over=x=>x.scrollWidth>x.clientWidth+1,sm=el.querySelector('small');
+      if(sm&&over(el)){
+        const g=document.createElement('span');g.className='inv-gloss';g.textContent=sm.textContent;sm.remove();
+        const m=document.createElement('span');m.className='inv-main';m.textContent=inv.textContent;inv.replaceChildren(g,m);
+      }
+      for(const x of [el,inv]){if(!over(x))continue;const base=parseFloat(getComputedStyle(x).fontSize);x.style.fontSize=Math.max(base*.7,base*x.clientWidth/x.scrollWidth*.98)+'px'}
+    }
   // The score frame can be made taller or shorter by dragging the strip under it.
   const SVH_KEY='harmoscopeScoreH';
   function svSetUserH(h,save){
@@ -10400,7 +10413,13 @@ seStop('play')
     if(select&&score.data){score.sel=null;renderScore()}
   }
   function pbToggle(){if(PB.on)pbPause(true);else pbPlay()}
-  function pbRestart(){if(!PB.on)return;const song=pbSongNow();pbSilence();pbStartAt(song)}
+  // 整理3：前は v151.167 の 10374行の元の定義を 51768行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
+  function pbRestart(){
+      if(!PB.on)return;const a=PB.sigObj||{},b=pbSigObj(),k=[];
+      for(const x of ['pitch','timbre','dyn','off'])if(a[x]!==b[x])k.push(x);
+      if(!k.length)k.push('next');
+      pbSoftRun(k,()=>{const song=pbSongNow();pbSilence();pbStartAt(song)});
+    }
   function pbSeek(i){pbSilence();pbStartAt(PB.line.mom[i]);PB.lastIndex=i}
   function pbFrame(){
     if(!PB.on)return;
@@ -10443,7 +10462,16 @@ seStop('play')
   }
   // Tempo: the file's marking at a point (♩ per minute); the chosen metronome number scales the whole piece.
   const PB_METRO=[40,42,44,46,48,50,52,54,56,58,60,63,66,69,72,76,80,84,88,92,96,100,104,108,112,116,120,126,132,138,144,152,160,168,176,184,192,200,208];
-  function pbMarkAt(song){const L=pbBuild(),seg=L.seg;let g=seg[0];for(const x of seg){if(x.s<=song+1e-6)g=x;else break}return g.qpm}
+  // 整理3：前は v151.167 の 10417行の元の定義を 49380行で置き換えていた（間の 48378行 の段も効いていなかった）。置き換えた中身をここへ移し、使われていなかった元の中身は消した
+  function pbMarkAt(song){
+    const L=pbBuild();if(!L||!score.data)return 100;
+    const M=L.pfMap,pl=pfPlace(song)||{mi:0,q:0};
+    const unit=pfUnitAt(pl.mi,pl.q);
+    let qpm;
+    if(M){const k=pfKnot(M,song);let j=k;while(j>0&&!M.T[j])j--;qpm=M.T[j]||pfSegQpm(L,0)}
+    else{const o=rpOrig(song);const seg=L.seg;let g=seg[0];for(const x of seg){if(x.s<=o+1e-6)g=x;else break}qpm=g.qpm}
+    return qpm/unit;
+  }
   const pbPosSong=()=>{const L=pbBuild();return PB.on?pbSongNow():L.mom[Math.min(score.index,L.mom.length-1)]||0};
   function renderPbTempo(){
     if(!score.data)return;const mark=pbMarkAt(pbPosSong()),bpm=Math.round(mark*PB.speed);
@@ -11641,13 +11669,8 @@ svFrameChanged()
     const sv=scoreEl('sv'),box=scoreEl('svScroll'),r=sv.getBoundingClientRect(),b=box.getBoundingClientRect();
     return Math.min(b.bottom,innerHeight)-r.top;
   }
-  function svNoteAt(note,ms){
-    if(!note)return;
-    note.style.bottom='auto';note.hidden=false;
-    const box=scoreEl('svScroll'),top=box.offsetTop+8,h=note.offsetHeight||28;
-    note.style.top=Math.max(top,svVisibleBottom()-22-h)+'px';
-    clearTimeout(note._t);note._t=setTimeout(()=>{note.hidden=true},ms||1600);
-  }
+  // 整理3：前は v151.167 の 11569行の元の定義を 45326行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
+  function svNoteAt(note,ms){if(!note)return;note.hidden=true;u7Say(note.textContent,false,{ms})}
   // ⑤ just under the drawn music (14 px), never lower than 52 px above the frame's bottom
   // ④ the range's label: its words, and a button that lets the range go (as Esc does)
   function svSelInfo(){
@@ -18150,7 +18173,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.168';
+var HARMOSCOPE_VERSION='v151.169';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -24467,13 +24490,10 @@ html body #scoreOpen.v9393-press{box-shadow:inset 0 2px 4px rgba(30,60,58,.28)!i
     }catch(e){console.error(e);hdSay('読み込めませんでした。')}
     finally{HD.busy=false}
   }
+  // 整理3：前は v151.167 の 24370行の元の定義を 24426行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
   function hdImportPick(){
     const f=document.createElement('input');f.type='file';f.accept='.json,application/json';
-    f.addEventListener('change',async()=>{const file=f.files&&f.files[0];if(!file)return;
-      let o=null;try{o=JSON.parse(await file.text())}catch(e){}
-      if(o&&o.type==='marks'){hdSay('これは1曲分の印のファイルです。楽譜を開いてから、☰ 表示の「区切り」の「読み込む」で読み込んでください。');return}
-      if(o&&o.app==='violin-intonation-lab'&&Array.isArray(o.chords)){try{await importSaved(file)}catch(e){}return}
-      await hdImportObj(o,file.name)});
+    f.addEventListener('change',()=>{const file=f.files&&f.files[0];if(file)hdImportFile(file)});
     f.click();
   }
   {const st=document.createElement('style');st.id='v14999css';st.textContent=`
@@ -24523,11 +24543,7 @@ html body #scoreOpen.v9393-press{box-shadow:inset 0 2px 4px rgba(30,60,58,.28)!i
     await hdImportObj(o,file.name);
     try{const dl=scoreEl('scoreStoredDialog');if(dl&&dl.open)renderStoredDialog()}catch(e){}
   }
-  hdImportPick=function(){
-    const f=document.createElement('input');f.type='file';f.accept='.json,application/json';
-    f.addEventListener('change',()=>{const file=f.files&&f.files[0];if(file)hdImportFile(file)});
-    f.click();
-  };
+  /* 整理3：ここで置き換えていた hdImportPick は、元の定義（function hdImportPick）の場所へ移した */
   {
     const _rsd=renderStoredDialog;
     renderStoredDialog=function(){
@@ -24835,7 +24851,8 @@ html body #scoreOpen.v9393-press{box-shadow:inset 0 2px 4px rgba(30,60,58,.28)!i
       if(SY.again){SY.again=false;syLater(1500)}
     }
   }
-  function syLater(ms){clearTimeout(SY.timer);const c=syConf();if(!c.on||!syCanUse())return;SY.timer=setTimeout(()=>sySync('later'),ms==null?10000:ms)}
+  // 整理3：前は v151.167 の 24738行の元の定義を 28785行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
+  function syLater(ms){clearTimeout(SY.timer);const c=syConf();if(!c.on||!syCanUse())return;SY.timer=setTimeout(()=>sySync('later'),ms==null?2000:ms)}
   // ---- 入れる・切る ----
   async function syTurnOn(){
     if(!syCanUse()){hdSay('公開の URL から開くと同期できます。');return false}
@@ -25016,10 +25033,8 @@ html body #scoreOpen.v9393-press{box-shadow:inset 0 2px 4px rgba(30,60,58,.28)!i
     c.title=(SY.state==='login'?'押すと Google にログインし直して同期します':'ほかの端末と同期しています'+(tm?'（最後に同期 '+tm+'）':'')+'。押すと同期の設定を開きます');
     c.setAttribute('aria-label','同期：'+st[1]);
   }
-  function syOpenSec(){
-    try{openStoredDialog()}catch(e){try{renderStoredDialog();scoreEl('scoreStoredDialog').showModal()}catch(e2){}}
-    setTimeout(()=>{const s=document.querySelector('#scoreStoredDialog .hd101-sec');if(s)s.scrollIntoView({block:'nearest'})},50);
-  }
+  // 整理3：前は v151.167 の 24898行の元の定義を 28613行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
+  function syOpenSec(){hd122OpenSync()}
   SY.ui.add(syChip);
   // 鍵が切れたら、1回だけ知らせる（押す操作の中でログインできるように、ボタンを付ける）
   SY.ui.add(()=>{
@@ -28738,7 +28753,7 @@ document.head.appendChild(st)})();
   {const dlg=scoreEl('scoreStoredDialog');
     if(dlg)dlg.addEventListener('close',()=>{dlg.classList.remove('hd122-only');const h=dlg.querySelector('#scoreStoredTitle');if(h&&h.dataset.hd122)h.textContent=h.dataset.hd122})}
   // 上の帯の札や知らせから開くときも、同期だけの小窓にする
-  syOpenSec=function(){hd122OpenSync()};
+  /* 整理3：ここで置き換えていた syOpenSec は、元の定義（function syOpenSec）の場所へ移した */
   {const K=window.__k64;
     if(K&&K.ITEMS&&!K.ITEMS.some(x=>x.id==='sync')){
       K.ITEMS.push({id:'sync',group:'設定',title:()=>'ほかの端末と同期',sub:()=>hd122SyncState().sub,run:()=>hd122OpenSync()});
@@ -28902,8 +28917,9 @@ document.head.appendChild(st)})();
     return r;
   }}
   // 直してから約2秒で同期
-  syLater=function(ms){clearTimeout(SY.timer);const c=syConf();if(!c.on||!syCanUse())return;SY.timer=setTimeout(()=>sySync('later'),ms==null?2000:ms)};
+  /* 整理3：ここで置き換えていた syLater は、元の定義（function syLater）の場所へ移した */
   // ---- 5秒ごとの確かめ ----
+  // 整理3：前は v151.167 の 28787行の元の定義を 32662行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
   async function sy125Check(force){
     const c=syConf();
     if(!c.on||!syCanUse()||document.visibilityState!=='visible'||!syOnline())return;
@@ -28911,7 +28927,7 @@ document.head.appendChild(st)})();
     if(SY.busy||SY125.poll)return;
     SY125.poll=1;
     try{
-      const q=new URLSearchParams({spaces:'appDataFolder',q:"(name='"+SY.INDEX+"' or name='"+HD122.IDX+"') and trashed=false",fields:'files(id,name,version)',pageSize:'10'});
+      const q=new URLSearchParams({spaces:'appDataFolder',q:"(name='"+SY.INDEX+"' or name='"+HD122.IDX+"' or name='"+OWN20.IDX+"') and trashed=false",fields:'files(id,name,version)',pageSize:'10'});
       const j=await (await syApi(DRV+'?'+q)).json();
       const sig=(j.files||[]).map(f=>f.id+':'+f.version).sort().join(',');
       if(SY125.sig!==null&&sig!==SY125.sig){SY125.sig=sig;if(!SY.busy)sySync('remote');else SY.again=true}
@@ -28929,6 +28945,7 @@ document.head.appendChild(st)})();
     if(SY.state==='login'&&t.closest('.hd124-now'))return true;
     return false;
   }
+  // 整理3：前は v151.167 の 28812行の元の定義を 34630行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
   function sy125Renew(){
     const c=syConf();
     SY125.k2busy=true;SY125.k2last=Date.now();
@@ -28943,7 +28960,7 @@ document.head.appendChild(st)})();
         error_callback:e=>fail((e&&e.type)||'popup')});
       tc.requestAccessToken({prompt:'none'});
     }catch(e){fail('throw')}
-    setTimeout(()=>{if(!done){done=true;SY125.k2busy=false}},20000);
+    setTimeout(()=>fail('timeout'),20000);
   }
   document.addEventListener('click',e=>{
     if(!e.isTrusted||!sy125NeedKey()||SY125.k2busy||Date.now()-SY125.k2last<3000)return;
@@ -32789,21 +32806,7 @@ html.hs-dev-phone body>.mk-edit.hr-edit.f17-folded>.mk-edit-h{border-bottom:0!im
     try{if(v15019Last!==before&&!OWN20.applying&&!SY.selfWrite&&syConf().on&&syCanUse())syLater()}catch(e){}
   }}
   // 5秒ごとの確かめ（v149.125）に3つ目のファイルも入れる
-  sy125Check=async function(force){
-    const c=syConf();
-    if(!c.on||!syCanUse()||document.visibilityState!=='visible'||!syOnline())return;
-    if(!syTok()){if(c.acct&&!SY125.k2off&&!SY.busy&&SY.state!=='pause'&&SY.state!=='login')sySetState('pause');return}
-    if(SY.busy||SY125.poll)return;
-    SY125.poll=1;
-    try{
-      const q=new URLSearchParams({spaces:'appDataFolder',q:"(name='"+SY.INDEX+"' or name='"+HD122.IDX+"' or name='"+OWN20.IDX+"') and trashed=false",fields:'files(id,name,version)',pageSize:'10'});
-      const j=await (await syApi(DRV+'?'+q)).json();
-      const sig=(j.files||[]).map(f=>f.id+':'+f.version).sort().join(',');
-      if(SY125.sig!==null&&sig!==SY125.sig){SY125.sig=sig;if(!SY.busy)sySync('remote');else SY.again=true}
-      else SY125.sig=sig;
-    }catch(e){if(e&&e.login&&c.acct&&!SY125.k2off)sySetState('pause')}
-    finally{SY125.poll=0}
-  };
+  /* 整理3：ここで置き換えていた sy125Check は、元の定義（function sy125Check）の場所へ移した */
   // ---- 知らせ ----
   function own20View(k){
     const tab=document.getElementById('shell').dataset.tab;
@@ -34752,22 +34755,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const home=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
     return ios&&home}catch(e){return false}})();
   {/* 整理3：ここで包み直していた sy125NeedKey は、元の定義（function sy125NeedKey）にまとめた */}
-  sy125Renew=function(){
-    const c=syConf();
-    SY125.k2busy=true;SY125.k2last=Date.now();
-    let done=false;
-    const fail=why=>{if(done)return;done=true;SY125.k2busy=false;SY125.k2fail++;
-      if(SY125.k2fail>=2){SY125.k2off=true;sySetState('login')}};
-    try{
-      const tc=google.accounts.oauth2.initTokenClient({client_id:SY.cid,scope:SY.scope,login_hint:c.acct,
-        callback:r=>{if(done)return;
-          if(r&&r.access_token){done=true;SY125.k2busy=false;SY125.k2fail=0;sySaveTok(r.access_token,r.expires_in);if(SY.state==='pause'||SY.state==='login')sySetState('ok');sySync('renew')}
-          else fail((r&&r.error)||'no_token')},
-        error_callback:e=>fail((e&&e.type)||'popup')});
-      tc.requestAccessToken({prompt:'none'});
-    }catch(e){fail('throw')}
-    setTimeout(()=>fail('timeout'),20000);
-  };
+  /* 整理3：ここで置き換えていた sy125Renew は、元の定義（function sy125Renew）の場所へ移した */
   if(SY515iosHome){const _w=sy124Words;sy124Words=function(){const r=_w.apply(this,arguments);
     if(r&&r.k==='pause'&&typeof r.t==='string')r.t=r.t.replace('画面のどこかを押すと、自動で続きます。','「今すぐ同期」を押すと続きます（ログインの窓が開きます）。');
     return r}}
@@ -44797,12 +44785,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       });
     }
   }
+  // 整理3：前は v151.167 の 44678行の元の定義を 49456行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
   function mkExport(){
     const d=score.data;if(!d)return;
-    const data={app:'HarmoScope',type:'marks',version:1,file:d.file||'',title:d.title||'',hash:d.hash,marks:MK.list,hide:MK.hide};
+    const data={app:'HarmoScope',type:'marks',version:2,file:d.file||'',title:d.title||'',hash:d.hash,marks:MK.list,hide:MK.hide,perf:{list:PF.hash===d.hash?PF.list:[],hide:PF.hash===d.hash?PF.hide:[],unit:PF.unitOwn||null}};
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
-    a.download=((d.title||d.file||'score').replace(/[\\/:*?"<>|]+/g,'_').slice(0,60))+'_区切り.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+    a.download=((d.title||d.file||'score').replace(/[\\/:*?"<>|]+/g,'_').slice(0,60))+'_印.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
   }
+  // 整理3：前は v151.167 の 44684行の元の定義を 49462行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
   function mkImport(){
     const d=score.data;if(!d)return;
     const f=document.createElement('input');f.type='file';f.accept='.json,application/json';
@@ -44810,12 +44800,38 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       const file=f.files&&f.files[0];if(!file)return;
       try{
         const o=JSON.parse(await file.text());if(o&&o.type==='data'){await hdImportObj(o,file.name);return} /* v149.99 */if(!o||o.type!=='marks'||!Array.isArray(o.marks))throw new Error('x');
+        await pfLoaded();
         const list=o.marks.map(mkClean).filter(Boolean).filter(m=>m.mi<d.measures.length);
         const other=o.hash&&o.hash!==d.hash;
-        MK.list=[...MK.list.filter(x=>!list.some(y=>y.id===x.id)),...list];
+        // v149.84: 同じ拍の和声は1つに。ファイルの手書きの和声で置き換え、ファイルの自動の和声は取り込まない（この端末の自動の和声を使う）。
+        // 調を固定した自動の和声は取り込むが、この端末の手書きの和声がある拍には入れない。
+        const isHar=m=>m.kind==='har',sameBeat=(x,y)=>isHar(x)&&isHar(y)&&x.mi===y.mi&&Math.abs(x.time-y.time)<1e-6;
+        const handHere=y=>MK.list.some(x=>!x.auto&&sameBeat(x,y)&&x.id!==y.id);
+        const take=list.filter(m=>!isHar(m)||!m.auto||(m.kfix&&!handHere(m)));
+        const k84=MK.list.filter(x=>isHar(x)&&!x.auto&&take.some(y=>!y.auto&&y.id!==x.id&&sameBeat(x,y))).length;
+        MK.list=[...MK.list.filter(x=>!take.some(y=>y.id===x.id||sameBeat(x,y))),...take];
         if(Array.isArray(o.hide))MK.hide=[...new Set([...MK.hide,...o.hide.filter(x=>typeof x==='string')])];
-        mkStep();svStatus(list.length+'個の区切りを読み込みました。'+(other?'（別のファイルで付けた区切りです。小節の位置を確かめてください）':''));
-      }catch(e){svStatus('区切りのファイルを読み込めませんでした。')}
+        let np=0;
+        if(o.perf&&typeof o.perf==='object'){
+          const pl=(Array.isArray(o.perf.list)?o.perf.list:[]).map(pfClean).filter(Boolean);np=pl.length;
+          PF.list=[...PF.list.filter(x=>!pl.some(y=>y.id===x.id)),...pl];
+          if(Array.isArray(o.perf.hide))PF.hide=[...new Set([...PF.hide,...o.perf.hide.filter(x=>typeof x==='string')])];
+          if(PF_UNITS.some(x=>Math.abs(x[0]-o.perf.unit)<1e-6))PF.unitOwn=o.perf.unit;
+        }
+        PF.ver++;mkStep();pfChanged(false);
+        // v149.86: 知らせは中身ごとに行を分ける（「0個の区切り・和声」が分かりにくかった）
+        {
+          const nSec=take.filter(m=>!isHar(m)).length,nHand=take.filter(m=>isHar(m)&&!m.auto).length,nFix=take.filter(m=>isHar(m)&&m.auto).length;
+          const nAutoSkip=list.filter(m=>isHar(m)&&m.auto&&!take.includes(m)).length;
+          const got=[nSec?'区切り '+nSec+'個':'',nHand?'手で付けた和声 '+nHand+'拍':'',nFix?'調を固定した和声 '+nFix+'拍':'',np?'演奏スタンプ '+np+'個':''].filter(Boolean);
+          const L=['印のファイルを読み込みました。'];
+          L.push(got.length?'入ったもの：'+got.join('・'):'新しく入った印はありません。');
+          if(nAutoSkip)L.push(got.length?'自動の和声は、この端末で付けたものを使います。':'ファイルの和声は自動のものだけなので、この端末の自動の和声を使います。');
+          if(k84){L.push('この端末で手で直していた'+k84+'拍は、ファイルの和声に置き換えました。');L.push('↶ で元に戻せます。')}
+          if(other)L.push('別のファイルで付けた印です。小節の位置を確かめてください。');
+          k86Say(L.join('\n'));
+        }
+      }catch(e){svStatus('印のファイルを読み込めませんでした。')}
     });
     f.click();
   }
@@ -44998,7 +45014,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const hrList=()=>MK.list.filter(m=>m.kind==='har').sort((a,b)=>a.mi-b.mi||a.time-b.time);
   function hrMoment(h){const d=score.data;if(!d)return -1;return d.moments.findIndex(x=>x.measure===h.mi&&Math.abs(x.time-h.time)<1e-6)}
   // the key in force before a point: the last harmony before it, else the key of the score
-  function hrKeyBefore(mi,time){let k=null;for(const h of hrList()){if(h.mi<mi||(h.mi===mi&&h.time<time))k=h.key;else break}return k?{...k}:hrScoreKey()}
+  // 整理3：前は v151.167 の 44879行の元の定義を 45410行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
+  function hrKeyBefore(mi,time){
+    const ks=hrKeySigAt(mi);let k=null;
+    for(const h of hrList()){if(h.mi<mi||(h.mi===mi&&h.time<time)){if(!h.draft&&h.mi>=ks.mi)k=h.key}else break}
+    return k?{...k}:{...ks.key};
+  }
   // ---- drawing under the lowest staff of each system ----
   const mkDraw0=mkDraw;
   mkDraw=function(){
@@ -45439,7 +45460,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     else U7.sayT=setTimeout(u7SayHide,Math.max(U7_SAY_MS,(opt&&opt.ms)||0));
   }
   svStatus=function(text,waiting){clearInterval(SV.clock);SV.clock=null;const w=scoreEl('svStatus');if(w){w.classList.add('is-empty');w.classList.remove('is-wait')}u7Say(text,waiting)};
-  svNoteAt=function(note,ms){if(!note)return;note.hidden=true;u7Say(note.textContent,false,{ms})};
+  /* 整理3：ここで置き換えていた svNoteAt は、元の定義（function svNoteAt）の場所へ移した */
   // a press puts away a notice that is not a wait (the press that made it comes before it)
   addEventListener('pointerdown',()=>{const d=U7.say;if(d&&!d.hidden&&!d.dataset.wait)u7SayHide()},true);
   addEventListener('resize',()=>{const d=U7.say;if(d&&!d.hidden&&d.dataset.mouse!=='1')u7Place(d)});
@@ -45523,11 +45544,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   function hrKeySigAt(mi){const s=hrKeySigs();let r=s[0];for(const x of s){if(x.mi<=mi)r=x;else break}return r}
   // the key before a point: the last harmony written (not a draft) since the last key signature, else that signature
-  hrKeyBefore=function(mi,time){
-    const ks=hrKeySigAt(mi);let k=null;
-    for(const h of hrList()){if(h.mi<mi||(h.mi===mi&&h.time<time)){if(!h.draft&&h.mi>=ks.mi)k=h.key}else break}
-    return k?{...k}:{...ks.key};
-  };
+  /* 整理3：ここで置き換えていた hrKeyBefore は、元の定義（function hrKeyBefore）の場所へ移した */
   // ---- the notes of each part in order, to tell a passing or a neighbour note ----
   function u8Seq(){
     const d=score.data;if(U8.seqFor===d.hash)return U8.seq;
@@ -45836,10 +45853,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   try{const v=localStorage.getItem('harmoscope-flow-span');U8.span=v==='all'?'all':U9_SPANS.includes(+v)?+v:40}catch(e){U8.span=40}
   try{U9.low=localStorage.getItem('harmoscope-focus-low')==='1'}catch(e){}
   // ---- 下を隠す: in full screen the rows under the score fold away ----
-  function u9LowSync(){
-    const on=U9.low;document.body.classList.toggle('score-low',on);
-    const b=scoreEl('svLow');if(b){svToggle('svLow',on);svTg('svLow',on?'▴':'▾',on?'下を表示':'下を隠す',on?'下を表示':'下を隠す');b.title=on?'下の欄（和声・機能和声の流れ・再生）を表示します':'下の欄（和声・機能和声の流れ・再生）を隠して、楽譜を下の端まで広げます'}
-  }
+  // 整理3：前は v151.167 の 45723行の元の定義を 45930行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
+  function u9LowSync(){document.body.classList.toggle('score-low',U9.low)}
   // ---- the ribbon: drag the page box, the score follows ----
   {
     const bind=()=>{
@@ -45890,12 +45905,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(U9_SPANS[k]===U8.span)return;U8.span=U9_SPANS[k];try{localStorage.setItem('harmoscope-flow-span',String(U8.span))}catch(e){}
     u8FlowDraw();
   }
+  // 整理3：前は v151.167 の 45777行の元の定義を 45874行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
   function u9ZoomUi(){
-    const f=scoreEl('hrFlow');if(!f)return;let z=f.querySelector('.u9-z');
-    if(!z){z=document.createElement('span');z.className='u9-z';z.innerHTML='<span class="u9-zk">下の3段の幅</span><button type="button" data-z="1" aria-label="広く（縮小）" title="広くして全体を見る（縮小）\nCtrl（⌘）＋ホイールでも">−</button><b></b><button type="button" data-z="-1" aria-label="狭く（拡大）" title="狭くして大きく見る（拡大）\nCtrl（⌘）＋ホイールでも">＋</button>';const leg=f.querySelector('.u8f-leg');leg.before(z)}
+    const f=scoreEl('hrFlow');if(!f)return;const slot=f.querySelector('.u10-zslot');if(!slot)return;let z=slot.querySelector('.u9-z');
+    if(!z){z=document.createElement('span');z.className='u9-z';z.innerHTML='<span class="u9-zk">拡大図の幅</span><button type="button" data-z="1" aria-label="拡大図の幅を広く（縮小）" title="広くして、前後を多く見る（縮小）\nCtrl（⌘）＋ホイールでも">'+U10_LENS(-1)+'</button><b></b><button type="button" data-z="-1" aria-label="拡大図の幅を狭く（拡大）" title="狭くして、大きく見る（拡大）\nCtrl（⌘）＋ホイールでも">'+U10_LENS(1)+'</button>';slot.append(z)}
     const k=U9_SPANS.indexOf(U8.span);z.querySelector('b').textContent=U8.span==='all'?'曲全体':U8.span+'小節';
     z.querySelector('[data-z="-1"]').disabled=k<=0;z.querySelector('[data-z="1"]').disabled=k>=U9_SPANS.length-1;
-    const kk=f.querySelector('.u8f-k');if(kk)kk.textContent=U8.span==='all'?'上の帯を押す・引くとその位置へ。下の3段は 曲全体':'上の帯を押す・引くとその位置へ。下の3段は いまのページの前後（'+U8.span+'小節）';
   }
   // ===== v130: the row of the score ends with the music; the harmonies as bands; the flow panel and 下を隠す put right =====
   // ---- the flowing row stops at the end of the piece: the last system is cut 24 px after the music ----
@@ -45987,12 +46002,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     }
   }
   const U10_LENS=(sign)=>'<svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12.7 12.7 17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6 8.5h5'+(sign>0?'M8.5 6v5':'')+'" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
-  u9ZoomUi=function(){
-    const f=scoreEl('hrFlow');if(!f)return;const slot=f.querySelector('.u10-zslot');if(!slot)return;let z=slot.querySelector('.u9-z');
-    if(!z){z=document.createElement('span');z.className='u9-z';z.innerHTML='<span class="u9-zk">拡大図の幅</span><button type="button" data-z="1" aria-label="拡大図の幅を広く（縮小）" title="広くして、前後を多く見る（縮小）\nCtrl（⌘）＋ホイールでも">'+U10_LENS(-1)+'</button><b></b><button type="button" data-z="-1" aria-label="拡大図の幅を狭く（拡大）" title="狭くして、大きく見る（拡大）\nCtrl（⌘）＋ホイールでも">'+U10_LENS(1)+'</button>';slot.append(z)}
-    const k=U9_SPANS.indexOf(U8.span);z.querySelector('b').textContent=U8.span==='all'?'曲全体':U8.span+'小節';
-    z.querySelector('[data-z="-1"]').disabled=k<=0;z.querySelector('[data-z="1"]').disabled=k>=U9_SPANS.length-1;
-  };
+  /* 整理3：ここで置き換えていた u9ZoomUi は、元の定義（function u9ZoomUi）の場所へ移した */
   // the section names on the ribbon: no wider than the room to the next one (「…」); the last one left of its line
   // when it would run past the end of the ribbon
   {
@@ -46043,7 +46053,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       sb.append(s);s.querySelector('button').addEventListener('click',()=>set(false));
     }
   }
-  u9LowSync=function(){document.body.classList.toggle('score-low',U9.low)};
+  /* 整理3：ここで置き換えていた u9LowSync は、元の定義（function u9LowSync）の場所へ移した */
   u9LowSync();
   // ===== v131: the 和声 row in one line; the flow panel lets the mouse through; the section tags 8 px above the music
   // with room kept for them (and for the bands) so 「枠に合わせる」 leaves no scroll; tags and bands grow with the zoom;
@@ -47122,25 +47132,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   // ---- ⑤ ミュート・ソロ in every row from the start; 「🔊 音量の微調整」 adds the volume slider and its dB ----
   {
-    mxRow=function(row,i){
-      row.dataset.part=String(i);
-      mxSync();const v=mxOf(i),name=score.data.parts[i].name;
-      const ctl=document.createElement('span');ctl.className='mx-ctl';
-      ctl.addEventListener('click',e=>{if(e.target.closest('button'))e.preventDefault()});
-      const m=document.createElement('button');m.type='button';m.className='mx-m';m.textContent='ミュート';m.title='ミュート\n'+name+'の音だけ消します（分析には残ります）';
-      const s=document.createElement('button');s.type='button';s.className='mx-s';s.textContent='ソロ';s.title='ソロ\nソロにした楽器だけを鳴らします（いくつでも選べます）';
-      m.addEventListener('click',()=>mxSet(i,{m:!mxOf(i).m},true));
-      s.addEventListener('click',()=>mxSet(i,{s:!mxOf(i).s},true));
-      ctl.append(m,s);row.append(ctl);row.classList.add('mx-on');
-      if(!MX.open)return;
-      const r=document.createElement('input');r.type='range';r.className='mx-vol';r.min='-24';r.max='6';r.step='1';r.value=String(v.db);
-      r.setAttribute('aria-label',name+'の音量');r.title='音量\n−24〜+6 dB・ダブルクリックで ±0 dB';
-      r.addEventListener('input',()=>mxSet(i,{db:Number(r.value)},false));
-      r.addEventListener('change',()=>mxSet(i,{db:Number(r.value)},true));
-      r.addEventListener('dblclick',e=>{e.preventDefault();r.value='0';mxSet(i,{db:0},true)});
-      const t=document.createElement('span');t.className='mx-db';
-      row.append(r,t);
-    };
+    /* 整理3：ここで置き換えていた mxRow は、元の定義（function mxRow）の場所へ移した */
     const rh0=mxRenderHead;
     mxRenderHead=function(){
       rh0.apply(this,arguments);
@@ -47247,12 +47239,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       }
       return r;
     };
-    const row0=mxRow;
-    mxRow=function(row,i){
-      const r=row0.apply(this,arguments);
-      const rg=row.querySelector('.mx-vol');if(rg)rg.title='音量（聞こえの大きさ）\n19%〜152%・100%がそのまま（50%で約半分、150%で約1.5倍に聞こえる目安）\nダブルクリックで100%に戻ります';
-      return r;
-    };
+    /* 整理3：ここで包み直していた mxRow は、元の定義（function mxRow）にまとめた */
     const head0=mxRenderHead;
     mxRenderHead=function(){
       head0.apply(this,arguments);
@@ -47612,14 +47599,33 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const sfStart=ctx=>Math.ceil((ctx.currentTime+.08)*ctx.sampleRate)/ctx.sampleRate;
   function sfSend(ev){if(ev.length&&SF.node)SF.node.port.postMessage({t:'ev',list:ev})}
   // 曲を再生: every note on its own part's channel (parts sharing a pitch are not merged: each has its own sound)
+  // 整理3：前は v151.167 の 47513行の元の定義を 51508行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
   function sfGroup(grp,song){
-    const ctx=audioCtx,ev=[],sr=ctx.sampleRate;
+    const ctx=audioCtx,ev=[],sr=ctx.sampleRate,now=ctx.currentTime;
+    if(SFR.reg.length>400)SFR.reg=SFR.reg.filter(e=>e.t1>now-.5);
+    const lastBefore=new Map(SFR.last),lo=Math.max(now+.01,SOFT.floor||0);
     for(const n of grp){
       if(score.off.has(n.part))continue;
       const tn0=PB.ctxStart+(n.t0-PB.startSong)/PB.speed,ar=pbArtic(n,(n.t1-n.t0)/PB.speed);
-      let t0=Math.max(ctx.currentTime+.01,tn0);t0=Math.ceil(t0*sr)/sr;
-      const t1=Math.max(tn0+.01,tn0+ar.end);if(t1<=t0+.005)continue;
-      sfNote(ev,n.part,pbFreq(n),t0,t1,n.q0);
+      let t0=Math.max(now+.01,tn0);t0=Math.ceil(t0*sr)/sr;
+      let t1=Math.max(tn0+.01,tn0+ar.end);if(t1<=t0+.005)continue;
+      // a note already started early (before a change of the settings): not again
+      if(SOFT.pre&&SOFT.pre.length){const i=SOFT.pre.findIndex(e=>e.part===n.part&&e.midi===n.midi&&Math.abs(e.nom-tn0)<.2);if(i>=0){SOFT.pre.splice(i,1);continue}}
+      const a=artOf(n);if(a&&a.pz)t1=Math.max(t1,t0+.45);   // a plucked string rings on
+      const k=ev.length;let h;
+      ART.cur=a;try{h=sfNote(ev,n.part,pbFreq(n),t0,t1,n.q0)}finally{ART.cur=null}
+      if(!h)continue;
+      let vel=0,bend=8192;
+      for(let i=k;i<ev.length;i++){const e=ev[i];if(e[1]!==0)e[5]=h.id;if(e[1]===4)vel=e[4];if(e[1]===1)bend=e[3]}
+      const prog=sfProgOf(n.part,h.pz);
+      let st=t0,et=t1;
+      const lead=h.pz||h.ch===9?0:sfLeadOf(prog,h.k,vel);
+      if(lead>0){
+        const dd=Math.min(lead,Math.max(0,t0-lo));
+        if(dd>0){for(let i=k;i<ev.length;i++)ev[i][0]-=dd;st=t0-dd;et=t1-dd}
+      }
+      SFR.last.set(n.part,Math.max(SFR.last.get(n.part)??-1,st));
+      SFR.reg.push({id:h.id,ch:h.ch,k:h.k,part:n.part,midi:n.midi,t0:st,t1:et,nom:tn0,n,bend,prog,vel,pz:!!h.pz});
     }
     sfSend(ev);
   }
@@ -47999,16 +48005,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     st.textContent='#scoreStage .score-sel-inv .inv-gloss{font-size:.9333em;font-weight:700;letter-spacing:0;color:var(--st-text)}'+
       '#scoreStage .score-sel-inv .inv-gloss+.inv-main{margin-left:.55em}';
     document.head.append(st);
-    fitChordName=function(){
-      const el=scoreEl('scoreSelName'),inv=scoreEl('scoreSelInv');el.style.fontSize='';inv.style.fontSize='';
-      if(!el.clientWidth)return;
-      const over=x=>x.scrollWidth>x.clientWidth+1,sm=el.querySelector('small');
-      if(sm&&over(el)){
-        const g=document.createElement('span');g.className='inv-gloss';g.textContent=sm.textContent;sm.remove();
-        const m=document.createElement('span');m.className='inv-main';m.textContent=inv.textContent;inv.replaceChildren(g,m);
-      }
-      for(const x of [el,inv]){if(!over(x))continue;const base=parseFloat(getComputedStyle(x).fontSize);x.style.fontSize=Math.max(base*.7,base*x.clientWidth/x.scrollWidth*.98)+'px'}
-    };
+    /* 整理3：ここで置き換えていた fitChordName は、元の定義（function fitChordName）の場所へ移した */
   }
 
   // ===================== v141 =====================
@@ -48451,10 +48448,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     return L;
   }
   // unfolded seconds -> written seconds
+  // 整理3：前は v151.167 の 48363行の元の定義を 49348行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
   function rpOrig(song){
-    const L=PB.line,sp=L&&L.rpSpans;if(!sp||!sp.length)return song;
-    let lo=0,hi=sp.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(sp[m].u0<=song+1e-6)lo=m;else hi=m-1}
-    const s=sp[lo];return s.o0+Math.min(song,s.u1)-s.u0+Math.max(0,song-s.u1);
+    const L=PB.line;if(!L)return song;
+    const u=pfUnwarp(song),sp=L.rpSpans;if(!sp||!sp.length)return u;
+    let lo=0,hi=sp.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(sp[m].u0<=u+1e-6)lo=m;else hi=m-1}
+    const s=sp[lo];return s.o0+Math.min(u,s.u1)-s.u0+Math.max(0,u-s.u1);
   }
   function rpOccOf(i){const L=PB.line;return L&&L.rpOcc?L.rpOcc.filter(o=>o[1]===i).map(o=>o[0]):[]}
   {
@@ -48465,8 +48464,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       const L=PB.line;if(!L||!L.rpSpans)return mm0.apply(this,arguments);
       const o=rpOrig(song),mom=L.rpMom0;let lo=0,hi=mom.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(mom[m]<=o+.005)lo=m;else hi=m-1}return lo;
     };
-    const mk0=pbMarkAt;
-    pbMarkAt=function(song){pbBuild();return mk0.call(this,rpOrig(song))};
+    /* 整理3：ここで包み直していた pbMarkAt の段は、49380行の置き換えで効いていなかったので消した */
     const sk0=pbSeek;
     pbSeek=function(i){
       const L=PB.line;if(!L||!L.rpSpans)return sk0.apply(this,arguments);
@@ -48588,43 +48586,30 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     '.rp-pop .rp-sum{font-size:11.5px;color:#666;margin:6px 4px 2px}';
   document.head.append(RQ_CSS);
   // the label text becomes parts that can be pressed
+  // 整理3：前は v151.167 の 48475行の元の定義を 48996行で置き換えていた（間の 48695行 の段も効いていなかった）。置き換えた中身をここへ移し、使われていなかった元の中身は消した
   function rpDress(){
-    const layer=scoreEl('svMarks');if(!layer)return;
-    const marks=new Map(rpMarks().map(m=>[m.id,m]));if(!marks.size)return;
-    const dress=(el,m)=>{
-      const [a,b]=m.name.split('｜');el.replaceChildren();
-      const s1=document.createElement('span');s1.className='rq-seg rq-go';s1.dataset.rq=m.id;s1.textContent=a;el.append(s1);
-      if(m.rq.type==='rep')s1.title='反復の頭（第'+rpNum(m.rq.r.start)+'小節）へ移ります'+(PB.on?'（音も飛びます）':'');
-      else if(m.rq.type==='coda')s1.title='Coda（第'+rpNum(rpParse().coda)+'小節）へ移ります';
-      else s1.title='第'+rpNum(m.rq.type==='dc'?0:rpParse().segno)+'小節へ移ります';
-      if(b!=null){
-        const sp=document.createElement('span');sp.className='rq-sep';sp.textContent='｜';
-        const s2=document.createElement('span');s2.className='rq-seg rq-tog '+(/反復しない/.test(b)?'rq-off':'rq-on');s2.dataset.rq=m.id;s2.textContent=b;
-        s2.title=m.rq.type==='rep'?'押すと「反復する／しない」を切り替えます（しないときは1番かっこを飛ばします）':'押すと、'+(m.rq.type==='dc'?'D.C.':'D.S.')+'のあとに反復するかを切り替えます';
-        el.append(sp,s2);
+      const layer=scoreEl('svMarks');if(!layer)return;
+      const marks=new Map(rpMarks().map(m=>[m.id,m]));
+      if(marks.size){
+        const S=rpParse();
+        const dress=(el,m)=>{
+          el.replaceChildren();
+          const s1=document.createElement('span');s1.className='rq-seg rq-go';s1.dataset.rq=m.id;s1.textContent=m.name.split('｜')[0];el.append(s1);
+        };
+        for(const t of layer.querySelectorAll('.mk-tag')){
+          if(t.dataset.u19sOut||t.hidden)continue;
+          const parts=t.querySelectorAll('.u19s-part');
+          if(parts.length){for(const p of parts){const m=marks.get(p.dataset.mk);if(m){dress(p,m);p.classList.add('rq-part');p.title=''}}continue}
+          const m=marks.get(t.dataset.mk);if(!m)continue;
+          dress(t,m);t.title='';
+          t.classList.toggle('rk-off',!!m.rqOff);t.classList.add('rk-tag');
+          const to=m.rq.type==='rep'?m.rq.r.start:m.rq.type==='coda'?S.coda:m.rq.type==='dc'?0:S.segno;
+          t.setAttribute('aria-label','第'+rpNum(to)+'小節へ移る'+(m.rqOff?'（反復しない）':''));
+        }
       }
-    };
-    for(const t of layer.querySelectorAll('.mk-tag')){
-      if(t.dataset.u19sOut||t.hidden)continue;
-      const parts=t.querySelectorAll('.u19s-part');
-      if(parts.length){for(const p of parts){const m=marks.get(p.dataset.mk);if(m){dress(p,m);p.classList.add('rq-part');p.title=''}}}
-      else{const m=marks.get(t.dataset.mk);if(m){dress(t,m);t.title=''}}
+      try{k2Lay()}catch(e){}
+      try{k2Bubbles()}catch(e){}
     }
-    // the repeat labels are wider than the file's labels: a label that runs into the next one pushes it to the right
-    const vis=[...layer.querySelectorAll('.mk-tag')].filter(t=>!t.hidden&&t.style.display!=='none'&&t.offsetParent);
-    const rows=[];
-    for(const t of vis){const top=parseFloat(t.style.top)||0;let r=rows.find(x=>Math.abs(x.top-top)<4);if(!r)rows.push(r={top,list:[]});r.list.push(t)}
-    for(const r of rows){
-      r.list.sort((a,b)=>parseFloat(a.style.left)-parseFloat(b.style.left));
-      let end=-Infinity;
-      for(const t of r.list){let l=parseFloat(t.style.left)||0;if(l<end+4){l=end+4;t.style.left=l+'px'}end=l+t.offsetWidth}
-      // and none runs past the end of the music: from the right, pull back to the left
-      const inner=scoreEl('svInner');let lim=Math.max(0,(inner?inner.scrollWidth:0)-6);
-      try{const g=mkMeasureEls().get(score.data.measures.length-1);if(g&&inner){const x=g.getBoundingClientRect().right-inner.getBoundingClientRect().left;if(x>0)lim=Math.min(lim,x+20)}}catch(e){}
-      let edge=lim;
-      for(const t of [...r.list].reverse()){let l=parseFloat(t.style.left)||0;const w=t.offsetWidth;if(l+w>edge){l=Math.max(0,edge-w);t.style.left=l+'px'}edge=l-4}
-    }
-  }
   {
     const md0=mkDraw;
     mkDraw=function(){RP.drawing=true;let r;try{r=md0.apply(this,arguments)}finally{RP.drawing=false}try{rpDress();rpPaint()}catch(e){}return r};
@@ -48662,46 +48647,50 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(RP.pop)rpPopFill();
   }
   function rpPopClose(){if(RP.pop){RP.pop.remove();RP.pop=null}}
+  // 整理3：前は v151.167 の 48549行の元の定義を 48742行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
   function rpPopFill(){
     const p=RP.pop,S=rpParse(),cfg=rpCfg(),off=new Set(cfg.off);if(!p||!S)return;
     const L=pbBuild(),total=L&&L.rpSeq?L.rpSeq.length:S.N;
     p.replaceChildren();
     const h=document.createElement('h4');h.textContent='この曲の反復（のべ '+total+'小節）';p.append(h);
+    if(S.reps.length){
+      const cap=document.createElement('div');cap.className='rk-cap';cap.textContent=S.blocks.length?'反復記号と1番・2番かっこ':'反復記号';p.append(cap);
+      const list=document.createElement('div');list.className='rp-list';
+      for(const r of S.reps){
+        const on=!off.has(r.key);
+        const it=document.createElement('div');it.className='rk-row'+(on?'':' off');
+        const t=document.createElement('span');
+        const b=document.createElement('b');b.textContent='第'+rpNum(r.start)+'〜'+rpNum(r.bwd)+'小節'+(r.times>2?'（'+r.times+'回）':'');
+        const sm=document.createElement('small');
+        if(r.blocks.length){const bs=[...r.blocks].sort((x,y)=>x.start-y.start);sm.textContent=bs.map(x=>x.nums.join('・')+'番かっこ '+rpNum(x.start)+(x.end>x.start?'〜'+rpNum(x.end):'')).join(' → ')}
+        else sm.textContent='反復記号';
+        t.append(b,sm);
+        it.append(t,rkSeg('第'+rpNum(r.start)+'〜'+rpNum(r.bwd)+'小節を反復するか',on,v=>{const c=rpCfg();c.off=v?c.off.filter(x=>x!==r.key):[...c.off.filter(x=>x!==r.key),r.key];rpSetCfg(c);rpApply()}));
+        list.append(it);
+      }
+      p.append(list);
+    }
     if(S.hasDC||S.hasDS){
-      const r=document.createElement('div');r.className='rp-sub';
-      const sm=document.createElement('small');sm.textContent=(S.hasDC?'D.C.':'D.S.')+'のあと';
-      const g=document.createElement('span');g.className='rp-seg';g.setAttribute('role','group');
-      for(const [t,v] of [['反復する',true],['しない',false]]){const b=document.createElement('button');b.type='button';b.textContent=t;b.classList.toggle('on',!!cfg.dc===v);b.setAttribute('aria-pressed',String(!!cfg.dc===v));b.addEventListener('click',()=>{const c=rpCfg();if(!!c.dc===v)return;c.dc=v;rpSetCfg(c);rpApply()});g.append(b)}
-      r.append(sm,g);p.append(r);
+      const nm=S.hasDC&&S.hasDS?'D.C.・D.S.':S.hasDC?'D.C.':'D.S.';
+      const cap=document.createElement('div');cap.className='rk-cap';cap.textContent=nm+'（楽譜どおりにいつも戻ります）';p.append(cap);
+      const fine=S.fine.indexOf(true);
+      const end=fine>=0?'Fine（第'+rpNum(fine)+'小節）で終わる':S.coda>=0?'To Coda から Coda（第'+rpNum(S.coda)+'小節）へ':'曲の終わりまで';
+      const rows=[];
+      S.dc.forEach((v,mi)=>{if(v)rows.push('第'+rpNum(mi)+'小節 → 第'+rpNum(0)+'小節')});
+      if(S.hasDS)S.ds.forEach((v,mi)=>{if(v)rows.push('第'+rpNum(mi)+'小節 → 第'+rpNum(S.segno)+'小節（D.S.）')});
+      const box=document.createElement('div');box.className='rk-dc';
+      const hd=document.createElement('div');hd.className='hd';
+      const t=document.createElement('span');
+      for(const s of rows){const b=document.createElement('b');b.textContent=s;b.style.display='block';t.append(b)}
+      const sm=document.createElement('small');sm.textContent=end;t.append(sm);
+      const fx=document.createElement('span');fx.className='fixed';fx.textContent='切り替えなし';fx.setAttribute('aria-label',nm+'で戻るかは切り替えられません');
+      hd.append(t,fx);box.append(hd);
+      const af=document.createElement('div');af.className='after';
+      const lb=document.createElement('span');lb.textContent='戻ったあとの反復';
+      af.append(lb,rkSeg('戻ったあとに反復するか',!!cfg.dc,v=>{const c=rpCfg();c.dc=v;rpSetCfg(c);rpApply()}));
+      box.append(af);p.append(box);
     }
-    const list=document.createElement('div');list.className='rp-list';
-    const go=(mi)=>{const b=document.createElement('span');b.className='go';b.setAttribute('role','button');b.tabIndex=0;b.textContent='移る';b.title='第'+rpNum(mi)+'小節へ移ります';
-      b.addEventListener('click',e=>{e.stopPropagation();rpGo(mi,'next')});b.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();rpGo(mi,'next')}});return b};
-    for(const r of S.reps){
-      const it=document.createElement('div');it.className='rp-it'+(off.has(r.key)?' off':'');it.setAttribute('role','button');it.tabIndex=0;
-      it.title='押すと、この反復を する・しない で切り替えます';
-      const ck=document.createElement('span');ck.className='ck';ck.textContent='✓';
-      const t=document.createElement('span');t.className='t';
-      const b=document.createElement('b');b.textContent='第'+rpNum(r.start)+'〜'+rpNum(r.bwd)+'小節'+(r.times>2?'（'+r.times+'回）':'');
-      const sm=document.createElement('small');
-      if(r.blocks.length){const bs=[...r.blocks].sort((x,y)=>x.start-y.start);sm.textContent=bs.map(x=>x.nums.join('・')+'番かっこ '+rpNum(x.start)+(x.end>x.start?'〜'+rpNum(x.end):'')).join(' → ')}
-      else sm.textContent='反復記号';
-      t.append(b,sm);it.append(ck,t,go(r.start));
-      const flip=()=>{const c=rpCfg();c.off=c.off.includes(r.key)?c.off.filter(x=>x!==r.key):[...c.off,r.key];rpSetCfg(c);rpApply()};
-      it.addEventListener('click',flip);it.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}});
-      list.append(it);
-    }
-    const jumpRow=(title,sub,mi)=>{
-      const it=document.createElement('div');it.className='rp-it jump';
-      const ck=document.createElement('span');ck.className='ck';ck.textContent='↩';
-      const t=document.createElement('span');t.className='t';const b=document.createElement('b');b.textContent=title;const sm=document.createElement('small');sm.textContent=sub;t.append(b,sm);
-      it.append(ck,t,go(mi));list.append(it);
-    };
-    const fine=S.fine.indexOf(true);
-    S.dc.forEach((v,mi)=>{if(v)jumpRow('D.C.　第'+rpNum(mi)+'小節 → 第'+rpNum(0)+'小節',fine>=0?'Fine（第'+rpNum(fine)+'小節）で終わる':S.coda>=0?'To Coda から Coda（第'+rpNum(S.coda)+'小節）へ':'曲の終わりまで',0)});
-    if(S.hasDS)S.ds.forEach((v,mi)=>{if(v)jumpRow('D.S.　第'+rpNum(mi)+'小節 → 第'+rpNum(S.segno)+'小節',fine>=0?'Fine（第'+rpNum(fine)+'小節）で終わる':S.coda>=0?'To Coda から Coda（第'+rpNum(S.coda)+'小節）へ':'曲の終わりまで',S.segno)});
-    p.append(list);
-    const sum=document.createElement('p');sum.className='rp-sum';sum.textContent='反復しないと '+S.N+'小節。行を押すと、その反復を する・しない で切り替えます。';p.append(sum);
+    const sum=document.createElement('p');sum.className='rp-sum';sum.textContent='反復しないと '+S.N+'小節。譜面の札を押すと、その反復の頭へ移ります。';p.append(sum);
     rpPopPlace();
   }
   function rpPopPlace(){
@@ -48796,20 +48785,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       if(layer)for(const t of layer.querySelectorAll('.mk-tag'))if(t.dataset.mk&&t.dataset.mk.startsWith('rq')&&!t.dataset.u19sOut){t.dataset.u19sOut='rq';held.push(t)}
       try{return mg0.apply(this,arguments)}finally{for(const t of held)if(t.dataset.u19sOut==='rq')delete t.dataset.u19sOut}
     };
-    const dr0=rpDress;
-    rpDress=function(){
-      const r=dr0.apply(this,arguments);
-      const layer=scoreEl('svMarks');if(!layer)return r;
-      const marks=new Map(rpMarks().map(m=>[m.id,m]));
-      for(const t of layer.querySelectorAll('.mk-tag')){
-        const m=marks.get(t.dataset.mk);if(!m)continue;
-        t.title='';for(const x of t.querySelectorAll('[title]'))x.removeAttribute('title');
-        t.classList.toggle('rk-off',!!m.rqOff);t.classList.add('rk-tag');
-        const to=m.rq.type==='rep'?m.rq.r.start:m.rq.type==='coda'?rpParse().coda:m.rq.type==='dc'?0:rpParse().segno;
-        t.setAttribute('aria-label','第'+rpNum(to)+'小節へ移る'+(m.rqOff?'（反復しない）':''));
-      }
-      return r;
-    };
+    /* 整理3：ここで包み直していた rpDress の段は、48996行の置き換えで効いていなかったので消した */
     const st=document.createElement('style');
     st.textContent='.mk-tag.rk-tag,.mk-tag.rk-tag *{cursor:pointer}.mk-tag.rk-tag:where(.hs-hov *):hover .rq-seg{text-decoration:underline}'+
       '.mk-tag.rk-off{color:#8a94a0!important;border-style:dashed!important}.mk-tag.rk-off .rq-seg{color:#8a94a0}';
@@ -48844,51 +48820,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     }
     return g;
   };
-  rpPopFill=function(){
-    const p=RP.pop,S=rpParse(),cfg=rpCfg(),off=new Set(cfg.off);if(!p||!S)return;
-    const L=pbBuild(),total=L&&L.rpSeq?L.rpSeq.length:S.N;
-    p.replaceChildren();
-    const h=document.createElement('h4');h.textContent='この曲の反復（のべ '+total+'小節）';p.append(h);
-    if(S.reps.length){
-      const cap=document.createElement('div');cap.className='rk-cap';cap.textContent=S.blocks.length?'反復記号と1番・2番かっこ':'反復記号';p.append(cap);
-      const list=document.createElement('div');list.className='rp-list';
-      for(const r of S.reps){
-        const on=!off.has(r.key);
-        const it=document.createElement('div');it.className='rk-row'+(on?'':' off');
-        const t=document.createElement('span');
-        const b=document.createElement('b');b.textContent='第'+rpNum(r.start)+'〜'+rpNum(r.bwd)+'小節'+(r.times>2?'（'+r.times+'回）':'');
-        const sm=document.createElement('small');
-        if(r.blocks.length){const bs=[...r.blocks].sort((x,y)=>x.start-y.start);sm.textContent=bs.map(x=>x.nums.join('・')+'番かっこ '+rpNum(x.start)+(x.end>x.start?'〜'+rpNum(x.end):'')).join(' → ')}
-        else sm.textContent='反復記号';
-        t.append(b,sm);
-        it.append(t,rkSeg('第'+rpNum(r.start)+'〜'+rpNum(r.bwd)+'小節を反復するか',on,v=>{const c=rpCfg();c.off=v?c.off.filter(x=>x!==r.key):[...c.off.filter(x=>x!==r.key),r.key];rpSetCfg(c);rpApply()}));
-        list.append(it);
-      }
-      p.append(list);
-    }
-    if(S.hasDC||S.hasDS){
-      const nm=S.hasDC&&S.hasDS?'D.C.・D.S.':S.hasDC?'D.C.':'D.S.';
-      const cap=document.createElement('div');cap.className='rk-cap';cap.textContent=nm+'（楽譜どおりにいつも戻ります）';p.append(cap);
-      const fine=S.fine.indexOf(true);
-      const end=fine>=0?'Fine（第'+rpNum(fine)+'小節）で終わる':S.coda>=0?'To Coda から Coda（第'+rpNum(S.coda)+'小節）へ':'曲の終わりまで';
-      const rows=[];
-      S.dc.forEach((v,mi)=>{if(v)rows.push('第'+rpNum(mi)+'小節 → 第'+rpNum(0)+'小節')});
-      if(S.hasDS)S.ds.forEach((v,mi)=>{if(v)rows.push('第'+rpNum(mi)+'小節 → 第'+rpNum(S.segno)+'小節（D.S.）')});
-      const box=document.createElement('div');box.className='rk-dc';
-      const hd=document.createElement('div');hd.className='hd';
-      const t=document.createElement('span');
-      for(const s of rows){const b=document.createElement('b');b.textContent=s;b.style.display='block';t.append(b)}
-      const sm=document.createElement('small');sm.textContent=end;t.append(sm);
-      const fx=document.createElement('span');fx.className='fixed';fx.textContent='切り替えなし';fx.setAttribute('aria-label',nm+'で戻るかは切り替えられません');
-      hd.append(t,fx);box.append(hd);
-      const af=document.createElement('div');af.className='after';
-      const lb=document.createElement('span');lb.textContent='戻ったあとの反復';
-      af.append(lb,rkSeg('戻ったあとに反復するか',!!cfg.dc,v=>{const c=rpCfg();c.dc=v;rpSetCfg(c);rpApply()}));
-      box.append(af);p.append(box);
-    }
-    const sum=document.createElement('p');sum.className='rp-sum';sum.textContent='反復しないと '+S.N+'小節。譜面の札を押すと、その反復の頭へ移ります。';p.append(sum);
-    rpPopPlace();
-  };
+  /* 整理3：ここで置き換えていた rpPopFill は、元の定義（function rpPopFill）の場所へ移した */
   // ---- 5. the note after a press on a repeat label (stopped or playing) ----
   {
     const ns0=rpNoteShow;
@@ -49086,29 +49018,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   {
     // the words of the repeat labels (as v143 and 改1 put them), then the places of all labels (2./3.) and the
     // bubbles (4.); the older pushing to the right is left out (it read each label's width after moving the one before)
-    rpDress=function(){
-      const layer=scoreEl('svMarks');if(!layer)return;
-      const marks=new Map(rpMarks().map(m=>[m.id,m]));
-      if(marks.size){
-        const S=rpParse();
-        const dress=(el,m)=>{
-          el.replaceChildren();
-          const s1=document.createElement('span');s1.className='rq-seg rq-go';s1.dataset.rq=m.id;s1.textContent=m.name.split('｜')[0];el.append(s1);
-        };
-        for(const t of layer.querySelectorAll('.mk-tag')){
-          if(t.dataset.u19sOut||t.hidden)continue;
-          const parts=t.querySelectorAll('.u19s-part');
-          if(parts.length){for(const p of parts){const m=marks.get(p.dataset.mk);if(m){dress(p,m);p.classList.add('rq-part');p.title=''}}continue}
-          const m=marks.get(t.dataset.mk);if(!m)continue;
-          dress(t,m);t.title='';
-          t.classList.toggle('rk-off',!!m.rqOff);t.classList.add('rk-tag');
-          const to=m.rq.type==='rep'?m.rq.r.start:m.rq.type==='coda'?S.coda:m.rq.type==='dc'?0:S.segno;
-          t.setAttribute('aria-label','第'+rpNum(to)+'小節へ移る'+(m.rqOff?'（反復しない）':''));
-        }
-      }
-      try{k2Lay()}catch(e){}
-      try{k2Bubbles()}catch(e){}
-    };
+    /* 整理3：ここで置き換えていた rpDress は、元の定義（function rpDress）の場所へ移した */
   }
   // ---- 6b. drawing the labels: while the first drawing step puts a label at each section and reads the bars after
   // each one, the layer is taken out of the page, so each read does not lay out the page again; it goes back before
@@ -49230,20 +49140,78 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     PF.scan=out;return out;
   }
   // the unit of the score at a place: one's own choice, else the metronome mark in force, else from the time signature
-  function pfUnitAt(mi,q){
-    if(PF.unitOwn)return PF.unitOwn;
-    const s=pfScan();if(!s)return 1;
-    let u=null;for(const m of s.metro){if(m.mi<mi||(m.mi===mi&&m.q<=q+1e-6))u=m.unit;else break}
-    if(u==null&&s.metro.length)u=s.metro[0].unit;
-    if(u!=null)return u;
-    const b=s.beats,t=s.beatType;
-    if(t===8&&b>3&&b%3===0)return 1.5;
-    if(t===8)return .5;if(t===2)return 2;if(t===16)return .5;
-    return 1;
-  }
+  // 整理3：前は v151.167 の 49140行の元の定義を 50116行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
+  function pfUnitAt(mi,q){return PF.unitOwn||pfUnitScan(mi,q)}
+  // 整理3：前は v151.167 の 49151行の元の定義を 50146行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
   function pfAutoList(){
-    const s=pfScan();if(!s)return [];
-    return s.fermata.map(f=>({id:'fm'+f.mi+'_'+f.q.toFixed(3),kind:'nobasu',mi:f.mi,q:f.q,len:f.len,fac:2,pass:'all',auto:true}));
+    // 整理3：前は v151.167 の 51632行・51901行で包み直していた2段を、ここに段の順番どおりまとめた
+    // もとの定義の中身
+    let r3=(()=>{
+    const s=pfScan(),d=score.data;if(!s||!d)return [];
+    const N=d.measures.length,len=mi=>d.measures[mi]&&d.measures[mi].len>0?d.measures[mi].len:4;
+    const out=s.fermata.map(f=>({id:'fm'+f.mi+'_'+f.q.toFixed(3),kind:'nobasu',mi:f.mi,q:f.q,len:f.len,fac:2,pass:'all',auto:true,src:'fermata'}));
+    const fileM=new Set((d.tempos||[]).filter(t=>t.qpm>0).map(t=>t.measure));
+    const metroM=new Set(s.metro.map(m=>m.mi));
+    const cand=[];
+    // the metronome marks the file does not play
+    for(const m of s.metro)if(m.pm&&!fileM.has(m.mi))cand.push({kind:'tempo',mi:m.mi,q:m.q,unit:m.unit,val:Math.round(m.pm),src:'metro'});
+    // the words
+    const seen=new Set();
+    for(const w of s.words){
+      if(w.hasSound||fileM.has(w.mi))continue;
+      const k=pfWordsKind(w.text);if(!k)continue;
+      if(k.word!=null&&(w.hasMetro||metroM.has(w.mi)))continue;
+      const key=k.kind+'|'+w.mi+'|'+w.q.toFixed(3);if(seen.has(key))continue;seen.add(key);
+      const txt=w.text.length>22?w.text.slice(0,21)+'…':w.text;
+      const c={kind:k.kind,mi:w.mi,q:Math.min(w.q,len(w.mi)),src:'words',txt,pi:w.pi,dash:w.dash};
+      if(k.kind==='atempo')c.back=k.back;
+      else if(k.kind==='rit'||k.kind==='accel')c.pct=k.pct;
+      else if(k.rel!=null)c.rel=Math.round(k.rel*1000)/1000;
+      else{const u=pfUnitScan(w.mi,w.q);let v=k.word;if(u>=1.5)v=v*2/3;else if(u<=.5)v=v*1.5;c.unit=u;c.val=Math.max(20,Math.min(300,Math.round(v)))}
+      cand.push(c);
+    }
+    // the ranges of rit./accel.: the dashes, else up to the next tempo word or speed, at most 4 measures
+    const mS=[];{let a=0;for(let i=0;i<N;i++){mS[i]=a;a+=len(i)}mS[N]=a}
+    const Qof=(mi,q)=>mS[Math.min(mi,N)]+(q||0);
+    const evQ=[...cand.map(c=>Qof(c.mi,c.q)),...(d.tempos||[]).filter(t=>t.qpm>0).map(t=>Qof(t.measure,t.time||0))].sort((a,b)=>a-b);
+    const usedDash=new Set();
+    for(const c of cand){
+      if(c.kind!=='rit'&&c.kind!=='accel')continue;
+      const A=Qof(c.mi,c.q);let E=null;
+      let di=c.dash!=null?c.dash:-1;
+      if(di<0)di=s.dash.findIndex((x,i)=>x.type==='start'&&!usedDash.has(i)&&x.pi===c.pi&&Qof(x.mi,x.q)>=A-1e-6&&Qof(x.mi,x.q)<=A+1+1e-6);
+      if(di>=0){usedDash.add(di);const st=s.dash[di];const stop=s.dash.find((x,i)=>i>di&&x.type==='stop'&&x.pi===st.pi&&x.num===st.num);if(stop){const z=Qof(stop.mi,stop.q);if(z>A+1e-6)E=z}}
+      if(E==null){const nx=evQ.find(x=>x>A+1e-6);E=Math.min(nx!=null?nx:mS[N],mS[Math.min(N,c.mi+4)])}
+      E=Math.min(E,mS[N]);
+      if(E<=A+1e-6){c.skip=true;continue}
+      let mi2=c.mi;while(mi2<N-1&&mS[mi2+1]<E-1e-6)mi2++;
+      c.mi2=mi2;c.q2=E-mS[mi2];
+    }
+    // the marks: a pause (間) after the note, or at the barline
+    const ma=new Map();
+    for(const m of s.marks){
+      let mi=m.mi,q=m.q;
+      if(mi<N&&q>=len(mi)-1e-6){mi++;q=0}
+      if(mi>=N||mi<0)continue;
+      const sec=m.type==='caesura'?.5:m.type==='breath'?.15:.8;
+      const k=mi+'|'+q.toFixed(3),o=ma.get(k);
+      if(!o||o.sec<sec)ma.set(k,{kind:'ma',mi,q,sec,src:m.type});
+    }
+    cand.push(...ma.values());
+    for(const c of cand){
+      if(c.skip)continue;
+      const o=pfClean(c);if(!o)continue;
+      o.id=('ax'+c.kind+c.mi+'_'+(c.q||0).toFixed(3)).slice(0,24);o.auto=true;o.src=c.src;if(c.txt)o.txt=c.txt;
+      out.push(o);
+    }
+    return out.sort((a,b)=>a.mi-b.mi||a.q-b.q);
+    })();
+    // 段（もと v151.167 の 51632行、内側から順に）
+    r3=(()=>{const L=r3||[];try{const w=vlAutoWinds();if(w.length)return [...L,...w].sort((a,b)=>a.mi-b.mi||a.q-b.q)}catch(e){console.error(e)}
+      return L;})();
+    // 段（もと v151.167 の 51901行、内側から順に）
+    {const L=r3||[];for(const a of L)if(a&&a.src==='winds')a.pct=PF.windPct;r3=L;}
+    return r3;
   }
   // ---- one stamp, checked ----
   function pfClean(m){
@@ -49276,10 +49244,18 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     return o;
   }
   // own ones and the file's fermatas (not hidden, not replaced by one's own at the same place)
-  function pfAll(){
-    const own=PF.list;
-    const auto=PF.auto.filter(a=>!PF.hide.includes(a.id)&&!own.some(o=>o.kind==='nobasu'&&o.mi===a.mi&&Math.abs(o.q-a.q)<1e-6));
+  // 整理3：前は v151.167 の 49186行の元の定義を 50212行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
+  function pfAll(withOff){
+    // 整理3：前は v151.167 の 51898行で包み直していた1段を、ここに段の順番どおりまとめた
+    // もとの定義の中身
+    let r3=(()=>{
+    const own=PF.list,on=PF.autoOn!==false;
+    const auto=on||withOff?PF.auto.filter(a=>!PF.hide.includes(a.id)&&!own.some(o=>o.kind===a.kind&&o.mi===a.mi&&Math.abs(o.q-a.q)<1e-6)):[];
     return [...own,...auto].sort((a,b)=>a.mi-b.mi||a.q-b.q);
+    })();
+    // 段（もと v151.167 の 51898行、内側から順に）
+    {let withOff=arguments[0];const L=r3;r3=withOff?L:L.filter(a=>!pfKindOffOf(a));}
+    return r3;
   }
   let pfMS=null;
   const pfQ=(mi,q)=>{const d=score.data;if(!pfMS||pfMS.d!==d){const a=[];let s=0;for(let i=0;i<d.measures.length;i++){a[i]=s;s+=d.measures[i].len>0?d.measures[i].len:4}a[d.measures.length]=s;pfMS={d,a}}return pfMS.a[mi]+q};
@@ -49438,12 +49414,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     pbBuild=function(){return pfApply(b0.apply(this,arguments))};
   }
   // heard time -> written seconds (the place on the score)
-  rpOrig=function(song){
-    const L=PB.line;if(!L)return song;
-    const u=pfUnwarp(song),sp=L.rpSpans;if(!sp||!sp.length)return u;
-    let lo=0,hi=sp.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(sp[m].u0<=u+1e-6)lo=m;else hi=m-1}
-    const s=sp[lo];return s.o0+Math.min(u,s.u1)-s.u0+Math.max(0,u-s.u1);
-  };
+  /* 整理3：ここで置き換えていた rpOrig は、元の定義（function rpOrig）の場所へ移した */
   // after a change of the repeats or the stamps: the same place, the same time through
   rpApply=function(){
     const L=PB.line;
@@ -49470,15 +49441,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     for(mi=0;mi<N;mi++){const l=d.measures[mi].len>0?d.measures[mi].len:4;if(sec(q+l)>o+1e-6)break;q+=l}
     return {mi:Math.min(mi,N-1),q:0,k:-1};
   }
-  pbMarkAt=function(song){
-    const L=pbBuild();if(!L||!score.data)return 100;
-    const M=L.pfMap,pl=pfPlace(song)||{mi:0,q:0};
-    const unit=pfUnitAt(pl.mi,pl.q);
-    let qpm;
-    if(M){const k=pfKnot(M,song);let j=k;while(j>0&&!M.T[j])j--;qpm=M.T[j]||pfSegQpm(L,0)}
-    else{const o=rpOrig(song);const seg=L.seg;let g=seg[0];for(const x of seg){if(x.s<=o+1e-6)g=x;else break}qpm=g.qpm}
-    return qpm/unit;
-  };
+  /* 整理3：ここで置き換えていた pbMarkAt は、元の定義（function pbMarkAt）の場所へ移した */
   // the stamp in force at a heard time (for the small tag next to the box)
   function pfSrcAt(song){
     const L=PB.line,M=L&&L.pfMap;if(!M)return null;
@@ -49546,54 +49509,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     try{rpApply()}catch(e){console.error(e);try{pbBuild();mkDraw()}catch(e2){}}
     try{renderPbButtons()}catch(e){}
   }
-  mkExport=function(){
-    const d=score.data;if(!d)return;
-    const data={app:'HarmoScope',type:'marks',version:2,file:d.file||'',title:d.title||'',hash:d.hash,marks:MK.list,hide:MK.hide,perf:{list:PF.hash===d.hash?PF.list:[],hide:PF.hash===d.hash?PF.hide:[],unit:PF.unitOwn||null}};
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
-    a.download=((d.title||d.file||'score').replace(/[\\/:*?"<>|]+/g,'_').slice(0,60))+'_印.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
-  };
-  mkImport=function(){
-    const d=score.data;if(!d)return;
-    const f=document.createElement('input');f.type='file';f.accept='.json,application/json';
-    f.addEventListener('change',async()=>{
-      const file=f.files&&f.files[0];if(!file)return;
-      try{
-        const o=JSON.parse(await file.text());if(o&&o.type==='data'){await hdImportObj(o,file.name);return} /* v149.99 */if(!o||o.type!=='marks'||!Array.isArray(o.marks))throw new Error('x');
-        await pfLoaded();
-        const list=o.marks.map(mkClean).filter(Boolean).filter(m=>m.mi<d.measures.length);
-        const other=o.hash&&o.hash!==d.hash;
-        // v149.84: 同じ拍の和声は1つに。ファイルの手書きの和声で置き換え、ファイルの自動の和声は取り込まない（この端末の自動の和声を使う）。
-        // 調を固定した自動の和声は取り込むが、この端末の手書きの和声がある拍には入れない。
-        const isHar=m=>m.kind==='har',sameBeat=(x,y)=>isHar(x)&&isHar(y)&&x.mi===y.mi&&Math.abs(x.time-y.time)<1e-6;
-        const handHere=y=>MK.list.some(x=>!x.auto&&sameBeat(x,y)&&x.id!==y.id);
-        const take=list.filter(m=>!isHar(m)||!m.auto||(m.kfix&&!handHere(m)));
-        const k84=MK.list.filter(x=>isHar(x)&&!x.auto&&take.some(y=>!y.auto&&y.id!==x.id&&sameBeat(x,y))).length;
-        MK.list=[...MK.list.filter(x=>!take.some(y=>y.id===x.id||sameBeat(x,y))),...take];
-        if(Array.isArray(o.hide))MK.hide=[...new Set([...MK.hide,...o.hide.filter(x=>typeof x==='string')])];
-        let np=0;
-        if(o.perf&&typeof o.perf==='object'){
-          const pl=(Array.isArray(o.perf.list)?o.perf.list:[]).map(pfClean).filter(Boolean);np=pl.length;
-          PF.list=[...PF.list.filter(x=>!pl.some(y=>y.id===x.id)),...pl];
-          if(Array.isArray(o.perf.hide))PF.hide=[...new Set([...PF.hide,...o.perf.hide.filter(x=>typeof x==='string')])];
-          if(PF_UNITS.some(x=>Math.abs(x[0]-o.perf.unit)<1e-6))PF.unitOwn=o.perf.unit;
-        }
-        PF.ver++;mkStep();pfChanged(false);
-        // v149.86: 知らせは中身ごとに行を分ける（「0個の区切り・和声」が分かりにくかった）
-        {
-          const nSec=take.filter(m=>!isHar(m)).length,nHand=take.filter(m=>isHar(m)&&!m.auto).length,nFix=take.filter(m=>isHar(m)&&m.auto).length;
-          const nAutoSkip=list.filter(m=>isHar(m)&&m.auto&&!take.includes(m)).length;
-          const got=[nSec?'区切り '+nSec+'個':'',nHand?'手で付けた和声 '+nHand+'拍':'',nFix?'調を固定した和声 '+nFix+'拍':'',np?'演奏スタンプ '+np+'個':''].filter(Boolean);
-          const L=['印のファイルを読み込みました。'];
-          L.push(got.length?'入ったもの：'+got.join('・'):'新しく入った印はありません。');
-          if(nAutoSkip)L.push(got.length?'自動の和声は、この端末で付けたものを使います。':'ファイルの和声は自動のものだけなので、この端末の自動の和声を使います。');
-          if(k84){L.push('この端末で手で直していた'+k84+'拍は、ファイルの和声に置き換えました。');L.push('↶ で元に戻せます。')}
-          if(other)L.push('別のファイルで付けた印です。小節の位置を確かめてください。');
-          k86Say(L.join('\n'));
-        }
-      }catch(e){svStatus('印のファイルを読み込めませんでした。')}
-    });
-    f.click();
-  };
+  /* 整理3：ここで置き換えていた mkExport は、元の定義（function mkExport）の場所へ移した */
+  /* 整理3：ここで置き換えていた mkImport は、元の定義（function mkImport）の場所へ移した */
   // ---- the tags on the score ----
   function pfLabel(s,short){
     const T=t=>t,u=s.unit||pfUnitAt(s.mi,s.q);
@@ -50206,7 +50123,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(ty===8)return .5;if(ty===2)return 2;if(ty===16)return .5;
     return 1;
   }
-  pfUnitAt=function(mi,q){return PF.unitOwn||pfUnitScan(mi,q)};
+  /* 整理3：ここで置き換えていた pfUnitAt は、元の定義（function pfUnitAt）の場所へ移した */
   // ---- the words: what they ask for ----
   const PF_WORDS=[['prestissimo',200],['presto',176],['vivacissimo',172],['vivace',152],['vivo',152],['allegretto',116],['allegro',132],['moderato',108],['andantino',92],['andante',84],['adagietto',74],['adagio',66],['larghetto',60],['largo',50],['lento',56],['grave',40],
     ['sehr langsam',46],['langsam',60],['massig',100],['massiger',100],['gemachlich',88],['ruhig',72],['bewegt',120],['lebhaft',138],['schnell',160],['rasch',160],
@@ -50236,77 +50153,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     return null;
   }
   const PF_SIGN={caesura:'//',breath:'’',barfm:'𝄐'};
-  pfAutoList=function(){
-    const s=pfScan(),d=score.data;if(!s||!d)return [];
-    const N=d.measures.length,len=mi=>d.measures[mi]&&d.measures[mi].len>0?d.measures[mi].len:4;
-    const out=s.fermata.map(f=>({id:'fm'+f.mi+'_'+f.q.toFixed(3),kind:'nobasu',mi:f.mi,q:f.q,len:f.len,fac:2,pass:'all',auto:true,src:'fermata'}));
-    const fileM=new Set((d.tempos||[]).filter(t=>t.qpm>0).map(t=>t.measure));
-    const metroM=new Set(s.metro.map(m=>m.mi));
-    const cand=[];
-    // the metronome marks the file does not play
-    for(const m of s.metro)if(m.pm&&!fileM.has(m.mi))cand.push({kind:'tempo',mi:m.mi,q:m.q,unit:m.unit,val:Math.round(m.pm),src:'metro'});
-    // the words
-    const seen=new Set();
-    for(const w of s.words){
-      if(w.hasSound||fileM.has(w.mi))continue;
-      const k=pfWordsKind(w.text);if(!k)continue;
-      if(k.word!=null&&(w.hasMetro||metroM.has(w.mi)))continue;
-      const key=k.kind+'|'+w.mi+'|'+w.q.toFixed(3);if(seen.has(key))continue;seen.add(key);
-      const txt=w.text.length>22?w.text.slice(0,21)+'…':w.text;
-      const c={kind:k.kind,mi:w.mi,q:Math.min(w.q,len(w.mi)),src:'words',txt,pi:w.pi,dash:w.dash};
-      if(k.kind==='atempo')c.back=k.back;
-      else if(k.kind==='rit'||k.kind==='accel')c.pct=k.pct;
-      else if(k.rel!=null)c.rel=Math.round(k.rel*1000)/1000;
-      else{const u=pfUnitScan(w.mi,w.q);let v=k.word;if(u>=1.5)v=v*2/3;else if(u<=.5)v=v*1.5;c.unit=u;c.val=Math.max(20,Math.min(300,Math.round(v)))}
-      cand.push(c);
-    }
-    // the ranges of rit./accel.: the dashes, else up to the next tempo word or speed, at most 4 measures
-    const mS=[];{let a=0;for(let i=0;i<N;i++){mS[i]=a;a+=len(i)}mS[N]=a}
-    const Qof=(mi,q)=>mS[Math.min(mi,N)]+(q||0);
-    const evQ=[...cand.map(c=>Qof(c.mi,c.q)),...(d.tempos||[]).filter(t=>t.qpm>0).map(t=>Qof(t.measure,t.time||0))].sort((a,b)=>a-b);
-    const usedDash=new Set();
-    for(const c of cand){
-      if(c.kind!=='rit'&&c.kind!=='accel')continue;
-      const A=Qof(c.mi,c.q);let E=null;
-      let di=c.dash!=null?c.dash:-1;
-      if(di<0)di=s.dash.findIndex((x,i)=>x.type==='start'&&!usedDash.has(i)&&x.pi===c.pi&&Qof(x.mi,x.q)>=A-1e-6&&Qof(x.mi,x.q)<=A+1+1e-6);
-      if(di>=0){usedDash.add(di);const st=s.dash[di];const stop=s.dash.find((x,i)=>i>di&&x.type==='stop'&&x.pi===st.pi&&x.num===st.num);if(stop){const z=Qof(stop.mi,stop.q);if(z>A+1e-6)E=z}}
-      if(E==null){const nx=evQ.find(x=>x>A+1e-6);E=Math.min(nx!=null?nx:mS[N],mS[Math.min(N,c.mi+4)])}
-      E=Math.min(E,mS[N]);
-      if(E<=A+1e-6){c.skip=true;continue}
-      let mi2=c.mi;while(mi2<N-1&&mS[mi2+1]<E-1e-6)mi2++;
-      c.mi2=mi2;c.q2=E-mS[mi2];
-    }
-    // the marks: a pause (間) after the note, or at the barline
-    const ma=new Map();
-    for(const m of s.marks){
-      let mi=m.mi,q=m.q;
-      if(mi<N&&q>=len(mi)-1e-6){mi++;q=0}
-      if(mi>=N||mi<0)continue;
-      const sec=m.type==='caesura'?.5:m.type==='breath'?.15:.8;
-      const k=mi+'|'+q.toFixed(3),o=ma.get(k);
-      if(!o||o.sec<sec)ma.set(k,{kind:'ma',mi,q,sec,src:m.type});
-    }
-    cand.push(...ma.values());
-    for(const c of cand){
-      if(c.skip)continue;
-      const o=pfClean(c);if(!o)continue;
-      o.id=('ax'+c.kind+c.mi+'_'+(c.q||0).toFixed(3)).slice(0,24);o.auto=true;o.src=c.src;if(c.txt)o.txt=c.txt;
-      out.push(o);
-    }
-    return out.sort((a,b)=>a.mi-b.mi||a.q-b.q);
-  };
+  /* 整理3：ここで置き換えていた pfAutoList は、元の定義（function pfAutoList）の場所へ移した */
   // a speed given as a share of the speed before (ritenuto, più mosso …)
   {
     const c0=pfClean;
     pfClean=function(m){const o=c0.apply(this,arguments);if(o&&o.kind==='tempo'&&m&&Number.isFinite(m.rel)&&m.rel>0)o.rel=Math.max(.25,Math.min(4,m.rel));return o};
   }
   // own ones and the file's (not hidden, not replaced by one's own of the same kind at the same place); withOff: also when the switch is off
-  pfAll=function(withOff){
-    const own=PF.list,on=PF.autoOn!==false;
-    const auto=on||withOff?PF.auto.filter(a=>!PF.hide.includes(a.id)&&!own.some(o=>o.kind===a.kind&&o.mi===a.mi&&Math.abs(o.q-a.q)<1e-6)):[];
-    return [...own,...auto].sort((a,b)=>a.mi-b.mi||a.q-b.q);
-  };
+  /* 整理3：ここで置き換えていた pfAll は、元の定義（function pfAll）の場所へ移した */
   pfHasTags=function(){const d=score.data;return !!(d&&PF.hash===d.hash&&PF.show&&pfAll(true).length)};
   // ---- the labels ----
   const pfPct=v=>(v>0?'+':'−')+Math.abs(v)+'%';
@@ -50725,11 +50579,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       +row('テンポ',isT)+row('フェルマータ・間',isS)+row('アゴーギク',isA)+row('音量',isV);
   }
   function pfpSwTip(on){return on?'楽譜から付いたスタンプを再生に入れる：オン':'楽譜から付いたスタンプを再生に入れる：オフ'}
-  function pfpOnly(on){
-    const sw=pfpBox.querySelector('.pfp-sw');if(!sw)return;
-    sw.classList.toggle('off',!on);sw.setAttribute('aria-pressed',String(on));sw.dataset.tip=pfpSwTip(on);
-    sw.setAttribute('aria-label','楽譜の印（楽譜から自動で付いたスタンプを再生に入れる）：'+(on?'オン':'オフ'));
-    for(const c of pfpBox.querySelectorAll('.pfp-c[data-fam="auto"]'))c.classList.toggle('off',!on);
+  // 整理3：前は v151.167 の 50628行の元の定義を 51953行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
+  function pfpOnly(on,n){
+    const sw=pfpBox&&pfpBox.querySelector('.pfp-sw');if(!sw)return;
+    n=n||pfAutoCount().length;
+    sw.classList.toggle('off',!on);sw.setAttribute('aria-pressed',String(on));sw.dataset.tip=pfpSwTipOf(on,n);sw.setAttribute('aria-label',pfpSwTipOf(on,n));
+    for(const c of pfpBox.querySelectorAll('.pfp-c[data-k]')){const koff=PF.kindOff.has(c.dataset.k);c.classList.toggle('off',!on||koff);c.setAttribute('aria-pressed',String(!koff))}
   }
   {/* 整理3：ここで包み直していた pfSwSync は、元の定義（function pfSwSync）にまとめた */}
   {const md=mkDraw;mkDraw=function(){const r=md.apply(this,arguments);try{pfpSync()}catch(e){}return r}}
@@ -51010,28 +50865,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   setInterval(()=>{try{if(PB.on&&score.data&&vlStamps().length)vlRowTags()}catch(e){}},300);
   // ---- ② the stamps on the score: indigo, a plain line for この範囲だけ, a wedge for だんだん ----
+  // 整理3：前は v151.167 の 50913行の元の定義を 51107行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
   function vlDrawFix(){
     const layer=scoreEl('svMarks');if(!layer)return;
     const ids=new Map(pfAll(true).filter(s=>s.kind==='vol').map(s=>[s.id,s]));if(!ids.size)return;
     for(const e of layer.querySelectorAll('[data-pf]')){
       const s=ids.get(e.dataset.pf);if(!s)continue;e.classList.add('is-vol');
       if(e.classList.contains('pf-tag'))e.setAttribute('aria-label','音量のスタンプ「'+e.textContent+'」（'+posText(s.mi,s.q)+'）。クリックで編集');
-    }
-    // the range lines of one stamp, in order
-    const byId=new Map();for(const g of layer.querySelectorAll('svg.pf-svg[data-pf]')){const s=ids.get(g.dataset.pf);if(!s)continue;if(!byId.has(s.id))byId.set(s.id,[]);byId.get(s.id).push(g)}
-    for(const [id,gs] of byId){
-      const s=ids.get(id);gs.sort((a,b)=>Number(a.dataset.sy)-Number(b.dataset.sy));
-      let from=100;if(s.form==='grad'){try{const list=vlStamps(),i=list.findIndex(e=>e.s.id===id);const p=vlFirstPart(s);const r=i>0&&p!=null?vlPctAt(p,list[i].a-1e-6,{n:typeof s.pass==='number'?s.pass:1,of:2},list,i):null;from=r?r.pct:100}catch(e){}}
-      const n=gs.length;
-      gs.forEach((g,j)=>{
-        const W=Number(g.dataset.w)||Number(g.getAttribute('width'))||10,last=j===n-1;
-        let h;
-        if(s.form==='grad'){
-          const open=s.pct>from,a=j/n,b=(j+1)/n,hw=f=>(open?f:1-f)*6;
-          h='<path class="vl-w" d="M0 '+(14-hw(a)).toFixed(1)+' L'+W+' '+(14-hw(b)).toFixed(1)+' M0 '+(14+hw(a)).toFixed(1)+' L'+W+' '+(14+hw(b)).toFixed(1)+'"/>';
-        }else h='<path class="pf-ln" d="M0 14 L'+W+' 14"/>'+(last?'<path class="pf-end" d="M'+(W-1)+' 8 L'+(W-1)+' 20"/>':'');
-        g.innerHTML=h;
-      });
     }
   }
   const vlFirstPart=s=>{const d=score.data;if(!d)return null;if(s.tgt==='parts')return (s.parts||[])[0]??null;for(let i=0;i<d.parts.length;i++)if(vlFor(s,i))return i;return null};
@@ -51204,14 +51044,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   //    the lowest row sits just above the measure numbers (the tags move with it)
   const VL5={pad:0,busy:false};
   // v145's redraw of the volume lines is not needed any more: only the class and the aria text stay
-  vlDrawFix=function(){
-    const layer=scoreEl('svMarks');if(!layer)return;
-    const ids=new Map(pfAll(true).filter(s=>s.kind==='vol').map(s=>[s.id,s]));if(!ids.size)return;
-    for(const e of layer.querySelectorAll('[data-pf]')){
-      const s=ids.get(e.dataset.pf);if(!s)continue;e.classList.add('is-vol');
-      if(e.classList.contains('pf-tag'))e.setAttribute('aria-label','音量のスタンプ「'+e.textContent+'」（'+posText(s.mi,s.q)+'）。クリックで編集');
-    }
-  };
+  /* 整理3：ここで置き換えていた vlDrawFix は、元の定義（function vlDrawFix）の場所へ移した */
   function vlLanes(){
     const d=score.data,layer=scoreEl('svMarks'),inner=scoreEl('svInner');if(!d||!layer||!inner)return;
     for(const e of layer.querySelectorAll('.vl-lane'))e.remove();
@@ -51605,35 +51438,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // ---- 曲を再生（楽器の録音）：A1 弦を早め、記号を効かせ、鳴らした音を覚える（D8 で使う） ----
   const SFR={reg:[],last:new Map()};
   const sfProgOf=(p,pz)=>{const map=sfMap(),x=map&&map.byPart[p];return x?(pz&&x.pz?45:x.prog):null};
-  sfGroup=function(grp,song){
-    const ctx=audioCtx,ev=[],sr=ctx.sampleRate,now=ctx.currentTime;
-    if(SFR.reg.length>400)SFR.reg=SFR.reg.filter(e=>e.t1>now-.5);
-    const lastBefore=new Map(SFR.last),lo=Math.max(now+.01,SOFT.floor||0);
-    for(const n of grp){
-      if(score.off.has(n.part))continue;
-      const tn0=PB.ctxStart+(n.t0-PB.startSong)/PB.speed,ar=pbArtic(n,(n.t1-n.t0)/PB.speed);
-      let t0=Math.max(now+.01,tn0);t0=Math.ceil(t0*sr)/sr;
-      let t1=Math.max(tn0+.01,tn0+ar.end);if(t1<=t0+.005)continue;
-      // a note already started early (before a change of the settings): not again
-      if(SOFT.pre&&SOFT.pre.length){const i=SOFT.pre.findIndex(e=>e.part===n.part&&e.midi===n.midi&&Math.abs(e.nom-tn0)<.2);if(i>=0){SOFT.pre.splice(i,1);continue}}
-      const a=artOf(n);if(a&&a.pz)t1=Math.max(t1,t0+.45);   // a plucked string rings on
-      const k=ev.length;let h;
-      ART.cur=a;try{h=sfNote(ev,n.part,pbFreq(n),t0,t1,n.q0)}finally{ART.cur=null}
-      if(!h)continue;
-      let vel=0,bend=8192;
-      for(let i=k;i<ev.length;i++){const e=ev[i];if(e[1]!==0)e[5]=h.id;if(e[1]===4)vel=e[4];if(e[1]===1)bend=e[3]}
-      const prog=sfProgOf(n.part,h.pz);
-      let st=t0,et=t1;
-      const lead=h.pz||h.ch===9?0:sfLeadOf(prog,h.k,vel);
-      if(lead>0){
-        const dd=Math.min(lead,Math.max(0,t0-lo));
-        if(dd>0){for(let i=k;i<ev.length;i++)ev[i][0]-=dd;st=t0-dd;et=t1-dd}
-      }
-      SFR.last.set(n.part,Math.max(SFR.last.get(n.part)??-1,st));
-      SFR.reg.push({id:h.id,ch:h.ch,k:h.k,part:n.part,midi:n.midi,t0:st,t1:et,nom:tn0,n,bend,prog,vel,pz:!!h.pz});
-    }
-    sfSend(ev);
-  };
+  /* 整理3：ここで置き換えていた sfGroup は、元の定義（function sfGroup）の場所へ移した */
   // ---- A2・B5「この和音を聴く」と選んだときの短い音 ----
   function chordArt(){
     const out=new Map(),cur=scoreLast&&scoreLast.cur,d=score.data,sd=sdGet();if(!cur||!cur.events||!d||!sd)return out;
@@ -51728,12 +51533,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     return runs.map(r=>{const o=pfClean({kind:'vol',mi:r.s,q:0,form:'only',pct:VL_WIND_BRASS,tgt:'winds',mi2:r.e,q2:len(r.e)});if(!o)return null;o.id=('axvolw'+r.s).slice(0,24);o.auto=true;o.src='winds';return o}).filter(Boolean);
   }
   {
-    const a0=pfAutoList;
-    pfAutoList=function(){
-      const L=a0.apply(this,arguments)||[];
-      try{const w=vlAutoWinds();if(w.length)return [...L,...w].sort((a,b)=>a.mi-b.mi||a.q-b.q)}catch(e){console.error(e)}
-      return L;
-    };
+    /* 整理3：ここで包み直していた pfAutoList は、元の定義（function pfAutoList）にまとめた */
     const l0=pfLabel;
     pfLabel=function(s,short){
       if(!s||s.kind!=='vol'||s.tgt!=='winds')return l0.apply(this,arguments);
@@ -51860,12 +51660,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     };
     /* 整理3：ここで包み直していた pbSilence は、元の定義（function pbSilence）にまとめた */
     // the settings that used to start the music again: now soft
-    pbRestart=function(){
-      if(!PB.on)return;const a=PB.sigObj||{},b=pbSigObj(),k=[];
-      for(const x of ['pitch','timbre','dyn','off'])if(a[x]!==b[x])k.push(x);
-      if(!k.length)k.push('next');
-      pbSoftRun(k,()=>{const song=pbSongNow();pbSilence();pbStartAt(song)});
-    };
+    /* 整理3：ここで置き換えていた pbRestart は、元の定義（function pbRestart）の場所へ移した */
     const r0=rpApply;
     rpApply=function(){if(PB.on)return pbSoftRun('next',()=>r0.apply(this,arguments));return r0.apply(this,arguments)};
     const st1=pbStartAt;
@@ -51990,14 +51785,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   PF.windPct=75;try{const v=Number(localStorage.getItem(PFW_KEY));if([100,85,75,60].includes(v))PF.windPct=v}catch(e){}
   const PFW_STEPS=[[100,'控えない'],[85,'少し'],[75,'ふつう'],[60,'強く']];
   const pfKindOffOf=a=>!!(a&&a.auto&&PF.kindOff.size&&PF.kindOff.has(pfpAutoName(a)));
-  {const a0=pfAll;pfAll=function(withOff){const L=a0.apply(this,arguments);return withOff?L:L.filter(a=>!pfKindOffOf(a))}}
+  {/* 整理3：ここで包み直していた pfAll は、元の定義（function pfAll）にまとめた */}
   {
-    const a0=pfAutoList;
-    pfAutoList=function(){
-      const L=a0.apply(this,arguments)||[];
-      for(const a of L)if(a&&a.src==='winds')a.pct=PF.windPct;
-      return L;
-    };
+    /* 整理3：ここで包み直していた pfAutoList は、元の定義（function pfAutoList）にまとめた */
     try{const d=score.data;if(d&&PF.hash===d.hash)PF.auto=pfAutoList()}catch(e){}
   }
   {
@@ -52045,12 +51835,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       +'<div class="pfp-hint">楽譜を<b>右クリック</b>して付けます。札を押すと直せます</div>'
       +row('テンポ',isT)+row('フェルマータ・間',isS)+row('アゴーギク',isA)+row('音量',isV);
   };
-  pfpOnly=function(on,n){
-    const sw=pfpBox&&pfpBox.querySelector('.pfp-sw');if(!sw)return;
-    n=n||pfAutoCount().length;
-    sw.classList.toggle('off',!on);sw.setAttribute('aria-pressed',String(on));sw.dataset.tip=pfpSwTipOf(on,n);sw.setAttribute('aria-label',pfpSwTipOf(on,n));
-    for(const c of pfpBox.querySelectorAll('.pfp-c[data-k]')){const koff=PF.kindOff.has(c.dataset.k);c.classList.toggle('off',!on||koff);c.setAttribute('aria-pressed',String(!koff))}
-  };
+  /* 整理3：ここで置き換えていた pfpOnly は、元の定義（function pfpOnly）の場所へ移した */
   if(pfpBox){
     pfpBox.addEventListener('click',e=>{
       const c=e.target.closest('.pfp-c[data-k]');
@@ -54814,10 +54599,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(k.t===home.t)return '同主調';if(d===0)return '平行調';
     if(k.m===home.m&&d===1)return '属調';if(k.m===home.m&&d===-1)return '下属調';return '';
   }
+  // 整理3：前は v151.167 の 54715行の元の定義を 54968行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
   function keyCol(k,home){
-    if(k.t===home.t&&k.m===home.m)return {bg:'#ffffff',bd:'#8d8676',tx:'#2b2a27'};
-    const d=relF(k)-relF(home),h=((d*47)%360+360+28)%360;
-    return k.m==='minor'?{bg:'hsl('+h+' 32% 82%)',bd:'hsl('+h+' 30% 52%)',tx:'hsl('+h+' 35% 22%)'}:{bg:'hsl('+h+' 48% 89%)',bd:'hsl('+h+' 38% 55%)',tx:'hsl('+h+' 40% 24%)'};
+    // 整理3：前は v151.167 の 55124行で包み直していた1段を、ここに段の順番どおりまとめた
+    // 段（もと v151.167 の 55124行、外側から順に）
+    {let k=arguments[0];let home=arguments[1];
+if(k.t===home.t&&k.m===home.m)return {bg:'#e4f0ee',bd:'#8fb5b0',tx:'#24504c'};}
+    // もとの定義の中身
+    if(k.t===home.t&&k.m===home.m)return {bg:'#ffffff',bd:'#bdb6a8',tx:'#3d3a34'};
+    return {bg:'#f1ede4',bd:'#c9c1b1',tx:'#3d3a34'};
   }
   const keyLabel=(k,home,w)=>{const r=relName(k,home),full=jKey(k);return w==null||w>118?full+(r?'（'+r+'）':''):w>62?full:w>30?full.slice(0,-1):w>14?shortKey(k):''};
   {
@@ -54890,36 +54680,92 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const runs=[];per.forEach((k,mi)=>{if(!k)return;const id=k.t+k.m,u=runs[runs.length-1];if(u&&u.id===id&&u.to===mi-1)u.to=mi;else runs.push({id,key:k,from:mi,to:mi})});
     return runs;
   }
+  // 整理3：前は v151.167 の 54791行の元の定義を 54985行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
   function k14Flow(){
-    const f=scoreEl('hrFlow');k14FlowInit(f);if(!f||f.hidden||f.classList.contains('is-shut'))return;
+    // 整理3：前は v151.167 の 55163行で包み直していた1段を、ここに段の順番どおりまとめた
+    // もとの定義の中身
+    let r3=(()=>{
+    const f=scoreEl('hrFlow');k14FlowInit(f);k18Legend(f);if(!f||f.hidden||f.classList.contains('is-shut'))return;
     const body=f.querySelector('.u8f-body'),rib=body&&body.querySelector('.u8f-rib'),lanes=body&&body.querySelector('.u8f-lanes');if(!rib||!lanes)return;
     const d=score.data,W=+rib.getAttribute('width'),N=+rib.dataset.n;if(!d||!W||!N)return;
-    const runs=keyRuns(N),home=homeKey();if(!runs.length)return;
+    // the colours of T・S・D in this panel
+    const MAP={};for(const k in HR_FN_COLOR)MAP[HR_FN_COLOR[k].toLowerCase()]=K18.FN[k];
+    for(const e of body.querySelectorAll('[fill],[stroke]')){const a=(e.getAttribute('fill')||'').toLowerCase(),b=(e.getAttribute('stroke')||'').toLowerCase();if(MAP[a])e.setAttribute('fill',MAP[a]);if(MAP[b])e.setAttribute('stroke',MAP[b])}
+    for(const t of lanes.querySelectorAll('text.u8f-lane')){const k=t.textContent.trim()[0];if(K18.TX[k])t.setAttribute('fill',K18.TX[k])}
+    const runs=keyRuns(N),home=homeKey();
     const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    const row=(x,a,b,full)=>{
+    const xr=v=>40+v/N*(W-50);
+    let krow=null;
+    if(runs.length){
       let s='<text x="2" y="15" class="u8f-l">調</text>';
       runs.forEach((u,i)=>{
-        if(u.to+1<=a||u.from>=b)return;const x0=x(Math.max(u.from,a)),x1=x(Math.min(u.to+1,b)),w=x1-x0,cc=keyCol(u.key,home);
+        const x0=xr(u.from),x1=xr(u.to+1),w=x1-x0,cc=keyCol(u.key,home);
         const nums=d.measures[u.from].number+(u.to>u.from?'〜'+d.measures[u.to].number:'');
         s+='<rect class="k14-k" data-r="'+i+'" x="'+x0.toFixed(1)+'" y="2" width="'+Math.max(1,w-0.6).toFixed(1)+'" height="18" rx="2" fill="'+cc.bg+'" stroke="'+cc.bd+'"><title>'+esc(jKey(u.key)+(relName(u.key,home)?'（'+relName(u.key,home)+'）':'')+'　第'+nums+'小節\n押すと調を直せます')+'</title></rect>';
-        const lab=(full||u.from>=a?'':'… ')+keyLabel(u.key,home,w);
-        if(lab)s+='<text x="'+(x0+4).toFixed(1)+'" y="15" font-size="11.5" font-weight="600" fill="'+cc.tx+'" pointer-events="none">'+esc(lab)+'</text>';
+        const lab=keyLabel(u.key,home,w);
+        if(lab)s+='<text x="'+(x0+4).toFixed(1)+'" y="15" font-size="11.5" fill="'+cc.tx+'" pointer-events="none">'+esc(lab)+'</text>';
       });
-      const g=document.createElementNS('http://www.w3.org/2000/svg','svg');g.setAttribute('class','k14-krow');g.setAttribute('width',W);g.setAttribute('height',22);g.setAttribute('viewBox','0 0 '+W+' 22');g.innerHTML=s;return g;
-    };
-    const xr=v=>40+v/N*(W-50);
-    rib.before(row(xr,0,N,true));
-    let add='';for(const u of runs.slice(1)){const x=xr(u.from).toFixed(1);add+='<line x1="'+x+'" x2="'+x+'" y1="-8" y2="31" stroke="#2b2a27" stroke-width="1.1" stroke-dasharray="3 2" pointer-events="none"/>'}
-    rib.insertAdjacentHTML('beforeend',add);
+      krow=document.createElementNS('http://www.w3.org/2000/svg','svg');krow.setAttribute('class','k14-krow');krow.setAttribute('width',W);krow.setAttribute('height',22);krow.setAttribute('viewBox','0 0 '+W+' 22');krow.innerHTML=s;
+      let add='';for(const u of runs.slice(1)){const x=xr(u.from).toFixed(1);add+='<line x1="'+x+'" x2="'+x+'" y1="-8" y2="31" stroke="#9b9486" stroke-width="1" stroke-dasharray="3 2" pointer-events="none"/>'}
+      rib.insertAdjacentHTML('afterbegin',add);
+    }
     // the lanes: the same span as u8FlowDraw
     const pg=u8PageRange()||{a:0,b:Math.min(N-1,14)},SP=U8.span==='all'?N:Math.min(N,U8.span||40);
     let from=Math.max(0,Math.min(N-SP,Math.floor((pg.a+pg.b+1)/2-SP/2)));const to=Math.min(N,from+SP);if(to-from<SP)from=Math.max(0,to-SP);
     const xl=v=>40+(v-from)/(to-from)*(W-50);
-    const lr=row(xl,from,to,false);lr.style.marginTop='4px';lanes.before(lr);
     for(const e of lanes.querySelectorAll('.u8f-key'))e.remove();
-    let ad='';for(const u of runs.slice(1)){if(u.from<=from||u.from>=to)continue;const x=xl(u.from).toFixed(1);ad+='<line x1="'+x+'" x2="'+x+'" y1="0" y2="82" stroke="#2b2a27" stroke-width="1.1" stroke-dasharray="3 2" pointer-events="none"/>'}
-    lanes.insertAdjacentHTML('beforeend',ad);
+    lanes.setAttribute('height',118);lanes.setAttribute('viewBox','0 -16 '+W+' 118');
+    let ground='',top='';
+    for(const u of runs){
+      if(u.to+1<=from||u.from>=to)continue;
+      const x0=xl(Math.max(u.from,from)),x1=xl(Math.min(u.to+1,to)),w=x1-x0;
+      if(!(u.key.t===home.t&&u.key.m===home.m))ground+='<rect x="'+x0.toFixed(1)+'" y="4" width="'+Math.max(0,w).toFixed(1)+'" height="78" fill="#f3efe7" pointer-events="none"/>';
+      const lab=keyLabel(u.key,home,w);if(lab)top+='<text x="'+(x0+4).toFixed(1)+'" y="-4" font-size="10.5" fill="#857e70" pointer-events="none">'+esc(lab)+'</text>';
+      if(u.from>from)top+='<line x1="'+x0.toFixed(1)+'" x2="'+x0.toFixed(1)+'" y1="-14" y2="82" stroke="#9b9486" stroke-width="1" stroke-dasharray="3 2" pointer-events="none"/>';
+    }
+    lanes.insertAdjacentHTML('afterbegin',ground);lanes.insertAdjacentHTML('beforeend',top);
+    // the page frame: a window with a grip; above the lens
+    const pgr=rib.querySelector('.u8f-page'),lens=rib.querySelector('.u8f-lens');
+    if(pgr){
+      pgr.setAttribute('y','6');pgr.setAttribute('height','28');pgr.setAttribute('rx','4');
+      const gr=document.createElementNS('http://www.w3.org/2000/svg','path');gr.setAttribute('class','k18-grip');
+      const place=()=>{const c=+pgr.getAttribute('x')+(+pgr.getAttribute('width'))/2;gr.setAttribute('d','M'+(c-3)+' 15v10M'+c+' 15v10M'+(c+3)+' 15v10')};
+      place();rib.append(pgr,gr);new MutationObserver(place).observe(pgr,{attributes:true,attributeFilter:['x']});
+    }
+    for(const t of rib.querySelectorAll('text.u8f-l'))if(t.textContent==='全曲')t.remove();
+    // the two cards
+    const s1=document.createElement('div');s1.className='k18-sec k18-all';
+    s1.innerHTML='<div class="k18-hd">全曲<small>帯を押す・引く → 譜面がそこへ動く　｜　調の札を押す → 調を直す</small></div>';
+    const s2=document.createElement('div');s2.className='k18-sec k18-zm';
+    const whole=!lens;
+    s2.innerHTML='<div class="k18-hd">拡大図<small>'+(whole?'曲全体':'第'+esc(d.measures[from].number)+'〜'+esc(d.measures[to-1].number)+'小節（上の灰色の点線の範囲）')+'</small><small class="k18-r">和音を押す → 譜面のその和音へ</small></div>';
+    body.prepend(s1);if(krow)s1.append(krow);s1.append(rib);body.append(s2);s2.append(lanes);
+    // from the lens to the card below: two dashed lines
+    if(lens){
+      const B=body.getBoundingClientRect(),Ls=lens.getBoundingClientRect(),La=lanes.getBoundingClientRect(),A=s1.getBoundingClientRect(),C=s2.getBoundingClientRect();
+      const sx=La.width/W,x0=La.left-B.left+40*sx,x1=La.left-B.left+(W-10)*sx,y0=A.bottom-B.top,y1=C.top-B.top+1,l0=Ls.left-B.left,l1=Ls.right-B.left;
+      const o=document.createElementNS('http://www.w3.org/2000/svg','svg');o.setAttribute('class','k18-zoom');o.setAttribute('width',Math.ceil(B.width));o.setAttribute('height',Math.ceil(y1+2));o.setAttribute('aria-hidden','true');
+      o.innerHTML='<path d="M'+l0+' '+y0+'L'+x0+' '+y1+'L'+x1+' '+y1+'L'+l1+' '+y0+'Z" fill="rgba(120,110,90,.07)"/><path d="M'+l0+' '+y0+'L'+x0+' '+y1+'M'+l1+' '+y0+'L'+x1+' '+y1+'" stroke="#a49d8f" stroke-width="1" stroke-dasharray="3 3" fill="none"/>';
+      body.append(o);
+    }
     K14.runs=runs;
+    })();
+    // 段（もと v151.167 の 55163行、内側から順に）
+    r3=(()=>{const r=r3;try{
+      const f=scoreEl('hrFlow');if(!f||f.hidden||f.classList.contains('is-shut'))return r;
+      for(const i of f.querySelectorAll('.u8f-leg .k14-leg i'))if(/background:\s*(#fff|rgb\(255, 255, 255\))/.test(i.getAttribute('style')||''))i.style.cssText='background:#e4f0ee;border:1px solid #8fb5b0';
+      const body=f.querySelector('.u8f-body'),lens=body&&body.querySelector('.u8f-lens'),s1=body&&body.querySelector('.k18-all'),s2=body&&body.querySelector('.k18-zm'),old=body&&body.querySelector('.k18-zoom');
+      if(old)old.remove();
+      if(!lens||!s1||!s2)return r;
+      s2.classList.add('k19-on');
+      const B=body.getBoundingClientRect(),Ls=lens.getBoundingClientRect(),A=s1.getBoundingClientRect(),C=s2.getBoundingClientRect();
+      const l0=Ls.left-B.left,l1=Ls.right-B.left,yl=Ls.bottom-B.top,y0=A.bottom-B.top,y1=C.top-B.top,x0=C.left-B.left+8,x1=C.right-B.left-8;
+      const o=document.createElementNS('http://www.w3.org/2000/svg','svg');o.setAttribute('class','k18-zoom');o.setAttribute('aria-hidden','true');o.setAttribute('width',Math.ceil(B.width));o.setAttribute('height',Math.ceil(y1+4));
+      o.innerHTML='<path d="M'+l0+' '+yl+'V'+y0+'L'+x0+' '+y1+'H'+x1+'L'+l1+' '+y0+'V'+yl+'Z" fill="rgba(120,110,90,.08)"/><path d="M'+l0+' '+yl+'V'+y0+'L'+x0+' '+y1+'M'+l1+' '+yl+'V'+y0+'L'+x1+' '+y1+'" stroke="#8a8476" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>';
+      body.append(o);
+    }catch(e){console.error(e)}
+    return r;})();
+    return r3;
   }
   const u8FlowDraw13=u8FlowDraw;
   u8FlowDraw=function(){const r=u8FlowDraw13.apply(this,arguments);try{k14Flow()}catch(e){console.error(e)}return r};
@@ -55067,10 +54913,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 `;document.head.append(st);
   }
   // ---- 2. the key colours: the home key white, every other key one quiet beige ----
-  keyCol=function(k,home){
-    if(k.t===home.t&&k.m===home.m)return {bg:'#ffffff',bd:'#bdb6a8',tx:'#3d3a34'};
-    return {bg:'#f1ede4',bd:'#c9c1b1',tx:'#3d3a34'};
-  };
+  /* 整理3：ここで置き換えていた keyCol は、元の定義（function keyCol）の場所へ移した */
   function k18Legend(f){
     if(!f||f.dataset.k18)return;f.dataset.k18='1';
     const leg=f.querySelector('.u8f-leg');if(!leg)return;
@@ -55084,72 +54927,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     }
   }
   // ---- 1・3・4. the panel ----
-  k14Flow=function(){
-    const f=scoreEl('hrFlow');k14FlowInit(f);k18Legend(f);if(!f||f.hidden||f.classList.contains('is-shut'))return;
-    const body=f.querySelector('.u8f-body'),rib=body&&body.querySelector('.u8f-rib'),lanes=body&&body.querySelector('.u8f-lanes');if(!rib||!lanes)return;
-    const d=score.data,W=+rib.getAttribute('width'),N=+rib.dataset.n;if(!d||!W||!N)return;
-    // the colours of T・S・D in this panel
-    const MAP={};for(const k in HR_FN_COLOR)MAP[HR_FN_COLOR[k].toLowerCase()]=K18.FN[k];
-    for(const e of body.querySelectorAll('[fill],[stroke]')){const a=(e.getAttribute('fill')||'').toLowerCase(),b=(e.getAttribute('stroke')||'').toLowerCase();if(MAP[a])e.setAttribute('fill',MAP[a]);if(MAP[b])e.setAttribute('stroke',MAP[b])}
-    for(const t of lanes.querySelectorAll('text.u8f-lane')){const k=t.textContent.trim()[0];if(K18.TX[k])t.setAttribute('fill',K18.TX[k])}
-    const runs=keyRuns(N),home=homeKey();
-    const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    const xr=v=>40+v/N*(W-50);
-    let krow=null;
-    if(runs.length){
-      let s='<text x="2" y="15" class="u8f-l">調</text>';
-      runs.forEach((u,i)=>{
-        const x0=xr(u.from),x1=xr(u.to+1),w=x1-x0,cc=keyCol(u.key,home);
-        const nums=d.measures[u.from].number+(u.to>u.from?'〜'+d.measures[u.to].number:'');
-        s+='<rect class="k14-k" data-r="'+i+'" x="'+x0.toFixed(1)+'" y="2" width="'+Math.max(1,w-0.6).toFixed(1)+'" height="18" rx="2" fill="'+cc.bg+'" stroke="'+cc.bd+'"><title>'+esc(jKey(u.key)+(relName(u.key,home)?'（'+relName(u.key,home)+'）':'')+'　第'+nums+'小節\n押すと調を直せます')+'</title></rect>';
-        const lab=keyLabel(u.key,home,w);
-        if(lab)s+='<text x="'+(x0+4).toFixed(1)+'" y="15" font-size="11.5" fill="'+cc.tx+'" pointer-events="none">'+esc(lab)+'</text>';
-      });
-      krow=document.createElementNS('http://www.w3.org/2000/svg','svg');krow.setAttribute('class','k14-krow');krow.setAttribute('width',W);krow.setAttribute('height',22);krow.setAttribute('viewBox','0 0 '+W+' 22');krow.innerHTML=s;
-      let add='';for(const u of runs.slice(1)){const x=xr(u.from).toFixed(1);add+='<line x1="'+x+'" x2="'+x+'" y1="-8" y2="31" stroke="#9b9486" stroke-width="1" stroke-dasharray="3 2" pointer-events="none"/>'}
-      rib.insertAdjacentHTML('afterbegin',add);
-    }
-    // the lanes: the same span as u8FlowDraw
-    const pg=u8PageRange()||{a:0,b:Math.min(N-1,14)},SP=U8.span==='all'?N:Math.min(N,U8.span||40);
-    let from=Math.max(0,Math.min(N-SP,Math.floor((pg.a+pg.b+1)/2-SP/2)));const to=Math.min(N,from+SP);if(to-from<SP)from=Math.max(0,to-SP);
-    const xl=v=>40+(v-from)/(to-from)*(W-50);
-    for(const e of lanes.querySelectorAll('.u8f-key'))e.remove();
-    lanes.setAttribute('height',118);lanes.setAttribute('viewBox','0 -16 '+W+' 118');
-    let ground='',top='';
-    for(const u of runs){
-      if(u.to+1<=from||u.from>=to)continue;
-      const x0=xl(Math.max(u.from,from)),x1=xl(Math.min(u.to+1,to)),w=x1-x0;
-      if(!(u.key.t===home.t&&u.key.m===home.m))ground+='<rect x="'+x0.toFixed(1)+'" y="4" width="'+Math.max(0,w).toFixed(1)+'" height="78" fill="#f3efe7" pointer-events="none"/>';
-      const lab=keyLabel(u.key,home,w);if(lab)top+='<text x="'+(x0+4).toFixed(1)+'" y="-4" font-size="10.5" fill="#857e70" pointer-events="none">'+esc(lab)+'</text>';
-      if(u.from>from)top+='<line x1="'+x0.toFixed(1)+'" x2="'+x0.toFixed(1)+'" y1="-14" y2="82" stroke="#9b9486" stroke-width="1" stroke-dasharray="3 2" pointer-events="none"/>';
-    }
-    lanes.insertAdjacentHTML('afterbegin',ground);lanes.insertAdjacentHTML('beforeend',top);
-    // the page frame: a window with a grip; above the lens
-    const pgr=rib.querySelector('.u8f-page'),lens=rib.querySelector('.u8f-lens');
-    if(pgr){
-      pgr.setAttribute('y','6');pgr.setAttribute('height','28');pgr.setAttribute('rx','4');
-      const gr=document.createElementNS('http://www.w3.org/2000/svg','path');gr.setAttribute('class','k18-grip');
-      const place=()=>{const c=+pgr.getAttribute('x')+(+pgr.getAttribute('width'))/2;gr.setAttribute('d','M'+(c-3)+' 15v10M'+c+' 15v10M'+(c+3)+' 15v10')};
-      place();rib.append(pgr,gr);new MutationObserver(place).observe(pgr,{attributes:true,attributeFilter:['x']});
-    }
-    for(const t of rib.querySelectorAll('text.u8f-l'))if(t.textContent==='全曲')t.remove();
-    // the two cards
-    const s1=document.createElement('div');s1.className='k18-sec k18-all';
-    s1.innerHTML='<div class="k18-hd">全曲<small>帯を押す・引く → 譜面がそこへ動く　｜　調の札を押す → 調を直す</small></div>';
-    const s2=document.createElement('div');s2.className='k18-sec k18-zm';
-    const whole=!lens;
-    s2.innerHTML='<div class="k18-hd">拡大図<small>'+(whole?'曲全体':'第'+esc(d.measures[from].number)+'〜'+esc(d.measures[to-1].number)+'小節（上の灰色の点線の範囲）')+'</small><small class="k18-r">和音を押す → 譜面のその和音へ</small></div>';
-    body.prepend(s1);if(krow)s1.append(krow);s1.append(rib);body.append(s2);s2.append(lanes);
-    // from the lens to the card below: two dashed lines
-    if(lens){
-      const B=body.getBoundingClientRect(),Ls=lens.getBoundingClientRect(),La=lanes.getBoundingClientRect(),A=s1.getBoundingClientRect(),C=s2.getBoundingClientRect();
-      const sx=La.width/W,x0=La.left-B.left+40*sx,x1=La.left-B.left+(W-10)*sx,y0=A.bottom-B.top,y1=C.top-B.top+1,l0=Ls.left-B.left,l1=Ls.right-B.left;
-      const o=document.createElementNS('http://www.w3.org/2000/svg','svg');o.setAttribute('class','k18-zoom');o.setAttribute('width',Math.ceil(B.width));o.setAttribute('height',Math.ceil(y1+2));o.setAttribute('aria-hidden','true');
-      o.innerHTML='<path d="M'+l0+' '+y0+'L'+x0+' '+y1+'L'+x1+' '+y1+'L'+l1+' '+y0+'Z" fill="rgba(120,110,90,.07)"/><path d="M'+l0+' '+y0+'L'+x0+' '+y1+'M'+l1+' '+y0+'L'+x1+' '+y1+'" stroke="#a49d8f" stroke-width="1" stroke-dasharray="3 3" fill="none"/>';
-      body.append(o);
-    }
-    K14.runs=runs;
-  };
+  /* 整理3：ここで置き換えていた k14Flow は、元の定義（function k14Flow）の場所へ移した */
   // ---- 5. the key picker (instead of the long list) ----
   function k18Close(){const k=K18.kp;if(!k)return;K18.kp=null;k.el.remove();removeEventListener('pointerdown',k.out,true);removeEventListener('keydown',k.key,true);removeEventListener('resize',k18Close);removeEventListener('scroll',k.scr,true);if(k.rect&&k.rect.isConnected)k.rect.removeAttribute('data-k18on')}
   function k18Apply(u,v){
@@ -55222,8 +55000,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 `;document.head.append(st);
   }
   // ---- 3. the home key ----
-  const keyCol18=keyCol;
-  keyCol=function(k,home){if(k.t===home.t&&k.m===home.m)return {bg:'#e4f0ee',bd:'#8fb5b0',tx:'#24504c'};return keyCol18.apply(this,arguments)};
+  /* 整理3：ここで包み直していた keyCol は、元の定義（function keyCol）にまとめた */
   // ---- 1・2. the bands in the flowing row ----
   function k19Bands(layer){
     const marks=scoreEl('svMarks');if(!layer||(marks&&layer!==marks))return;
@@ -55261,24 +55038,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const hrStagger18=hrStagger;
   hrStagger=function(layer){const r=hrStagger18.apply(this,arguments);try{k19Bands(layer)}catch(e){console.error(e)}return r};
   // ---- 4. the flow panel ----
-  const k14Flow18=k14Flow;
-  k14Flow=function(){
-    const r=k14Flow18.apply(this,arguments);
-    try{
-      const f=scoreEl('hrFlow');if(!f||f.hidden||f.classList.contains('is-shut'))return r;
-      for(const i of f.querySelectorAll('.u8f-leg .k14-leg i'))if(/background:\s*(#fff|rgb\(255, 255, 255\))/.test(i.getAttribute('style')||''))i.style.cssText='background:#e4f0ee;border:1px solid #8fb5b0';
-      const body=f.querySelector('.u8f-body'),lens=body&&body.querySelector('.u8f-lens'),s1=body&&body.querySelector('.k18-all'),s2=body&&body.querySelector('.k18-zm'),old=body&&body.querySelector('.k18-zoom');
-      if(old)old.remove();
-      if(!lens||!s1||!s2)return r;
-      s2.classList.add('k19-on');
-      const B=body.getBoundingClientRect(),Ls=lens.getBoundingClientRect(),A=s1.getBoundingClientRect(),C=s2.getBoundingClientRect();
-      const l0=Ls.left-B.left,l1=Ls.right-B.left,yl=Ls.bottom-B.top,y0=A.bottom-B.top,y1=C.top-B.top,x0=C.left-B.left+8,x1=C.right-B.left-8;
-      const o=document.createElementNS('http://www.w3.org/2000/svg','svg');o.setAttribute('class','k18-zoom');o.setAttribute('aria-hidden','true');o.setAttribute('width',Math.ceil(B.width));o.setAttribute('height',Math.ceil(y1+4));
-      o.innerHTML='<path d="M'+l0+' '+yl+'V'+y0+'L'+x0+' '+y1+'H'+x1+'L'+l1+' '+y0+'V'+yl+'Z" fill="rgba(120,110,90,.08)"/><path d="M'+l0+' '+yl+'V'+y0+'L'+x0+' '+y1+'M'+l1+' '+yl+'V'+y0+'L'+x1+' '+y1+'" stroke="#8a8476" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>';
-      body.append(o);
-    }catch(e){console.error(e)}
-    return r;
-  };
+  /* 整理3：ここで包み直していた k14Flow は、元の定義（function k14Flow）にまとめた */
 
   // ===================== v147 改20: ページの枠を墨色に／引いている間は枠と拡大図だけを動かす =====================
   // 1. The frame of the page on the score (the one to grab) is ink, not green: the home key is pale green since 改19.
@@ -56781,13 +56541,8 @@ function boardBase(W,L,inst){
     for(const x of vns)if(!sel.includes(x.ab))FG.hide.add(x.i);
   }
   // the alto clef (hand drawn): a thick and a thin bar, two curls meeting on the middle line (C4)
-  function fgAltoClef(svg,x,mid,sp){
-    const t=mid-2*sp,b=mid+2*sp,c='#273a43';
-    svg.append(fgSv('rect',{x,y:t,width:4.2,height:b-t,fill:c}),fgSv('rect',{x:x+6.6,y:t,width:1.6,height:b-t,fill:c}));
-    for(const s of [-1,1]){const y0=mid,ye=mid+s*2*sp;
-      svg.append(fgSv('path',{d:`M${x+8} ${y0}L${x+11} ${y0+s*1.5}C${x+14} ${y0+s*4} ${x+16} ${y0+s*9} ${x+15.5} ${y0+s*13}C${x+21} ${y0+s*10} ${x+28} ${y0+s*11.5} ${x+28} ${y0+s*18}C${x+28} ${ye+s*0.5} ${x+22} ${ye+s*1.2} ${x+17} ${ye-s*0.8}`,fill:'none',stroke:c,'stroke-width':2.4,'stroke-linecap':'round'}),
-        fgSv('circle',{cx:x+18.5,cy:ye-s*3.3,r:3.4,fill:c}))}
-  }
+  // 整理3：前は v151.167 の 56662行の元の定義を 56692行で置き換えていた。置き換えた中身をここへ移し、使われていなかった元の中身は消した
+  function fgAltoClef(svg,x,mid,sp){k197C(svg,x,mid,sp,false)}
   // the alto staff: one staff, the middle line C4 (only when the violas alone are chosen)
   function fgAltoStaff(box,sn){
     const sp=STAFF.space,h=sp/2,mid=STAFF.bandY,L=STAFF.left,R=STAFF.right;
@@ -56811,7 +56566,7 @@ function boardBase(W,L,inst){
   }
   // ===================== v148 改197: 音部記号を Bravura にそろえる（指板タブ） =====================
   // the C clefs of the fingerboard (they were hand drawn): Bravura, as every clef (k197C, k197HandC: before 「// Undo」)
-  fgAltoClef=function(svg,x,mid,sp){k197C(svg,x,mid,sp,false)};
+  /* 整理3：ここで置き換えていた fgAltoClef は、元の定義（function fgAltoClef）の場所へ移した */
   const _fcd197=fgClefDraw;
   fgClefDraw=function(sv,c,x,yOf,small){
     if(c!=='tenor')return _fcd197.apply(this,arguments);
