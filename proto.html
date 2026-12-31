@@ -60215,16 +60215,14 @@ const KEY='harmoscope-kadai-proto-v1';            // 試作の保存の名前（
 // ===== 12-31 音色：課題ノート全体で1つ（DB.tb）。初めて開いたときは共通の設定の音色を写す。速さは課題ごと（q.bpm） =====
 function tbOpts(){const o=document.getElementById('commonTimbre');if(!o)return [];const m=new Map();[...o.options].forEach(x=>{m.delete(x.value);m.set(x.value,x.textContent.trim())});return [...m].map(([v,n])=>({v,n}))}/* 同じ音色が一覧の頭（よく使う物）にも並ぶので、後ろの並びの方だけ残す */
 function tbGet(){const os=tbOpts();if(!DB.tb||!os.some(x=>x.v===DB.tb)){const c=document.getElementById('commonTimbre');DB.tb=(c&&c.value)||(os[0]&&os[0].v)||'';if(DB.tb)save()}return DB.tb}
-function tbClose(){document.querySelectorAll('.kd-tbL').forEach(x=>x.remove());document.removeEventListener('pointerdown',tbOut,true)}
-function tbOut(ev){if(!ev.target.closest('.kd-tbL,.kd-tb button'))tbClose()}
+function tbClose(){document.querySelectorAll('.kd-tbL').forEach(x=>x.remove())}
 function tbUI(){const w=document.createElement('span');w.className='kd-tb';const lab=document.createElement('span');lab.className='kd-tb-l';lab.textContent='音色';const b=document.createElement('button');b.type='button';b.title='再生の音色（課題ノートの中だけ。上の帯の共通の設定は変わりません）';
   const name=()=>{const v=tbGet();const o=tbOpts().find(x=>x.v===v);return o?o.n:'—'};b.textContent=name();b.setAttribute('aria-haspopup','listbox');
   b.addEventListener('click',()=>{if(document.querySelector('.kd-tbL')){tbClose();return}const r=b.getBoundingClientRect();const L=document.createElement('div');L.className='kd-tbL';L.setAttribute('role','listbox');
     const h=document.createElement('div');h.className='h';h.textContent='課題ノートの音色';L.append(h);const cur=tbGet();
     tbOpts().forEach(o=>{const d=document.createElement('div');d.className='i'+(o.v===cur?' s':'');d.setAttribute('role','option');d.textContent=o.n;d.addEventListener('click',()=>{DB.tb=o.v;save();b.textContent=o.n;tbClose();if(PL.on){playStop()}});L.append(d)});
     const n=document.createElement('div');n.className='n';n.textContent='課題ノートの中だけで使います。上の帯の共通の設定は変わりません。';L.append(n);
-    (dlg||document.body).append(L);const lh=L.offsetHeight,vh=innerHeight;L.style.left=Math.min(r.left,innerWidth-L.offsetWidth-8)+'px';const below=vh-r.bottom-12,above=r.top-12;if(below>=Math.min(lh,260)||below>=above){L.style.top=(r.bottom+4)+'px';L.style.maxHeight=Math.max(160,below)+'px'}else{L.style.maxHeight=above+'px';L.style.top=(r.top-4-Math.min(lh,above))+'px'}
-    document.addEventListener('pointerdown',tbOut,true)});
+    (dlg||document.body).append(L);const lh=L.offsetHeight,vh=innerHeight;L.style.left=Math.min(r.left,innerWidth-L.offsetWidth-8)+'px';const below=vh-r.bottom-12,above=r.top-12;if(below>=Math.min(lh,260)||below>=above){L.style.top=(r.bottom+4)+'px';L.style.maxHeight=Math.max(160,below)+'px'}else{L.style.maxHeight=above+'px';L.style.top=(r.top-4-Math.min(lh,above))+'px'}});
   w.append(lab,b);return w}
 const NM='CDEFGAB',JA=['ド','レ','ミ','ファ','ソ','ラ','シ'];
 const H=document.documentElement;
@@ -60380,10 +60378,10 @@ function open(){try{navigator.storage&&navigator.storage.persist&&navigator.stor
     dlg.innerHTML='<div class="kd-hd"><b>課題ノート</b><span class="kd-tag pr">試作</span><span class="kd-saved"></span><button type="button" class="kd-x sl-x" aria-label="閉じる">×</button></div><div class="kd-bd"></div>';
     document.body.append(dlg);
     dlg.querySelector('.kd-x').addEventListener('click',close);
-    dlg.addEventListener('cancel',e=>{if(cnCard){e.preventDefault();cnClose();return}if(view.s!=='list'&&(ED.sel!=null||card)){e.preventDefault();ED.sel=null;draw();return}if(saveT)saveNow()});
+    dlg.addEventListener('cancel',e=>{if(dlg.querySelector('.kd-tbL')){e.preventDefault();tbClose();return}if(cnCard){e.preventDefault();cnClose();return}if(view.s!=='list'&&(ED.sel!=null||card)){e.preventDefault();ED.sel=null;draw();return}if(saveT)saveNow()});
     dlg.addEventListener('close',()=>{if(saveT)saveNow()});
     // キーは窓が開いている間だけ、ここで受ける（本体の近道（再生など）には渡さない）。字を打つ欄の中は、ふつうの字の入力のまま
-    document.addEventListener('keydown',e=>{if(!dlg.open)return;const a=e.target;const typing=a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT');if(!typing&&!['Escape','Tab','Enter'].includes(e.key)&&!(e.key===' '&&a&&a.tagName==='BUTTON'))onKey(e);e.stopPropagation()},true);
+    document.addEventListener('keydown',e=>{if(!dlg.open)return;if(e.key==='Escape'){/* 窓の cancel に任せると、続けて Esc を押したとき窓ごと閉じることがある（ブラウザの決まり）ので、ここで1つずつ閉じる */const f=dlg.querySelector('.kd-tbL')?tbClose:cnCard?cnClose:view.s!=='list'&&(ED.sel!=null||card)?()=>{ED.sel=null;draw()}:null;if(f){e.preventDefault();e.stopPropagation();f();return}}const a=e.target;const typing=a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT');if(!typing&&!['Escape','Tab','Enter'].includes(e.key)&&!(e.key===' '&&a&&a.tagName==='BUTTON'))onKey(e);e.stopPropagation()},true);
     new ResizeObserver(()=>{if(dlg.open&&ED.q)drawScore()}).observe(dlg);
   }
   DB=load();H.style.setProperty('--kd-top',top()+'px');view={s:'list'};render();
@@ -60396,8 +60394,8 @@ function render(){try{cardClose();hovClear();playStop()}catch(e){}const b=body()
   if(view.s==='list')renderList(b);else if(view.s==='reg')renderReg(b);else renderAnswer(b)}
 // ---------- 設問の文字 ----------
 const vName=(q,i)=>q.voices[i].name||('声部'+(i+1));
-function qSub(q){return keyName(q.fifths,q.mode)+'・'+q.meter+'・'+q.voices.length+'声'+(q.given>=0?'（'+vName(q,q.given)+'が課題）':'')}
-const hasNotes=a=>a.notes.some((n,i)=>n&&n.length);
+function qSub(q){return keyName(q.fifths,q.mode)+'・'+q.meter+'・'+q.voices.length+'声'+(()=>{const g=q.voices.map((v,i)=>i).filter(i=>regOf(q,i).length);return g.length?'（'+g.map(i=>vName(q,i)).join('・')+'が課題）':''})()}
+const hasNotes=a=>a.notes.some((n,i)=>n&&n.length>lkOf(a,i));
 // ---------- 一覧 ----------
 function renderList(b){
   const top=el('div','kd-row');top.append(btn('＋ 設問を登録','pri',()=>{view={s:'reg',q:null};render()}));
@@ -60418,10 +60416,23 @@ function renderList(b){
 }
 // ---------- 編集の共通（登録の画面と解答の画面） ----------
 const ED={q:null,a:null,mode:'',av:0,sel:null,dur:4,dot:false,undo:[]};
-function voiceNotes(vi){const q=ED.q;if(vi===q.given)return q.givenNotes;return ED.mode==='reg'?((q.regN||(q.regN={}))[vi]||(q.regN[vi]=[])):(ED.a.notes[vi]||(ED.a.notes[vi]=[]))}
-function editable(vi){return ED.mode==='reg'?true:vi!==ED.q.given}
-function snap(){const q=ED.q;ED.undo.push(JSON.stringify(ED.mode==='reg'?q.givenNotes:ED.a.notes));if(ED.undo.length>80)ED.undo.shift()}
-function undo(){if(!ED.undo.length){msg('これより前には戻せません。');return}const s=JSON.parse(ED.undo.pop());if(ED.mode==='reg')ED.q.givenNotes=s;else ED.a.notes=s;ED.sel=null;changed()}
+function voiceNotes(vi){const q=ED.q;if(ED.mode==='reg')return vi===q.given?q.givenNotes:((q.regN||(q.regN={}))[vi]||(q.regN[vi]=[]));return ED.a.notes[vi]||(ED.a.notes[vi]=[])}
+// 12-31 登録した音は、どの声部のものも解答の頭に出す。a.notes[声部]＝登録した音＋解答で書いた続き、a.lk[声部]＝頭のいくつが登録した音か（変えられない）
+function regOf(q,vi){return vi===q.given?(q.givenNotes||[]):((q.regN&&q.regN[vi])||[])}
+function lkOf(a,vi){return (a&&a.lk&&a.lk[vi])||0}
+function nLock(vi){return ED.mode==='ans'?lkOf(ED.a,vi):0}
+// 登録した音を解答の頭に写し直す（「設問を直す」で変えたときも、書いた続きは残る）
+function syncReg(q,a){const old=!a.lk;if(old)a.lk=[];q.voices.forEach((v,vi)=>{const rg=regOf(q,vi),ns=a.notes[vi]||[];let k=a.lk[vi]||0;
+  if(old&&ns.length&&rg.length){if(vi===q.given)k=ns.length;else if(rg.every((n,i)=>ns[i]&&ns[i].p===n.p&&ns[i].d===n.d))k=rg.length;else (a.own||(a.own={}))[vi]=1}// 前の版で書いた解答が登録した音と違うときは、書いた方を残す
+  if(a.own&&a.own[vi]){if(ns.length){a.lk[vi]=0;return}delete a.own[vi]}
+  a.notes[vi]=rg.map(n=>({...n})).concat(ns.slice(k));a.lk[vi]=rg.length})}
+// 登録の音だけで終わりまで書かれている声部は、これまでどおり書けない（続きを書くのは、ほかの声部より短い声部）
+function regFull(vi){const q=ED.q,es=q.voices.map((v,i)=>{const n=regOf(q,i);return endOf(n,n.length)}),mx=Math.max(...es);return es[vi]>0&&es[vi]>=mx&&es.some(e=>e<mx)&&voiceNotes(vi).length<=nLock(vi)}
+function editable(vi){return ED.mode==='reg'?true:!regFull(vi)}
+function growOK(curT,ends){if(curT<0)return false;if(ED.mode==='reg')return true;const f=ends.filter((e,i)=>regFull(i));return !f.length||curT<Math.max(...f)}
+const LOCKMSG='この音は課題です。「設問を直す」で直せます。';
+function snap(){const q=ED.q;ED.undo.push(JSON.stringify(ED.mode==='reg'?{g:q.givenNotes,r:q.regN||{}}:ED.a.notes));if(ED.undo.length>80)ED.undo.shift()}
+function undo(){if(!ED.undo.length){msg('これより前には戻せません。');return}const s=JSON.parse(ED.undo.pop());if(ED.mode==='reg'){ED.q.givenNotes=s.g;ED.q.regN=s.r}else ED.a.notes=s;ED.sel=null;changed()}
 function changed(){const t=Date.now();ED.q.updated=t;if(ED.a)ED.a.updated=t;if(ED.mode!=='reg'||ED.q.saved)save();draw()}
 function endOf(ns,i){let t=0;for(let k=0;k<i;k++)t+=ns[k].d;return t}
 function refDia(vi,ns,before){for(let k=before-1;k>=0;k--)if(ns[k].p)return dia(P(ns[k].p));
@@ -60430,7 +60441,7 @@ function nearest(s,ref){let best=null;for(let o=1;o<=7;o++){const d=o*7+s;if(bes
 function curDur(){const d=ED.dot?ED.dur*1.5:ED.dur;return OKD.includes(d)?d:ED.dur}
 // 小節をまたぐ長さはタイで2つに分ける
 function splitBar(t,d){const L=barLen(ED.q.meter),room=L-t%L;if(d<=room)return [d];const a=room,b=d-room;if(OKD.includes(a)&&OKD.includes(b))return [a,b];return null}
-function target(){const ns=voiceNotes(ED.av);if(ED.sel!=null&&ns[ED.sel])return ED.sel;return ns.length?ns.length-1:null}
+function target(){const ns=voiceNotes(ED.av);if(ED.sel!=null&&ns[ED.sel])return ED.sel;return ns.length>nLock(ED.av)?ns.length-1:null}
 function inputName(s){
   if(!editable(ED.av)){msg(ED.mode==='reg'?'登録の画面では、課題の声部だけを入れます。':'課題の声部は「設問を直す」で直せます。');return}
   const ns=voiceNotes(ED.av);snap();
@@ -60453,7 +60464,7 @@ const acc=a=>modTarget(n=>{const x=P(n.p);n.p=SP(x.s,x.a===a&&a!==0?0:a,x.o)},1)
 const oct=k=>modTarget(n=>{const x=P(n.p);n.p=SP(x.s,x.a,Math.max(0,Math.min(8,x.o+k)))},1);
 const step=k=>modTarget(n=>{const x=P(n.p);let d=dia(x)+k;const s=((d%7)+7)%7,o=Math.floor(d/7);n.p=SP(s,keyAlter(ED.q.fifths,s),o)},1);
 const tie=()=>modTarget((n,ns,i)=>{if(i>=ns.length-1){msg('タイは、次の音を書いてから付けます。');ED.undo.pop();return}n.tie=!n.tie},1);
-function del(){if(!editable(ED.av))return;const ns=voiceNotes(ED.av),i=target();if(i==null)return;snap();ns.splice(i,1);if(i>0&&ns[i-1])ns[i-1].tie=ns[i-1].tie&&!!ns[i];
+function del(){if(!editable(ED.av))return;const ns=voiceNotes(ED.av),i=target();if(i==null)return;snap();ns.splice(i,1);if(i>nLock(ED.av)&&ns[i-1])ns[i-1].tie=ns[i-1].tie&&!!ns[i];
   ED.sel=ED.sel!=null?(i<ns.length?i:null):null;changed()}
 function onKey(e){
   if(view.s==='list')return;const a=e.target;if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'))return;
@@ -60470,7 +60481,7 @@ function onKey(e){
   if(k==='-'){e.preventDefault();acc(-1);return}
   if(k==='='){e.preventDefault();acc(0);return}
   if(k==='ArrowUp'||k==='ArrowDown'){e.preventDefault();(e.shiftKey?oct:step)(k==='ArrowUp'?(e.shiftKey?1:1):-1);return}
-  if(k==='ArrowLeft'||k==='ArrowRight'){e.preventDefault();const ns=voiceNotes(ED.av);if(!ns.length)return;let i=ED.sel==null?ns.length:ED.sel;i+=k==='ArrowLeft'?-1:1;ED.sel=i<0?0:i>=ns.length?null:i;draw();return}
+  if(k==='ArrowLeft'||k==='ArrowRight'){e.preventDefault();const ns=voiceNotes(ED.av);if(!ns.length)return;let i=ED.sel==null?ns.length:ED.sel;i+=k==='ArrowLeft'?-1:1;const lo=nLock(ED.av);i=Math.max(lo,i);ED.sel=i>=ns.length?null:i;draw();return}
   if(k===' '){e.preventDefault();playAll();return}
   if(k==='Escape'&&ED.sel!=null){e.preventDefault();ED.sel=null;draw();return}
   if(k==='Backspace'||k==='Delete'){e.preventDefault();del();return}
@@ -60505,7 +60516,7 @@ function score(width){
   const ns=q.voices.map((v,vi)=>{let t=0;return voiceNotes(vi).map((n,i)=>{const o={n,i,vi,x:n.p?P(n.p):null,d:n.d,t};t+=n.d;return o})});
   const ends=ns.map(a=>a.length?a.at(-1).t+a.at(-1).d:0);
   const curT=ED.sel==null&&editable(ED.av)?ends[ED.av]:-1;
-  const grow=curT>=0&&(ED.mode==='reg'||q.given<0||!ends[q.given]||curT<ends[q.given]);const M=Math.max(1,Math.ceil(Math.max(...ends)/ml),grow?Math.floor(curT/ml)+1:1);
+  const grow=growOK(curT,ends);const M=Math.max(1,Math.ceil(Math.max(...ends)/ml),grow?Math.floor(curT/ml)+1:1);
   const ms=[];for(let m=0;m<M;m++){const on=new Set([m*ml]);ns.flat().forEach(o=>{if(Math.floor(o.t/ml)===m)on.add(o.t)});if(curT>=0&&Math.floor(curT/ml)===m)on.add(curT);const ts=[...on].sort((a,b)=>a-b);
     const cols=ts.map((t,i)=>{const g=(ts[i+1]??(m+1)*ml)-t;const ac=ns.flat().some(o=>o.t===t&&o.x&&o.x.a);return{t,w:24+11*Math.log2(g+1)+(ac?10:0),ac}});ms.push({m,cols,w:14+cols.reduce((s,c)=>s+c.w,0)})}
   const lab=66,head=sp*4.2+Math.abs(q.fifths)*sp*1.1,tsw=sp*2.6,R=width-8;
@@ -60522,7 +60533,7 @@ function score(width){
       // 譜を押すと、その声部を書く声部にする
       const band=S('rect',{x:0,y:b-4*sp-sp*1.5,width:xe,height:4*sp+sp*3,fill:'transparent',class:'hit','data-staff':k});svg.append(band);
       if(isOn)svg.append(S('rect',{x:0,y:b-4*sp-5,width:3.5,height:4*sp+10,fill:pen,rx:1.5}));
-      const lk=st.vs.length===1&&st.vs[0][0]===q.given;
+      const lk=st.vs.length===1&&!editable(st.vs[0][0]);
       (Array.isArray(st.label)?st.label:[st.label]).forEach((t0,li,arr)=>{const vi0=st.vs[li]?st.vs[li][0]:st.vs[0][0],on0=vi0===ED.av;const tx=S('text',{x:8,y:b-2*sp+4+(arr.length>1?(li?9:-9):0),'font-size':arr.length>1?11.5:12.5,fill:on0?pen:'#5b6f6b','font-weight':on0?700:500});tx.textContent=t0.length>5?t0.slice(0,5):t0;svg.append(tx)});
       if(lk){const t2=S('text',{x:8,y:b-2*sp+(st.vs.length>1?28:19),'font-size':10.5,fill:'#8a6d3b'});t2.textContent='課題';svg.append(t2)}
       for(let l=0;l<5;l++)svg.append(S('line',{x1:lab,y1:b-l*sp,x2:xe,y2:b-l*sp,stroke:'#9aa9a6','stroke-width':.9}));
@@ -60663,14 +60674,14 @@ function buildMEI(){
     while(left>0){const room=ml-t%ml,len=Math.min(left,room);split(len).forEach((d,j,arr)=>{const last=left-len===0&&j===arr.length-1;out.push({vi,i,k:k++,t,d,p:n.p,tie:n.p&&(!last||n.tie)});t+=d});left-=len}});return out});
   const ends=ev.map(a=>a.length?a.at(-1).t+a.at(-1).d:0);
   const curT=ED.sel==null&&editable(ED.av)?ends[ED.av]:-1;
-  const grow=curT>=0&&(ED.mode==='reg'||q.given<0||!ends[q.given]||curT<ends[q.given]);
+  const grow=growOK(curT,ends);
   const M=Math.max(1,Math.ceil(Math.max(...ends)/ml),grow?Math.floor(curT/ml)+1:1);
   const key=q.fifths>0?q.fifths+'s':q.fifths<0?(-q.fifths)+'f':'0';
   let s='<?xml version="1.0" encoding="UTF-8"?><mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.0"><music><body><mdiv><score>';
   s+='<scoreDef keysig="'+key+'" meter.count="'+mc+'" meter.unit="'+mu+'"><staffGrp'+(V===4?' symbol="brace" bar.thru="true"':' symbol="bracket" bar.thru="false"')+'>';
   ST.forEach((st,k)=>{s+='<staffDef n="'+(k+1)+'" lines="5" clef.shape="'+(st.clef==='g'?'G':'F')+'" clef.line="'+(st.clef==='g'?2:4)+'"'+(V===4?'':' label="'+esc(vName(q,st.vs[0]))+'" label.abbr="'+esc(vName(q,st.vs[0]).slice(0,2))+'"')+'/>'});
   s+='</staffGrp></scoreDef><section>';
-  const tied=new Set();const col=(e)=>{if(e.vi===ED.av&&ED.sel===e.i)return '#b87c1e';if(ED.mode!=='reg'&&e.vi===q.given)return '#6b7f88';return ''};
+  const tied=new Set();const col=(e)=>{if(e.vi===ED.av&&ED.sel===e.i)return '#b87c1e';if(e.i<nLock(e.vi))return '#6b7f88';return ''};
   for(let m=0;m<M;m++){s+='<measure n="'+(m+1)+'" xml:id="m'+m+'">';
     ST.forEach((st,k)=>{s+='<staff n="'+(k+1)+'">';
       // 臨時記号：同じ段・同じ小節・同じ高さの位置で覚える
@@ -60876,7 +60887,7 @@ function palette(){
   const dt=seg([[1,ICdot]],ED.dot?1:0,()=>setDur(ED.dur,!ED.dot));dt.title='付点（.）';
   r.append(ds,dt,btn(ICrest,'kd-ic',inputRest,'休符（R）'),el('span','kd-sep'),
     btn('♯','kd-ic',()=>acc(1),'シャープ（＋）'),btn('♭','kd-ic',()=>acc(-1),'フラット（−）'),btn('♮','kd-ic',()=>acc(0),'ナチュラル（＝）'),btn(ICtie,'kd-ic',tie,'タイ（T）'),
-    el('span','kd-sep'),btn('↶','kd-ic',undo,'元に戻す（Ctrl＋Z）'),el('span','kd-sep'),btn(PL.on?'■ 止める':'▶ 再生','kd-play',playAll,'書いた音をすべての声部で鳴らす（Space）。4分音符＝72'));
+    el('span','kd-sep'),btn('↶','kd-ic kd-keep',undo,'元に戻す（Ctrl＋Z）'),el('span','kd-sep'),btn(PL.on?'■ 止める':'▶ 再生','kd-play',playAll,'書いた音をすべての声部で鳴らす（Space）。4分音符＝72'));
   if(ED.nmShow==null)ED.nmShow=!HOV();
   const nt=seg([[1,'ド〜シ']],ED.nmShow?1:0,()=>{ED.nmShow=!ED.nmShow;draw()});nt.title='音名のボタンを出す';r.append(nt);
   r.append(el('span','kd-kb kd-i','ⓘ'));r.lastChild.title=(editable(ED.av)?'段の上を押すと、その高さの音を後ろに足します。音符を押すと「この音を直す」が出ます。':'')+'\nキーボード：C〜B 音名、1〜5 音価、. 付点、R 休符、＋ − ＝ で ♯ ♭ ♮、↑↓ 1つ上・下、Shift＋↑↓ オクターヴ、← → 音を選ぶ、T タイ、Backspace 消す、Ctrl＋Z 元に戻す';
@@ -61073,8 +61084,8 @@ function palette(){
   const map={16:'n16',8:'n8',4:'n4',2:'n2',1:'n1'};
   const ds=seg(DUR.map(([d,t])=>[d,VI(map[d],IC[d])]),ED.dur,d=>setDur(d,ED.dot));[...ds.children].forEach((b,i)=>b.title=DUR[i][1]+'音符（'+(i+1)+'）'+(ED.sel!=null?'：選んだ音をこの長さに':''));
   const dt=seg([[1,VI('dot',ICdot)]],ED.dot?1:0,()=>setDur(ED.dur,!ED.dot));dt.title='付点（.）';
-  const rs=seg([[1,'休符']],ED.rest?1:0,()=>{ED.rest=!ED.rest;if(ED.sel!=null&&ED.rest){inputRest();return}draw()});rs.title='休符で入れる（R）：押している間は、段を押すと休符が入ります';
-  r.append(ds,dt,rs,el('span','kd-sep'),btn('↶','kd-ic',undo,'元に戻す（Ctrl＋Z）'),el('span','kd-sep'),btn(PL.on?'■ 止める':'▶ 再生','kd-play',playAll,'書いた音をすべての声部で鳴らす（Space）。4分音符＝72'));
+  const rs=seg([[1,'休符']],ED.rest?1:0,()=>{ED.rest=!ED.rest;if(ED.sel!=null&&ED.rest){inputRest();return}draw()});[ds,dt,rs].forEach(x=>x.classList.add('kd-keep'));rs.title='休符で入れる（R）：押している間は、段を押すと休符が入ります';
+  r.append(ds,dt,rs,el('span','kd-sep'),btn('↶','kd-ic kd-keep',undo,'元に戻す（Ctrl＋Z）'),el('span','kd-sep'),btn(PL.on?'■ 止める':'▶ 再生','kd-play',playAll,'書いた音をすべての声部で鳴らす（Space）。4分音符＝72'));
   if(ED.nmShow==null)ED.nmShow=!HOV();
   const tp=el('span','kd-tempo');tp.innerHTML=VI('n4','♩')+'<span>＝</span>';const ti=document.createElement('input');ti.type='number';ti.min=30;ti.max=200;ti.step=2;ti.value=q.bpm||72;ti.title='再生の速さ（1分間の4分音符の数）';ti.setAttribute('aria-label','再生の速さ');ti.addEventListener('change',()=>{let v=Math.round(+ti.value||72);v=Math.max(30,Math.min(200,v));ti.value=v;q.bpm=v;save()});tp.append(ti);r.append(tp);r.append(tbUI());
   if(ED.mode==='ans'&&q.voices.length===2){const iv=seg([[1,'音程の数字']],ED.ivl?1:0,()=>{ED.ivl=!ED.ivl;draw()});iv.title='2つの声部の縦の音程を、音が変わる所ごとに譜の下に出す（色分けや印はなし）';r.append(iv)}
@@ -61116,7 +61127,7 @@ function cardOpen(){cardClose();if(ED.sel==null||!editable(ED.av))return;const n
 function vrClick(e){const box=e.currentTarget;if(!vrLast||e.target.closest('input'))return;if(Date.now()<(VR.noClick||0))return;
   const g=hitNote(e,'g.note,g.rest');const gid=g&&(g.getAttribute('data-id')||g.id);
   if(gid&&/^k\d+_\d+_\d+$/.test(gid)){const [v,i]=gid.slice(1).split('_').map(Number);
-    if(!editable(v)){msg(ED.mode==='reg'?'':'課題の声部は「設問を直す」で直せます。');return}
+    if(!editable(v)||i<nLock(v)){if(ED.sel!=null){ED.sel=null;draw()}msg(LOCKMSG);return}
     const n=voiceNotes(v)[i];
     ED.av=v;ED.sel=ED.sel===i?null:i;if(ED.sel!=null){const b0=[16,8,4,2,1].find(x=>x===n.d),b1=[16,8,4,2,1].find(x=>x*1.5===n.d);if(b0){ED.dur=b0;ED.dot=false}else if(b1){ED.dur=b1;ED.dot=true}}draw();return}
   const st=staffAtY(box,e.clientX,e.clientY);
@@ -61125,7 +61136,7 @@ function vrClick(e){const box=e.currentTarget;if(!vrLast||e.target.closest('inpu
     if(ED.rest)return inputRest();const d=diaAt(st,e.clientY,v);if(d!=null)return placeAt(d)}}
 // 引いて高さを直す：どの音からでも（押したまま上下に動かす）
 function vrDown(e){if(e.button!==0)return;const g=hitNote(e,'g.note');const gid=g&&g.getAttribute('data-id');if(!gid)return;
-  const [v,i]=gid.slice(1).split('_').map(Number);if(!editable(v))return;const n=voiceNotes(v)[i];if(!n||!n.p)return;
+  const [v,i]=gid.slice(1).split('_').map(Number);if(!editable(v)||i<nLock(v)){/* 課題の音は引いても動かず、離した所に音も入らない */const x0=e.clientX,y0=e.clientY;const up=ev=>{removeEventListener('pointerup',up,true);removeEventListener('pointercancel',up,true);if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>4){VR.noClick=Date.now()+300;if(ev.type==='pointerup')msg(LOCKMSG)}};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);return}const n=voiceNotes(v)[i];if(!n||!n.p)return;
   const st=g.closest('g.staff'),geo=st&&staffGeo(st);if(!geo)return;drag={y:e.clientY,sp:geo.sp,d0:dia(P(n.p)),n:0,moved:false,v,i};
   const mv=ev=>{if(!drag)return;const dy=ev.clientY-drag.y;if(Math.abs(dy)>4)drag.moved=true;if(!drag.moved)return;ev.preventDefault();drag.n=Math.round(-dy/(drag.sp/2));try{cardClose();const ctm=g.parentNode.getScreenCTM();g.setAttribute('transform','translate(0,'+((-drag.n*drag.sp/2)/ctm.d)+')');g.classList.add('kd-drag')}catch(x){}
     hovClear();hov=el('span','kd-htag',(drag.n?(drag.n>0?'↑ ':'↓ ')+Math.abs(drag.n)+'つ'+(drag.n>0?'上':'下')+' → ':'')+shown(pName(drag.d0+drag.n)));hov.style.left=(ev.clientX+14)+'px';hov.style.top=(ev.clientY-10)+'px';dlg.append(hov)};
@@ -61144,7 +61155,7 @@ function text(){
   L.push('書き方：音名とオクターヴ（C4＝中央のド、#＝シャープ、b＝フラット）＋長さ。休＝休符、～＝次の音とタイ。|n| は n小節目の始まり。');
   L.push('');L.push('■ 声部ごと');
   q.voices.forEach((v,vi)=>{let t=0,m=-1,o='';for(const n of voiceNotes(vi)){const k=Math.floor(t/ml);if(k!==m){o+=(m<0?'':' ')+'|'+(k+1)+'|';m=k}o+=' '+(n.p||'休')+' '+LN[n.d]+(n.tie?'～':'');t+=n.d}
-    L.push(vName(q,vi)+(vi===q.given?'（課題）':'')+'：'+(o||'まだ書いていません'))});
+    const lk=nLock(vi),nn=voiceNotes(vi).length;L.push(vName(q,vi)+(lk?(lk>=nn?'（課題）':'（はじめの'+lk+'つは課題、続きが解答）'):'')+'：'+(o||'まだ書いていません'))});
   const CH={},hasCh=false; // 書いたコードネームはAIの採点に入れない（12-28 内藤さん）
   if(hasCh){L.push('');L.push('和音記号・コードネーム：解答者が書いた記号（「記号：」のあと）も、音と合っているか採点してください。')}
   L.push('');L.push('■ 拍ごとの縦の並び（下の声部から。続いている音も書く）');
@@ -61210,7 +61221,7 @@ function renderReg(b){
     else{q.answers=[{id:uid(),notes:[],memo:'',created:Date.now(),updated:Date.now()}];q.cur=q.answers[0].id;DB.qs.push(q)}
     view.draft=null;saveNow();view=go==='ans'?{s:'ans',q:q.id}:{s:'list'};render()};
   ft.append(btn('保存して解答を書く','pri',()=>doSave('ans')),btn('保存して一覧へ','',()=>doSave('list')),btn('やめる','',()=>{view={s:'list'};render()}));
-  if(orig&&orig.answers.some(hasNotes))ft.append(el('span','kd-note','この設問の課題の声部を直すと、すべての解答の課題の声部が変わります。'));
+  if(orig&&orig.answers.some(hasNotes))ft.append(el('span','kd-note','ここで音を直すと、すべての解答の課題の音が変わります。解答で書いた続きの音は残ります。'));
   b.append(ft);
   requestAnimationFrame(()=>{drawScore();if(!orig)ti.focus()});
 }
@@ -61280,7 +61291,7 @@ function aiReadUI(q,onLoad){
   const r2=el('div','kd-row');r2.append(btn('読み込む','',()=>{
     if(!ta.value.trim()){msg('AIが返した文を貼ってください。',1);return}
     let res;try{res=parseAIRead(ta.value)}catch(e){msg('読み込めませんでした：'+e.message,1);return}
-    if((q.givenNotes.length||q.title)&&!confirm('いま入っている題名・調・声部・音を、読み込んだ内容に置き換えます。よいですか？'))return;
+    if((q.voices.some((v,i)=>regOf(q,i).length)||q.title)&&!confirm('いま入っている題名・調・声部・音を、読み込んだ内容に置き換えます。よいですか？'))return;
     onLoad(res)},'貼った文から設問を作る'));
   const rr=el('div','kd-ai-row');rr.append(ta,r2.firstChild);w.append(rr);d.append(w);return d}
 // ---------- 解答の画面 ----------
@@ -61288,7 +61299,7 @@ function renderAnswer(b){
   const q=DB.qs.find(x=>x.id===view.q);if(!q){view={s:'list'};return render()}
   if(!q.answers.length)q.answers.push({id:uid(),notes:[],memo:'',created:Date.now(),updated:Date.now()});
   let a=q.answers.find(x=>x.id===q.cur)||q.answers.at(-1);q.cur=a.id;
-  ED.q=q;ED.a=a;ED.mode='ans';ED.sel=null;ED.undo=[];ED.dot=false;
+  ED.q=q;ED.a=a;ED.mode='ans';ED.sel=null;ED.undo=[];ED.dot=false;syncReg(q,a);
   if(!editable(ED.av)||ED.av>=q.voices.length)ED.av=q.voices.findIndex((v,i)=>editable(i));if(ED.av<0)ED.av=0;
   const tb=el('div','kd-row');
   tb.classList.add('kd-modebar','ans');tb.append(btn(CHEV+'設問の一覧','kd-back',()=>{view={s:'list'};render()}),el('b','kd-mode','解答'),el('b','kd-qt',esc(q.title||'（題名なし）')),el('span','kd-fix',esc(qSub(q))),...(q.book?[el('span','kd-book','出典　'+esc(q.book))]:[]),el('button','kd-link','設問を直す'));
@@ -61474,7 +61485,12 @@ const CNK=[['','（なし）'],['m','m'],['7','|7'],['M7','M|7'],['m7','m|7'],['
 let cnCard=null;function cnClose(){if(cnCard){cnCard.remove();cnCard=null}}
 // 12-31 カードの外を押すと閉じるだけ（下の譜面などには届かせない）。ほかの拍の名前はそのまま開く
 let cnEat=false;
-document.addEventListener('pointerdown',e=>{cnEat=false;if(!cnCard||!cnCard.isConnected)return;const t=e.target;if(cnCard.contains(t)||(t.closest&&t.closest('.kd-chv')))return;cnClose();cnEat=true;e.stopPropagation()},true);
+// 12-31 開いているカード・一覧は、外を押すと閉じるだけ（押した先は動かさない）。音符のカードだけは、選んだ音に効くボタン（.kd-keep）と、ほかの音符はそのまま効く
+document.addEventListener('pointerdown',e=>{cnEat=false;const t=e.target;if(!dlg||!dlg.open||!t.closest)return;const eat=f=>{f();cnEat=true;e.stopPropagation()};
+  if(dlg.querySelector('.kd-tbL')){if(!t.closest('.kd-tbL,.kd-tb button'))eat(tbClose);return}
+  if(cnCard&&cnCard.isConnected){if(!cnCard.contains(t)&&!t.closest('.kd-chv'))eat(cnClose);return}
+  if(card&&card.isConnected&&ED.sel!=null){if(card.contains(t)||t.closest('.kd-keep'))return;const bx=t.closest('.kd-score');if(bx&&hitNote({target:t,currentTarget:bx,clientX:e.clientX,clientY:e.clientY},'g.note,g.rest'))return;eat(()=>{ED.sel=null;draw()})}},true);
+document.addEventListener('mousedown',e=>{if(cnEat){e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('click',e=>{if(!cnEat)return;cnEat=false;e.stopPropagation();e.preventDefault()},true);
 function cnOpen(inp,t,anc){cnClose();cardClose&&cardClose();const ml=barLen(ED.q.meter),beat=beatLen(ED.q.meter);const st=cnParse(inp.value)||{r:'C',a:'',k:'',bass:''};
   cnCard=el('div','kd-mc kd-cnc');cnCard.setAttribute('role','dialog');
