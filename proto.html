@@ -22574,7 +22574,7 @@ const it=K.ITEMS.find(x=>x.id==='tags');if(it)it.run=open;
   const SL_LOW={vn:55,va:48,vc:36,cb:28};
   const SL_INSTN={vn:'ヴァイオリン',va:'ヴィオラ',vc:'チェロ',cb:'コントラバス'};
   const slMidi=(n,o)=>12*(o+1)+SLNAT[SLL.indexOf(n.l)]+n.a;
-  const slET=m=>slA4()*Math.pow(2,(m-69)/12);window.__kdTone=m=>createTone(slET(m),slTimbre(),'preview');/* 試作：課題ノートの再生 */
+  const slET=m=>slA4()*Math.pow(2,(m-69)/12);window.__kdTone=(m,tb)=>{const o=els.commonTimbre;const ok=tb&&o&&[...o.options].some(x=>x.value===tb);return createTone(slET(m),ok?tb:slTimbre(),'preview')};/* 試作：課題ノートの再生 */
   // 主音のオクターヴ：楽器のいちばん低い開放弦の4度上から長9度上までに主音が入る所
   function slTonicOct(tonic){const t=slParse(tonic),low=SL_LOW[slInst()]||55;
     for(let o=0;o<8;o++){const m=slMidi(t,o);if(m>=low+5&&m<=low+16)return o}return 4}
@@ -60212,6 +60212,20 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (()=>{try{
 const G={"gClef":"M376 415l25 -145c3 -18 3 -18 29 -18c147 0 241 -113 241 -241c0 -113 -67 -198 -168 -238c-14 -6 -15 -5 -13 -17c11 -62 29 -157 29 -214c0 -170 -130 -200 -197 -200c-151 0 -190 98 -190 163c0 62 40 115 107 115c61 0 96 -47 96 -102c0 -58 -36 -85 -67 -94 c-23 -7 -32 -10 -32 -17c0 -13 26 -29 80 -29c59 0 159 18 159 166c0 47 -15 134 -27 201c-2 12 -4 11 -15 9c-20 -4 -46 -6 -69 -6c-245 0 -364 165 -364 339c0 202 153 345 297 464c12 10 11 12 9 24c-7 41 -14 106 -14 164c0 104 24 229 98 311c20 22 51 48 65 48 c11 0 37 -28 52 -50c41 -60 65 -146 65 -233c0 -153 -82 -280 -190 -381c-6 -6 -8 -7 -6 -19zM470 943c-61 0 -133 -96 -133 -252c0 -32 2 -66 6 -92c2 -13 6 -14 13 -8c79 69 174 159 174 270c0 55 -27 82 -60 82zM361 262l-21 128c-2 11 -4 12 -14 4 c-47 -38 -93 -75 -153 -142c-83 -94 -93 -173 -93 -232c0 -139 113 -236 288 -236c20 0 40 2 56 5c15 3 16 3 14 14l-50 298c-2 11 -4 12 -20 8c-61 -17 -100 -60 -100 -117c0 -46 30 -89 72 -107c7 -3 15 -6 15 -13c0 -6 -4 -11 -12 -11c-7 0 -19 3 -27 6 c-68 23 -115 87 -115 177c0 85 57 164 145 194c18 6 18 5 15 24zM430 103l49 -285c2 -12 4 -12 16 -6c56 28 94 79 94 142c0 88 -67 156 -148 163c-12 1 -13 -2 -11 -14z","fClef":"M252 262C78 262 0 135 0 39C0 -41 42 -110 123 -110C186 -110 229 -66 229 -4C229 60 182 100 133 100C106 100 96 93 83 93C70 93 67 101 67 111C67 151 127 224 229 224C335 224 381 120 381 -37C381 -316 243 -472 10 -605C1 -610 -5 -615 -5 -623C-5 -629 -1 -635 8 -635C13 -635 19 -633 25 -630C271 -510 531 -332 531 -28C531 146 425 262 252 262ZM629 180C598 180 574 156 574 125C574 94 598 70 629 70C660 70 684 94 684 125C684 156 660 180 629 180ZM630 -71C599 -71 576 -94 576 -125C576 -156 599 -179 630 -179C661 -179 684 -156 684 -125C684 -94 661 -71 630 -71Z","whole":"M196 190Q265 190 313.0 163.5Q361 137 361 88Q361 41 314.0 15.5Q267 -10 201 -10Q132 -10 85.0 16.0Q38 42 38 93Q38 129 67.5 152.0Q97 175 130.0 182.5Q163 190 196 190ZM142 119Q142 77 161.0 45.0Q180 13 210 13Q256 13 256 63Q256 103 237.5 134.5Q219 166 187 166Q142 166 142 119Z","sharp":"M365 24 319 6V-193L275 -209V-10L138 -63V-262L94 -279V-80L50 -96V0L94 17V262L50 245V341L94 358V589L138 606V376L275 429V659L319 675V446L365 464V366L319 348V104L365 122ZM275 88V332L138 279V34Z","flat":"M222 441Q275 441 302.0 408.0Q329 375 329 317Q329 273 299.5 234.0Q270 195 192.5 117.0Q115 39 56 -34V783L99 802V402Q148 441 222 441ZM232 308Q232 373 183 373Q159 373 134.5 358.5Q110 344 99 319V87Q159 155 195.5 214.5Q232 274 232 308Z","natural":"M324 -273 280 -290V3L56 -87V656L99 675V344L324 433ZM280 93V328L99 254V19Z"};
 const KEY='harmoscope-kadai-proto-v1';            // 試作の保存の名前（本体の曲・設定とは別）
+// ===== 12-31 音色：課題ノート全体で1つ（DB.tb）。初めて開いたときは共通の設定の音色を写す。速さは課題ごと（q.bpm） =====
+function tbOpts(){const o=document.getElementById('commonTimbre');if(!o)return [];const m=new Map();[...o.options].forEach(x=>{m.delete(x.value);m.set(x.value,x.textContent.trim())});return [...m].map(([v,n])=>({v,n}))}/* 同じ音色が一覧の頭（よく使う物）にも並ぶので、後ろの並びの方だけ残す */
+function tbGet(){const os=tbOpts();if(!DB.tb||!os.some(x=>x.v===DB.tb)){const c=document.getElementById('commonTimbre');DB.tb=(c&&c.value)||(os[0]&&os[0].v)||'';if(DB.tb)save()}return DB.tb}
+function tbClose(){document.querySelectorAll('.kd-tbL').forEach(x=>x.remove());document.removeEventListener('pointerdown',tbOut,true)}
+function tbOut(ev){if(!ev.target.closest('.kd-tbL,.kd-tb button'))tbClose()}
+function tbUI(){const w=document.createElement('span');w.className='kd-tb';const lab=document.createElement('span');lab.className='kd-tb-l';lab.textContent='音色';const b=document.createElement('button');b.type='button';b.title='再生の音色（課題ノートの中だけ。上の帯の共通の設定は変わりません）';
+  const name=()=>{const v=tbGet();const o=tbOpts().find(x=>x.v===v);return o?o.n:'—'};b.textContent=name();b.setAttribute('aria-haspopup','listbox');
+  b.addEventListener('click',()=>{if(document.querySelector('.kd-tbL')){tbClose();return}const r=b.getBoundingClientRect();const L=document.createElement('div');L.className='kd-tbL';L.setAttribute('role','listbox');
+    const h=document.createElement('div');h.className='h';h.textContent='課題ノートの音色';L.append(h);const cur=tbGet();
+    tbOpts().forEach(o=>{const d=document.createElement('div');d.className='i'+(o.v===cur?' s':'');d.setAttribute('role','option');d.textContent=o.n;d.addEventListener('click',()=>{DB.tb=o.v;save();b.textContent=o.n;tbClose();if(PL.on){playStop()}});L.append(d)});
+    const n=document.createElement('div');n.className='n';n.textContent='課題ノートの中だけで使います。上の帯の共通の設定は変わりません。';L.append(n);
+    (dlg||document.body).append(L);const lh=L.offsetHeight,vh=innerHeight;L.style.left=Math.min(r.left,innerWidth-L.offsetWidth-8)+'px';const below=vh-r.bottom-12,above=r.top-12;if(below>=Math.min(lh,260)||below>=above){L.style.top=(r.bottom+4)+'px';L.style.maxHeight=Math.max(160,below)+'px'}else{L.style.maxHeight=above+'px';L.style.top=(r.top-4-Math.min(lh,above))+'px'}
+    document.addEventListener('pointerdown',tbOut,true)});
+  w.append(lab,b);return w}
 const NM='CDEFGAB',JA=['ド','レ','ミ','ファ','ソ','ラ','シ'];
 const H=document.documentElement;
 const phone=()=>H.classList.contains('hs-dev-phone');
@@ -61018,7 +61032,7 @@ function playAll(){
   if(!evs.length){msg('鳴らす音がまだありません。');return}
   PL.on=true;const b=dlg.querySelector('.kd-play');if(b){b.innerHTML='■ 止める';b.setAttribute('aria-pressed','true')}
   let end=0;for(const e of evs){end=Math.max(end,e.t+e.d);
-    PL.timers.push(setTimeout(()=>{if(!PL.on)return;let tn;try{tn=window.__kdTone(e.m)}catch(err){console.error(err);return}PL.tones.push(tn);
+    PL.timers.push(setTimeout(()=>{if(!PL.on)return;let tn;try{tn=window.__kdTone(e.m,tbGet())}catch(err){console.error(err);return}PL.tones.push(tn);
       PL.timers.push(setTimeout(()=>{try{tn.stop()}catch(x){}PL.tones=PL.tones.filter(z=>z!==tn)},Math.max(60,e.d*sec*1000-40)))},e.t*sec*1000+30))}
   PL.timers.push(setTimeout(playStop,end*sec*1000+300))}
 
@@ -61060,7 +61074,7 @@ function palette(){
   const rs=seg([[1,'休符']],ED.rest?1:0,()=>{ED.rest=!ED.rest;if(ED.sel!=null&&ED.rest){inputRest();return}draw()});rs.title='休符で入れる（R）：押している間は、段を押すと休符が入ります';
   r.append(ds,dt,rs,el('span','kd-sep'),btn('↶','kd-ic',undo,'元に戻す（Ctrl＋Z）'),el('span','kd-sep'),btn(PL.on?'■ 止める':'▶ 再生','kd-play',playAll,'書いた音をすべての声部で鳴らす（Space）。4分音符＝72'));
   if(ED.nmShow==null)ED.nmShow=!HOV();
-  const tp=el('span','kd-tempo');tp.innerHTML=VI('n4','♩')+'<span>＝</span>';const ti=document.createElement('input');ti.type='number';ti.min=30;ti.max=200;ti.step=2;ti.value=q.bpm||72;ti.title='再生の速さ（1分間の4分音符の数）';ti.setAttribute('aria-label','再生の速さ');ti.addEventListener('change',()=>{let v=Math.round(+ti.value||72);v=Math.max(30,Math.min(200,v));ti.value=v;q.bpm=v;save()});tp.append(ti);r.append(tp);
+  const tp=el('span','kd-tempo');tp.innerHTML=VI('n4','♩')+'<span>＝</span>';const ti=document.createElement('input');ti.type='number';ti.min=30;ti.max=200;ti.step=2;ti.value=q.bpm||72;ti.title='再生の速さ（1分間の4分音符の数）';ti.setAttribute('aria-label','再生の速さ');ti.addEventListener('change',()=>{let v=Math.round(+ti.value||72);v=Math.max(30,Math.min(200,v));ti.value=v;q.bpm=v;save()});tp.append(ti);r.append(tp);r.append(tbUI());
   if(ED.mode==='ans'&&q.voices.length===2){const iv=seg([[1,'音程の数字']],ED.ivl?1:0,()=>{ED.ivl=!ED.ivl;draw()});iv.title='2つの声部の縦の音程を、音が変わる所ごとに譜の下に出す（色分けや印はなし）';r.append(iv)}
 
   // ⓘ はなし（見本49）
@@ -61288,7 +61302,7 @@ function renderAnswer(b){
   tabs.append(el('span','kd-note','書いた日 '+hhmm(a.created)));
   const wrT=seg([[1,'コードネームを自分で書く']],q.chordRow?1:0,()=>{q.chordRow=!q.chordRow;if(!q.chordRow)q.showNames=false;save();draw();render()});wrT.style.marginLeft='auto';
   const nmT=seg([[1,q.chordRow?'答え合わせ（アプリの読み）':'コードネームを出す']],q.showNames?1:0,()=>{q.showNames=!q.showNames;save();nmT.firstChild.setAttribute('aria-pressed',String(!!q.showNames));lg.hidden=!(q.chordRow&&q.showNames);draw()});nmT.title=q.chordRow?'書いたコードネームと、書いた音からアプリが読んだコードネームを比べる（仮の書き方）':'書いた音から、拍ごとのコードネームを譜の上に出す（仮の書き方）';
-  const lg=el('div','kd-note','<span style="color:#1f6b45;font-weight:700">緑</span>＝アプリの読み（譜の上の紫の字）と同じ、<span style="color:#8a4b12;font-weight:700">橙</span>＝違う、灰＝比べられない拍。アプリの読みは参考です（転回・省略・経過音のある拍では本の答えと違うことがあります）。');lg.style.flexBasis='100%';lg.hidden=!(q.chordRow&&q.showNames);lg.classList.add('kd-cnlg');lg.innerHTML='<span style="color:#1f6b45;font-weight:700">緑</span>＝アプリの読みと同じ、<span style="color:#8a4b12;font-weight:700">橙</span>＝違う、灰＝比べられない拍。アプリの読みは参考です（転回・省略・経過音のある拍では本の答えと違うことがあります）。';tabs.append(lg);
+  const lg=el('div','kd-note','<span style="color:#1f6b45;font-weight:700">緑</span>＝アプリの読み（譜の上の紫の字）と同じ、<span style="color:#8a4b12;font-weight:700">橙</span>＝違う、灰＝比べられない拍。アプリの読みは参考です（転回・省略・経過音のある拍では本の答えと違うことがあります）。');lg.style.flexBasis='100%';lg.hidden=!(q.chordRow&&q.showNames);lg.classList.add('kd-cnlg');lg.innerHTML='<span style="color:#8a4b12;font-weight:700;text-decoration:underline;text-decoration-color:#d98a3d;text-underline-offset:3px">橙の下線</span>＝アプリの読みと違う拍。アプリの読みは参考です（転回・省略・経過音のある拍では本の答えと違うことがあります）。';tabs.append(lg);
   b.append(tabs);
   const wrap=el('div','kd-wrap'),main=el('div','kd-main'),side=el('div','kd-side');
   const sc1=el('div','kd-score');sc1.addEventListener('click',e=>{if(!VR.failed)vrClick(e)});sc1.addEventListener('pointermove',e=>{if(!VR.failed)vrMove(e)});sc1.addEventListener('pointerleave',()=>{if(!drag)hovClear()});sc1.addEventListener('pointerdown',e=>{if(!VR.failed)vrDown(e)});main.append(palette(),sc1);
@@ -61360,10 +61374,27 @@ html #kdDlg .kd-tabs>.kd-seg[style*=margin-left]{margin-bottom:6px}
 html #kdDlg .kd-tabs>.kd-seg[style*=margin-left]+.kd-seg{margin-bottom:6px}
 html #kdDlg .kd-cngrp{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding-left:12px;border-left:1px solid #cfdad7}
 html #kdDlg .kd-cngrp .kd-lab{color:#4c5f5b;font-size:12.5px}
-html #kdDlg .kd-side{flex-basis:270px!important}
+html #kdDlg .kd-side{flex-basis:240px!important}
+html #kdDlg .kd-tb{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding-left:10px;border-left:1px solid #cfdad7}
+html #kdDlg .kd-tb-l{font-size:12.5px;color:#4c5f5b}
+html #kdDlg .kd-tb button{height:30px;padding:0 26px 0 10px;border:1px solid #8fa29e;border-radius:8px;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M1 1l4 4 4-4%27 fill=%27none%27 stroke=%27%23506%27 stroke-width=%271.5%27/%3E%3C/svg%3E") no-repeat right 9px center;font:600 13.5px system-ui,sans-serif;color:#1f3a36;box-shadow:0 1px 2px rgba(0,0,0,.08);cursor:pointer;white-space:nowrap}
+html #kdDlg .kd-tb button:hover{border-color:#136f63;box-shadow:0 0 0 3px #e0efeb}
+.kd-tbL{position:fixed;z-index:2147483000;background:#fff;border:1px solid #c9d6d3;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.16);width:230px;max-height:70vh;overflow:auto;font:14px system-ui,sans-serif}
+.kd-tbL .h{background:#e4eeeb;padding:7px 12px;font-weight:700;font-size:12.5px;color:#33504b}
+.kd-tbL div.i{padding:7px 12px;color:#1f3a36;cursor:pointer}
+.kd-tbL div.i:hover{background:#f2f7f6}
+.kd-tbL div.i.s{background:#fff;outline:1.5px solid #136f63;outline-offset:-3px;border-radius:7px;font-weight:700}
+.kd-tbL div.i.s:after{content:" ✓";color:#136f63}
+.kd-tbL .n{padding:6px 12px 9px;font-size:12px;color:#5b6f6b;border-top:1px solid #e3eae8}
 html #kdDlg .kd-chv{position:absolute;pointer-events:auto;z-index:3;min-width:30px;height:26px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px;border:1px dashed #a7b8b4;border-radius:6px;background:#fff;color:#6a4f8a;font-weight:700;font-size:14px;cursor:pointer;font-family:system-ui,sans-serif}
 html #kdDlg .kd-chv:hover{border-color:#136f63;background:#f2f7f6}
 html #kdDlg .kd-chv.ok{border:1px solid #6fb08d;background:#eef8f2}html #kdDlg .kd-chv.ng{border:1px solid #d79a5e;background:#fff4e8}
+/* 12-31 コードネーム：札をやめて字だけ（見本75）。わたし＝墨・アプリ＝紫。違う拍だけ橙の細い下線 */
+html #kdDlg .kd-chv,html #kdDlg .kd-chv.ok,html #kdDlg .kd-chv.ng{border:0;background:transparent;border-radius:3px;padding:0 3px;min-width:22px;color:#24353e}
+html #kdDlg .kd-chv.kd-chv-e{color:#9fb0ac;font-weight:400}
+html #kdDlg .kd-chv:hover,html #kdDlg .kd-chv.ok:hover,html #kdDlg .kd-chv.ng:hover{background:#eef4f3}
+html #kdDlg .kd-chv.ng:after{content:"";position:absolute;left:4px;right:6px;bottom:3px;height:1.5px;background:#d98a3d}
+html #kdDlg .kd-ch-lab:not(.kd-an-lab){color:#24353e}
 html #kdDlg .kd-chv sub,html #kdDlg .kd-an sub,html #kdDlg .kd-cnpv sub,html #kdDlg .kd-cnc sub{font-size:.72em;vertical-align:-.25em;line-height:0}
 html #kdDlg .kd-chv sup,html #kdDlg .kd-an sup,html #kdDlg .kd-cnpv sup,html #kdDlg .kd-cnc sup{font-size:.72em;vertical-align:.55em;line-height:0}
 html #kdDlg .kd-an{position:absolute;font:700 14px system-ui,sans-serif;color:#7a3e8e;padding:3px 6px;white-space:nowrap}
@@ -61457,7 +61488,7 @@ vrDeco=function(box,b){vrDecoCN(box,b);const lay=box.querySelector('.kd-ov')||bo
   const ts=chordTimes();const ins=[...box.querySelectorAll('input.kd-ch')];
   // 入力の欄＝押すとカード（文字は打たない）
   if(chordsOn()){let k=0;ts.forEach(t=>{const e=b.ev.flat().find(z=>z.t===t&&z.p);if(!e)return;const inp=ins[k++];if(!inp)return;inp.readOnly=true;inp.placeholder='＋';const v=inp.value;inp.title='押して選ぶ';
-      const sh=el('span','kd-chv '+[...inp.classList].filter(c=>c!=='kd-ch').join(' '),v?cnHTML((()=>{const p=cnParse(v);if(!p)return null;const kq=(CNK.find(x=>x[0]===p.k)||[p.k,p.k])[1];return {root:p.r+p.a,q:kq==='（なし）'?'':kq,bass:p.bass}})())||esc(v):'＋');sh.style.cssText=inp.style.cssText;sh.style.width='';sh.addEventListener('click',ev=>{ev.stopPropagation();cnOpen(inp,t,sh)});inp.style.display='none';inp.after(sh)})}
+      const sh=el('span','kd-chv '+(v?'':'kd-chv-e ')+[...inp.classList].filter(c=>c!=='kd-ch').join(' '),v?cnHTML((()=>{const p=cnParse(v);if(!p)return null;const kq=(CNK.find(x=>x[0]===p.k)||[p.k,p.k])[1];return {root:p.r+p.a,q:kq==='（なし）'?'':kq,bass:p.bass}})())||esc(v):'＋');sh.style.cssText=inp.style.cssText;sh.style.width='';sh.addEventListener('click',ev=>{ev.stopPropagation();cnOpen(inp,t,sh)});inp.style.display='none';inp.after(sh)})}
   // アプリの読み＝譜面の下
   if(namesOn()){const ml=barLen(ED.q.meter);const rel2=r=>rel(box,r);let firstY=null;
     ts.forEach(t=>{const e=b.ev.flat().find(z=>z.t===t&&z.p);if(!e)return;const ne=box.querySelector('[data-id="k'+e.vi+'_'+e.i+'_'+e.k+'"]');if(!ne)return;const nr=rel2(ne.getBoundingClientRect()),sy=ne.closest('g.system');const yr=rel2(sy.getBoundingClientRect());
