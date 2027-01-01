@@ -9646,7 +9646,13 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
 
   // ----- the controls in the list of parts -----
   const mxDbText=x=>(x>0?'+':x<0?'−':'±')+Math.abs(x)+' dB';
-  function mxChanged(now){
+  // 段の一覧（内側から外側へ。中身は dan(mxChanged,'…') で探す）
+  function mxChanged(){return danRun(mxChanged,mxChangedMoto,[
+    'v139',    // 「聴く」のときは隠すパートを見直す
+    'v140',    // 楽器の録音の音量を合わせる
+    'v145改3', // 再生中の音にすぐ効かせる
+  ],this,arguments)}
+  function mxChangedMoto(now){
     mxSave();mxPaint();
     clearTimeout(MX.t);
     const go=()=>{MX.t=0;if(PB.on&&pbSig()!==PB.sig)pbRestart();scoreSyncTones()};
@@ -12856,8 +12862,7 @@ svFrameChanged()
       }catch(e){return true}
       return false;
     };
-    const m0=sfMsg;
-    sfMsg=function(o,tr){if(o&&o.t==='warm'&&k62Sounding())o.slow=true;return m0.apply(this,arguments)};
+    const m0=dan(sfMsg,'v148改62',function(o,tr){if(o&&o.t==='warm'&&k62Sounding())o.slow=true;return m0.apply(this,arguments)});
   }
 // ===================== v148 改63: 指板タブ「曲の和音から」で主音を開放弦に合わせる（指板タブだけ） =====================
 {
@@ -18325,7 +18330,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.171';
+var HARMOSCOPE_VERSION='v151.172';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -24942,6 +24947,40 @@ html body #scoreOpen.v9393-press{box-shadow:inset 0 2px 4px rgba(30,60,58,.28)!i
   }
   // ---- 1回の同期 ----
   async function sySync(why){
+    // v150.20：つくった音（自分でつくる・自分で入力）
+    {
+      const c=syConf();
+      if(c.on&&syCanUse()&&!SY.busy&&syOnline()&&syTok()){
+        SY.busy=true;
+        try{await own20Sync(why)}
+        catch(e){if(!(e&&e.login))console.error('v150.20 同期',e)}
+        finally{SY.busy=false}
+      }
+    }
+    // v149.125：鍵が切れていたら一時停止にして終わる
+    {
+      const c=syConf();
+      if(c.on&&syCanUse()&&syOnline()&&!syTok()&&c.acct&&!SY125.k2off){if(SY.state!=='pause')sySetState('pause');return}
+    }
+    // v149.124：印を「同期中」にする
+    {const c=syConf();if(c.on&&syCanUse()&&!SY.busy&&syOnline()&&syTok())sySetState('busy');}
+    // v149.122：音を直した所・弦の長さ・旋律的のずらし方
+    {
+      const c=syConf();
+      if(c.on&&syCanUse()&&!SY.busy&&syOnline()&&syTok()){
+        SY.busy=true;SY.more=null;
+        try{SY.more=await hd122Sync(why)}
+        catch(e){if(!(e&&e.login))console.error('v149.122 同期',e)}
+        finally{SY.busy=false}
+      }
+    }
+    await sySyncMain(why);
+    // v149.125
+    // 途中で鍵が切れた（401）ときも赤にせず一時停止
+    if(SY.state==='login'&&!SY125.k2off&&syConf().acct&&!syTok())sySetState('pause');
+  }
+  // 楽譜・曲ごとの設定・保存した和音の同期
+  async function sySyncMain(why){
     const c=syConf();if(!c.on||!syCanUse())return;
     if(SY.busy){SY.again=true;return}
     if(!syOnline()){sySetState('wait');return}
@@ -28050,12 +28089,12 @@ body.k23-t #scoreView>.score-toolbar{position:static!important;margin:8px 0 0!im
     try{const f=identifyChords();chordDom.message.textContent='指板タブの「自分でつくる」の音を写しました：'+(f.length?f[0].name:'和音名なし')}catch(e){}
     scheduleHistory();
   }
-  {const _at=activateTab;activateTab=function(t){
+  {const _at=dan(activateTab,'v149.113',function(t){
     const sw=t!=='finger'&&k113Use('chord');
     const r=_at.apply(this,arguments);
     if(sw)k113Chord();
     return r;
-  }}
+  });}
   {/* 整理3：ここで包み直していた historyState は、元の定義（function historyState）にまとめた */}
   function k113FromHist(s){return {mode:s.mode,voices:s.voices.map(v=>({...v})),rootValue:s.chord[1],rootOctave:s.chord[2],editing:s.editing,freeRoot:s.freeRoot,compare:[...(s.compare||[])],pins:[...(s.pins||[])],savedOpen:s.savedOpen,source:s.source||null,msg:''}}
   function k113ToHist(s,x){
@@ -28063,7 +28102,7 @@ body.k23-t #scoreView>.score-toolbar{position:static!important;margin:8px 0 0!im
     return {...s,mode:x.mode,voices:x.voices.map(v=>({...v})),editing:x.editing,freeRoot:x.freeRoot,compare:[...x.compare],pins:[...x.pins],savedOpen:x.savedOpen,source:x.source,
       chord:[ordered,x.rootValue,x.rootOctave,s.chord[3],s.chord[4],s.chord[5],s.chord[6],[...x.pins],x.voices.findIndex(v=>v.id===x.freeRoot),[...x.compare]]};
   }
-  {const _ah=applyHistory;applyHistory=function(s){
+  {const _ah=dan(applyHistory,'v149.113',function(s){
     if(!s||!s.k113)return _ah.apply(this,arguments);
     const tab=document.getElementById('shell').dataset.tab,want=tab==='finger'&&K113.fc?'finger':'chord';
     let act=s.k113.act,other=s.k113.other,s2=s;
@@ -28072,7 +28111,7 @@ body.k23-t #scoreView>.score-toolbar{position:static!important;margin:8px 0 0!im
     K113.lock=true;try{_ah.call(this,s2)}finally{K113.lock=false}
     K113.act=act;K113.other=k113Clone(other);
     historyLast=historyState();
-  }}
+  });}
   // v149.91 からの直し：k68・k70 が読み込み中に __k91Y（まだ無い）を呼んで「ReferenceError」を出していた → 組み立てで (window.__k91Y?__k91Y():0) に置き換え
 // ===================== v149.114：ドローンタブ → 指板タブ「調から」（「調から」の設定を借りて見せる） =====================
 //  ドローンタブの「調とドローン音を選ぶ」の見出しの右に「指板タブ「調から」で見る ↗」。押すと指板タブ「調から」を、
@@ -28807,16 +28846,7 @@ document.head.appendChild(st)})();
   const hd122SetHolds=H=>syLS.set(HD122.HOLD,H.slice(-200));
   async function hd122Title(h){try{const m=(await hdAllScores()).find(x=>x&&x.id===h);if(m)return m.title||m.name||''}catch(e){}const d=score.data;return d&&d.hash===h?(d.title||d.file||''):''}
   // 1回の同期の前に、2つ目のファイルを合わせる（v149.101 の同期の流れはそのまま）
-  {const _sy=sySync;sySync=async function(why){
-    const c=syConf();
-    if(c.on&&syCanUse()&&!SY.busy&&syOnline()&&syTok()){
-      SY.busy=true;SY.more=null;
-      try{SY.more=await hd122Sync(why)}
-      catch(e){if(!(e&&e.login))console.error('v149.122 同期',e)}
-      finally{SY.busy=false}
-    }
-    return _sy.apply(this,arguments);
-  }}
+  {/* 整理3：ここで包み直していた sySync は、元の定義（function sySync）にまとめた */}
   // ---- 知らせ ----
   function hd122Name(x){const t=x.title||'';return t?'「'+t+'」':'この曲'}
   function hd122ShowNf(x){
@@ -29004,7 +29034,7 @@ document.head.appendChild(st)})();
     sy124Place();
   }
   // 同期を始めた瞬間から「同期中」（2つ目のファイルを合わせている間も回す）
-  {const _s124=sySync;sySync=async function(why){const c=syConf();if(c.on&&syCanUse()&&!SY.busy&&syOnline()&&syTok())sySetState('busy');return _s124.apply(this,arguments)}}
+  {/* 整理3：ここで包み直していた sySync は、元の定義（function sySync）にまとめた */}
   SY.ui.add(sy124Badge);
   window.addEventListener('load',()=>setTimeout(sy124Badge,0));
   setTimeout(sy124Badge,0);
@@ -29057,14 +29087,7 @@ document.head.appendChild(st)})();
     const t=sy125Raw();return !(t&&t.v&&t.exp>Date.now()+5*60000);
   }
   // 鍵が無いときの同期は「一時停止」で止める（自動で取り直せないと決まるまでは赤にしない）
-  {const _s125=sySync;sySync=async function(why){
-    const c=syConf();
-    if(c.on&&syCanUse()&&syOnline()&&!syTok()&&c.acct&&!SY125.k2off){if(SY.state!=='pause')sySetState('pause');return}
-    const r=await _s125.apply(this,arguments);
-    // 途中で鍵が切れた（401）ときも赤にせず一時停止
-    if(SY.state==='login'&&!SY125.k2off&&syConf().acct&&!syTok())sySetState('pause');
-    return r;
-  }}
+  {/* 整理3：ここで包み直していた sySync は、元の定義（function sySync）にまとめた */}
   // 直してから約2秒で同期
   /* 整理3：ここで置き換えていた syLater は、元の定義（function syLater）の場所へ移した */
   // ---- 5秒ごとの確かめ ----
@@ -32937,16 +32960,7 @@ html.hs-dev-phone body>.mk-edit.hr-edit.f17-folded>.mk-edit-h{border-bottom:0!im
     OWN20.first=false;
     setTimeout(own20Tick,300);
   }
-  {const _sy=sySync;sySync=async function(why){
-    const c=syConf();
-    if(c.on&&syCanUse()&&!SY.busy&&syOnline()&&syTok()){
-      SY.busy=true;
-      try{await own20Sync(why)}
-      catch(e){if(!(e&&e.login))console.error('v150.20 同期',e)}
-      finally{SY.busy=false}
-    }
-    return _sy.apply(this,arguments);
-  }}
+  {/* 整理3：ここで包み直していた sySync は、元の定義（function sySync）にまとめた */}
   // 音を変えたら約2秒後に同期（v149.125 と同じ間）
   {const _s=v15019Save;v15019Save=function(){
     const before=v15019Last;_s.apply(this,arguments);
@@ -40223,11 +40237,10 @@ const st=document.createElement('style');st.id='v15195Css';st.textContent=css;
     return raw.slice(0).buffer; // a copy each time: the worklet takes it
   }
   // the built-in bank goes with the choir bank
-  const msg0=sfMsg;
-  sfMsg=function(o,tr){
+  const msg0=dan(sfMsg,'v151.97',function(o,tr){
     if(o&&o.t==='bank'&&sfWant()==='gu'){const c=choirBuf();if(c){o.choir=c;tr=(tr||[]).concat([c])}}
     return msg0.call(this,o,tr);
-  };
+  });
   // the choir bank is corrected already: no sfCorr for its programs
   const corr0=sfCorr;
   sfCorr=function(prog,k,vel){if(SF.loaded==='gu'&&CH_PROGS.has(prog))return 0;return corr0.apply(this,arguments)};
@@ -43987,7 +44000,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   function scheduleHistory(){if(!historyLock&&!historyTimer)historyTimer=setTimeout(historyCheck,0)}
   // Changing mode shows another chord but changes nothing, so it is not a step.
   function historyRebase(){if(historyLast&&!historyLock)historyLast=historyState()}
-  function applyHistory(s){
+  // 段の一覧（内側から外側へ。中身は dan(applyHistory,'…') で探す）
+  function applyHistory(){return danRun(applyHistory,applyHistoryMoto,[
+    'v149.113', // 指板タブの和音と「自分で入力」の和音を別々に戻す
+    'v149.115', // 指板タブにいたまま戻す
+  ],this,arguments)}
+  function applyHistoryMoto(s){
     historyLock=true;
     const drone=JSON.stringify(s.drone)!==JSON.stringify(historyLast.drone),chord=JSON.stringify(s.chord)!==JSON.stringify(historyLast.chord);
     closeStaffMenu();closeMiniList();stopChordAudition();clearChordSolo();chordInputFocus=null;enharmonicUndo=null;
@@ -44513,7 +44531,20 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const panelChord=document.getElementById('chordPanel');
   let activeTab='drone';
   const tabScore=document.getElementById('tabScore'),panelScore=document.getElementById('scorePanel');
-  function activateTab(target){
+  // 段の一覧（内側から外側へ。中身は dan(activateTab,'…') で探す）
+  function activateTab(){return danRun(activateTab,activateTabMoto,[
+    'v149.113', // 「自分で入力」の和音を指板から戻す
+    'v147改2',  // 和音タブに移ったら和音を描き直す
+    'v149.114', // ドローンから借りた調を返す
+    'v149.115', // 指板タブへ移るときは、内側を全部飛ばしてここで移る
+    'v148改23', // 和音タブを離れたら、組の聴き比べを止める
+    'v148改24', // 和音タブを離れたら、調の中で聴くのを止める
+    'v148改33', // スコアに戻ったら、待たせていた並べる処理を続ける
+    'v148改38', // スコアのタブへ飛ぶボタンの位置を合わせる
+    'v148改40', // スコアの右の欄は、タブが移ったあとで描く
+    'v148改54', // ページの縦の位置をタブごとに覚えて戻す
+  ],this,arguments)}
+  function activateTabMoto(target){
     if(target===activeTab)return;
     // Stop sounds associated with the previous screen, while keeping all
     // notes, voicings, offsets and UI selections unchanged.
@@ -47370,8 +47401,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       }
       v139PaintShow();
     }
-    const ch0=mxChanged;
-    mxChanged=function(){const r=ch0.apply(this,arguments);if(v139Mode==='hear')svHideCheck();return r};
+    const ch0=dan(mxChanged,'v139',function(){const r=ch0.apply(this,arguments);if(v139Mode==='hear')svHideCheck();return r});
     // ---- ④ volume in % ----
     const paint0=mxPaint;
     mxPaint=function(){
@@ -47613,7 +47643,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   // ---- the player ----
   const sfB64=s=>btoa(unescape(encodeURIComponent(s)));
-  function sfMsg(o,tr){
+  // 段の一覧（内側から外側へ。中身は dan(sfMsg,'…') で探す）
+  function sfMsg(){return danRun(sfMsg,sfMsgMoto,[
+    'v148改62', // 鳴っている間は、録音の準備をゆっくりにする
+    'v151.97',  // 合唱の新しい録音を一緒に渡す
+  ],this,arguments)}
+  function sfMsgMoto(o,tr){
     const id=++SF.msgId;o.id=id;
     return new Promise((res,rej)=>{SF.wait.set(id,{res,rej});SF.node.port.postMessage(o,tr||[])});
   }
@@ -47829,8 +47864,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       renderScoreButtons();
     });
     /* 整理3：ここで包み直していた svAudition は、元の定義（function svAudition）にまとめた */
-    const mx0=mxChanged;
-    mxChanged=function(){const r=mx0.apply(this,arguments);if(sfOn()&&SF.ready)sfMix();return r};
+    const mx0=dan(mxChanged,'v140',function(){const r=mx0.apply(this,arguments);if(sfOn()&&SF.ready)sfMix();return r});
     // the first press anywhere gets the sound ready in the background (a sound needs a press first)
     const early=()=>{if(sfOn()&&scoreTabOn()&&score.data&&!sfReady()&&!SF.prepping){try{sfWhenReady(()=>{},true)}catch(e){}}};
     addEventListener('pointerdown',early,true);addEventListener('keydown',early,true);
@@ -51352,8 +51386,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         try{const g=x.g.gain;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.setTargetAtTime(t,now,.01)}catch(e){}
       }
     }
-    const ch1=mxChanged;
-    mxChanged=function(){const r=ch1.apply(this,arguments);try{mxApplyLive()}catch(e){}return r};
+    const ch1=dan(mxChanged,'v145改3',function(){const r=ch1.apply(this,arguments);try{mxApplyLive()}catch(e){}return r});
     // the music started before this change keeps its signature (the volumes are not in it any more)
     if(PB.on)PB.sig=pbSig();
   }
@@ -53266,8 +53299,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     };
   }
   {
-    const _at=activateTab;
-    activateTab=function(target){const out=_at.apply(this,arguments);if(target==='chord'){cache.sig='';renderChord()}return out};
+    const _at=dan(activateTab,'v147改2',function(target){const out=_at.apply(this,arguments);if(target==='chord'){cache.sig='';renderChord()}return out});
   }
   // The tab buttons were bound to the old function; follow them as well.
   document.getElementById('tabChord').addEventListener('click',()=>{if(activeTab==='chord'){cache.sig='';renderChord()}});
@@ -58037,7 +58069,7 @@ if(FG.bor&&FG.mode==='B')return `ドローンタブと同じ高さ（${fgShow(D.
     try{k114Band()}catch(e){console.warn('k114',e)}
     return o}}
   FG.k114set=on=>{try{localStorage.setItem(FG_OA_KEY,on?'1':'0')}catch(e){}};
-  {const _at=activateTab;activateTab=function(t){if(t!=='finger'&&FG.bor){k114End()}return _at.apply(this,arguments)}}
+  {const _at=dan(activateTab,'v149.114',function(t){if(t!=='finger'&&FG.bor){k114End()}return _at.apply(this,arguments)});}
   // ===================== v149.115（指板のまとまりの中）：音階の聴き比べの調・高さ・音律を「調から」に借りて見せる =====================
   k115Go=function(){
     const {SL,slFreq,slSpell,slTonicOct,SL_KINDS,SL_TUN,slCommonTun,slClose}=K115M;
@@ -58074,8 +58106,7 @@ if(FG.bor&&FG.mode==='B')return `ドローンタブと同じ高さ（${fgShow(D.
   }}
   {/* 整理3：ここで包み直していた fgBSub は、元の定義（function fgBSub）にまとめた */}
   // ======== tab switching ========
-  const fgAt=activateTab;
-  activateTab=function(target){
+  const fgAt=dan(activateTab,'v149.115',function(target){
     if(FG.holdTab&&activeTab==='finger'&&target!=='finger')return; // 改32: undo here stays here
     if(target==='finger'){
       if(activeTab==='finger')return;
@@ -58099,9 +58130,9 @@ if(FG.bor&&FG.mode==='B')return `ドローンタブと同じ高さ（${fgShow(D.
     if(was){tabFinger.classList.remove('is-current');tabFinger.setAttribute('aria-selected','false');tabFinger.tabIndex=-1;stageShell.classList.remove('fg-fold');
       if(target==='score'&&U11&&typeof U11.foldTo==='function')U11.foldTo(!!U11.fold,false)}
     return out;
-  };
+  });
   tabFinger.addEventListener('click',()=>activateTab('finger'));
-  {const _ah=applyHistory;applyHistory=function(){const fin=activeTab==='finger';FG.holdTab=fin;try{return _ah.apply(this,arguments)}finally{FG.holdTab=false;if(fin){FG.pick=null;fgRender();if(fgKeep())fgChordRe(false)}}}}
+  {const _ah=dan(applyHistory,'v149.115',function(){const fin=activeTab==='finger';FG.holdTab=fin;try{return _ah.apply(this,arguments)}finally{FG.holdTab=false;if(fin){FG.pick=null;fgRender();if(fgKeep())fgChordRe(false)}}});}
   // arrow keys across the four tabs
   document.querySelector('.mode-tabs').addEventListener('keydown',e=>{
     if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
@@ -59212,7 +59243,7 @@ if(FG.bor&&FG.mode==='B')return `ドローンタブと同じ高さ（${fgShow(D.
     for(const el of [chordDom.playBtn,document.getElementById('chordStopAll')])el&&el.addEventListener('click',stop,true);
     document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#chordStage .stage-actions button'))stop()},true);
     {const _rc=renderChord;renderChord=function(){const out=_rc.apply(this,arguments);try{render()}catch(e){console.error(e)}return out}}
-    {const _at=activateTab;activateTab=function(target){if(target!=='chord')stop();const out=_at.apply(this,arguments);return out}}
+    {const _at=dan(activateTab,'v148改23',function(target){if(target!=='chord')stop();const out=_at.apply(this,arguments);return out});}
     for(const id of ['tabDrone','tabScore','tabFinger'])document.getElementById(id)?.addEventListener('click',stop);
     try{if(activeTab==='chord')render()}catch(e){console.error(e)}
   })();
@@ -59239,7 +59270,7 @@ if(FG.bor&&FG.mode==='B')return `ドローンタブと同じ高さ（${fgShow(D.
     const b=document.getElementById('fgGoFinger'),acts=document.querySelector('#chordStage .stage-actions');
     // another tab ends the alternation of 調の中で聴く
     const ts=()=>{try{V147X&&V147X.hjTonicStop&&V147X.hjTonicStop()}catch(e){}};
-    {const _at=activateTab;activateTab=function(target){if(target!=='chord')ts();return _at.apply(this,arguments)}}
+    {const _at=dan(activateTab,'v148改24',function(target){if(target!=='chord')ts();return _at.apply(this,arguments)});}
     for(const id of ['tabDrone','tabScore','tabFinger'])document.getElementById(id)?.addEventListener('click',ts);
     if(b&&acts){acts.append(b);b.innerHTML='<i aria-hidden="true">↗</i>指板タブで見る';b.title='指板タブで、この和音をヴァイオリンで弾く所を見ます';if(!b.dataset.k176){b.dataset.k176='1';b.addEventListener('pointerenter',()=>{b.title='指板タブで、この和音を'+k176BoardName()+'で弾く所を見ます'})}}
   })();
@@ -59297,12 +59328,11 @@ if(FG.bor&&FG.mode==='B')return `ドローンタブと同じ高さ（${fgShow(D.
     }
     // 隠れている間は印を画面に並べない（戻ったときに並べる）
     const md=mkDraw;mkDraw=function(){if(wake.length&&!onScore())return;return md.apply(this,arguments)};
-    const at=activateTab;
-    activateTab=function(target){
+    const at=dan(activateTab,'v148改33',function(target){
       const r=at.apply(this,arguments);
       if(target==='score'&&wake.length){const w=wake;wake=[];requestAnimationFrame(()=>setTimeout(()=>w.forEach(f=>f()),0))}
       return r;
-    };
+    });
   }
   // 3. 「楽譜を描く準備をしています」などスコアの札は、スコア分析タブにいるときだけ出す（ほかのタブでは隠し、戻ると続きを出す）
   {
@@ -59382,7 +59412,7 @@ body:not(.score-playing) #scoreStage .score-sel-wrap #scoreRangeTag[hidden]{disp
     if(typeof ResizeObserver==='function'&&act){const ro=new ResizeObserver(()=>placeGo());ro.observe(act);const nm=scoreEl('scoreSelName');if(nm)ro.observe(nm);const hd=scoreEl('scoreSelHead');if(hd)ro.observe(hd)}
     if(act)new MutationObserver(()=>requestAnimationFrame(placeGo)).observe(act,{childList:true,subtree:true,characterData:true});
     addEventListener('resize',placeGo);
-    {const _at=activateTab;activateTab=function(t){const r=_at.apply(this,arguments);if(t==='score')requestAnimationFrame(placeGo);return r}}
+    {const _at=dan(activateTab,'v148改38',function(t){const r=_at.apply(this,arguments);if(t==='score')requestAnimationFrame(placeGo);return r});}
 
     // ---- 4. 和音の保存 ----
     const save=scoreEl('scoreSave'),seen=scoreEl('scoreSavedGo'),msg=scoreEl('scoreSaveMsg'),stat=scoreEl('scoreStatus'),head=scoreEl('scoreSelHead');
@@ -59441,13 +59471,12 @@ body:not(.score-playing) #scoreStage .score-sel-wrap #scoreRangeTag[hidden]{disp
   {
     const sr=scoreRefresh;let hold=false,pend=false;
     scoreRefresh=function(){if(hold){pend=true;return}return sr.apply(this,arguments)};
-    const at=activateTab;
-    activateTab=function(target){
+    const at=dan(activateTab,'v148改40',function(target){
       if(!(target==='score'&&score.data))return at.apply(this,arguments);
       hold=true;let r;try{r=at.apply(this,arguments)}finally{hold=false}
       if(pend){pend=false;K34Y().then(()=>{if(document.getElementById('shell').dataset.tab==='score')scoreRefresh()})}
       return r;
-    };
+    });
   }
   // 2. 楽譜を読むだけの処理には、写しを作らず同じ1部を見せる（写し1回 0.1〜0.25秒 × 10か所ほど）。
   //    ここに挙げた処理は楽譜を書き換えない（改40で確かめた）。書き換える処理をここへ足してはいけない。
@@ -59730,8 +59759,7 @@ select:not([multiple]):not(#k48-none){appearance:none;-webkit-appearance:none;ba
     const fix=()=>{if(!want)return;if(performance.now()>want.until){want=null;return}
       if(Math.abs(__k91Y()-want.y)>1)__k91To({left:want.x,top:want.y,behavior:'instant'})};
     {const ro=new ResizeObserver(fix);ro.observe(document.documentElement);const m=document.querySelector('#shell>main');if(m)for(const k of m.children)ro.observe(k)} /* v149.91 */
-    const at=activateTab;
-    activateTab=function(target){
+    const at=dan(activateTab,'v148改54',function(target){
       const from=sh.dataset.tab,x=scrollX,y=__k91Y();
       const r=at.apply(this,arguments);
       const to=sh.dataset.tab;
@@ -59743,7 +59771,7 @@ select:not([multiple]):not(#k48-none){appearance:none;-webkit-appearance:none;ba
         requestAnimationFrame(fix);
       }
       return r;
-    };
+    });
   }
 
 // ===================== v148 改65: 共通設定の音色＝楽器の録音（響きを楽しむ）・⚠録音の札と注意・スコアタブの扱い =====================
