@@ -9659,7 +9659,14 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     if(now)go();else MX.t=setTimeout(go,120);
   }
   function mxSet(p,patch,now){mxSync();MX.cur[p]={...mxOf(p),...patch};mxChanged(now)}
-  function mxPaint(){
+  // 段の一覧（内側から外側へ。中身は dan(mxPaint,'…') で探す）
+  function mxPaint(){return danRun(mxPaint,mxPaintMoto,[
+    'v139',    // 音量を％で出す
+    'v145',    // 場所ごとの音量に合わせて「戻す」を押せるようにする
+    'v145改1', // 音量の欄の見た目
+    'v146改4', // 「ミュート・ソロを解除」を出す
+  ],this,arguments)}
+  function mxPaintMoto(){
     const solo=mxAnySolo();
     for(const row of document.querySelectorAll('#scoreParts .score-row[data-part]')){
       const p=row.dataset.part,v=mxOf(p);
@@ -9893,7 +9900,13 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     scoreHist.last=now;renderHistoryButtons();
   }
   function scoreHistSchedule(){if(!scoreHist.lock&&!scoreHist.timer)scoreHist.timer=setTimeout(scoreHistCheck,0)}
-  function scoreHistApply(s){
+  // 段の一覧（内側から外側へ。中身は dan(scoreHistApply,'…') で探す）
+  function scoreHistApply(){return danRun(scoreHistApply,scoreHistApplyMoto,[
+    'v149.107', // 音を直した所を戻す
+    'v124',     // 印を戻す
+    'v144',     // 演奏スタンプを戻す
+  ],this,arguments)}
+  function scoreHistApplyMoto(s){
     scoreHist.lock=true;
     const cur=scoreHistState();
     if(JSON.stringify([s.shared,s.policy])!==JSON.stringify([cur.shared,cur.policy])){
@@ -15786,7 +15799,12 @@ document.head.appendChild(st);
       if(score.data===d&&K167.mode==='score'&&v===K167.voicing&&ok===k174OffKey(score.off))K174.pre={d,v,off:ok,xml:r.xml,win:r.win};
     }finally{K174.preBusy=false}
   }
-  async function k167SetMode(mode,opt){
+  // 段の一覧（内側から外側へ。中身は dan(k167SetMode,'…') で探す）
+  function k167SetMode(){return danRun(k167SetMode,k167SetModeMoto,[
+    'v148改171', // 「自分で1声を弾く」を終えてから移る
+    'v149改5',   // 楽譜を描き終わるまで待ってから流れへ移る
+  ],this,arguments)}
+  async function k167SetModeMoto(mode,opt){
     opt=opt||{};
     if(K167.loading)return;
     if(mode===K167.mode&&!opt.rebuild){k167Strip();return}
@@ -16325,7 +16343,7 @@ document.head.appendChild(st);
     const rb=renderPbButtons;renderPbButtons=function(){const r=rb.apply(this,arguments);try{k171Btn()}catch(e){}return r};
   }catch(e){console.error('改171',e)}},0);
   {
-    const sm=k167SetMode;k167SetMode=async function(){if(K171.run)k171End(false);k171Stop();K171.map=null;return sm.apply(this,arguments)};
+    const sm=dan(k167SetMode,'v148改171',async function(){if(K171.run)k171End(false);k171Stop();K171.map=null;return sm.apply(this,arguments)});
     document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.mode-tab')&&K171.run)k171End()},true);
     window.addEventListener('keydown',e=>{
       if(!K171.run||e.ctrlKey||e.metaKey||e.altKey)return;
@@ -18330,7 +18348,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.172';
+var HARMOSCOPE_VERSION='v151.173';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -27474,8 +27492,7 @@ function hsOmrWorker(){
     const fixKey=()=>FX.rec?JSON.stringify(FX.rec.ops):'[]';
     const hs0=scoreHistState;
     scoreHistState=function(){const s=hs0.apply(this,arguments);if(s.hash&&s.hash===FX.hash){s.fix=fixKey();s.key=JSON.stringify([s.key,s.fix])}return s};
-    const ha0=scoreHistApply;
-    scoreHistApply=function(s){
+    const ha0=dan(scoreHistApply,'v149.107',function(s){
       const want=s&&s.fix!==undefined&&s.hash===FX.hash&&s.fix!==fixKey()?s.fix:null;
       if(want===null)return ha0.apply(this,arguments);
       const ops=JSON.parse(want);
@@ -27489,7 +27506,7 @@ function hsOmrWorker(){
         finally{FX.busy=false;scoreHist.lock=false;scoreHist.last=scoreHistState();renderHistoryButtons();cardBusy(false);cardClose();paintSoon()}
       })();
       return r;
-    };
+    });
     const hb0=historyBusy;
     historyBusy=function(){return FX.busy||hb0.apply(this,arguments)};
     function ensureRec(){
@@ -29216,7 +29233,12 @@ document.head.appendChild(st)})();
   }
   function ex126RomanStyle(){return ['en','ja','fn'].includes(HR.style)?HR.style:'en'}
   // 中身を作る。opt は ex126Opt() の形。返り値 {xml,stat}
-  function ex126Build(opt){
+  // 段の一覧（内側から外側へ。中身は dan(ex126Build,'…') で探す）
+  function ex126Build(){return danRun(ex126Build,ex126BuildMoto,[
+    'v151.82', // 純正の高さ（各音のずれ）を書き込む
+    'v151.85', // 調の名前・範囲の点線などを書き込む
+  ],this,arguments)}
+  function ex126BuildMoto(opt){
     const d=score.data;if(!d||typeof score.xml!=='string')throw new Error('noscore');
     const doc=new DOMParser().parseFromString(score.xml,'application/xml');
     if(doc.getElementsByTagName('parsererror').length)throw new Error('parse');
@@ -29376,7 +29398,12 @@ html body #ex126Dlg .ex-pill:where(.hs-hov *):hover,html body #ex126Dlg .ex-seg 
 @media (max-width:460px){#ex126Dlg .ex-r{grid-template-columns:1fr;gap:3px}#ex126Dlg .ex-r>span{padding-top:0}}
 `;document.head.append(st)}
   function ex126Close(){const g=EX126.dlg;if(g&&g.open)g.close()}
-  function ex126Render(){
+  // 段の一覧（内側から外側へ。中身は dan(ex126Render,'…') で探す）
+  function ex126Render(){return danRun(ex126Render,ex126RenderMoto,[
+    'v151.82', // 「純正の高さを書き込む」の行を出す
+    'v151.85', // 選べる札を出す
+  ],this,arguments)}
+  function ex126RenderMoto(){
     const g=EX126.dlg;if(!g)return;const o=ex126Opt();
     g.querySelectorAll('[data-ex-form]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.exForm===o.form)));
     g.querySelectorAll('[data-ex-k]').forEach(b=>b.setAttribute('aria-pressed',String(!!o[b.dataset.exK])));
@@ -35503,8 +35530,7 @@ addEventListener('resize',()=>{if(isF())topEnd()});
       if(ids.length){K167.gres=r;K167.gsel=new Set(ids);score.sel=new Set(ids)}
       renderScore();
     };
-    const mi0=u8MenuItems;
-    u8MenuItems=function(items,range){
+    const mi0=dan(u8MenuItems,'v151.25',function(items,range){
       const r=mi0.apply(this,arguments);
       try{
         if(range||K167.mode!=='score'||!score.data||!at)return r;
@@ -35517,7 +35543,7 @@ addEventListener('resize',()=>{if(isF())topEnd()});
         items.splice(k>=0?k+1:0,0,['この和音の音を集める','',()=>gatherAt(i)]);
       }catch(e){console.error('v151.25 menu',e)}
       return r;
-    };
+    });
     // ---- 範囲を選んでいる間：縦線を出す・押すと範囲を外してその場所を選ぶ ----
     const hov0=svHoverNow;
     svHoverNow=function(){
@@ -39440,8 +39466,7 @@ hook();land();
       }
       return out;
     }
-    const build0=ex126Build;
-    ex126Build=function(opt){
+    const build0=dan(ex126Build,'v151.82',function(opt){
       const r=build0.apply(this,arguments);
       if(!opt||!opt.cents)return r;
       const C=ex82Notes();
@@ -39470,7 +39495,7 @@ hook();land();
       if(!/<!DOCTYPE/.test(out))out='<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n'+out;
       out='<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n'+out;
       return {xml:out,stat:{...r.stat,cents:n,centsLo:n?lo:0,centsHi:n?hi:0}};
-    };
+    });
     // 読み戻し：高さを書き込んだファイルは、<alter> を整数に戻してから読む
     /* 整理3：ここで包み直していた ex128Strip は、元の定義（function ex128Strip）にまとめた */
     // 小窓：「入れるもの」の下に「音の高さ」の行
@@ -39482,8 +39507,7 @@ hook();land();
       r.innerHTML='<span>音の高さ</span><div><div class="ex-pills"><button type="button" class="ex-pill" data-ex-k="cents" aria-pressed="false">純正の高さを書き込む</button></div><div class="ex-hint" id="ex82Hint"></div></div>';
       ft.before(r);
     }
-    const render0=ex126Render;
-    ex126Render=function(){
+    const render0=dan(ex126Render,'v151.82',function(){
       const g=EX126.dlg;if(g)ex82Row(g);
       const res=render0.apply(this,arguments);
       try{
@@ -39495,7 +39519,7 @@ hook();land();
         if(o.cents&&est&&L&&L.stat&&L.stat.cents!=null)est.textContent+='・高さ '+L.stat.cents+'音';
       }catch(e){console.error('v151.82',e)}
       return res;
-    };
+    });
   }
 /* ===================== v151.83：スマホ縦の下の箱の境目、上の影を強める（2026-12-18 内藤さん決定「おすすめで」「良きタイミングで実装に勝手にはいって」） =====================
    v151.47（style#v5147Css）の上の影（::before 14px .12、開いている間だけ）を変える。
@@ -39556,8 +39580,7 @@ const V5183shadow=(()=>{try{
         return Array.isArray(r.dots)?r.dots:[];
       }catch(e){return []}
     }
-    const build0=ex126Build;
-    ex126Build=function(opt){
+    const build0=dan(ex126Build,'v151.85',function(opt){
       const r=build0.apply(this,arguments);
       if(!opt)return r;
       const P=opt.pdfTok?(EX85.pdf||{}):opt;
@@ -39625,7 +39648,7 @@ const V5183shadow=(()=>{try{
         let out=new XMLSerializer().serializeToString(doc).replace(/^<\?xml[^>]*>\s*/,'').replace(/<!DOCTYPE[^>]*>\s*/,'');
         return {xml:(head?head[0]:'<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n')+out,stat:{...r.stat,x85:add}};
       }catch(e){console.error('v151.85',e);return r}
-    };
+    });
     // PDF：ex127Xml は札の値を ex126Build に渡さないので、その間だけ覚えておく
     const xml0=ex127Xml;
     ex127Xml=function(o){EX85.pdf=o||null;try{return xml0.apply(this,arguments)}finally{EX85.pdf=null}};
@@ -39653,7 +39676,7 @@ const V5183shadow=(()=>{try{
       const mk=(k,t,tip)=>{const b=document.createElement('button');b.type='button';b.className='ex-pill';b.dataset.exK=k;b.setAttribute('aria-pressed','false');b.textContent=t;if(tip)b.title=tip;return b};
       row.append(mk('unsure','自信のない和声に「?」','自動で付いた和声のうち、アプリが自信のないものに「?」を付けます'),mk('fixcol','直した音を色で','「音を直す」で直した音符を橙にします'));
     }
-    const r126=ex126Render;ex126Render=function(){try{ex85Pills(EX126.dlg)}catch(e){}return r126.apply(this,arguments)};
+    const r126=dan(ex126Render,'v151.85',function(){try{ex85Pills(EX126.dlg)}catch(e){}return r126.apply(this,arguments)});
     const r127=ex127Render;ex127Render=function(){try{ex85Pills(EX127.dlg)}catch(e){}return r127.apply(this,arguments)};
   }
 /* ===================== v151.86：スマホ縦の下の箱で貼り付いた再生の帯の下にぼかし（2026-12-18 内藤さん決定「おすすめで」＝案B「良きタイミングで実装に勝手にはいって」） =====================
@@ -44781,7 +44804,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const auto=MK.auto.filter(a=>!MK.hide.includes(a.name+'@'+a.mi)&&!own.some(o=>o.mi===a.mi));
     return [...own,...auto].sort((a,b)=>a.mi-b.mi||(a.auto?1:0)-(b.auto?1:0)||a.level-b.level);
   }
-  function mkLoad(){
+  // 段の一覧（内側から外側へ。中身は dan(mkLoad,'…') で探す）
+  function mkLoad(){return danRun(mkLoad,mkLoadMoto,[
+    'v144',     // 演奏スタンプも読み込む
+    'v147改14', // 初めて開いた曲に和声と調を自動で付ける
+  ],this,arguments)}
+  function mkLoadMoto(){
     const d=score.data;if(!d)return;
     if(MK.hash===d.hash)return;
     MK.hash=d.hash;MK.list=[];MK.hide=[];MK.auto=mkFindAuto(d);
@@ -45014,11 +45042,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // ---- undo: the marks are a part of the score tab's steps ----
   const mkHistState0=scoreHistState;
   scoreHistState=function(){const s=mkHistState0();s.marks=MK.hash===s.hash?mkKey():null;s.marksData=MK.hash===s.hash?{list:MK.list.map(m=>({...m})),hide:[...MK.hide]}:null;s.key=JSON.stringify([s.key,s.marks]);return s};
-  const mkHistApply0=scoreHistApply;
-  scoreHistApply=function(s){
+  const mkHistApply0=dan(scoreHistApply,'v124',function(s){
     if(s&&s.marksData&&MK.hash===s.hash&&s.marks!==mkKey()){MK.list=s.marksData.list.map(m=>({...m}));MK.hide=[...s.marksData.hide];mkSave()}
     mkHistApply0.apply(this,arguments);mkDraw();
-  };
+  });
   // ---- drawn again whenever the score on screen is measured again ----
   const mkIndex0=dan(svIndex,'v124',function(){mkIndex0.apply(this,arguments);try{mkLoad();mkDraw()}catch(e){}});
   // ---- the bar keeps one row: the measure label holds the width of its longest text from the start ----
@@ -45224,7 +45251,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     hrStagger(layer);
   };
   // ---- the panel to write one ----
-  function hrEditorClose(){if(HR.edit){HR.edit.remove();HR.edit=null}}
+  // 段の一覧（内側から外側へ。中身は dan(hrEditorClose,'…') で探す）
+  function hrEditorClose(){return danRun(hrEditorClose,hrEditorCloseMoto,[
+    'v128',     // 自動の和声の窓を開いていた印を消す
+    'v147改13', // 音ごとの高さの窓の覚えを消す
+  ],this,arguments)}
+  function hrEditorCloseMoto(){if(HR.edit){HR.edit.remove();HR.edit=null}}
   function hrHere(){
     // the point picked: the chord, or the start of the range
     const d=score.data;if(!d)return null;const cur=scoreCurrent();if(!cur)return null;
@@ -45560,12 +45592,24 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // ☰ 表示 in sections with switches; the card of what can be done by the pointer; "?" in the right-click list keeps it.
   const U7={was:false,ptr:null,ptrAt:-1e9,keyAt:-1e9,say:null,sayT:0,sayClock:0,at:null};
   // ---- ① closing: the rule of the 区切り list for every small panel (☰ 表示, ♩ テンポ, 和声・区切りの小窓, 右クリック) ----
-  function u7Open(){
+  // 段の一覧（内側から外側へ。中身は dan(u7Open,'…') で探す）
+  function u7Open(){return danRun(u7Open,u7OpenMoto,[
+    'v139',    // 上の帯の一覧も数える
+    'v143改1', // 反復の一覧も数える
+    'v144',    // 演奏スタンプの窓も数える
+  ],this,arguments)}
+  function u7OpenMoto(){
     const vm=scoreEl('svViewMenu');
     return !!((vm&&!vm.hidden)||document.querySelector('.mini-list')||HR.edit||MK.edit||U6.menu||MK.listEl);
   }
   function u7ViewMenuClose(){const m=scoreEl('svViewMenu'),b=scoreEl('svView');if(!m||m.hidden)return;m.hidden=true;if(b){b.setAttribute('aria-expanded','false');b.classList.remove('on')}}
-  function u7CloseAll(){
+  // 段の一覧（内側から外側へ。中身は dan(u7CloseAll,'…') で探す）
+  function u7CloseAll(){return danRun(u7CloseAll,u7CloseAllMoto,[
+    'v139',    // 上の帯の一覧も閉じる
+    'v143改1', // 反復の一覧も閉じる
+    'v144',    // 演奏スタンプの窓も閉じる
+  ],this,arguments)}
+  function u7CloseAllMoto(){
     u7ViewMenuClose();
     // the small list (♩ テンポ and the like) closes on a scroll of the page
     if(document.querySelector('.mini-list'))document.dispatchEvent(new Event('scroll'));
@@ -45621,7 +45665,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     d.dataset.where=where;
     d.style.left=Math.round(Math.max(8,Math.min(W-w-8,x)))+'px';d.style.top=Math.round(Math.max(4,Math.min(H-h-4,y)))+'px';
   }
-  function u7Say(text,waiting,opt){
+  // 段の一覧（内側から外側へ。中身は dan(u7Say,'…') で探す）
+  function u7Say(){return danRun(u7Say,u7SayMoto,[
+    'v147改14', // 自動の和声の知らせを消さずに順に出す
+    'v148改8',  // 「枠に合わせる」の知らせを片付ける
+  ],this,arguments)}
+  function u7SayMoto(text,waiting,opt){
     const d=u7SayEl();
     if(!text){if(d.dataset.wait)u7SayHide();return}
     clearTimeout(U7.sayT);clearInterval(U7.sayClock);U7.sayT=0;U7.sayClock=0;
@@ -45824,7 +45873,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   // ---- the panel: ✦ 下書きを作る ----
   function u8PanelClose(){if(U8.panel){U8.panel.remove();if(HR.edit===U8.panel)HR.edit=null;U8.panel=null}}
-  function u8Panel(scope){
+  // 段の一覧（内側から外側へ。中身は dan(u8Panel,'…') で探す）
+  function u8Panel(){return danRun(u8Panel,u8PanelMoto,[
+    'v147改14', // 調も一緒に付け直す形にする
+    'v147改21', // 「消す」を足す
+  ],this,arguments)}
+  function u8PanelMoto(scope){
     const d=score.data;if(!d){svStatus('先に楽譜を開いてください。');return}
     hrEditorClose();mkEditorClose();u8PanelClose();
     const hasSel=!!u8SelRange();scope=scope||(hasSel?'sel':'page');
@@ -45905,7 +45959,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const note=p.querySelector('.mk-edit-note');if(note)note.textContent='推定した下書きです。合っていれば「確定」、違うところは直してから「確定」。範囲を選んで右クリックすると、まとめて確定・消すもできます。';
   };
   // ---- the right-click list: drafts of the range ----
-  function u8MenuItems(items,range){
+  // 段の一覧（内側から外側へ。中身は dan(u8MenuItems,'…') で探す）
+  function u8MenuItems(){return danRun(u8MenuItems,u8MenuItemsMoto,[
+    'v151.25',  // 押した所の和音を選ぶ・音を集める
+    'v144',     // 演奏スタンプを付ける
+    'v147改14', // 「和声を自動で付ける」の名前を変える
+    'v147改21', // 「この範囲を和声なしにする」を足す
+  ],this,arguments)}
+  function u8MenuItemsMoto(items,range){
     const d=score.data;if(!d)return;
     if(range){
       const r=u8SelRange();if(!r)return;
@@ -46025,8 +46086,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   hrViewSyncs.push(u8FlowSoon);
   // the closing rule of v127 counts this panel too (it is HR.edit while open)
   // the panel is HR.edit while open: a close from elsewhere forgets it too
-  const hrEditorClose8=hrEditorClose;
-  hrEditorClose=function(){if(U8.panel&&HR.edit===U8.panel)U8.panel=null;hrEditorClose8()};
+  const hrEditorClose8=dan(hrEditorClose,'v128',function(){if(U8.panel&&HR.edit===U8.panel)U8.panel=null;hrEditorClose8()});
   // ===== v129: the flow of functional harmony: zoom, the score follows a drag; 下を隠す in full screen =====
   const U9={low:false,drag:null};
   const U9_SPANS=[10,20,40,80,160,'all'];
@@ -47403,8 +47463,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     }
     const ch0=dan(mxChanged,'v139',function(){const r=ch0.apply(this,arguments);if(v139Mode==='hear')svHideCheck();return r});
     // ---- ④ volume in % ----
-    const paint0=mxPaint;
-    mxPaint=function(){
+    const paint0=dan(mxPaint,'v139',function(){
       const r=paint0.apply(this,arguments);
       for(const row of document.querySelectorAll('#scoreParts .score-row[data-part]')){
         const v=mxOf(row.dataset.part),t=row.querySelector('.mx-db'),rg=row.querySelector('.mx-vol');
@@ -47412,7 +47471,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         if(rg)rg.setAttribute('aria-valuetext',v139Pct(v.db)+'%');
       }
       return r;
-    };
+    });
     /* 整理3：ここで包み直していた mxRow は、元の定義（function mxRow）にまとめた */
     const head0=mxRenderHead;
     mxRenderHead=function(){
@@ -47548,13 +47607,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const top=popups.filter(([b,p])=>b&&p&&['tuningPanel','timbrePanel','themePanel','defaultsMenu'].includes(p.id));
     const openTop=()=>top.find(([b,p])=>!p.hidden);
     let back=null,backAt=0;
-    const u7Open19=u7Open;u7Open=function(){return u7Open19()||!!openTop()};
-    const u7CloseAll19=u7CloseAll;
-    u7CloseAll=function(){
+    const u7Open19=dan(u7Open,'v139',function(){return u7Open19()||!!openTop()});
+    const u7CloseAll19=dan(u7CloseAll,'v139',function(){
       const o=openTop();
       u7CloseAll19.apply(this,arguments);
       if(o){back=o[0];backAt=performance.now();for(const [b,p] of top)if(!p.hidden)setPopup(b,p,false)}
-    };
+    });
     // Esc: back to the button, as before
     addEventListener('keydown',e=>{if(e.key==='Escape'&&back&&performance.now()-backAt<50){back.focus({preventScroll:true});back=null}},true);
   }
@@ -48914,8 +48972,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // A press on the music with the list open only closes it. The note also after a press on a repeat label.
   {
     // ---- 1. the list joins the panels that a press on the music only closes ----
-    const o7=u7Open;u7Open=function(){return o7.apply(this,arguments)||!!RP.pop};
-    const c7=u7CloseAll;u7CloseAll=function(){const r=c7.apply(this,arguments);rpPopClose();return r};
+    const o7=dan(u7Open,'v143改1',function(){return o7.apply(this,arguments)||!!RP.pop});
+    const c7=dan(u7CloseAll,'v143改1',function(){const r=c7.apply(this,arguments);rpPopClose();return r});
   }
   // ---- 3./4. the labels ----
   {
@@ -49610,8 +49668,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     try{await mkTx('readwrite',st=>(MK.list.length||MK.hide.length||perf)?st.put(rec):st.delete(d.hash))}catch(e){svStatus('印を保存できませんでした（このブラウザの保存場所が使えません）。')}
   };
   {
-    const ld0=mkLoad;
-    mkLoad=function(){
+    const ld0=dan(mkLoad,'v144',function(){
       const d=score.data;if(!d)return ld0.apply(this,arguments);
       const was=MK.hash;const r=ld0.apply(this,arguments);
       if(PF.hash!==d.hash){
@@ -49630,7 +49687,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         });
       }
       return r;
-    };
+    });
   }
   const pfKey=()=>JSON.stringify([PF.list,[...PF.hide].sort(),PF.unitOwn]);
   {
@@ -49640,14 +49697,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       const on=PF.hash===s.hash;s.perf=on?pfKey():null;s.perfData=on?{list:PF.list.map(m=>({...m})),hide:[...PF.hide],unit:PF.unitOwn}:null;
       s.key=JSON.stringify([s.key,s.perf]);return s;
     };
-    const ha0=scoreHistApply;
-    scoreHistApply=function(s){
+    const ha0=dan(scoreHistApply,'v144',function(s){
       let changed=false;
       if(s&&s.perfData&&PF.hash===s.hash&&s.perf!==pfKey()){PF.list=s.perfData.list.map(m=>({...m}));PF.hide=[...s.perfData.hide];PF.unitOwn=s.perfData.unit||null;changed=true}
       const r=ha0.apply(this,arguments);
       if(changed){pfEditorClose();pfChanged(false)}
       return r;
-    };
+    });
   }
   // after a change: saved, drawn, heard from the same place
   function pfChanged(step){
@@ -49785,8 +49841,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // ---- the panel ----
   function pfEditorClose(){if(PF.edit){PF.edit.remove();PF.edit=null}}
   {
-    const o0=u7Open;u7Open=function(){return o0.apply(this,arguments)||!!PF.edit};
-    const c0=u7CloseAll;u7CloseAll=function(){const r=c0.apply(this,arguments);pfEditorClose();return r};
+    const o0=dan(u7Open,'v144',function(){return o0.apply(this,arguments)||!!PF.edit});
+    const c0=dan(u7CloseAll,'v144',function(){const r=c0.apply(this,arguments);pfEditorClose();return r});
   }
   document.addEventListener('pointerdown',e=>{if(PF.edit&&!PF.edit.contains(e.target)&&!e.target.closest('.pf-tag,.u6-menu'))pfEditorClose()},true);
   // how many times a measure is played, and if a D.C./D.S. is in the way
@@ -49825,6 +49881,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     return b-a;
   }
   function pfEditor(opts){
+    // v145：音量は別の窓
+    if(opts&&((opts.stamp&&opts.stamp.kind==='vol')||(!opts.stamp&&opts.tab==='vol')))return vlEditor(opts);
+    // v144改4：速さの割合で書かれた印は、いまの速さの数にして開く
+    if(opts&&opts.stamp&&opts.stamp.rel){
+      const s=opts.stamp,u=pfUnitAt(s.mi,s.q);let qpm=100;try{qpm=pfQpmAtPlace(s.mi,s.q)}catch(e){}
+      const c={...s,unit:u,val:Math.max(10,Math.min(600,Math.round(qpm/u)))};delete c.rel;
+      opts={...opts,stamp:c};
+    }
+    // 元の中身
     // opts: {mi,q, mi2,q2 (a range), stamp, tab, at:{x,y}}
     pfEditorClose();try{mkEditorClose();hrEditorClose()}catch(e){}
     const d=score.data;if(!d)return;
@@ -49987,8 +50052,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // ---- the right-click list: a stamp here / on the range ----
   scoreEl('svInner').addEventListener('contextmenu',e=>{PF.menuAt={x:e.clientX,y:e.clientY,target:e.target}},true);
   {
-    const mi0=u8MenuItems;
-    u8MenuItems=function(items,range){
+    const mi0=dan(u8MenuItems,'v144',function(items,range){
       const r=mi0.apply(this,arguments);
       try{
         const d=score.data,at=PF.menuAt;if(!d||!at)return r;
@@ -50008,7 +50072,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         if(here)items.push(['♩ 演奏スタンプを直す（'+pfKindName(here.kind)+'）','',()=>pfEditor({stamp:here,at:{x:at.x,y:at.y}})]);
       }catch(e){console.error(e)}
       return r;
-    };
+    });
   }
   // ---- ☰ 表示: 演奏スタンプ (a box of its own under 区切り) ----
   {
@@ -50342,15 +50406,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const pfSame=(a,b)=>{const f=x=>{const o=pfClean({...x});if(!o)return '';delete o.id;return JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]))};return f(a)===f(b)};
   // the editor: a share-of-speed stamp is shown as the speed it gives
   {
-    const e0=pfEditor;
-    pfEditor=function(opts){
-      if(opts&&opts.stamp&&opts.stamp.rel){
-        const s=opts.stamp,u=pfUnitAt(s.mi,s.q);let qpm=100;try{qpm=pfQpmAtPlace(s.mi,s.q)}catch(e){}
-        const c={...s,unit:u,val:Math.max(10,Math.min(600,Math.round(qpm/u)))};delete c.rel;
-        opts={...opts,stamp:c};
-      }
-      return e0.call(this,opts);
-    };
+    /* 整理3：ここで包み直していた pfEditor は、元の定義（function pfEditor）にまとめた */
   }
   // ---- the tags: bubbles (like the section tags); the range lines: flat, with arrows ----
   pfDraw=function(){return k17Cached(pfDrawCore,this,arguments)};
@@ -50975,8 +51031,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   {
     const reset=scoreEl('mxReset');
     if(reset)reset.addEventListener('click',()=>{vlSync();VL.fam={};VL.tilt={all:'flat'};vlSave();try{sfMix()}catch(e){}setTimeout(()=>{vlPanel();vlRowTags()},0)});
-    const p0=mxPaint;
-    mxPaint=function(){const r=p0.apply(this,arguments);try{vlSync();const b=scoreEl('mxReset');if(b&&vlUsed())b.disabled=false}catch(e){}return r};
+    const p0=dan(mxPaint,'v145',function(){const r=p0.apply(this,arguments);try{vlSync();const b=scoreEl('mxReset');if(b&&vlUsed())b.disabled=false}catch(e){}return r});
   }
   // ---- ③ the tag in a row: the stamp in force for the part, where the music is (playing) or at the chord picked ----
   let vlTagKey='';
@@ -51100,11 +51155,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const f=p.querySelector('.pf-kinds button.on')||p.querySelector('button');if(f)f.focus({preventScroll:true});
   }
   {
-    const e0=pfEditor;
-    pfEditor=function(opts){
-      if(opts&&((opts.stamp&&opts.stamp.kind==='vol')||(!opts.stamp&&opts.tab==='vol')))return vlEditor(opts);
-      return e0.apply(this,arguments);
-    };
+    /* 整理3：ここで包み直していた pfEditor は、元の定義（function pfEditor）にまとめた */
   }
   // the hover text of a tag 音量
   document.addEventListener('mouseover',e=>{
@@ -51165,7 +51216,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   {
     /* 整理3：ここで包み直していた renderScore は、元の定義（function renderScore）にまとめた */
     const vp=vlPanel;vlPanel=function(){const r=vp.apply(this,arguments);try{vlLook()}catch(e){}return r};
-    const mp=mxPaint;mxPaint=function(){const r=mp.apply(this,arguments);try{vlLook()}catch(e){}return r};
+    const mp=dan(mxPaint,'v145改1',function(){const r=mp.apply(this,arguments);try{vlLook()}catch(e){}return r});
     addEventListener('resize',()=>{try{vlLook()}catch(e){}});
   }
   // ③ the tips: after a hide, the next one comes quickly for a while
@@ -52009,8 +52060,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(any)mxChanged(true);
   }
   {
-    const p0=mxPaint;
-    mxPaint=function(){
+    const p0=dan(mxPaint,'v146改4',function(){
       const r=p0.apply(this,arguments);
       try{
         const head=document.querySelector('#scorePanel .mx-head, .mx-head');
@@ -52023,7 +52073,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         }
       }catch(e){}
       return r;
-    };
+    });
     try{mxPaint()}catch(e){}
   }
   {
@@ -54437,8 +54487,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // a harmony written, changed or undone: the right pane and the music follow at once
   const mkStep13=mkStep;
   mkStep=function(){const r=mkStep13.apply(this,arguments);try{if(score.data&&justish())scoreRefresh()}catch(e){}return r};
-  const hrEditorClose13=hrEditorClose;
-  hrEditorClose=function(){ED.h=null;ED.row=null;return hrEditorClose13.apply(this,arguments)};
+  const hrEditorClose13=dan(hrEditorClose,'v147改13',function(){ED.h=null;ED.row=null;return hrEditorClose13.apply(this,arguments)});
   // a draft mark says it is not used for the tuning
   const mkDraw13=mkDraw;
   mkDraw=function(){
@@ -54687,20 +54736,18 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     });
     d.append(box);d.classList.add('k14-act');u7Place(d);
   }
-  const u7Say13=u7Say;
-  u7Say=function(text,waiting){
+  const u7Say13=dan(u7Say,'v147改14',function(text,waiting){
     const pd=K14.pend;
     if(pd&&!K14.saying){if(pd.until<Date.now())K14.pend=null;else if(!text){if(!(U7.say&&U7.say.dataset.wait))return u7Say13.apply(this,arguments);const r=u7Say13.apply(this,arguments);K14.pend=null;k14Notice(pd.text);K14.pend=null;return r}else if(!waiting)K14.pend=null}
-    const d=U7.say;if(d){for(const e of d.querySelectorAll('.k14-acts'))e.remove();d.classList.remove('k14-act')}return u7Say13.apply(this,arguments)};
+    const d=U7.say;if(d){for(const e of d.querySelectorAll('.k14-acts'))e.remove();d.classList.remove('k14-act')}return u7Say13.apply(this,arguments)});
   const u7SayHide13=u7SayHide;
   u7SayHide=function(){const d=U7.say;if(d&&d.classList.contains('k14-act')&&d.matches(':where(.hs-hov *):hover')){clearTimeout(U7.sayT);U7.sayT=setTimeout(u7SayHide,1500);return}if(d){for(const e of d.querySelectorAll('.k14-acts'))e.remove();d.classList.remove('k14-act')}return u7SayHide13.apply(this,arguments)};
-  const mkLoad13=mkLoad;
-  mkLoad=function(){
+  const mkLoad13=dan(mkLoad,'v147改14',function(){
     const before=MK.hash;const r=mkLoad13.apply(this,arguments);
     const d=score.data;
     if(d&&MK.hash===d.hash&&before!==d.hash){const h=d.hash;const go=()=>setTimeout(()=>{try{k14OnOpen(h)}catch(e){console.error(e)}},250);if(MK.loading)MK.loading.then(go,go);else go()}
     return r;
-  };
+  });
 
   // ----- 3. The marks: auto / hand-written; old drafts become automatic -----
   const mkClean13=mkClean;
@@ -54953,8 +55000,7 @@ if(k.t===home.t&&k.m===home.m)return {bg:'#e4f0ee',bd:'#8fb5b0',tx:'#24504c'};}
     const fix=()=>{if(ft)ft.textContent='機能和声の色分け';if(lab)lab.title='機能和声の色分け\n'+TIP;const leg=document.querySelector('.hr-bar .hr-leg');if(leg)leg.hidden=true};
     fix();hrViewSyncs.push(fix);
   }
-  const u8Panel13=u8Panel;
-  u8Panel=function(scope){
+  const u8Panel13=dan(u8Panel,'v147改14',function(scope){
     u8Panel13.call(this,scope||'all');
     const p=U8.panel;if(!p)return;
     p.setAttribute('aria-label','和声と調を自動で付け直す');
@@ -54974,12 +55020,11 @@ if(k.t===home.t&&k.m===home.m)return {bg:'#e4f0ee',bd:'#8fb5b0',tx:'#24504c'};}
       '<li><b>迷う和音に「？」</b>：2番目の候補との差が小さい和音に「？」を付けます。</li>'+
       '<li><b>手で書いた和声は残す</b>：手で書いた・直した和声はそのままにし、その後に同じ自動の和音が続く所には付けません。調の帯で直した調も残します。</li></ol>'+
       '<p class="mk-edit-note">ベートーヴェンの弦楽四重奏10楽章で、専門家の和声分析と比べると、調の一致は約77%、和音の根音の一致は約66%でした。</p>';
-  };
-  const u8MenuItems13=u8MenuItems;
-  u8MenuItems=function(items,range){
+  });
+  const u8MenuItems13=dan(u8MenuItems,'v147改14',function(items,range){
     const n0=items.length;u8MenuItems13.apply(this,arguments);
     for(let i=n0;i<items.length;i++){const it=items[i];if(it&&typeof it[0]==='string'&&/和声を自動で付ける/.test(it[0]))it[0]='✦ この範囲の和声と調を自動で付け直す'}
-  };
+  });
 
   // ----- 7. The tuning: the description and the help say "automatic and hand-written" -----
   {
@@ -55303,8 +55348,7 @@ if(k.t===home.t&&k.m===home.m)return {bg:'#e4f0ee',bd:'#8fb5b0',tx:'#24504c'};}
     const b=scoreEl('hrDraft');
     if(b){b.textContent='✦ 付け直す・消す ▾';b.title='範囲を決めて、和声と調を付け直したり消したりします\n自動の和声だけか、手で書いた和声も含めるかを選べます'}
   }
-  const u8Panel20=u8Panel;
-  u8Panel=function(scope){
+  const u8Panel20=dan(u8Panel,'v147改21',function(scope){
     u8Panel20.apply(this,arguments);
     const p=U8.panel;if(!p)return;
     p.setAttribute('aria-label','和声と調を付け直す・消す');
@@ -55333,9 +55377,8 @@ if(k.t===home.t&&k.m===home.m)return {bg:'#e4f0ee',bd:'#8fb5b0',tx:'#24504c'};}
     for(const n of p.querySelectorAll('.mk-edit-note'))if(/範囲の中の自動の和声を付け直します/.test(n.textContent))n.innerHTML='<b>付け直す</b>：範囲の中の和声と調を、今の方法で付け直します。<br><b>和声なしにする</b>：範囲の中を「和声なし」（和声として読まない所）にします。開き直しても自動では付けません（付け直すとまた付きます）。<br>「自動の和声だけ」では、手で書いた・直した和声はそのまま残します。「手で書いた和声も」では、それも付け直す・和声なしにする対象にします。';
     sync();
     const q=p.getBoundingClientRect();if(q.bottom>innerHeight-8)p.style.top=Math.max(8,innerHeight-8-q.height)+'px';
-  };
-  const u8MenuItems20=u8MenuItems;
-  u8MenuItems=function(items,range){
+  });
+  const u8MenuItems20=dan(u8MenuItems,'v147改21',function(items,range){
     u8MenuItems20.apply(this,arguments);
     if(!range)return;
     const r=u8SelRange();if(!r)return;
@@ -55343,7 +55386,7 @@ if(k.t===home.t&&k.m===home.m)return {bg:'#e4f0ee',bd:'#8fb5b0',tx:'#24504c'};}
     const i=items.findIndex(it=>it&&typeof it[0]==='string'&&/自動で付け直す/.test(it[0]));
     const it=['✕ この範囲を和声なしにする（自動の和声'+n+'か所を外す）','',()=>k21Delete('sel','auto')];
     if(i>=0)items.splice(i+1,0,it);else items.push(it);
-  };
+  });
 
   // ---- 1. the row of a folded page starts with the chord (and key) that goes on from the row above ----
   function k21Cont(layer){
@@ -59012,7 +59055,7 @@ if(FG.bor&&FG.mode==='B')return `ドローンタブと同じ高さ（${fgShow(D.
 .u7-say .k32-wi{flex:none;width:16px;height:16px;border-radius:50%;background:#d98a1c;color:#fff;font:900 11px/16px system-ui,sans-serif;text-align:center;font-style:normal}`;
     document.head.append(st);
     const clr=()=>{const d=U7.say;if(!d)return;d.classList.remove('k32-warn');for(const i of d.querySelectorAll('.k32-wi'))i.remove()};
-    const say0=u7Say;u7Say=function(){if(!RL.saying)clr();return say0.apply(this,arguments)};
+    const say0=dan(u7Say,'v148改8',function(){if(!RL.saying)clr();return say0.apply(this,arguments)});
     const hide0=u7SayHide;u7SayHide=function(){const r=hide0.apply(this,arguments);const d=U7.say;if(d&&d.hidden)clr();return r};
     const check=()=>{
       if(!SV.fit||SV.mode!=='flow'||!SV.fl)return;
@@ -60082,8 +60125,7 @@ select:not([multiple]):not(#k48-none){appearance:none;-webkit-appearance:none;ba
       }
       try{SV.frameVh=0;svFrameReset();svFrame();svLoad()}catch(e){}
     },800);
-    const sm5=k167SetMode;
-    k167SetMode=async function(mode,opt){
+    const sm5=dan(k167SetMode,'v149改5',async function(mode,opt){
       if(K5.wait){
         if(mode==='score'){const w=K5.wait;w.cancel=true;k5Stop(w)}
         return;
@@ -60102,7 +60144,7 @@ select:not([multiple]):not(#k48-none){appearance:none;-webkit-appearance:none;ba
       const r=await sm5.apply(this,arguments);
       if(mode==='score')k5Check();
       return r;
-    };
+    });
     // 別のスコアを開いたら、待っていた切り替えは取りやめ
     const ob5=dan(openScoreBuffer,'v149改5',async function(){if(K5.wait){const w=K5.wait;w.cancel=true;k5Stop(w)}return ob5.apply(this,arguments)});
   }
