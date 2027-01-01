@@ -60666,7 +60666,8 @@ function vrRender(mei,opt){return vrStart().then(()=>new Promise((res,rej)=>{con
 const MD={24:['1',1],16:['1',0],12:['2',1],8:['2',0],6:['4',1],4:['4',0],3:['8',1],2:['8',0],1:['16',0]};
 const split=d=>{const o=[];for(const k of OKD)while(d>=k){o.push(k);d-=k}return o};
 const A2M={1:'s',2:'x','-1':'f','-2':'ff',0:'n'};
-function staffsOf(q){const V=q.voices.length;return V===4?[{clef:'g',vs:[0,1]},{clef:'f',vs:[2,3]}]:q.voices.map((v,i)=>({clef:v.clef,vs:[i]}))}
+function st4(q){return q.voices.length===4&&!!q.st4}
+function staffsOf(q){const V=q.voices.length;return V===4&&!st4(q)?[{clef:'g',vs:[0,1]},{clef:'f',vs:[2,3]}]:q.voices.map((v,i)=>({clef:v.clef,vs:[i]}))}
 function buildMEI(){
   const q=ED.q,ml=barLen(q.meter),[mc,mu]=q.meter.split('/'),V=q.voices.length,ST=staffsOf(q);
   // 声部ごとの出来事（小節線で分け、分けた所はタイ）
@@ -60678,8 +60679,8 @@ function buildMEI(){
   const M=Math.max(1,Math.ceil(Math.max(...ends)/ml),grow?Math.floor(curT/ml)+1:1);
   const key=q.fifths>0?q.fifths+'s':q.fifths<0?(-q.fifths)+'f':'0';
   let s='<?xml version="1.0" encoding="UTF-8"?><mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.0"><music><body><mdiv><score>';
-  s+='<scoreDef keysig="'+key+'" meter.count="'+mc+'" meter.unit="'+mu+'"><staffGrp'+(V===4?' symbol="brace" bar.thru="true"':' symbol="bracket" bar.thru="false"')+'>';
-  ST.forEach((st,k)=>{s+='<staffDef n="'+(k+1)+'" lines="5" clef.shape="'+(st.clef==='g'?'G':'F')+'" clef.line="'+(st.clef==='g'?2:4)+'"'+(V===4?'':' label="'+esc(vName(q,st.vs[0]))+'" label.abbr="'+esc(vName(q,st.vs[0]).slice(0,2))+'"')+'/>'});
+  s+='<scoreDef keysig="'+key+'" meter.count="'+mc+'" meter.unit="'+mu+'"><staffGrp'+(V===4&&!st4(q)?' symbol="brace" bar.thru="true"':' symbol="bracket" bar.thru="false"')+'>';
+  ST.forEach((st,k)=>{s+='<staffDef n="'+(k+1)+'" lines="5" clef.shape="'+(st.clef==='g'?'G':'F')+'" clef.line="'+(st.clef==='g'?2:4)+'"'+(V===4&&!st4(q)?'':' label="'+esc(vName(q,st.vs[0]))+'" label.abbr="'+esc(vName(q,st.vs[0]).slice(0,2))+'"')+'/>'});
   s+='</staffGrp></scoreDef><section>';
   const tied=new Set();const col=(e)=>{if(e.vi===ED.av&&ED.sel===e.i)return '#b87c1e';if(e.i<nLock(e.vi))return '#6b7f88';return ''};
   for(let m=0;m<M;m++){s+='<measure n="'+(m+1)+'" xml:id="m'+m+'">';
@@ -60697,7 +60698,7 @@ function buildMEI(){
           if(!e.p)return '<rest xml:id="'+id+'" dur="'+dur+'"'+(dots?' dots="1"':'')+(c?' color="'+c+'"':'')+'/>';
           const x=P(e.p),a=acc.get(e),prevTie=e.k>0?ev[vi].find(z=>z.i===e.i&&z.k===e.k-1):(e.i>0?ev[vi].filter(z=>z.i===e.i-1).at(-1):null);
           const tin=prevTie&&prevTie.tie&&prevTie.p===e.p,tout=e.tie;if(e.tie)tied.add(e.vi+'_'+e.i+'_'+e.k);
-          return '<note xml:id="'+id+'" dur="'+dur+'"'+(dots?' dots="1"':'')+' pname="'+NM[x.s].toLowerCase()+'" oct="'+x.o+'"'+(a?' accid="'+a+'"':'')+(x.a&&!a?' accid.ges="'+A2M[x.a]+'"':'')+((tin||tout)?' tie="'+(tin&&tout?'m':tin?'t':'i')+'"':'')+(c?' color="'+c+'"':'')+(V===4?' stem.dir="'+(li?'down':'up')+'"':'')+'/>'};
+          return '<note xml:id="'+id+'" dur="'+dur+'"'+(dots?' dots="1"':'')+' pname="'+NM[x.s].toLowerCase()+'" oct="'+x.o+'"'+(a?' accid="'+a+'"':'')+(x.a&&!a?' accid.ges="'+A2M[x.a]+'"':'')+((tin||tout)?' tie="'+(tin&&tout?'m':tin?'t':'i')+'"':'')+(c?' color="'+c+'"':'')+(V===4&&!st4(q)?' stem.dir="'+(li?'down':'up')+'"':'')+'/>'};
         const flush=()=>{if(grp.length>1)s+='<beam>'+grp.map(one).join('')+'</beam>';else if(grp.length)s+=one(grp[0]);grp=[]};
         for(const e of es){if(e.t>t){flush();split(e.t-t).forEach(d=>{const [dur,dots]=MD[d];s+='<space dur="'+dur+'"'+(dots?' dots="1"':'')+'/>'})}
           if(e.p&&e.d<4&&(!grp.length||(Math.floor(grp[0].t/beat)===Math.floor(e.t/beat)&&grp.at(-1).t+grp.at(-1).d===e.t)))grp.push(e);
@@ -60724,7 +60725,7 @@ function drawScore(){const box=dlg&&dlg.querySelector('.kd-score');if(!box||!ED.
   if(VR.failed)return drawScoreOld();
   const b=buildMEI(),w=Math.max(420,box.clientWidth-4),u=px=>Math.round(px*100/VSC);
   const opt={scale:VSC,pageWidth:u(w),pageHeight:60000,adjustPageHeight:true,breaks:'auto',header:'none',footer:'none',pageMarginLeft:V4(b)?60:40,pageMarginRight:20,pageMarginTop:namesOn()?120:60,pageMarginBottom:chordsOn()?160:30,
-    justifyVertically:false,svgViewBox:true,adjustPageWidth:false,mnumInterval:1,spacingStaff:V4(b)?13:10,spacingSystem:chordsOn()?18:10,svgHtml5:true};
+    justifyVertically:false,svgViewBox:true,adjustPageWidth:false,mnumInterval:1,spacingStaff:V4(b)?8:10,spacingSystem:chordsOn()?18:10,svgHtml5:true};
   const my=++vrBusy;if(!box.firstChild)box.innerHTML='<div class="kd-note" style="padding:20px">楽譜を準備しています…</div>';
   vrRender(b.mei,opt).then(svg=>{if(my!==vrBusy||!box.isConnected)return;box.innerHTML=svg;const sv=box.querySelector('svg');sv.style.width='100%';sv.style.height='auto';vrLast=b;vrDeco(box,b)})
     .catch(err=>{console.error('課題ノート Verovio',err);VR.failed=true;drawScoreOld()})}
@@ -60902,7 +60903,7 @@ function drawScore(){const box=dlg&&dlg.querySelector('.kd-score');if(!box||!ED.
   const b=buildMEI(),w=Math.max(420,box.clientWidth-4);const my=++vrBusy;
   const go=sc=>{const u=px=>Math.round(px*100/sc);
     const opt={scale:sc,pageWidth:u(w),pageHeight:60000,adjustPageHeight:true,breaks:'auto',header:'none',footer:'none',pageMarginLeft:V4(b)?60:40,pageMarginRight:20,pageMarginTop:60,pageMarginBottom:(chordsOn()&&namesOn())?195:(chordsOn()||namesOn())?145:(ivOn()?90:30),
-      justifyVertically:false,svgViewBox:true,adjustPageWidth:false,mnumInterval:1,spacingStaff:V4(b)?13:10,spacingSystem:(chordsOn()&&namesOn())?25:(chordsOn()||namesOn())?17:(ivOn()?16:10),svgHtml5:true};
+      justifyVertically:false,svgViewBox:true,adjustPageWidth:false,mnumInterval:1,spacingStaff:V4(b)?13:st4(ED.q)?6:10,spacingSystem:(chordsOn()&&namesOn())?25:(chordsOn()||namesOn())?17:(ivOn()?16:10),svgHtml5:true};
     return vrRender(b.mei.replace(/@@(\d+)@@/g,(x,w)=>'n'.repeat(Math.max(1,Math.round((+w+CNGAP)/(CNCH*sc/60))))),opt)};
   const show=svg=>{box.innerHTML=svg;box.querySelectorAll('g.harm.kdgap').forEach(x=>{if(window.__kdKeep)return;x.remove()});const sv=box.querySelector('svg');sv.style.width='100%';sv.style.height='auto';vrLast=b;vrDeco(box,b);ivDraw(box)};
   if(!box.firstChild)box.innerHTML='<div class="kd-note" style="padding:20px">楽譜を準備しています…</div>';
@@ -61076,13 +61077,15 @@ function makeIcons(){if(VIC.busy||VIC.ready||VR.failed)return;VIC.busy=true;
       c.setAttribute('class','kd-vic');c.setAttribute('data-ic',id);VIC[id]=c.outerHTML}
     host.remove();VIC.ready=true;VIC.busy=false;if(dlg&&dlg.open)draw()}).catch(e=>{VIC.busy=false;console.error('課題ノート 絵',e)})}
 const VI=(id,fb)=>VIC.ready&&VIC[id]?VIC[id]:fb;
+function st4UI(q){const g=seg([[0,'2段'],[1,'4段']],q.st4?1:0,v=>{if(!!v===!!q.st4)return;q.st4=!!v;if(ED.mode!=='reg'||q.saved)save();[...g.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===v)));draw()});g.classList.add('kd-st4');g.children[0].title='大譜表：上の段にソプラノ・アルト、下の段にテノール・バス';g.children[1].title='1声部を1段ずつ書く';return g}
 function palette(){
   makeIcons();
   const q=ED.q,pal=el('div','kd-pal kd-tool');const r=el('div','kd-row');
   {const ed=q.voices.map((v,i)=>i).filter(editable);
     if(ed.length>1&&q.voices.length===4){const tb=dlg&&dlg.querySelector('.kd-tabs');const vs=seg(ed.map(i=>[i,esc(vName(q,i))]),ED.av,v=>{ED.av=v;ED.sel=null;draw()});vs.classList.add('kd-vsel');
-      if(tb){const old=tb.querySelector('.kd-vsel-w');const w=el('span','kd-vsel-w');w.append(el('span','kd-lab','書く声部'),vs);if(old)old.replaceWith(w);else{const nt=[...tb.children].find(c=>c.classList.contains('kd-note'));(nt||tb.lastChild).after(w)}}
+      if(tb){const old=tb.querySelector('.kd-vsel-w:not(.kd-stw)');const w=el('span','kd-vsel-w');w.append(el('span','kd-lab','書く声部'),vs);if(old)old.replaceWith(w);else{const nt=[...tb.children].find(c=>c.classList.contains('kd-note'));(nt||tb.lastChild).after(w)}}
       else r.append(vs,el('span','kd-sep'))}}
+  if(q.voices.length===4&&ED.mode==='ans'){const tb=dlg&&dlg.querySelector('.kd-tabs');if(tb){const w=el('span','kd-vsel-w kd-stw');const sg=st4UI(q);w.append(el('span','kd-lab','譜面'),sg);const old=tb.querySelector('.kd-stw');if(old)old.replaceWith(w);else{const vw=tb.querySelector('.kd-vsel-w'),nt=[...tb.children].find(c=>c.classList.contains('kd-note'));(vw||nt||tb.lastChild).after(w)}}}
   const map={16:'n16',8:'n8',4:'n4',2:'n2',1:'n1'};
   const ds=seg(DUR.map(([d,t])=>[d,VI(map[d],IC[d])]),ED.dur,d=>setDur(d,ED.dot));[...ds.children].forEach((b,i)=>b.title=DUR[i][1]+'音符（'+(i+1)+'）'+(ED.sel!=null?'：選んだ音をこの長さに':''));
   const dt=seg([[1,VI('dot',ICdot)]],ED.dot?1:0,()=>setDur(ED.dur,!ED.dot));dt.title='付点（.）';
@@ -61199,7 +61202,7 @@ function renderReg(b){
     q.voices.forEach((v,i)=>{const nm=el('span','kd-vname',esc(NAMES[q.voices.length][i][0]));v.name=NAMES[q.voices.length][i][0];
       const c=el('span','kd-v');c.append(nm);if(q.voices.length===4)return;
       if(q.voices.length!==4){const cs=seg([['g',CLEFIC('g')],['f',CLEFIC('f')]],v.clef,cl=>{v.clef=cl;voicesUI();drawScore()});cs.classList.add('kd-clef');cs.children[0].title='ト音記号';cs.children[1].title='ヘ音記号';c.append(cs)}g.append(c)});
-    if(q.voices.length===4)g.append(el('span','kd-note','4声は大譜表（上の段にソプラノ・アルト、下の段にテノール・バス）'));
+    if(q.voices.length===4)g.append(el('span','kd-lab','譜面'),st4UI(q));
     if(true){vbox.append(r);window.__kdFit&&requestAnimationFrame(window.__kdFit);return}
     const r2=el('div','kd-row');r2.style.marginTop='8px';r2.append(el('span','kd-lab','課題の声部'));
     r2.append(seg([[-1,'なし'],...q.voices.map((v,i)=>[i,esc(vName(q,i))])],q.given,v=>{if(v===q.given)return;if(q.givenNotes.length&&q.given>=0)msg('入れた課題の音は、新しく選んだ声部へ移します。');q.given=v;ED.av=v>=0?v:0;ED.sel=null;voicesUI();draw()}));
@@ -61316,7 +61319,7 @@ function renderAnswer(b){
   tabs.append(el('span','kd-note','書いた日 '+hhmm(a.created)));
   const wrT=seg([[1,'コードネームを自分で書く']],q.chordRow?1:0,()=>{q.chordRow=!q.chordRow;if(!q.chordRow)q.showNames=false;save();draw();render()});wrT.style.marginLeft='auto';
   const nmT=seg([[1,q.chordRow?'答え合わせ（アプリの読み）':'コードネームを出す']],q.showNames?1:0,()=>{q.showNames=!q.showNames;save();nmT.firstChild.setAttribute('aria-pressed',String(!!q.showNames));lg.hidden=!(q.chordRow&&q.showNames);draw()});nmT.title=q.chordRow?'書いたコードネームと、書いた音からアプリが読んだコードネームを比べる（仮の書き方）':'書いた音から、拍ごとのコードネームを譜の上に出す（仮の書き方）';
-  const lg=el('div','kd-note','<span style="color:#1f6b45;font-weight:700">緑</span>＝アプリの読み（譜の上の紫の字）と同じ、<span style="color:#8a4b12;font-weight:700">橙</span>＝違う、灰＝比べられない拍。アプリの読みは参考です（転回・省略・経過音のある拍では本の答えと違うことがあります）。');lg.style.flexBasis='100%';lg.hidden=!(q.chordRow&&q.showNames);lg.classList.add('kd-cnlg');lg.innerHTML='<span style="color:#8a4b12;font-weight:700;text-decoration:underline;text-decoration-color:#d98a3d;text-underline-offset:3px">橙の下線</span>＝アプリの読みと違う拍。アプリの読みは参考です（転回・省略・経過音のある拍では本の答えと違うことがあります）。';tabs.append(lg);
+  const lg=el('div','kd-note','<span style="color:#1f6b45;font-weight:700">緑</span>＝アプリの読み（譜の上の紫の字）と同じ、<span style="color:#8a4b12;font-weight:700">橙</span>＝違う、灰＝比べられない拍。アプリの読みは参考です（転回・省略・経過音のある拍では本の答えと違うことがあります）。');lg.style.flexBasis='100%';lg.hidden=!(q.chordRow&&q.showNames);lg.classList.add('kd-cnlg');lg.innerHTML='<span style="color:#8a4b12;font-weight:700;text-decoration:underline;text-decoration-color:#d98a3d;text-underline-offset:3px">橙の下線</span>＝アプリの読みと違う拍。アプリの読みは参考です（転回・省略・経過音のある拍では本の答えと違うことがあります）。';/* 下線の説明文は出さない（2027-01-01 内藤さん） */
   b.append(tabs);
   const wrap=el('div','kd-wrap'),main=el('div','kd-main'),side=el('div','kd-side');
   const sc1=el('div','kd-score');sc1.addEventListener('click',e=>{if(!VR.failed)vrClick(e)});sc1.addEventListener('pointermove',e=>{if(!VR.failed)vrMove(e)});sc1.addEventListener('pointerleave',()=>{if(!drag)hovClear()});sc1.addEventListener('pointerdown',e=>{if(!VR.failed)vrDown(e)});main.append(palette(),sc1);
@@ -61528,6 +61531,14 @@ palette=(o=>function(){const p=o.apply(this,arguments);try{const q=ED.q;if(ED.mo
   const a=seg([[1,'自分で書く']],q.chordRow?1:0,()=>{q.chordRow=!q.chordRow;save();render()});a.title='拍の下の「＋」を押して、根音と種類を選んで書きます';g.append(a);
   if(q.voices.length>=3){const n=seg([[1,'アプリの読み']],q.showNames?1:0,()=>{q.showNames=!q.showNames;save();render()});n.title='書いた音から、アプリが読んだコードネームを譜面の下に出します';g.append(n)}
   r.append(g)}}catch(x){}return p})(palette);
+// 2027-01-01 道具の帯＝音を入れる・鳴らす（左端に書く声部）、解答の行の右＝譜面の見え方（コードネーム・2段／4段）
+palette=(o=>function(){const p=o.apply(this,arguments);const r=p.querySelector('.kd-row');if(!r)return p;
+  if(ED.mode!=='ans'){const v=r.querySelector('.kd-vsel');if(v&&v.parentNode===r)v.before(el('span','kd-lab','書く声部'));return p}
+  const tb=dlg&&dlg.querySelector('.kd-tabs');if(!tb)return p;
+  const vw=tb.querySelector('.kd-vsel-w:not(.kd-stw)'),sw=tb.querySelector('.kd-stw'),cg=r.querySelector('.kd-cngrp');
+  if(vw){vw.style.marginLeft='0';r.prepend(vw,el('span','kd-sep'))}
+  tb.querySelectorAll('.kd-rgt').forEach(x=>x.remove());const rg=el('span','kd-rgt');if(cg)rg.append(cg);if(sw)rg.append(sw);if(rg.childNodes.length)tb.append(rg);return p})(palette);
+{const st=document.createElement('style');st.textContent='html #kdDlg .kd-tabs .kd-rgt{margin-left:auto;display:inline-flex;align-items:center;gap:14px;margin-bottom:5px}html #kdDlg .kd-rgt .kd-cngrp{margin:0;padding:0;border:0}html #kdDlg .kd-rgt .kd-stw{margin:0;gap:5px}@media (pointer:coarse){html #kdDlg .kd-st4,html #kdDlg .kd-st4 button{overflow:visible!important}html #kdDlg .kd-st4 button{position:relative}html #kdDlg .kd-st4 button::after{content:"";position:absolute;top:-11px;bottom:-11px;left:0;right:0}html #kdDlg .kd-st4 button:first-child::after{left:-8px}html #kdDlg .kd-st4 button:last-child::after{right:-8px}}html #kdDlg .kd-tool .kd-seg button,html #kdDlg .kd-tool .kd-btn,html #kdDlg .kd-tool .kd-ic,html #kdDlg .kd-tool .kd-tb button,html #kdDlg .kd-rgt .kd-cngrp .kd-seg button{min-height:27px!important;height:27px!important;padding:2px 7px!important;font-size:13px!important}html #kdDlg .kd-tool .kd-seg button,html #kdDlg .kd-tool .kd-ic{min-width:29px!important}html #kdDlg .kd-tool .kd-tb button{padding:2px 24px 2px 8px!important}html #kdDlg .kd-tool .kd-tempo input{width:44px!important;height:27px!important;min-height:27px!important}@media (pointer:coarse){html #kdDlg .kd-tool .kd-seg,html #kdDlg .kd-rgt .kd-cngrp .kd-seg{overflow:visible!important}html #kdDlg .kd-tool .kd-seg button:first-child{border-radius:7px 0 0 7px}html #kdDlg .kd-tool .kd-seg button:last-child{border-radius:0 7px 7px 0}html #kdDlg .kd-tool .kd-seg button:only-child,html #kdDlg .kd-rgt .kd-cngrp .kd-seg button{border-radius:7px}html #kdDlg .kd-tool button,html #kdDlg .kd-rgt .kd-cngrp button{position:relative}html #kdDlg .kd-tool button::after,html #kdDlg .kd-rgt .kd-cngrp button::after{content:"";position:absolute;left:0;right:0;top:-5px;bottom:-5px}}html #kdDlg .kd-tool .kd-lab{white-space:nowrap}html #kdDlg .kd-stw .kd-lab{font-size:12px;color:#6b7f7a;font-weight:400}html #kdDlg .kd-stw .kd-seg,html #kdDlg .kd-vrow .kd-st4{box-shadow:none!important;border:1px solid #cfdad7!important;border-radius:6px!important;background:#fff}html #kdDlg .kd-stw .kd-seg button,html #kdDlg .kd-vrow .kd-st4 button{min-height:22px!important;height:22px!important;min-width:0!important;padding:0 8px!important;font-size:12px!important;font-weight:400!important;color:#6b7f7a!important;background:transparent!important;border:0!important}html #kdDlg .kd-stw .kd-seg button[aria-pressed=true],html #kdDlg .kd-vrow .kd-st4 button[aria-pressed=true]{background:#e2ece9!important;color:#24504a!important;font-weight:700!important}';document.head.append(st)}
 // ===== 12-31 スマホ：☰に「本の課題を撮ってAIに見せる」1行（押すと頼み文をコピー）。課題ノート本体はスマホに出さない =====
 async function kdCopyPrompt(){let ok=false;try{await navigator.clipboard.writeText(AIREAD_PROMPT);ok=true}catch(e){const t=document.createElement('textarea');t.value=AIREAD_PROMPT;t.setAttribute('readonly','');t.style.cssText='position:fixed;left:-9999px;top:0';document.body.append(t);t.select();t.setSelectionRange(0,t.value.length);try{ok=document.execCommand('copy')}catch(x){}t.remove()}return ok}
 const PH_IC='<svg class="dwI" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h2.6l1.6-2.2h5.6L14.4 7H17v9H3z"/><circle cx="10" cy="11.3" r="2.9"/></svg>';
