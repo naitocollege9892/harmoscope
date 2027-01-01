@@ -9793,7 +9793,17 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
   const info=k=>`<button type="button" class="sa-info" data-info="${k}" aria-expanded="${scoreInfoOpen.has(k)}">ⓘ 表の見方</button>`;
   const infoBox=(k,html)=>`<div class="sa-help" id="sa-help-${k}"${scoreInfoOpen.has(k)?'':' hidden'}>${html}</div>`;
   function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-  function scoreRefresh(){
+  // 段の一覧（内側から外側へ。中身は dan(scoreRefresh,'…') で探す）
+  function scoreRefresh(){return danRun(scoreRefresh,scoreRefreshMoto,[
+    'v147改7 譜面', // 「現在の音」の譜面を描く
+    'v147改7 札',   // 「現在の音」の切り替えを元の場所に戻す
+    'v147改13',     // 「和声に従う純正律」のずれを表に出す
+    'v148改40',     // タブが移る途中なら、移ったあとに回す
+    'v148改43',     // 再生の準備の読み取りが済むまで待つ
+    'v148改213',    // 楽譜を開いている途中なら、開き終わったあとに回す
+    'v148改88',     // 「旋律の音」の行を描く
+  ],this,arguments)}
+  function scoreRefreshMoto(){
     if(PB.on&&pbSig()!==PB.sig)pbRestart();
     if(document.getElementById('shell').dataset.tab!=='score')return;
     renderPbButtons();
@@ -9883,7 +9893,14 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
   }
   // Undo in the score tab: shared settings and what is picked in the score. Other tabs keep their own steps.
   const scoreHist={undo:[],redo:[],last:null,timer:null,lock:false};
-  function scoreHistState(){
+  // 段の一覧（内側から外側へ。中身は dan(scoreHistState,'…') で探す）
+  function scoreHistState(){return danRun(scoreHistState,scoreHistStateMoto,[
+    'v149.107', // 音を直した所を足す
+    'v124',     // 印を足す
+    'v144',     // 演奏スタンプを足す
+    'v150.13',  // 比べるための鍵を短くする
+  ],this,arguments)}
+  function scoreHistStateMoto(){
     const s={shared:[els.tuningSelect.value,els.a4.value,els.commonTimbre.value],policy:chordPolicy,tm:scoreTimbreMode,hash:score.data?score.data.hash:null,
       index:score.index,sel:score.sel?[...score.sel].sort():null,off:[...score.off].sort((a,b)=>a-b),group:score.group||''};
     s.key=JSON.stringify([s.shared,s.policy,s.tm,s.hash,s.index,s.sel,s.off,s.group]);return s;
@@ -10157,7 +10174,11 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     const b=danBox(f);
     if(!b.list.includes(step))console.error('段の一覧に名前がない',f.name,step);
     if(b.on.has(step))console.error('段の名前が重なっている',f.name,step);
-    b.on.set(step,fn);
+    b.on.set(step,fn);return danInner(f,step);
+  }
+  // step の段より内側だけを動かす関数
+  function danInner(f,step){
+    const b=danBox(f);
     return function(){return danFrom(b,b.list.indexOf(step),this,arguments)};
   }
   function danRun(f,base,list,self,args){
@@ -10313,7 +10334,7 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
       if(score.sel){score.sel=null;renderScore();return}
       if(document.body.classList.contains('score-focus'))setScoreFocus(false);
     });
-    if(typeof ResizeObserver!=='undefined')new ResizeObserver(svNarrowCheck).observe(scoreEl('sv'));
+    if(typeof ResizeObserver!=='undefined')new ResizeObserver(danInner(svNarrowCheck,'v124')).observe(scoreEl('sv'))/* v124 の段は、自分の ResizeObserver で動く */;
     wireScoreDrag();
   }
   // The settings bar folds to one thin row that still shows the tuning and A4.
@@ -10812,7 +10833,12 @@ seStop('play')
   // While playing, the view moves only when a page is turned: in 横長ページ when the music enters a page
   // not wholly in view, in ふつうのページ when it reaches another system whose top is out of the window.
   function svHeadY(){return (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h'))||0)+8}
-  function svFollowUi(){
+  // 段の一覧（内側から外側へ。中身は dan(svFollowUi,'…') で探す）
+  function svFollowUi(){return danRun(svFollowUi,svFollowUiMoto,[
+    'v135', // 「再生位置を追う」のボタンにする（内側は動かさない）
+    'v136', // ボタンの字を狭い画面で縮められる形にする
+  ],this,arguments)}
+  function svFollowUiMoto(){
     const b=scoreEl('svBack');if(!b)return;const show=!!(PB.on&&!SV.follow);b.hidden=!show;
     if(show){const r=scoreEl('sv').getBoundingClientRect();b.style.left=Math.round(r.left+r.width/2)+'px'}
   }
@@ -10924,12 +10950,13 @@ seStop('play')
   // The panel sticks to the left edge by itself (CSS sticky), so it does not shake while scrolling.
   // shown once the score's own names have begun to scroll out of view on the left
   // Messages (laying out, loading) float over the top of the score instead of pushing it down.
-  function svStatus(text,waiting){
-    clearInterval(SV.clock);SV.clock=null;
-    const wrap=scoreEl('svStatus'),box=scoreEl('svStatusText');box.textContent=text;wrap.classList.toggle('is-wait',!!(text&&waiting));wrap.classList.toggle('is-empty',!text);
-    if(text){const bar=scoreEl('sv').querySelector('.sv-bar');wrap.style.top=(bar.offsetHeight+10)+'px'}
-    if(waiting){const t0=Date.now();SV.clock=setInterval(()=>{box.textContent=text+'　'+Math.round((Date.now()-t0)/1000)+'秒'},1000)}
-  }
+  // 段の一覧（内側から外側へ。中身は dan(svStatus,'…') で探す）
+  function svStatus(){return danRun(svStatus,svStatusMoto,[
+    'v147改17', // もう描けているときは「譜面を描いています」を出さない
+    'v147改24', // 描き終わっても和声が付かない楽譜では、和声の行の場所をなくす
+    'v149.86',  // 印を読み込んだ知らせを消さずに残す（初めて読み込んだときに付く）
+  ],this,arguments)}
+  function svStatusMoto(text,waiting){clearInterval(SV.clock);SV.clock=null;const w=scoreEl('svStatus');if(w){w.classList.add('is-empty');w.classList.remove('is-wait')}u7Say(text,waiting)}
   // − ＋ in steps of 10 %, Ctrl＋0 back to 100 %, the wheel and pinching in small steps, around the pointer
   function svZoom(step){
     const now=SV.zoom;svZoomTo(step>0?Math.floor(now/10+1e-6)*10+10:Math.ceil(now/10-1e-6)*10-10);
@@ -11051,7 +11078,14 @@ seStop('play')
   // A page of the one on screen can still be drawn while the next one waits to be shown.
 
   // ---- options ----
-  function svFoldOpt(z,w,h){
+  // 段の一覧（内側から外側へ。中身は dan(svFoldOpt,'…') で探す）
+  function svFoldOpt(){return danRun(svFoldOpt,svFoldOptMoto,[
+    'v125',      // 和声の行の分、段の間を空ける
+    'v130',      // 和声の行の分、ページの下を空ける
+    'v131',      // 和声の行と名札の分の余白を縮尺に合わせる
+    'v148改222', // スマホなど狭い枠で、段の間と下の余白を詰める
+  ],this,arguments)}
+  function svFoldOptMoto(z,w,h){
     const s=SV_SCALE*z/100,u=px=>Math.round(px*100/s);
     return {scale:Math.round(s*100)/100,pageWidth:Math.max(u(document.documentElement.classList.contains('hs-dev-phone')?240:420),u(w-2)),pageHeight:u(Math.max(160,h-4)),adjustPageHeight:true,breaks:'auto',mnumInterval:SV.mnum||0,
       footer:'none',header:'none',pageMarginLeft:30,pageMarginRight:30,pageMarginTop:30,pageMarginBottom:30,justifyVertically:false,systemMaxPerPage:0,spacingStaff:12,svgViewBox:true,adjustPageWidth:false,noJustification:false};
@@ -11221,11 +11255,19 @@ SV.want=Object.assign(SV.want||{},why||{});if(!SV.planning)svPlanRun()
     stage.style.paddingLeft=SV.namesW+'px';
   }
   // "枠に合わせる" in the flowing row: all the staves fill the height of the frame (up to 100 %)
-  function svFlowFit(quiet){
+  // 段の一覧（内側から外側へ。中身は dan(svFlowFit,'…') で探す）
+  function svFlowFit(){return danRun(svFlowFit,svFlowFitMoto,[
+    'v148改8 段',     // 段がまだはみ出していたら、あとで縮める
+    'v148改8 知らせ', // いちばん小さくしても入らないときの知らせ
+  ],this,arguments)}
+  function svFlowFitMoto(quiet){
     const fl=SV.fl;if(!fl||!fl.h)return;
     const box=scoreEl('svScroll'),keep=quiet?null:svSeenMeasures();
     const H=Math.max(120,box.clientHeight-6);
-    SV.zoom=Math.max(SV_ZMIN,Math.min(100,Math.round(H/fl.h*1000)/10));SV.fit=true;svZoomLabel();
+    const B=HR.room?u11BandRoomPx(1):0,K=U11.tagRoom?u11TagRoomPx(1):0,v0=K?u11FlowV0():0;
+    let f=(H-B)/fl.h;
+    if(K&&K-v0*f>0)f=(H-B-K)/Math.max(1,fl.h-v0);
+    SV.zoom=Math.max(SV_ZMIN,Math.min(100,Math.floor(f*1000)/10));SV.fit=true;svZoomLabel();
     svFlowApply();
     if(!quiet){if(keep&&keep.length)svFlowTo(Math.min(...keep));svFlowKick()}
   }
@@ -11325,7 +11367,13 @@ SV.want=Object.assign(SV.want||{},why||{});if(!SV.planning)svPlanRun()
   }
   // While playing, the view moves only when the music is not in view: flowing, the place being played goes
   // just right of the names; folded, as before (the page is turned, the frame scrolls to another system).
-  function svFollowReveal(c,s,force){
+  // 段の一覧（内側から外側へ。中身は dan(svFollowReveal,'…') で探す）
+  function svFollowReveal(){return danRun(svFollowReveal,svFollowRevealMoto,[
+    'v137', // 強いて出すとき、もう見えていれば縦は動かさない
+    'v138', // 再生中の送り方
+    'v146', // 折り返しの再生中は、枠の高さを保つ
+  ],this,arguments)}
+  function svFollowRevealMoto(c,s,force){
     const box=scoreEl('svScroll'),nw=svNamesW();
     if(force||c.x<box.scrollLeft+nw+10||c.x>box.scrollLeft+box.clientWidth-30)box.scrollLeft=Math.max(0,c.x-nw-(SV.mode==='flow'?30:40));
     const key=SV.pg+':'+c.sy;
@@ -11358,7 +11406,12 @@ SV.want=Object.assign(SV.want||{},why||{});if(!SV.planning)svPlanRun()
     if(a===null){if(!lab.textContent||lab.textContent==='— 小節')lab.textContent='— 小節';return}
     const x=d.measures[a].number,y=d.measures[b].number;lab.textContent=x===y?`第${x}小節`:`第${x}〜${y}小節`;
   }
-  function svTurn(step){
+  // 段の一覧（内側から外側へ。中身は dan(svTurn,'…') で探す）
+  function svTurn(){return danRun(svTurn,svTurnMoto,[
+    'v127',    // 開いている小さな窓を閉じてから送る
+    'v150.17', // 「この場所の読み」と「和声を直す」の窓を、送っても閉じない
+  ],this,arguments)}
+  function svTurnMoto(step){
     if(!SV.pages)return;
     if(SV.mode==='flow'){
       svFollowOn();const box=scoreEl('svScroll'),w=Math.max(120,box.clientWidth-svNamesW()-24);
@@ -11416,7 +11469,12 @@ SV.want=Object.assign(SV.want||{},why||{});if(!SV.planning)svPlanRun()
   }
 
   // ---- zoom, "枠に合わせる", the frame ----
-  function svZoomTo(z,ax,ay){
+  // 段の一覧（内側から外側へ。中身は dan(svZoomTo,'…') で探す）
+  function svZoomTo(){return danRun(svZoomTo,svZoomToMoto,[
+    'v148改222', // 縮尺を変える間、帯と印を隠す
+    'v136',      // 縮めたあと、帯の収まりを見直す
+  ],this,arguments)}
+  function svZoomToMoto(z,ax,ay){
     z=Math.max(SV_ZMIN,Math.min(SV_ZMAX,Math.round(z*10)/10));if(!SV.pages||Math.abs(z-SV.zoom)<.05)return;
     const box=scoreEl('svScroll'),flow=SV.mode==='flow',f0=svScaleF(),p0=flow?svNamesW():0;
     if(ax===undefined){ax=box.clientWidth/2;ay=box.clientHeight/2}
@@ -11706,7 +11764,13 @@ svFrameChanged()
     }
     svPlan({});
   }
-  async function svFlowScrolledNow(){
+  // 段の一覧（内側から外側へ。中身は dan(svFlowScrolledNow,'…') で探す）
+  function svFlowScrolledNow(){return danRun(svFlowScrolledNow,svFlowScrolledNowMoto,[
+    'v136',     // 描いていない所へ来たら「譜面を描いています」を出す
+    'v147改17', // 描けたら知らせをすぐ消す
+    'v147改23', // 送っている間の印を付ける
+  ],this,arguments)}
+  async function svFlowScrolledNowMoto(){
     const fl=SV.fl;if(SV.mode!=='flow'||!fl)return;
     const [a,b]=svFlowRange(),seen=[];for(let p=a;p<=b;p++)seen.push(p);
     if(seen.some(p=>!fl.done.has(p))){if(!(await svFlowEnsure(seen)))return;svIndex();svMark(false);svBar()}
@@ -11840,7 +11904,13 @@ svFrameChanged()
   // Ctrl＋wheel, pinching, Ctrl＋−/＋/0 over the score; a long press (0.12 s) or the middle button to move it.
   // The bar on one line at every width: after the shortest names, the spacing is tightened and the range's
   // label moves from the bar to the top left corner of the frame.
-  function svNarrowCheck(){
+  // 段の一覧（内側から外側へ。中身は dan(svNarrowCheck,'…') で探す）
+  function svNarrowCheck(){return danRun(svNarrowCheck,svNarrowCheckMoto,[
+    'v150.10', // 狭い画面で帯の字を収める
+    'v151.28', // 帯を1段に収める
+    'v124',    // 小節の札の幅を決めてから詰める
+  ],this,arguments)}
+  function svNarrowCheckMoto(){
     const sv=scoreEl('sv'),bar=sv.querySelector('.sv-bar'),info=scoreEl('svSelInfo');if(!sv.clientWidth)return;
     // v135: while the right side's edge is dragged, only what no longer fits is narrowed (nothing is taken off,
     // so the bar never shows two rows on the way); the whole check comes once, when the edge is let go
@@ -12241,8 +12311,12 @@ svFrameChanged()
     svPreBuild();
   },SV119.POLL);
   // a system of the row: the one drawn beforehand when there is one
-  async function svFlowEnsure(list){
-    const fl=SV.fl,gen=SV.gen,stage=scoreEl('svStage');let late=false;
+  // 段の一覧（内側から外側へ。中身は dan(svFlowEnsure,'…') で探す）
+  function svFlowEnsure(){return danRun(svFlowEnsure,svFlowEnsureMoto,[
+    'v147改17', // 描けたら知らせを消し、1こま待つ
+  ],this,arguments)}
+  async function svFlowEnsureMoto(list){
+    const fl=SV.fl,gen=SV.gen,stage=scoreEl('svStage');let put=false;
     for(const p of list){
       if(!fl||p<1||p>fl.n||fl.done.has(p))continue;
       const pc=SV.tempFlow&&SV.preUse?SV.preUse.pages.get(p):null;
@@ -12260,17 +12334,16 @@ svFrameChanged()
         for(const g of svg.querySelectorAll('g.label, g.labelAbbr'))g.remove();
         if(p>1)for(const g of svg.querySelectorAll('g.grpSym'))g.style.display='none';
         svg.style.width=vb.width+'px';svg.style.height=vb.height+'px';svg.style.marginTop='0px';
-        const line=svg.querySelector('g.staff > path'),sr=svg.getBoundingClientRect();
-        top=line?(line.getBoundingClientRect().top-sr.top)*vb.height/(sr.height||vb.height):0;vh=vb.height;vw=vb.width;
+        top=u16StaffTop(r.svg,vb.height);
+        if(top==null){const line=svg.querySelector('g.staff > path'),sr=svg.getBoundingClientRect();top=line?(line.getBoundingClientRect().top-sr.top)*vb.height/(sr.height||vb.height):0}
+        vh=vb.height;vw=vb.width;
       }
       fl.top.set(p,top);fl.vh.set(p,vh);fl.vw.set(p,vw);fl.done.add(p);
       fl.maxTop=Math.max(...fl.top.values());
       fl.h=Math.max(...[...fl.done].map(q=>fl.maxTop-fl.top.get(q)+fl.vh.get(q)));
-      svTextScale(el);
-      // systems drawn beforehand are laid out once, together
-      if(pc)late=true;else svFlowApply();
+      svTextScale(el);put=true;
     }
-    if(late)svFlowApply();
+    if(put)svFlowApply();
     return true;
   }
   // the parts of the score, read from its MusicXML once (reading it takes a moment on a large score)
@@ -14431,7 +14504,7 @@ var V148MEL=(()=>{
   }
   setTimeout(()=>{
     try{
-      const prev=scoreRefresh;scoreRefresh=function(){const r=prev.apply(this,arguments);try{update()}catch(e){console.error(e)}return r};
+      const prev=dan(scoreRefresh,'v148改88',function(){const r=prev.apply(this,arguments);try{update()}catch(e){console.error(e)}return r});
       if(typeof V148SS!=='undefined'&&V148SS){const pa=V148SS.after;let lastOwn=null;V148SS.after=function(){if(pa)try{pa.apply(this,arguments)}catch(e){console.error(e)}try{const o=V148MEL.own();if(lastOwn!==null&&o!==lastOwn&&V148MEL.on()&&els.tuningSelect.value==='hjust'){lastOwn=o;refresh()}else{lastOwn=o;update()}}catch(e){console.error(e)}}}
       els.tuningSelect.addEventListener('change',()=>setTimeout(()=>{try{update()}catch(e){}},0));
       // the score is drawn again (zoom, page): put the marks back
@@ -15979,7 +16052,15 @@ document.head.appendChild(st);
 `;
     document.head.appendChild(st);
   }
-  function k167Strip(){
+  // 段の一覧（内側から外側へ。中身は dan(k167Strip,'…') で探す）
+  function k167Strip(){return danRun(k167Strip,k167StripMoto,[
+    'v148改171', // 「自分で1声を弾く」の欄
+    'v148改197', // 作っている途中の印
+    'v151.25',   // 「押すと｜和音を選ぶ｜音を集める」
+    'v149改5',   // 描き終わるまで待っている知らせ
+    'v148改199', // 出せない音の知らせを合わせる
+  ],this,arguments)}
+  function k167StripMoto(){
     const panel=document.getElementById('scorePanel');if(!panel)return;
     let s=document.getElementById('k167Strip');
     if(!s){
@@ -16524,7 +16605,7 @@ ${warn?`<div class="k171-sub">${k167Esc(inst)}の最低音 ${low.name} より低
   }
   {
     /* 整理3：ここで包み直していた renderScore は、元の定義（function renderScore）にまとめた */
-    const ks=k167Strip;k167Strip=function(){const r=ks.apply(this,arguments);try{k171Strip()}catch(e){}return r};
+    const ks=dan(k167Strip,'v148改171',function(){const r=ks.apply(this,arguments);try{k171Strip()}catch(e){}return r});
   }
   setTimeout(()=>{try{k171Strip()}catch(e){}},0);
 // v148 改172: くわしくの表の外枠を濃く（1px #d5e3e0 → #9fbdb8）、見出しの下線を #b5ccc8 に。塗りは改124のまま。
@@ -17264,10 +17345,9 @@ st.textContent=`#scorePanel .k167-d.k198-busy{display:inline-flex;align-items:ce
 @media(prefers-reduced-motion:reduce){#scorePanel .k167-d.k198-busy::before{animation-duration:2.4s}}`;
 document.head.appendChild(st)})();
   {
-    const ks198=k167Strip;
-    k167Strip=function(){const r=ks198.apply(this,arguments);
+    const ks198=dan(k167Strip,'v148改197',function(){const r=ks198.apply(this,arguments);
       try{const d=document.getElementById('k167D');if(d){const on=!!K167.loading&&!!d.textContent.trim();if(d.classList.contains('k198-busy')!==on)d.classList.toggle('k198-busy',on)}}catch(e){}
-      return r};
+      return r});
   }
 // ===================== v148 改199: 楽器の音色は、その楽器が出せる音域（実音）の音だけを鳴らす =====================
 // 共通設定の「楽器の合成」「楽器の録音」で楽器を選んだとき、音域の外の音は鳴らさない（ドローン・和音・指板タブ、
@@ -17471,7 +17551,7 @@ button.listen.k199-out{opacity:.45;font-size:10.5px;padding-left:2px;padding-rig
 (function(){const st=document.createElement('style');st.id='k209css';
 st.textContent="#scorePanel.k209-flow .score-sec-inst{display:none!important}";document.head.appendChild(st);
 const sync=()=>{try{const p=document.getElementById('scorePanel');if(!p)return;const on=K167.mode==='flow'&&!!score.data;if(p.classList.contains('k209-flow')!==on)p.classList.toggle('k209-flow',on)}catch(e){}};
-setTimeout(()=>{try{const ks=k167Strip;k167Strip=function(){const r=ks.apply(this,arguments);sync();return r};sync()}catch(e){console.error('改209',e)}},0);
+setTimeout(()=>{try{const ks=dan(k167Strip,'v148改199',function(){const r=ks.apply(this,arguments);sync();return r});sync()}catch(e){console.error('改209',e)}},0);
 })();
 (function(){const st=document.createElement('style');st.id='k210css';st.textContent="#hjHow#hjHow.chord-how{border:0!important;border-left:4px solid var(--accent)!important;border-radius:4px 10px 10px 4px!important;padding-top:13px!important;padding-bottom:14px!important}\n#hjHow#hjHow .how-chip{background:transparent!important;border:0!important;box-shadow:none!important;padding:7px 4px!important}\n#hjHow#hjHow .how-chip.is-main{background:hsl(var(--th) calc(30% * var(--tk)) 92%)!important;border-radius:6px!important;padding:7px 10px!important}";document.head.appendChild(st)})();
 // v148 改211: 和声の流れの右の欄の2枚のカード（自分で1声を弾く・元の楽譜から集めた音）を見やすく（案A）。小見出しの格をそろえ、説明は細く薄く＋左の線、押せる物は #a3b4b1 1px＋影＋hoverの輪、弾きはじめるを横いっぱい、いま弾く音に淡い地。CSSだけ。
@@ -18385,7 +18465,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.174';
+var HARMOSCOPE_VERSION='v151.175';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -19107,9 +19187,9 @@ body.k6-touch .fgz-r .k6-hint{white-space:nowrap}`;
     }
 
     /* ---------- (7) スコアの拡大中は和声の帯を隠す ---------- */
-    {const z0=svZoomTo;let ht=0,mo=null;
+    {let ht=0,mo=null;
       const show=()=>{clearTimeout(ht);ht=0;if(mo){mo.disconnect();mo=null}for(const id of ['svPreBands','svBands','svMarks']){const e=document.getElementById(id);if(e)e.classList.remove('k6-zhide')}};
-      svZoomTo=function(){const before=SV.zoom,r=z0.apply(this,arguments);
+      const z0=dan(svZoomTo,'v148改222',function(){const before=SV.zoom,r=z0.apply(this,arguments);
         if(Math.abs(SV.zoom-before)>.01){
           for(const id of ['svPreBands','svBands','svMarks']){const e=document.getElementById(id);if(e)e.classList.add('k6-zhide')}
           clearTimeout(ht);if(mo)mo.disconnect();
@@ -19119,7 +19199,7 @@ body.k6-touch .fgz-r .k6-hint{white-space:nowrap}`;
           for(const id of ['svPreBands','svBands','svMarks']){const e=document.getElementById(id);if(e)mo.observe(e,{childList:true,subtree:true,attributes:true,attributeFilter:['style']})}
           ht=setTimeout(show,1200);
         }
-        return r};
+        return r});
     }
 
     /* ---------- (8) 範囲の札を「指で」の行へ ---------- */
@@ -19418,12 +19498,11 @@ body.k9-n #fingerPanel#fingerPanel .fg-c1 .fg-body2col:not(.is-a){grid-template-
     setTimeout(()=>{
       try{
         const M={ex:0,exB:0};K9.fold=M;
-        const fo=svFoldOpt;
-        svFoldOpt=function(z){const o=fo.apply(this,arguments);M.ex=0;M.exB=0;if(!narrow())return o;
+        const fo=dan(svFoldOpt,'v148改222',function(z){const o=fo.apply(this,arguments);M.ex=0;M.exB=0;if(!narrow())return o;
           const s=SV_SCALE*z/100,sp=o.spacingSystem||0;
           if(sp>48){M.ex=(sp-48)*s/100*9+24;o.spacingSystem=48;o.pageHeight=Math.max(50,o.pageHeight-Math.round(M.ex*1.2*100/s))}
           if((o.pageMarginBottom||0)>500){M.exB=(o.pageMarginBottom-500)*s/100;o.pageMarginBottom=500}
-          return o};
+          return o});
         // 縮小して横1列のままのとき、手が止まって0.6秒後に折り返せるか決め直す（縮尺の表示が変わったのを見て動く）
         {let zt=0,last=SV.zoom;const lab=scoreEl('svZoomLabel');
           if(lab)new MutationObserver(()=>{const z=SV.zoom,was=last;last=z;if(!narrow()||!(z<was-.01))return;let n=0;const go=()=>{zt=0;try{
@@ -22817,8 +22896,7 @@ const it=K.ITEMS.find(x=>x.id==='tags');if(it)it.run=open;
   {const st=document.createElement('style');st.id='v14986css';st.textContent='#u7Say>span{white-space:pre-line}';document.head.append(st)}
   function k86Wrap(){
     K86.wrapped=true;
-    const s0=svStatus;
-    svStatus=function(text,waiting){
+    const s0=dan(svStatus,'v149.86',function(text,waiting){
       const r=s0.apply(this,arguments);const p=K86.p;
       if(p&&text!==p.text){
         if(Date.now()>p.until)K86.p=null;
@@ -22827,7 +22905,7 @@ const it=K.ITEMS.find(x=>x.id==='tags');if(it)it.run=open;
         else if(text)K86.p=null;
       }
       return r;
-    };
+    });
   }
   /* v149.89：使い方（#helpDialog）などの窓を開いている間は、うしろのタブをホイールでも指でも動かさない。
      窓の中の送れる欄（目次・本文など）はいつもどおり送れる。端のはね返りは v149.88 どおり端末任せ。
@@ -27527,8 +27605,7 @@ function hsOmrWorker(){
 
     // ---- 元に戻す（↶）：直した所の一覧も、スコアタブの1手に入れる ----
     const fixKey=()=>FX.rec?JSON.stringify(FX.rec.ops):'[]';
-    const hs0=scoreHistState;
-    scoreHistState=function(){const s=hs0.apply(this,arguments);if(s.hash&&s.hash===FX.hash){s.fix=fixKey();s.key=JSON.stringify([s.key,s.fix])}return s};
+    const hs0=dan(scoreHistState,'v149.107',function(){const s=hs0.apply(this,arguments);if(s.hash&&s.hash===FX.hash){s.fix=fixKey();s.key=JSON.stringify([s.key,s.fix])}return s});
     const ha0=dan(scoreHistApply,'v149.107',function(s){
       const want=s&&s.fix!==undefined&&s.hash===FX.hash&&s.fix!==fixKey()?s.fix:null;
       if(want===null)return ha0.apply(this,arguments);
@@ -32447,8 +32524,7 @@ html.hs-dev-phone.v15010n.v15010r #sv .sv-bar #v96Read>span::before{content:'読
         H.classList.add('v15010r');
       }
     };
-    const nc0=svNarrowCheck;
-    svNarrowCheck=function(){const r=nc0.apply(this,arguments);try{v15010Fit()}catch(e){console.error('v150.10',e)}return r};
+    const nc0=dan(svNarrowCheck,'v150.10',function(){const r=nc0.apply(this,arguments);try{v15010Fit()}catch(e){console.error('v150.10',e)}return r});
     const bar0=dan(svBar,'v150.10',function(){const r=bar0.apply(this,arguments);try{v15010Fit()}catch(e){console.error('v150.10',e)}return r});
     mq.addEventListener('change',()=>{try{svNarrowCheck()}catch(e){}});
     // 和声を直す画面の「もっと（…）」：1行に入らなければ後ろから欄の名前を「ほか」にまとめる
@@ -32547,7 +32623,7 @@ html.hs-dev-phone.v15010n.v15010r #sv .sv-bar #v96Read>span::before{content:'読
     // ---- 5 ----
     const sum=x=>{if(typeof x!=='string'||x.length<2000)return x;let a=0x811c9dc5,b=0x01000193^x.length;for(let i=0;i<x.length;i++){const c=x.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b+c,2246822519)^(b>>>13)}return '#'+x.length+':'+(a>>>0).toString(36)+':'+(b>>>0).toString(36)};
     const key0=mkKey;mkKey=function(){return sum(key0.apply(this,arguments))};
-    const hs0=scoreHistState;scoreHistState=function(){const s=hs0.apply(this,arguments);if(s&&typeof s.key==='string')s.key=sum(s.key);return s};
+    const hs0=dan(scoreHistState,'v150.13',function(){const s=hs0.apply(this,arguments);if(s&&typeof s.key==='string')s.key=sum(s.key);return s});
   },0);
   {
     const st=document.createElement('style');
@@ -32780,9 +32856,8 @@ html.hs-dev-phone body>.mk-edit.hr-edit.f17-folded>.mk-edit-h{border-bottom:0!im
   }
   // ページ送りで閉じない
   setTimeout(()=>{
-    const t0=svTurn;
-    svTurn=function(){const H={card:V96.card,hr:null};V96.card=null;try{H.hr=HR.edit&&!HR.edit.classList.contains('u8-panel')?HR.edit:null;if(H.hr)HR.edit=null}catch(_){}
-      try{return t0.apply(this,arguments)}finally{if(H.card&&H.card.isConnected&&!V96.card)V96.card=H.card;try{if(H.hr&&H.hr.isConnected&&!HR.edit)HR.edit=H.hr}catch(_){}}};
+    const t0=dan(svTurn,'v150.17',function(){const H={card:V96.card,hr:null};V96.card=null;try{H.hr=HR.edit&&!HR.edit.classList.contains('u8-panel')?HR.edit:null;if(H.hr)HR.edit=null}catch(_){}
+      try{return t0.apply(this,arguments)}finally{if(H.card&&H.card.isConnected&&!V96.card)V96.card=H.card;try{if(H.hr&&H.hr.isConnected&&!HR.edit)HR.edit=H.hr}catch(_){}}});
   },0);
 
   // ===================== v150.18: 一覧を開く欄やボタンとつながった見出しは、押しても何も起きないようにする（全端末） =====================
@@ -35554,7 +35629,7 @@ addEventListener('resize',()=>{if(isF())topEnd()});
       sync();
     };
     make();
-    const strip0=k167Strip;k167Strip=function(){const r=strip0.apply(this,arguments);make();sync();return r};
+    const strip0=dan(k167Strip,'v151.25',function(){const r=strip0.apply(this,arguments);make();sync();return r});
     // ---- 一覧の「この和音の音を集める」（1回だけ） ----
     let at=null;
     scoreEl('svInner').addEventListener('contextmenu',e=>{at={x:e.clientX,y:e.clientY,target:e.target}},true);
@@ -35692,14 +35767,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     }
     const layLater=()=>{if(inLay||layQ)return;layQ=requestAnimationFrame(()=>{layQ=0;lay()})};
     {
-      const nc0=svNarrowCheck;
-      svNarrowCheck=function(){
+      const nc0=dan(svNarrowCheck,'v151.28',function(){
         if(phone())return nc0.apply(this,arguments);
         const sv=$('sv');let r;
         if(sv)sv.classList.add('v15128-probe');
         try{r=nc0.apply(this,arguments)}finally{if(sv)sv.classList.remove('v15128-probe')}
         lay();return r;
-      };
+      });
     }
 
     // ---------- ① 範囲の札 ----------
@@ -44704,7 +44778,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const STAGE_KEY='violinLabStageWidth',stageShell=document.getElementById('shell'),stageResizer=document.getElementById('stageResizer');
   const clampStage=w=>Math.round(Math.max(document.body.classList.contains('k8-touch')?(stageShell.dataset.tab==='score'?270:420):480,Math.min(innerWidth*.6,w))); // v149 改8：指の端末は420pxまで
   let stageWidth=null;
-  function setStageWidth(w,save){
+  // 段の一覧（内側から外側へ。中身は dan(setStageWidth,'…') で探す）
+  function setStageWidth(){return danRun(setStageWidth,setStageWidthMoto,[
+    'v131', // 右の欄をたたむ・ほかのタブでは幅を変えない
+    'v132', // 引いている間、標準の幅で少し止まる
+    'v139', // 最小の幅を大きく越えて離したときだけたたむ
+  ],this,arguments)}
+  function setStageWidthMoto(w,save){
     stageWidth=w;
     if(w===null)stageShell.style.removeProperty('--stage-w');else stageShell.style.setProperty('--stage-w',clampStage(w)+'px');
     if(save)try{if(w===null)localStorage.removeItem(STAGE_KEY);else localStorage.setItem(STAGE_KEY,String(clampStage(w)))}catch(e){}
@@ -45077,8 +45157,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     f.click();
   }
   // ---- undo: the marks are a part of the score tab's steps ----
-  const mkHistState0=scoreHistState;
-  scoreHistState=function(){const s=mkHistState0();s.marks=MK.hash===s.hash?mkKey():null;s.marksData=MK.hash===s.hash?{list:MK.list.map(m=>({...m})),hide:[...MK.hide]}:null;s.key=JSON.stringify([s.key,s.marks]);return s};
+  const mkHistState0=dan(scoreHistState,'v124',function(){const s=mkHistState0();s.marks=MK.hash===s.hash?mkKey():null;s.marksData=MK.hash===s.hash?{list:MK.list.map(m=>({...m})),hide:[...MK.hide]}:null;s.key=JSON.stringify([s.key,s.marks]);return s});
   const mkHistApply0=dan(scoreHistApply,'v124',function(s){
     if(s&&s.marksData&&MK.hash===s.hash&&s.marks!==mkKey()){MK.list=s.marksData.list.map(m=>({...m}));MK.hide=[...s.marksData.hide];mkSave()}
     mkHistApply0.apply(this,arguments);mkDraw();
@@ -45092,10 +45171,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     let a='';for(const m of d.measures){const s=String(m.number);if(s.length>a.length)a=s}
     return '第'+a+'〜'+a+'小節';
   }
-  const mkNarrow0=svNarrowCheck;
   const mkWraps=()=>{const bar=scoreEl('sv').querySelector('.sv-bar'),info=scoreEl('svSelInfo'),sv=scoreEl('sv');const items=[...bar.children].filter(e=>e.offsetParent&&!(e===info&&sv.classList.contains('sv-micro')));if(!items.length)return false;const top=items[0].offsetTop,row=items[0].offsetHeight;return items.some(e=>e.offsetTop>=top+row)};
   const mkShortText=t=>{const m=/^第(.+)小節$/.exec(t);return m?m[1]:t};
-  svNarrowCheck=function(){
+  const mkNarrow0=dan(svNarrowCheck,'v124',function(){
     const lab=scoreEl('svLabel'),long=mkLongest();
     if(!lab||lab.querySelector('input')||!long){if(lab&&!long){lab.style.removeProperty('min-width');lab.classList.remove('mk-short')}return mkNarrow0.apply(this,arguments)}
     const keep=lab.dataset.mkFull||lab.textContent;lab.style.removeProperty('min-width');lab.classList.remove('mk-short');lab.textContent=long;
@@ -45106,7 +45184,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     }finally{
       const w=Math.ceil(lab.getBoundingClientRect().width);lab.textContent=keep;lab.style.setProperty('min-width',w+'px','important');mkLabelForm();
     }
-  };
+  });
   function mkLabelForm(){
     const lab=scoreEl('svLabel');if(!lab||lab.querySelector('input'))return;
     const t=lab.textContent;
@@ -45429,7 +45507,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const HR_SPACING=14,HR_FLOW_BOTTOM=70;
   const hrRoom=()=>!!(HR.show&&score.data&&MK.hash===score.data.hash&&MK.list.some(m=>m.kind==='har'));
   HR.room=false;
-  const svFoldOpt0=svFoldOpt;svFoldOpt=function(){const o=svFoldOpt0.apply(this,arguments);if(HR.room)o.spacingSystem=HR_SPACING;return o};
+  const svFoldOpt0=dan(svFoldOpt,'v125',function(){const o=svFoldOpt0.apply(this,arguments);if(HR.room)o.spacingSystem=HR_SPACING;return o});
   /* 整理3：ここで包み直していた svFlowOpt は、元の定義（function svFlowOpt）にまとめた */
   function hrRoomCheck(){
     const want=hrRoom();if(want===HR.room)return;
@@ -45671,7 +45749,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     u7CloseAll();e.preventDefault();e.stopPropagation();if(back)back.focus({preventScroll:true});
   },true);
   // turning the page (◀ ▶, the keys) closes them too
-  const svTurn7=svTurn;svTurn=function(){u7CloseAll();return svTurn7.apply(this,arguments)};
+  const svTurn7=dan(svTurn,'v127',function(){u7CloseAll();return svTurn7.apply(this,arguments)});
   // ---- ④ notices: by the mouse pointer when the mouse made them (where it was; they do not follow it); otherwise
   // at the frame's top when it is in view, else at its bottom, else at the top of what is in view; no frame in view:
   // the window's bottom. A wait stays till it is over; the others go after about 2.5 s, or with a press. ----
@@ -45720,7 +45798,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(waiting){const t0=Date.now();U7.sayClock=setInterval(()=>{sp.textContent=text+'　'+Math.round((Date.now()-t0)/1000)+'秒'},1000)}
     else U7.sayT=setTimeout(u7SayHide,Math.max(U7_SAY_MS,(opt&&opt.ms)||0));
   }
-  svStatus=function(text,waiting){clearInterval(SV.clock);SV.clock=null;const w=scoreEl('svStatus');if(w){w.classList.add('is-empty');w.classList.remove('is-wait')}u7Say(text,waiting)};
+  /* 整理3：ここで置き換えていた svStatus の中身は、元の定義（function svStatusMoto）へ移した */
   /* 整理3：ここで置き換えていた svNoteAt は、元の定義（function svNoteAt）の場所へ移した */
   // a press puts away a notice that is not a wait (the press that made it comes before it)
   addEventListener('pointerdown',()=>{const d=U7.say;if(d&&!d.hidden&&!d.dataset.wait)u7SayHide()},true);
@@ -46260,7 +46338,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const r=t.getBoundingClientRect();k148At(U6.tip,U6.mx!=null?U6.mx:e.clientX,U6.my!=null?U6.my:e.clientY,r); /* v148 改148 */
   });
   // ---- 「枠に合わせる」 (folded): the bands under the last system of the frame are inside it too ----
-  const svFoldOpt10=svFoldOpt;svFoldOpt=function(z){const o=svFoldOpt10.apply(this,arguments);if(HR.room){const s=SV_SCALE*z/100;o.pageMarginBottom=(o.pageMarginBottom||0)+Math.round(30*100/s);o.spacingSystem=U10_SPACING}return o};
+  const svFoldOpt10=dan(svFoldOpt,'v130',function(z){const o=svFoldOpt10.apply(this,arguments);if(HR.room){const s=SV_SCALE*z/100;o.pageMarginBottom=(o.pageMarginBottom||0)+Math.round(30*100/s);o.spacingSystem=U10_SPACING}return o});
   // ---- the flow panel: the ribbon tells what a press does; the zoom at the bottom right ----
   {
     const f=u8FlowEl();
@@ -46444,8 +46522,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     SV.layoutKey='';if(SV.pages)svPlan({});
   }
   {
-    const fo10=svFoldOpt;
-    svFoldOpt=function(z){
+    const fo10=dan(svFoldOpt,'v131',function(z){
       const o=fo10.apply(this,arguments);
       const s=SV_SCALE*(z||100)/100,u=px=>Math.round(px*100/s),k=Math.max(1,Math.min(1.5,(z||100)/100));
       let gap=0;
@@ -46454,7 +46531,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       // the space between systems (in Verovio's units: half a staff space, 9 px at scale 100)
       if(gap)o.spacingSystem=Math.max(o.spacingSystem||0,Math.ceil((gap+4)/(s/100*U11_UNIT)));
       return o;
-    };
+    });
   }
   // flowing row: the bands' room is kept in pixels (below), not in the drawing
   {
@@ -46504,17 +46581,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     });
   }
   // 「枠に合わせる」 in the flowing row: the row with the room above and under it fills the frame
-  svFlowFit=function(quiet){
-    const fl=SV.fl;if(!fl||!fl.h)return;
-    const box=scoreEl('svScroll'),keep=quiet?null:svSeenMeasures();
-    const H=Math.max(120,box.clientHeight-6);
-    const B=HR.room?u11BandRoomPx(1):0,K=U11.tagRoom?u11TagRoomPx(1):0,v0=K?u11FlowV0():0;
-    let f=(H-B)/fl.h;
-    if(K&&K-v0*f>0)f=(H-B-K)/Math.max(1,fl.h-v0);
-    SV.zoom=Math.max(SV_ZMIN,Math.min(100,Math.floor(f*1000)/10));SV.fit=true;svZoomLabel();
-    svFlowApply();
-    if(!quiet){if(keep&&keep.length)svFlowTo(Math.min(...keep));svFlowKick()}
-  };
+  /* 整理3：ここで置き換えていた svFlowFit の中身は、元の定義（function svFlowFitMoto）へ移した */
   // ---- the 和声 row: the legend of the colours is in the tip of 「機能の色」 ----
   {
     const bar=document.querySelector('.hr-bar');
@@ -46567,8 +46634,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       show();
     }
     U11.foldTo=u11Fold;
-    const ssw10=setStageWidth;
-    setStageWidth=function(w,save){
+    const ssw10=dan(setStageWidth,'v131',function(w,save){
       if(w===null){u11Fold(false,save);return ssw10(w,save)}
       if(!isScore()){
         if(save||U11.drag)return ssw10(w,save);
@@ -46590,7 +46656,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       const v=Math.round(Math.max(LOW,Math.min(innerWidth*.6,w)));
       stageWidth=v;stageShell.style.setProperty('--stage-w',v+'px');
       if(save)try{localStorage.setItem(STAGE_KEY,String(v))}catch(e){}
-    };
+    });
     // the width kept may be under 480 (made on the score tab): it is taken as it is there, and the other tabs hold 480
     try{const v=Number(localStorage.getItem(STAGE_KEY));if(v>0&&v<480){stageWidth=v;stageShell.style.setProperty('--stage-w',v+'px')}}catch(e){}
     new MutationObserver(show).observe(stageShell,{attributes:true,attributeFilter:['data-tab']});
@@ -46621,8 +46687,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       if(!U12.guide)return;
       U12.guide.hidden=!on;if(on)U12.guide.style.left=(document.documentElement.clientWidth-u12Std()-3)+'px';
     };
-    const ssw11=setStageWidth;
-    setStageWidth=function(w,save){
+    const ssw11=dan(setStageWidth,'v132',function(w,save){
       // only on the score tab: the other tabs cannot be made narrower than about the standard width
       const drag=U11.drag&&!U11.inResize&&!save&&w!==null&&stageShell.dataset.tab==='score';
       if(drag){
@@ -46633,7 +46698,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       }
       if(stageResizer)stageResizer.classList.toggle('u12-snap',drag&&U12.stuck);
       return ssw11.call(this,w,save);
-    };
+    });
     if(stageResizer){
       stageResizer.addEventListener('pointerdown',()=>{if(stageShell.dataset.tab!=='score')return;const st=document.querySelector('.stage');U12.prev=st&&!stageShell.classList.contains('u11-fold')?st.offsetWidth:null;U12.stuck=U12.prev!==null&&Math.abs(U12.prev-u12Std())<=1;U12.at=performance.now();u12Guide(true)},true);
       for(const ev of ['pointerup','pointercancel','lostpointercapture'])stageResizer.addEventListener(ev,()=>{stageResizer.classList.remove('u12-snap');u12Guide(false)});
@@ -46703,14 +46768,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     const fb=document.createElement('button');fb.type='button';fb.className='u15-follow';fb.id='u15Follow';fb.hidden=true;
     if(tr)tr.after(fb);
     const back=scoreEl('svBack');
-    svFollowUi=function(){
+    dan(svFollowUi,'v135',function(){
       if(back)back.hidden=true;
       const on=!!PB.on,f=on&&SV.follow;
       fb.hidden=!on;fb.classList.toggle('is-back',on&&!f);
       fb.textContent=f?'◉ 再生位置を追う':'↩ 再生位置へ戻る';
       fb.title=f?'再生位置を追う（オン）\n譜面が今鳴っている位置について行きます。押すと止めます':'再生位置へ戻る\n譜面を今鳴っている位置へ動かし、また自動で追いかけます';
       fb.setAttribute('aria-pressed',String(f));
-    };
+    });
     fb.addEventListener('click',()=>{
       if(SV.follow){U15.off=true;U15.follow=false;svFollowUi();return}
       U15.off=false;U15.leave=false;svFollowBack();svFollowUi();
@@ -46871,37 +46936,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(!m||!l||!Number(m[2]))return null;
     return ((t?Number(t[2]):0)+Number(l[1]))*vbH/Number(m[2]);
   }
-  svFlowEnsure=async function(list){
-    const fl=SV.fl,gen=SV.gen,stage=scoreEl('svStage');let put=false;
-    for(const p of list){
-      if(!fl||p<1||p>fl.n||fl.done.has(p))continue;
-      const pc=SV.tempFlow&&SV.preUse?SV.preUse.pages.get(p):null;
-      let el,svg,top,vh,vw;
-      if(pc){
-        SV.preUse.pages.delete(p);
-        el=stage.querySelector(`.sv-ck[data-ck="${p}"]`);if(!el)continue;
-        el.replaceChildren(pc.svg);svg=pc.svg;top=pc.top;vh=pc.vh;vw=pc.vw;
-      }else{
-        let r;try{r=await svCall({type:'render',page:p})}catch(e){return false}
-        if(gen!==SV.gen||fl!==SV.fl)return false;
-        el=stage.querySelector(`.sv-ck[data-ck="${p}"]`);if(!el)continue;
-        el.innerHTML=r.svg;svg=el.firstElementChild;const vb=svg&&svg.viewBox&&svg.viewBox.baseVal;
-        if(!vb||!vb.height){el.innerHTML='';continue}
-        for(const g of svg.querySelectorAll('g.label, g.labelAbbr'))g.remove();
-        if(p>1)for(const g of svg.querySelectorAll('g.grpSym'))g.style.display='none';
-        svg.style.width=vb.width+'px';svg.style.height=vb.height+'px';svg.style.marginTop='0px';
-        top=u16StaffTop(r.svg,vb.height);
-        if(top==null){const line=svg.querySelector('g.staff > path'),sr=svg.getBoundingClientRect();top=line?(line.getBoundingClientRect().top-sr.top)*vb.height/(sr.height||vb.height):0}
-        vh=vb.height;vw=vb.width;
-      }
-      fl.top.set(p,top);fl.vh.set(p,vh);fl.vw.set(p,vw);fl.done.add(p);
-      fl.maxTop=Math.max(...fl.top.values());
-      fl.h=Math.max(...[...fl.done].map(q=>fl.maxTop-fl.top.get(q)+fl.vh.get(q)));
-      svTextScale(el);put=true;
-    }
-    if(put)svFlowApply();
-    return true;
-  };
+  /* 整理3：ここで置き換えていた svFlowEnsure の中身は、元の定義（function svFlowEnsureMoto）へ移した */
   {
     const cv=document.createElement('canvas').getContext('2d');
     svFlowNames=function(){
@@ -46939,8 +46974,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // the wait while systems in view are still being drawn (only when it takes more than 0.15 s)
   {
     const SAY='譜面を描いています';
-    const scr0=svFlowScrolledNow;
-    svFlowScrolledNow=async function(){
+    const scr0=dan(svFlowScrolledNow,'v136',async function(){
       const fl=SV.fl;let t=0,shown=false;
       if(SV.mode==='flow'&&fl){
         const [a,b]=svFlowRange();let miss=false;for(let p=a;p<=b;p++)if(!fl.done.has(p)){miss=true;break}
@@ -46948,7 +46982,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       }
       try{return await scr0.apply(this,arguments)}
       finally{clearTimeout(t);if(shown&&U7.say&&!U7.say.hidden&&U7.say.textContent.indexOf(SAY)>=0)svStatus('')}
-    };
+    });
   }
   // ---- ⑥ the tips of the edge of the right side and of its fold button: the app's own, not the browser's ----
   {
@@ -46994,7 +47028,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // ---- ⑩ the zoom: a larger size keeps the layout (only the drawing grows); a smaller one lays the page out again to
   // the frame once the page is narrower than it, about 0.5 s after the hand stops (the measure seen stays in place) ----
   {
-    const zoom0=svZoomTo;
     const check=()=>{
       U16.zt=0;if(!SV.pages||!score.data||SV.fit||SV.tempFlow||SV.planning||scoreDrag.on||SV.grab)return;
       if(SV.mode==='fold'){
@@ -47004,12 +47037,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         if(svFoldMaybe(SV.zoom,svContentH()))svPlan({zoom:true});
       }
     };
-    svZoomTo=function(z){
+    const zoom0=dan(svZoomTo,'v136',function(z){
       const before=SV.zoom,r=zoom0.apply(this,arguments);
       clearTimeout(U16.zt);U16.zt=0;
       if(SV.zoom<before-.01)U16.zt=setTimeout(check,500);
       return r;
-    };
+    });
   }
   // ---- ⑪ the tempo typed as a number: ♩= [  ] and a button back to the score's tempo ----
   {
@@ -47062,14 +47095,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   // the follow button: at the narrowest bar only its sign (◉ / ↩), so the bar keeps one row while playing
   {
-    const ui0=svFollowUi;
-    svFollowUi=function(){
+    const ui0=dan(svFollowUi,'v136',function(){
       const r=ui0.apply(this,arguments);
       const fb=scoreEl('u15Follow');
       if(fb){const t=fb.textContent,m=/^(\S+)\s(.*)$/.exec(t);if(m){fb.replaceChildren();const a=document.createElement('span');a.textContent=m[1];const w=document.createElement('span');w.className='u16-w';w.textContent=' '+m[2];fb.append(a,w);fb.setAttribute('aria-label',m[2])}}
       if(typeof svNarrowCheck==='function')svNarrowCheck();
       return r;
-    };
+    });
     svFollowUi();
   }
   // ---- ⑫ 冒頭へ, the section before and the one after: on top of the list under the measure box (案A); Home goes
@@ -47193,8 +47225,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // ---- ⑥ 再生位置へ戻る: the frame moves only sideways; up and down it stays, so the instrument looked at stays at its
   // height. Folded, the frame goes to the system played only when it is out of view, at the same place in it ----
   {
-    const rv0=svFollowReveal;
-    svFollowReveal=function(c,s,force){
+    const rv0=dan(svFollowReveal,'v137',function(c,s,force){
       if(!force)return rv0.apply(this,arguments);
       const box=scoreEl('svScroll'),nw=svNamesW(),top0=box.scrollTop,ch=box.clientHeight;
       box.scrollLeft=Math.max(0,c.x-nw-(SV.mode==='flow'?30:40));
@@ -47208,7 +47239,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       }
       const r=box.getBoundingClientRect(),head=svHeadY();
       if(r.top<head||r.top>innerHeight-120)__k91By({top:r.top-head-56,behavior:'smooth'});
-    };
+    });
   }
   // ---- ⑦ the wheel is the browser's own (the head of the page holds the frame's handlers until Ctrl/⌘ or Alt is
   // pressed). On the row of the moment (横1列), when the row is at most 24 px taller than the frame, the frame does
@@ -47365,8 +47396,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // chord, leaves the frame's height where it is (as 再生位置へ戻る, v137 ⑥). Flowing: never up or down. Folded: when the
   // system played is out of view, the frame goes to it at the same place within the system ----
   {
-    const rv1=svFollowReveal;
-    svFollowReveal=function(c,s,force){
+    const rv1=dan(svFollowReveal,'v138',function(c,s,force){
       if(force)return rv1.apply(this,arguments);
       const box=scoreEl('svScroll'),nw=svNamesW();
       if(c.x<box.scrollLeft+nw+10||c.x>box.scrollLeft+box.clientWidth-30)box.scrollLeft=Math.max(0,c.x-nw-(SV.mode==='flow'?30:40));
@@ -47379,7 +47409,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       const h=(s.bottom-s.top)||0;
       let off=cur?top0-cur.top:-10;off=Math.max(-10,Math.min(off,Math.max(-10,h-40)));
       box.scrollTop=Math.max(0,s.top+off);
-    };
+    });
   }
 
   // ===================== v139 =====================
@@ -47489,8 +47519,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       }
       U19R.armed=!!armed;
     };
-    const ssw19=setStageWidth;
-    setStageWidth=function(w,save){
+    const ssw19=dan(setStageWidth,'v139',function(w,save){
       const score=stageShell.dataset.tab==='score';
       if(U19R.on&&score&&U11.drag&&!U11.inResize&&w!==null){
         if(save){
@@ -47511,7 +47540,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         return r;
       }
       return ssw19.call(this,w,save);
-    };
+    });
     if(stageResizer){
       stageResizer.addEventListener('pointerdown',()=>{U19R.on=stageShell.dataset.tab==='score';U19R.fromFold=U11.fold;paint(false,false)},true);
       // a cancelled drag never folds; the line and the dark cover go when the drag ends in any way
@@ -49660,12 +49689,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   const pfKey=()=>JSON.stringify([PF.list,[...PF.hide].sort(),PF.unitOwn]);
   {
-    const hs0=scoreHistState;
-    scoreHistState=function(){
+    const hs0=dan(scoreHistState,'v144',function(){
       const s=hs0.apply(this,arguments);
       const on=PF.hash===s.hash;s.perf=on?pfKey():null;s.perfData=on?{list:PF.list.map(m=>({...m})),hide:[...PF.hide],unit:PF.unitOwn}:null;
       s.key=JSON.stringify([s.key,s.perf]);return s;
-    };
+    });
     const ha0=dan(scoreHistApply,'v144',function(s){
       let changed=false;
       if(s&&s.perfData&&PF.hash===s.hash&&s.perf!==pfKey()){PF.list=s.perfData.list.map(m=>({...m}));PF.hide=[...s.perfData.hide];PF.unitOwn=s.perfData.unit||null;changed=true}
@@ -51726,8 +51754,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       // a new page starts at its top: while the music is followed, the height the frame was at is kept over the turn
       const K={pg:null,top:0};
       box.addEventListener('scroll',()=>{if(SV.pg===K.pg)K.top=box.scrollTop},{passive:true});
-      const rv=svFollowReveal;
-      svFollowReveal=function(c,s,force){
+      const rv=dan(svFollowReveal,'v146',function(c,s,force){
         const fold=!force&&PB.on&&SV.mode!=='flow';
         if(fold&&K.pg!=null&&SV.pg!==K.pg){
           const max=Math.max(0,box.scrollHeight-box.clientHeight);box.scrollTop=Math.min(K.top,max);
@@ -51737,7 +51764,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         const r=rv.apply(this,arguments);
         if(seen&&box.scrollTop!==top0)box.scrollTop=top0;
         K.pg=SV.pg;K.top=box.scrollTop;return r;
-      };
+      });
     }
   }
   // ---- D8 再生中に設定を変えても止めない ----
@@ -53845,12 +53872,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       const name=scoreLast&&scoreLast.ok&&scoreLast.an?scoreLast.an.name:'';
       return {events:cur.events,mi,time,name,tooMany:cur.notes.length>12,posShort:score.sel?'選んだ範囲':'第'+d.measures[mi].number+'小節'};
     };
-    const _ssRefresh=scoreRefresh;
-    scoreRefresh=function(){
+    const _ssRefresh=dan(scoreRefresh,'v147改7 譜面',function(){
       const r=_ssRefresh.apply(this,arguments);
       try{if(scoreTabOn())ssRender(ssFromCur())}catch(e){console.error(e)}
       return r;
-    };
+    });
     const _ssLight=dan(pbLightUi,'v147改7 譜面',function(){
       const r=_ssLight.apply(this,arguments);
       try{
@@ -53979,7 +54005,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       const seg=card.querySelector('.sa-card-h .ss-seg'),body=card.querySelector('.ss-body');
       if(seg&&body)body.prepend(seg);
     };
-    const _sr=scoreRefresh;scoreRefresh=function(){const r=_sr.apply(this,arguments);try{moveSeg()}catch(e){}return r};
+    const _sr=dan(scoreRefresh,'v147改7 札',function(){const r=_sr.apply(this,arguments);try{moveSeg()}catch(e){}return r});
     const _pl=dan(pbLightUi,'v147改7 札',function(){const r=_pl.apply(this,arguments);try{moveSeg()}catch(e){}return r});
     moveSeg();
   }
@@ -54337,8 +54363,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     syncOpenRow();
   };
   // the table: "曲の再生と同じ高さ", and the notes moved from the key position
-  const scoreRefresh13=scoreRefresh;
-  scoreRefresh=function(){
+  const scoreRefresh13=dan(scoreRefresh,'v147改13',function(){
     const r=scoreRefresh13.apply(this,arguments);
     try{
       if(scoreTabOn()&&score.data){
@@ -54361,7 +54386,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       }
     }catch(e){console.error(e)}
     return r;
-  };
+  });
 
   // ----- 7. The upper box: 主音 comes back under 音律, with 主音を開放弦に合わせる; the 和音を聴く・分析 row goes -----
   {
@@ -55478,22 +55503,19 @@ if(k.t===home.t&&k.m===home.m)return {bg:'#e4f0ee',bd:'#8fb5b0',tx:'#24504c'};}
     };
     // ---- 2. 「譜面を描いています」: off as soon as the systems in view are drawn; the rest goes on after a frame
     const SAY='譜面を描いています';
-    const ens16=svFlowEnsure;
-    svFlowEnsure=async function(){
+    const ens16=dan(svFlowEnsure,'v147改17',async function(){
       const r=await ens16.apply(this,arguments);
       const h=K17.seen;
       if(h){K17.seen=null;h();await new Promise(res=>requestAnimationFrame(()=>setTimeout(res,0)))}
       return r;
-    };
-    const scr16=svFlowScrolledNow;
-    svFlowScrolledNow=async function(){
+    });
+    const scr16=dan(svFlowScrolledNow,'v147改17',async function(){
       K17.drawn=false;
       K17.seen=()=>{K17.drawn=true;const d=U7.say;if(d&&!d.hidden&&d.textContent.indexOf(SAY)>=0)svStatus('')};
       try{return await scr16.apply(this,arguments)}finally{K17.seen=null}
-    };
+    });
     // the late "drawing" notice (it waits 0.15 s) does not come once the systems in view are drawn
-    const say16=svStatus;
-    svStatus=function(text,waiting){if(text===SAY&&K17.drawn)return;return say16.apply(this,arguments)};
+    const say16=dan(svStatus,'v147改17',function(text,waiting){if(text===SAY&&K17.drawn)return;return say16.apply(this,arguments)});
     window.__K17=K17;
   })();
 
@@ -55507,7 +55529,7 @@ if(k.t===home.t&&k.m===home.m)return {bg:'#e4f0ee',bd:'#8fb5b0',tx:'#24504c'};}
     const sigOf=()=>{const fl=SV.fl;if(SV.mode!=='flow'||!fl)return null;const st=scoreEl('svStage');
       return [...fl.done].sort((a,b)=>a-b).join(',')+'|'+SV.zoom+'|'+st.offsetWidth+'x'+st.offsetHeight+'|'+K23.mk+'|'+(score.data&&score.data.hash)+'|'+MK.list.length+'|'+MK.show};
     let inScr=0;
-    const scr=svFlowScrolledNow;svFlowScrolledNow=async function(){inScr++;try{return await scr.apply(this,arguments)}finally{inScr--}};
+    const scr=dan(svFlowScrolledNow,'v147改23',async function(){inScr++;try{return await scr.apply(this,arguments)}finally{inScr--}});
     const ix=dan(svIndex,'v147改23',function(){
       if(inScr){const s=sigOf();if(s&&s===K23.sig)return}
       const r=ix.apply(this,arguments);K23.sig=sigOf();return r;
@@ -55560,15 +55582,14 @@ if(k.t===home.t&&k.m===home.m)return {bg:'#e4f0ee',bd:'#8fb5b0',tx:'#24504c'};}
   // 2. 自動の和声付けが終わって和声が1つも付かなかった楽譜では、空けておいた和声の行の場所をなくす（1回だけ描き直す）
   {
     const SAY='和声と調を付けています';let wait=null;
-    const st=svStatus;
-    svStatus=function(text){
+    const st=dan(svStatus,'v147改24',function(text){
       const r=st.apply(this,arguments);
       const d=score.data;
       if(text===SAY&&d)wait=d.hash;
       else if(!text&&wait){const h=wait;wait=null;setTimeout(()=>{const d=score.data;if(!d||d.hash!==h)return;
         if(!MK.list.some(m=>m.kind==='har')){K24none.add(h);try{hrRoomCheck()}catch(e){console.error(e)}}},0)}
       return r;
-    };
+    });
   }
   var K24none=new Set();
 
@@ -59008,7 +59029,7 @@ if(FG.bor&&FG.mode==='B')return `ドローンタブと同じ高さ（${fgShow(D.
       }finally{FX.busy=false}
     };
     const later=()=>{clearTimeout(FX.t);FX.t=setTimeout(shrink,120)};
-    const ff=svFlowFit;svFlowFit=function(){const r=ff.apply(this,arguments);if(!FX.busy)later();return r};
+    const ff=dan(svFlowFit,'v148改8 段',function(){const r=ff.apply(this,arguments);if(!FX.busy)later();return r});
     const pd=pfDraw;pfDraw=function(){const r=pd.apply(this,arguments);if(!FX.busy)later();return r};
   }
 
@@ -59036,7 +59057,7 @@ if(FG.bor&&FG.mode==='B')return `ドローンタブと同じ高さ（${fgShow(D.
       }finally{RL.saying=false}
     };
     const later=()=>{clearTimeout(RL.t);RL.t=setTimeout(check,400)};
-    const ff=svFlowFit;svFlowFit=function(){const r=ff.apply(this,arguments);later();return r};
+    const ff=dan(svFlowFit,'v148改8 知らせ',function(){const r=ff.apply(this,arguments);later();return r});
     const pd=pfDraw;pfDraw=function(){const r=pd.apply(this,arguments);later();return r};
   }
 
@@ -59478,8 +59499,8 @@ body:not(.score-playing) #scoreStage .score-sel-wrap #scoreRangeTag[hidden]{disp
   // （改33の続き。読み込みの段取りの区切りは openScoreBuffer の中、写しを後回しにするのは改33の読み取りの使い回しの中）
   // 1. スコア分析タブを押したら、先にタブを切り替えて見せ、右の欄の描き直し（再生の準備を含み、初回は約1秒）はその次に回す。
   {
-    const sr=scoreRefresh;let hold=false,pend=false;
-    scoreRefresh=function(){if(hold){pend=true;return}return sr.apply(this,arguments)};
+    let hold=false,pend=false;
+    const sr=dan(scoreRefresh,'v148改40',function(){if(hold){pend=true;return}return sr.apply(this,arguments)});
     const at=dan(activateTab,'v148改40',function(target){
       if(!(target==='score'&&score.data))return at.apply(this,arguments);
       hold=true;let r;try{r=at.apply(this,arguments)}finally{hold=false}
@@ -59531,15 +59552,15 @@ body:not(.score-playing) #scoreStage .score-sel-wrap #scoreRangeTag[hidden]{disp
     };
     const ob=dan(openScoreBuffer,'v148改43',async function(){const r=await ob.apply(this,arguments);if(r)setTimeout(()=>warm(),0);return r});
     // まだ済んでいなければ、済ませてから（画面に順番を回してから）右の欄を描く
-    const sr=scoreRefresh;let waiting=false;
-    scoreRefresh=function(){
+    let waiting=false;
+    const sr=dan(scoreRefresh,'v148改43',function(){
       const d=score.data,self=this;
       if(waiting)return;
       if(d&&typeof score.xml==='string'&&!d._k41w&&document.getElementById('shell').dataset.tab==='score'){
         waiting=true;warm().then(()=>K34Y()).then(()=>{waiting=false;sr.call(self)});return;
       }
       return sr.apply(this,arguments);
-    };
+    });
   }
 
   // ----- v148 改44（改45で▾と「担当なし」を直した）: 右の欄「この和音の譜面」で担当の楽器に印（黄色の丸・札）、「まとめる」→「高さごと」 -----
@@ -60039,8 +60060,7 @@ select:not([multiple]):not(#k48-none){appearance:none;-webkit-appearance:none;ba
       if(T.pend){T.pend=false;K34Y().then(()=>{if(document.getElementById('shell').dataset.tab==='score')scoreRefresh()})}
       return r;
     });
-    const sr=scoreRefresh;
-    scoreRefresh=function(){if(T.open&&score.data){T.pend=true;return}return sr.apply(this,arguments)};
+    const sr=dan(scoreRefresh,'v148改213',function(){if(T.open&&score.data){T.pend=true;return}return sr.apply(this,arguments)});
   }
 
   // ===================== v149 改5: 楽譜を描き終わる前に「和声の流れ」を押すと、楽譜に戻したとき譜面が空になる不具合を直す =====================
@@ -60076,8 +60096,7 @@ select:not([multiple]):not(#k48-none){appearance:none;-webkit-appearance:none;ba
         try{ks5()}catch(e){}
       }
     };
-    const ks5=k167Strip;
-    k167Strip=function(){const r=ks5.apply(this,arguments);if(K5.wait)k5Look();return r};
+    const ks5=dan(k167Strip,'v149改5',function(){const r=ks5.apply(this,arguments);if(K5.wait)k5Look();return r});
     const k5Stop=w=>{if(K5.wait===w){K5.wait=null;k5Look()}};
     // (2) 保険
     const k5Check=()=>setTimeout(()=>{
