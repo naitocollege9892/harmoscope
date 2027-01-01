@@ -10418,9 +10418,21 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
   // v134: a note stops a little before its written end, so quick notes are heard one by one
   // (15 % of its length, 15–60 ms), and fades in 80 % of that time. Under a slur only 8 ms
   // (one bow; a repeated note is still heard), a staccato note sounds half its length (at most 0.25 s).
-  function pbArtic(n,dur){
+  // 段の一覧（内側から外側へ。中身は dan(pbArtic,'…') で探す）
+  function pbArtic(){return danRun(pbArtic,pbArticMoto,[
+    'v140', // トリルの音は、すき間を空けない
+    'v142', // つなぐ音は、次の音に少し重ねる
+    'v146', // ポルタート・マルカート・テヌート
+  ],this,arguments)}
+  function pbArticMoto(n,dur){
     const sd=sdGet(),id=n.idEnd||n.id;
-    if(sd&&sd.stacc.has(n.id)){const s=Math.min(dur*.5,.25);return {end:s,rel:Math.min(.04,s*.3)}}
+    if(n.u16){const s=dur*.6;return {end:s,rel:.006,att:.004}}
+    let st=false;
+    if(sd&&sd.stacc){
+      if(sd.stacc.has(n.id))st=true;
+      else{const ch=u17Chords(),g=ch&&ch.get(n.id);if(g)for(const o of g)if(sd.stacc.has(o)){st=true;break}}
+    }
+    if(st){const s=dur-Math.min(dur*.5,.15+dur*.2);return {end:s,rel:Math.min(.04,s*.3)}}
     if(sd&&sd.legato.has(id)){const g=Math.min(.008,dur*.1);return {end:dur-g,rel:.012}}
     const g=Math.max(.015,Math.min(.06,dur*.15));return {end:dur-g,rel:g*.8};
   }
@@ -10434,7 +10446,14 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
   const pbSongNow=()=>PB.startSong+Math.max(0,audioCtx.currentTime-PB.ctxStart)*PB.speed;
   // Notes that start together are one batch: the same pitches, the same level rule and the same
   // order (low to high) as "この和音を聴く". A pitch already sounding is held on, not doubled.
-  function pbScheduleGroup(grp,song){
+  // 段の一覧（内側から外側へ。中身は dan(pbScheduleGroup,'…') で探す）
+  function pbScheduleGroup(){return danRun(pbScheduleGroup,pbScheduleGroupMoto,[
+    'v140',      // 楽器の録音なら、録音の音で鳴らす
+    'v146',      // アクセントなどの強さを音ごとに決める
+    'v148改184', // 声の音色なら、声部ごとに1本の声で歌う
+    'v148改171', // 「自分で1声を弾く」の声を抜く
+  ],this,arguments)}
+  function pbScheduleGroupMoto(grp,song){
     const ctx=audioCtx,timbre=scoreTimbre(),cfg=TIMBRES.find(x=>x.id===timbre)||TIMBRES[0],sr=ctx.sampleRate;
     seBus().filter.frequency.value=timbreFilterHz(timbre,ctx);
     let t0=Math.max(ctx.currentTime+.01,PB.ctxStart+(song-PB.startSong)/PB.speed);t0=Math.ceil(t0*sr)/sr;
@@ -10444,13 +10463,14 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
       const tn0=PB.ctxStart+(n.t0-PB.startSong)/PB.speed,ar=pbArtic(n,(n.t1-n.t0)/PB.speed);
       const t1=Math.max(tn0+.01,tn0+ar.end);if(t1<=t0+.005)continue;
       const k=f.toFixed(6),ex=items.get(k);
-      if(!ex)items.set(k,{f,t1,rel:ar.rel,midi:n.midi,parts:new Set([n.part]),q:new Map([[n.part,n.q0]])});else{ex.parts.add(n.part);if(!ex.q.has(n.part))ex.q.set(n.part,n.q0);if(t1>ex.t1){ex.t1=t1;ex.rel=ar.rel}}
+      if(!ex)items.set(k,{f,t1,rel:ar.rel,att:ar.att||0,midi:n.midi,parts:new Set([n.part]),q:new Map([[n.part,n.q0]])});
+      else{ex.parts.add(n.part);if(!ex.q.has(n.part))ex.q.set(n.part,n.q0);if(t1>ex.t1){ex.t1=t1;ex.rel=ar.rel;ex.att=ar.att||0}}
     }
     if(!items.size)return;
-    const active=[...SE.voices].filter(v=>v.owner==='play'&&v.t1!==null&&v.t1>t0+.02),fresh=[];
-    for(const it of items.values()){const same=active.find(v=>Math.abs(v.f-it.f)<=it.f*2e-6);if(same){if(it.t1>same.t1){same.rel=Math.min(same.rel,it.rel);seEnd(same,it.t1)}}else fresh.push(it)}
+    const active=[...SE.voices].filter(v=>v.owner==='play'&&v.t1!==null&&v.t1>t0+.02);
     const level=seLevel(new Set([...active.map(v=>v.f.toFixed(4)),...[...items.values()].map(i=>i.f.toFixed(4))]).size);
-    fresh.sort((a,b)=>a.f-b.f);for(const it of fresh){SE.relMax=it.rel;try{seNote(ctx,it.f,it.midi,it.parts,t0,it.t1,level,'play',timbre,cfg,it.q)}finally{SE.relMax=0}}
+    const fresh=[...items.values()].sort((a,b)=>a.f-b.f);
+    for(const it of fresh){SE.relMax=it.rel;SE.attMax=it.att||0;try{seNote(ctx,it.f,it.midi,it.parts,t0,it.t1,level,'play',timbre,cfg,it.q)}finally{SE.relMax=0;SE.attMax=0}}
   }
   function pbTick(){
     if(!PB.on)return;
@@ -10494,7 +10514,12 @@ seStop('play')
     if(!SOFT.on)PB.sigObj=pbSigObj();
   }
   function pbMomentAt(song){const mom=PB.line.mom;let lo=0,hi=mom.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(mom[m]<=song+.005)lo=m;else hi=m-1}return lo}
-  function pbPlay(){
+  // 段の一覧（内側から外側へ。中身は dan(pbPlay,'…') で探す）
+  function pbPlay(){return danRun(pbPlay,pbPlayMoto,[
+    'v140',      // 楽器の録音の準備ができてから鳴らす
+    'v148改171', // 「自分で1声を弾く」を終えてから鳴らす
+  ],this,arguments)}
+  function pbPlayMoto(){
     if(!score.data)return;
     if(scorePlayMode)scoreStopTones();else seStop('chord');
     const line=pbBuild();let i=score.index;
@@ -10586,13 +10611,27 @@ seStop('play')
     return qpm/unit;
   }
   const pbPosSong=()=>{const L=pbBuild();return PB.on?pbSongNow():L.mom[Math.min(score.index,L.mom.length-1)]||0};
-  function renderPbTempo(){
+  // 段の一覧（内側から外側へ。中身は dan(renderPbTempo,'…') で探す）
+  function renderPbTempo(){return danRun(renderPbTempo,renderPbTempoMoto,[
+    'v136',    // テンポを入れる欄と戻すボタン
+    'v144',    // 演奏スタンプのテンポの札
+    'v144改4', // 再生中のテンポを入れる欄に、いまの速さを出す
+  ],this,arguments)}
+  function renderPbTempoMoto(){
     if(!score.data)return;const mark=pbMarkAt(pbPosSong()),bpm=Math.round(mark*PB.speed);
     if(bpm===PB.shownBpm&&scoreEl('pbSpeed').dataset.ok)return;PB.shownBpm=bpm;scoreEl('pbSpeed').dataset.ok='1';
     scoreEl('pbSpeed').querySelector('b').textContent='♩='+bpm;
     scoreEl('pbSpeed').title=PB.speed===1?'楽譜どおりのテンポ（ファイルの値）':'楽譜の'+Math.round(PB.speed*100)+'%の速さ（楽譜は♩='+Math.round(mark)+'）';
   }
-  function renderPbButtons(){
+  // 段の一覧（内側から外側へ。中身は dan(renderPbButtons,'…') で探す）
+  function renderPbButtons(){return danRun(renderPbButtons,renderPbButtonsMoto,[
+    'v136',      // テンポを入れる欄と戻すボタン
+    'v140',      // 「この和音を聴く」の下の「曲を再生」
+    'v144',      // 演奏スタンプのテンポの札
+    'v144改4',   // 「楽譜の印」のスイッチ
+    'v148改171', // 「自分で1声を弾く」のボタン
+  ],this,arguments)}
+  function renderPbButtonsMoto(){
     for(const id of ['pbPlay','pbPlayFocus','pbPlayNav']){const b=scoreEl(id);if(!b)continue;b.querySelector('i').textContent=PB.on?'❚❚':'▶';b.querySelector('span').textContent=PB.on?'曲を一時停止':'曲を再生';b.setAttribute('aria-pressed',String(PB.on));b.disabled=!score.data}
     scoreEl('pbSpeed').disabled=!score.data;delete scoreEl('pbSpeed').dataset.ok;
     if(score.data)renderPbTempo();
@@ -16329,18 +16368,17 @@ document.head.appendChild(st);
       seNote(ctx,f,n.midi,new Set([n.part]),a,Math.max(a+.02,a+ar.end),seLevel(4)*.5,'play',timbre,cfg,n.q0)}
   }
   setTimeout(()=>{try{
-    const g0=pbScheduleGroup;
-    pbScheduleGroup=function(grp,song){
+    const g0=dan(pbScheduleGroup,'v148改171',function(grp,song){
       if(!k171Active()||K171.own==='with')return g0.apply(this,arguments);
       const m=k171Map();if(!m)return g0.apply(this,arguments);const own=m.own[K171.voice];
       const mine=grp.filter(n=>own.has(n.id)),rest=grp.filter(n=>!own.has(n.id));
       const r=rest.length?g0.call(this,rest,song):undefined;
       if(K171.own==='pre'&&mine.length&&PB.on)try{k171SoftPlay(mine)}catch(e){console.error('改171',e)}
       return r;
-    };
-    const pp=pbPlay;pbPlay=function(){if(K171.run)k171End(false);k171Stop();return pp.apply(this,arguments)};
+    });
+    const pp=dan(pbPlay,'v148改171',function(){if(K171.run)k171End(false);k171Stop();return pp.apply(this,arguments)});
     const sp=scorePlay;scorePlay=function(){if(K171.run)k171End(false);k171Stop();return sp.apply(this,arguments)};
-    const rb=renderPbButtons;renderPbButtons=function(){const r=rb.apply(this,arguments);try{k171Btn()}catch(e){}return r};
+    const rb=dan(renderPbButtons,'v148改171',function(){const r=rb.apply(this,arguments);try{k171Btn()}catch(e){}return r});
   }catch(e){console.error('改171',e)}},0);
   {
     const sm=dan(k167SetMode,'v148改171',async function(){if(K171.run)k171End(false);k171Stop();K171.map=null;return sm.apply(this,arguments)});
@@ -16937,12 +16975,11 @@ setTimeout(()=>{try{
   K183.k184Group=k184Group;K183.VXL=VXL;
   // after the whole script (the score's own pbScheduleGroup is set later in it), before the later wrappers (自分で1声を弾く)
   queueMicrotask(()=>{try{
-    const g0=pbScheduleGroup;
-    pbScheduleGroup=function(grp,song){
+    const g0=dan(pbScheduleGroup,'v148改184',function(grp,song){
       if(sfOn())return g0.apply(this,arguments);
       const timbre=scoreTimbre();if(!K183.isVx(timbre))return g0.apply(this,arguments);
       try{return (K183.group||k184Group)(grp,song,timbre)}catch(e){console.error('改184',e);return g0.apply(this,arguments)}
-    };
+    });
   }catch(e){console.error('改184',e)}});
 }
 // ===================== v148 改185: 声で曲を再生するとき、楽譜の記号を読んで歌い方を変える =====================
@@ -18348,7 +18385,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.173';
+var HARMOSCOPE_VERSION='v151.174';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -46763,31 +46800,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   // ---- ③ a pitch that comes again while the same pitch is held (by another part) sounds again as a note of its own
   // (案A). Parts that start the same pitch together are still one note ----
-  pbScheduleGroup=function(grp,song){
-    const ctx=audioCtx,timbre=scoreTimbre(),cfg=TIMBRES.find(x=>x.id===timbre)||TIMBRES[0],sr=ctx.sampleRate;
-    seBus().filter.frequency.value=timbreFilterHz(timbre,ctx);
-    let t0=Math.max(ctx.currentTime+.01,PB.ctxStart+(song-PB.startSong)/PB.speed);t0=Math.ceil(t0*sr)/sr;
-    const items=new Map();
-    for(const n of grp){
-      if(score.off.has(n.part))continue;const f=pbFreq(n);if(!isAudibleHz(f))continue;
-      const tn0=PB.ctxStart+(n.t0-PB.startSong)/PB.speed,ar=pbArtic(n,(n.t1-n.t0)/PB.speed);
-      const t1=Math.max(tn0+.01,tn0+ar.end);if(t1<=t0+.005)continue;
-      const k=f.toFixed(6),ex=items.get(k);
-      if(!ex)items.set(k,{f,t1,rel:ar.rel,midi:n.midi,parts:new Set([n.part]),q:new Map([[n.part,n.q0]])});else{ex.parts.add(n.part);if(!ex.q.has(n.part))ex.q.set(n.part,n.q0);if(t1>ex.t1){ex.t1=t1;ex.rel=ar.rel}}
-    }
-    if(!items.size)return;
-    const active=[...SE.voices].filter(v=>v.owner==='play'&&v.t1!==null&&v.t1>t0+.02);
-    const level=seLevel(new Set([...active.map(v=>v.f.toFixed(4)),...[...items.values()].map(i=>i.f.toFixed(4))]).size);
-    const fresh=[...items.values()].sort((a,b)=>a.f-b.f);
-    for(const it of fresh){SE.relMax=it.rel;try{seNote(ctx,it.f,it.midi,it.parts,t0,it.t1,level,'play',timbre,cfg,it.q)}finally{SE.relMax=0}}
-  };
+  /* 整理3：ここで置き換えていた pbScheduleGroup は、あとの版で置き換えられて使われていなかったので消した */
   // ---- ⑤ staccato: half the written length, without the cap of 0.25 s (a slow half note was cut to an eighth of it) ----
-  pbArtic=function(n,dur){
-    const sd=sdGet(),id=n.idEnd||n.id;
-    if(sd&&sd.stacc.has(n.id)){const s=dur*.5;return {end:s,rel:Math.min(.04,s*.3)}}
-    if(sd&&sd.legato.has(id)){const g=Math.min(.008,dur*.1);return {end:dur-g,rel:.012}}
-    const g=Math.max(.015,Math.min(.06,dur*.15));return {end:dur-g,rel:g*.8};
-  };
+  /* 整理3：ここで置き換えていた pbArtic は、あとの版で置き換えられて使われていなかったので消した */
   // ---- ④ slashed tremolos are played: one slash = eighths, two = sixteenths, three or more (or unmeasured) about
   // 1/32. A tremolo between two notes goes back and forth. The analysis keeps the written notes ----
   function u16Trem(){
@@ -47027,10 +47042,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       sb.title=same?'楽譜のテンポで再生しています\n楽譜は♩='+Math.round(mark):'楽譜のテンポに戻す\n楽譜は♩='+Math.round(mark)+'（いまは'+Math.round(PB.speed*100)+'%の速さ）';
       sb.setAttribute('aria-label',same?'楽譜のテンポ（選択中）':'楽譜のテンポに戻す');
     };
-    const tempo0=renderPbTempo;
-    renderPbTempo=function(){const r=tempo0.apply(this,arguments);show();return r};
-    const btn0=renderPbButtons;
-    renderPbButtons=function(){const r=btn0.apply(this,arguments);show();return r};
+    const tempo0=dan(renderPbTempo,'v136',function(){const r=tempo0.apply(this,arguments);show();return r});
+    const btn0=dan(renderPbButtons,'v136',function(){const r=btn0.apply(this,arguments);show();return r});
     inp.addEventListener('keydown',e=>{
       e.stopPropagation();
       if(e.isComposing)return;
@@ -47134,37 +47147,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   // ---- ⑧ ⑩ the length of a note: a tremolo stroke sounds 60 % of it with a 4 ms attack (it was masked by parts
   // holding the same pitch); staccato dur − min(dur/2, 0.15 + 0.2·dur), shared by the notes of one chord ----
-  pbArtic=function(n,dur){
-    const sd=sdGet(),id=n.idEnd||n.id;
-    if(n.u16){const s=dur*.6;return {end:s,rel:.006,att:.004}}
-    let st=false;
-    if(sd&&sd.stacc){
-      if(sd.stacc.has(n.id))st=true;
-      else{const ch=u17Chords(),g=ch&&ch.get(n.id);if(g)for(const o of g)if(sd.stacc.has(o)){st=true;break}}
-    }
-    if(st){const s=dur-Math.min(dur*.5,.15+dur*.2);return {end:s,rel:Math.min(.04,s*.3)}}
-    if(sd&&sd.legato.has(id)){const g=Math.min(.008,dur*.1);return {end:dur-g,rel:.012}}
-    const g=Math.max(.015,Math.min(.06,dur*.15));return {end:dur-g,rel:g*.8};
-  };
-  pbScheduleGroup=function(grp,song){
-    const ctx=audioCtx,timbre=scoreTimbre(),cfg=TIMBRES.find(x=>x.id===timbre)||TIMBRES[0],sr=ctx.sampleRate;
-    seBus().filter.frequency.value=timbreFilterHz(timbre,ctx);
-    let t0=Math.max(ctx.currentTime+.01,PB.ctxStart+(song-PB.startSong)/PB.speed);t0=Math.ceil(t0*sr)/sr;
-    const items=new Map();
-    for(const n of grp){
-      if(score.off.has(n.part))continue;const f=pbFreq(n);if(!isAudibleHz(f))continue;
-      const tn0=PB.ctxStart+(n.t0-PB.startSong)/PB.speed,ar=pbArtic(n,(n.t1-n.t0)/PB.speed);
-      const t1=Math.max(tn0+.01,tn0+ar.end);if(t1<=t0+.005)continue;
-      const k=f.toFixed(6),ex=items.get(k);
-      if(!ex)items.set(k,{f,t1,rel:ar.rel,att:ar.att||0,midi:n.midi,parts:new Set([n.part]),q:new Map([[n.part,n.q0]])});
-      else{ex.parts.add(n.part);if(!ex.q.has(n.part))ex.q.set(n.part,n.q0);if(t1>ex.t1){ex.t1=t1;ex.rel=ar.rel;ex.att=ar.att||0}}
-    }
-    if(!items.size)return;
-    const active=[...SE.voices].filter(v=>v.owner==='play'&&v.t1!==null&&v.t1>t0+.02);
-    const level=seLevel(new Set([...active.map(v=>v.f.toFixed(4)),...[...items.values()].map(i=>i.f.toFixed(4))]).size);
-    const fresh=[...items.values()].sort((a,b)=>a.f-b.f);
-    for(const it of fresh){SE.relMax=it.rel;SE.attMax=it.att||0;try{seNote(ctx,it.f,it.midi,it.parts,t0,it.t1,level,'play',timbre,cfg,it.q)}finally{SE.relMax=0;SE.attMax=0}}
-  };
+  /* 整理3：ここで置き換えていた pbArtic の中身は、元の定義（function pbArticMoto）へ移した */
+  /* 整理3：ここで置き換えていた pbScheduleGroup の中身は、元の定義（function pbScheduleGroupMoto）へ移した */
   // ---- ③ the list of sections: a jump from it (a row, ⇤ ◀ ▶ on top, or ↑↓ and Enter) keeps it open; its いま,
   // 前・次 and the number in the box follow the measure gone to (flowing: the first measure in view) ----
   {
@@ -47894,21 +47878,19 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   // ---- into the app's music ----
   {
-    const g0=pbScheduleGroup;
-    pbScheduleGroup=function(grp,song){if(sfOn()&&sfReady())return sfGroup(grp,song);if(sfOn())return;return g0.apply(this,arguments)};
+    const g0=dan(pbScheduleGroup,'v140',function(grp,song){if(sfOn()&&sfReady())return sfGroup(grp,song);if(sfOn())return;return g0.apply(this,arguments)});
     /* 整理3：ここで包み直していた seStop は、元の定義（function seStop）にまとめた */
     const sig0=dan(pbSig,'v140',function(){
       if(!sfOn())return sig0.apply(this,arguments);
       // the volumes are not in it: they change the channel volume at once, without starting the music again
       return ['sf',SF.loaded,getTuning().id,els.a4.value,scoreDyn,getTuning().id==='just'?pbTonic():'',[...score.off].sort().join()].join('|');
     });
-    const play0=pbPlay;
-    pbPlay=function(){
+    const play0=dan(pbPlay,'v140',function(){
       if(!sfOn()||sfReady())return play0.apply(this,arguments);
       if(!score.data)return;
       if(scorePlayMode)scoreStopTones();
       sfWhenReady(()=>{if(!PB.on){SF.cold=true;try{play0()}finally{SF.cold=false}}});
-    };
+    });
     const tones0=dan(scoreStartTones,'v140',function(){
       if(!sfOn()||!scorePlayMode||scorePlayMode.kind!=='all')return tones0.apply(this,arguments);
       seStop('chord');
@@ -48163,8 +48145,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       return L;
     });
     // a trill note runs into the next one (bound, 4 ms attack)
-    const art1=pbArtic;
-    pbArtic=function(n,dur){if(n.trl)return {end:Math.max(dur*.5,dur-.004),rel:.008,att:.004};return art1.apply(this,arguments)};
+    const art1=dan(pbArtic,'v140',function(n,dur){if(n.trl)return {end:Math.max(dur*.5,dur-.004),rel:.008,att:.004};return art1.apply(this,arguments)});
   }
 
   // ---- r3: 曲を再生 under 「この和音を聴く」 in the analysis on the right, smaller, looking like the one over the score ----
@@ -48180,7 +48161,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       bt.title='曲を再生・一時停止（スペースキー）';bt.innerHTML='<i>▶</i><span>曲を再生</span>';
       act.append(bt);bt.addEventListener('click',()=>pbToggle());
       const paint=()=>{bt.querySelector('i').textContent=PB.on?'❚❚':'▶';bt.querySelector('span').textContent=PB.on?'曲を一時停止':'曲を再生';bt.setAttribute('aria-pressed',String(!!PB.on));bt.disabled=!score.data};
-      const rb0=renderPbButtons;renderPbButtons=function(){const r=rb0.apply(this,arguments);paint();return r};paint();
+      const rb0=dan(renderPbButtons,'v140',function(){const r=rb0.apply(this,arguments);paint();return r});paint();
     }
   }
 
@@ -48490,13 +48471,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   {
     const b0=dan(pbBuild,'v142',function(){return lgMark(b0.apply(this,arguments))});
-    const a0=pbArtic;
-    pbArtic=function(n,dur){
+    const a0=dan(pbArtic,'v142',function(n,dur){
       const r=a0.apply(this,arguments);
       // only where the slur's own 8 ms cut was chosen (a staccato or portato note under the slur keeps its length)
       if(n&&n.lgOv&&!n.trl&&!n.u16&&r&&r.end>=dur-.0081)return {end:dur+LG_OV,rel:LG_REL,att:r.att};
       return r;
-    };
+    });
   }
   // ===================== v143 =====================
   // Repeats are played: repeat signs, 1st/2nd endings, D.C., D.S., Fine, To Coda.
@@ -48694,17 +48674,23 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     /* 整理3：ここで包み直していた pbPause は、元の定義（function pbPause）にまとめた */
   }
   // ---- after a change of the settings: the same place, the same time through ----
-  function rpApply(){
+  // 段の一覧（内側から外側へ。中身は dan(rpApply,'…') で探す）
+  function rpApply(){return danRun(rpApply,rpApplyMoto,[
+    'v146', // 再生中は、音を止めずに次の音から替える
+  ],this,arguments)}
+  function rpApplyMoto(){
     const L=PB.line;
     if(PB.on&&L){
-      const now=pbSongNow(),o=rpOrig(now);
-      let ord=0;if(L.rpSpans)for(const s of L.rpSpans){if(s.u0>now)break;if(o>=s.o0-1e-6&&o<s.o1)ord++}
-      pbBuild();
-      let t=o,c=0;
-      if(L.rpSpans){let best=null;for(const s of L.rpSpans)if(o>=s.o0-1e-6&&o<s.o1){c++;best=s.u0+(o-s.o0);if(c>=ord)break}if(best!=null)t=best}
+      const now=pbSongNow(),o=rpOrig(now),nb=pfUnwarp(now);
+      let ord=0;if(L.rpSpans)for(const s of L.rpSpans){if(s.u0>nb)break;if(o>=s.o0-1e-6&&o<s.o1)ord++}
+      const L2=pbBuild();
+      let t=null,c=0;
+      if(L2.rpSpans){for(const s of L2.rpSpans)if(o>=s.o0-1e-6&&o<s.o1){c++;t=s.u0+(o-s.o0);if(c>=ord)break}}
+      if(t==null)t=o;
+      t=pfW(L2.pfMap,t,'r');
       pbSilence();pbStartAt(t);
     }else pbBuild();
-    rpPaint();try{mkDraw()}catch(e){}
+    try{rpPaint()}catch(e){}try{mkDraw()}catch(e){}
   }
   // ---- moving the score (stopped) or the music (playing) ----
   function rpGo(mi,prefer){
@@ -49270,11 +49256,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   // ---- 6. the repeat buttons answer at once: the button first, the rest after the next paint ----
   {
-    const ap2=rpApply;let pend=0;
-    rpApply=function(){
-      if(pend)return;
-      pend=requestAnimationFrame(()=>setTimeout(()=>{pend=0;ap2()},0));
-    };
+    /* 整理3：ここで置き換えていた rpApply は、あとの版で置き換えられて使われていなかったので消した */
     window.addEventListener('click',e=>{
       const b=e.target.closest&&e.target.closest('.rk-seg button');if(!b||b.classList.contains('on'))return;
       for(const x of b.parentNode.querySelectorAll('button')){const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))}
@@ -49621,20 +49603,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // heard time -> written seconds (the place on the score)
   /* 整理3：ここで置き換えていた rpOrig は、元の定義（function rpOrig）の場所へ移した */
   // after a change of the repeats or the stamps: the same place, the same time through
-  rpApply=function(){
-    const L=PB.line;
-    if(PB.on&&L){
-      const now=pbSongNow(),o=rpOrig(now),nb=pfUnwarp(now);
-      let ord=0;if(L.rpSpans)for(const s of L.rpSpans){if(s.u0>nb)break;if(o>=s.o0-1e-6&&o<s.o1)ord++}
-      const L2=pbBuild();
-      let t=null,c=0;
-      if(L2.rpSpans){for(const s of L2.rpSpans)if(o>=s.o0-1e-6&&o<s.o1){c++;t=s.u0+(o-s.o0);if(c>=ord)break}}
-      if(t==null)t=o;
-      t=pfW(L2.pfMap,t,'r');
-      pbSilence();pbStartAt(t);
-    }else pbBuild();
-    try{rpPaint()}catch(e){}try{mkDraw()}catch(e){}
-  };
+  /* 整理3：ここで置き換えていた rpApply の中身は、元の定義（function rpApplyMoto）へ移した */
   // ---- the tempo box: the speed at the place in the score's unit, tempo stamps counted (not the agogic ones) ----
   function pfPlace(song){
     // the written place (measure, beat) at a heard time
@@ -50120,8 +50089,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         if(sb){const mark=pbMarkAt(song),same=PB.bpm===null;
           sb.title=same?'楽譜のテンポで再生しています\n楽譜は'+pfUnitText(u)+'='+Math.round(pfFileAt(song)):'楽譜のテンポに戻す（スタンプはそのまま）\nいまは'+Math.round(PB.speed*100)+'%の速さ'}
       };
-      const rb=renderPbButtons;renderPbButtons=function(){const r=rb.apply(this,arguments);try{sync()}catch(e){}return r};
-      const rt=renderPbTempo;renderPbTempo=function(){const r=rt.apply(this,arguments);try{sync()}catch(e){}return r};
+      const rb=dan(renderPbButtons,'v144',function(){const r=rb.apply(this,arguments);try{sync()}catch(e){}return r});
+      const rt=dan(renderPbTempo,'v144',function(){const r=rt.apply(this,arguments);try{sync()}catch(e){}return r});
     }
   }
   // a new score: the unit and the speed start from the score
@@ -50568,7 +50537,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     {const r=r3;try{pfpSync()}catch(e){console.error(e)}r3=r;}
     return r3;
   }
-  {const rb=renderPbButtons;renderPbButtons=function(){const r=rb.apply(this,arguments);try{pfSwSync()}catch(e){}return r}}
+  {const rb=dan(renderPbButtons,'v144改4',function(){const r=rb.apply(this,arguments);try{pfSwSync()}catch(e){}return r});}
   // ---- while playing: what is in force now ----
   let pfLiveKey='',pfLiveT=0;
   function pfLiveEnd(){
@@ -50661,7 +50630,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       else if(inp.classList.contains('pf-live')){inp.classList.remove('pf-live');PB.shownBpm=-1;try{renderPbTempo()}catch(e){}}
     }
   }
-  {const rt=renderPbTempo;renderPbTempo=function(){const r=rt.apply(this,arguments);try{const inp=document.querySelector('.u16-tempo input');if(PB.on&&PF.liveField!=null&&inp&&document.activeElement!==inp)inp.value=String(Math.round(PF.liveField))}catch(e){}return r}}
+  {const rt=dan(renderPbTempo,'v144改4',function(){const r=rt.apply(this,arguments);try{const inp=document.querySelector('.u16-tempo input');if(PB.on&&PF.liveField!=null&&inp&&document.activeElement!==inp)inp.value=String(Math.round(PF.liveField))}catch(e){}return r});}
   // v151.167（整理2）：何も再生していない間はこまごとの呼び出しを止める。PB.on が true になった時にまた回し始める
   // （前は毎こま呼んで、PB.on も PF.live も無ければ何もしなかった。回っている間の順番と中身は前と同じ）
   let pfRaf=0;
@@ -51552,8 +51521,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   // ---- B3 長さ：一番外側で ----
   {
-    const a0=pbArtic;
-    pbArtic=function(n,dur){
+    const a0=dan(pbArtic,'v146',function(n,dur){
       const r=a0.apply(this,arguments);
       if(!n||n.trl||n.u16||!r)return r;
       const sg=sgGet(),id=n.id,idE=n.idEnd||n.id;
@@ -51562,7 +51530,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       if(sg.marc.has(id))return {end:Math.min(r.end,dur*.75),rel:Math.min(.04,dur*.06),att:r.att};
       if((sg.ten.has(id)||sg.ten.has(idE))&&r.end<dur-.0081){const g=Math.min(.008,dur*.1);return {end:dur-g,rel:.012,att:r.att}}
       return r;
-    };
+    });
   }
   // ---- A1 弦の聞こえ始めの表（GeneralUser GS、頭の0.15秒を飛ばした録音で測った、早める量 ms） ----
   let SF_LEAD=null;
@@ -51671,13 +51639,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   };
   // ---- the synthesized timbres: the accent's dB on the level, pizz. as a short dying sound ----
   {
-    const g0=pbScheduleGroup;
-    pbScheduleGroup=function(grp,song){
+    const g0=dan(pbScheduleGroup,'v146',function(grp,song){
       if(sfOn())return g0.apply(this,arguments);
       const m=new Map();
       for(const n of grp){if(score.off.has(n.part))continue;const a=artOf(n),k=pbFreq(n).toFixed(6),o=m.get(k)||{db:0,pz:true,any:false};o.db=Math.max(o.db,a?a.db:0);o.pz=o.pz&&!!(a&&a.pz);o.any=true;m.set(k,o)}
       ART.byF=m;try{return g0.apply(this,arguments)}finally{ART.byF=null}
-    };
+    });
     const n0=seNote;
     seNote=function(ctx,freq,midi,parts,t0,t1,level,owner,timbre,cfg,q){
       let a=null;
@@ -51853,8 +51820,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     /* 整理3：ここで包み直していた pbSilence は、元の定義（function pbSilence）にまとめた */
     // the settings that used to start the music again: now soft
     /* 整理3：ここで置き換えていた pbRestart は、元の定義（function pbRestart）の場所へ移した */
-    const r0=rpApply;
-    rpApply=function(){if(PB.on)return pbSoftRun('next',()=>r0.apply(this,arguments));return r0.apply(this,arguments)};
+    const r0=dan(rpApply,'v146',function(){if(PB.on)return pbSoftRun('next',()=>r0.apply(this,arguments));return r0.apply(this,arguments)});
     /* 整理3：ここで包み直していた pbStartAt は、元の定義（function pbStartAt）にまとめた */
     // 音（楽器の録音／合成）・弦（合奏／独奏）: the recordings get ready first, the music goes on meanwhile
     const softTimbre=()=>pbSoftRun('timbre',()=>{const s=pbSongNow();pbSilence();pbStartAt(s)});
