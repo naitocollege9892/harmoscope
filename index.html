@@ -6469,7 +6469,15 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
     const panel=document.getElementById('tuningPanel'),button=document.getElementById('tuningOpen');panel.replaceChildren();
     for(const t of TUNINGS)panel.append(pickOption(t,t.desc,t.id===els.tuningSelect.value,els.tuningSelect,button,panel));
   }
-  function renderTimbrePanel(){
+  // 段の一覧（内側から外側へ。中身は dan(renderTimbrePanel,'…') で探す）
+  function renderTimbrePanel(){return danRun(renderTimbrePanel,renderTimbrePanelMoto,[
+    'v148改216', // 人の声の揺れと声の選び方
+    'v148改65',  // 録音の音色の列
+    'v148改199', // 楽器の音域を書き足す
+    'v148改217', // ヴィブラフォンの揺れの選び方
+    'v148改219', // 声・ヴィブラフォンの設定を、選んだ音色のすぐ下に置く
+  ],this,arguments)}
+  function renderTimbrePanelMoto(){
     const panel=document.getElementById('timbrePanel'),button=document.getElementById('timbreOpen');panel.replaceChildren();
     panel.classList.add('tb3'); // 改64
     const basic=document.createElement('div'),h=document.createElement('h4');h.textContent='基本の波形';basic.append(h);
@@ -9493,7 +9501,17 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
   function seTimp(ctx,freq,t0,t1,level,model,owner){return K217.seTimp(ctx,freq,t0,t1,level,model,owner)}
   // One pitch of the chord or of the song: the same call from both buttons.
   // v133: q = where the note starts (quarter notes; a Map part→q for the song), for 楽譜どおり.
-  function seNote(ctx,freq,midi,parts,t0,t1,level,owner,timbre,cfg,q){
+  // 段の一覧（内側から外側へ。中身は dan(seNote,'…') で探す）
+  function seNote(){return danRun(seNote,seNoteMoto,[
+    'v145',            // 場所ごとの音量のために、鳴らす音の高さと拍を控える
+    'v145改3',         // 再生中に音量を変えられるよう、1音ごとの音量の口を付ける
+    'v146 アクセント', // アクセント・ピッツィカートなどの弾き方
+    'v146 高さ',       // 鳴らした音に高さの番号を付ける
+    'v148改65',        // ピアノのパートはピアノの音で鳴らす
+    'v148改181',       // 和声の流れでは、その高さを弾く楽器の音にする
+    'v148改199',       // 楽器が出せない高さは鳴らさない
+  ],this,arguments)}
+  function seNoteMoto(ctx,freq,midi,parts,t0,t1,level,owner,timbre,cfg,q){
     const mx=mxLevel(parts||new Set(),timbre,q,owner==='play');if(!mx.f)return [];
     level*=mx.f;
     if(timbre!=='inst')return [seAccent(seVoice(ctx,freq,timbre,t0,t1,level*mx.peak,cfg,owner),level,mx.dur,cfg)];
@@ -9815,7 +9833,18 @@ body.score-focus #sv>.sv-bar{position:relative;top:auto}
       b.textContent=(on?'■':'▶')+(b.dataset.kind==='pair'?' 2音':'');b.setAttribute('aria-pressed',String(on));
     }
   }
-  function renderScoreTimbre(){
+  // 段の一覧（内側から外側へ。中身は dan(renderScoreTimbre,'…') で探す）
+  function renderScoreTimbre(){return danRun(renderScoreTimbre,renderScoreTimbreMoto,[
+    'v148改74',  // 録音の注意の札と1行の注意
+    'v140',      // 録音のときの強弱の書き方と、録音の印
+    'v141',      // 装飾音の設定の札
+    'v143',      // 反復の設定の札
+    'v148改65',  // 共通の音色が録音のときの表示
+    'v148改181', // 和声の流れの音色の欄
+    'v148改183', // 和声の流れの音色の選んだ印を合わせる
+    'v148改199', // 出せない音の知らせ（スコア）
+  ],this,arguments)}
+  function renderScoreTimbreMoto(){
     const name=(TIMBRES.find(x=>x.id===els.commonTimbre.value)||{}).name||els.commonTimbre.value;
     const c=scoreEl('scoreTimbreCommon'),s=scoreEl('scoreTimbreSine'),i=scoreEl('scoreTimbreInst'),dy=scoreEl('scoreDyn');
     c.textContent='共通設定：'+name;
@@ -13334,8 +13363,7 @@ svFrameChanged()
   }
   const sp74=sfPaint;
   sfPaint=function(){const r=sp74.apply(this,arguments);try{k74Paint()}catch(e){console.error(e)}return r};
-  const rs74=renderScoreTimbre;
-  renderScoreTimbre=function(){const r=rs74.apply(this,arguments);try{k74Paint()}catch(e){console.error(e)}return r};
+  const rs74=dan(renderScoreTimbre,'v148改74',function(){const r=rs74.apply(this,arguments);try{k74Paint()}catch(e){console.error(e)}return r});
   els.commonTimbre.addEventListener('change',()=>{try{k74Paint()}catch(e){}});
   const st=document.createElement('style');st.id='k74';st.textContent=`
 #scoreStage .score-setpanel .score-timbre .tb-tag{white-space:nowrap;display:inline-block;line-height:1.3;color:#7a5310;background:#f6e3b4;border-radius:4px;font-size:.72em;font-weight:700;padding:1px 4px;margin-right:4px;vertical-align:1px}
@@ -16735,22 +16763,20 @@ setTimeout(()=>{try{
     if(k===0)return 'vc';if(k===1&&m.length>=3)return 'va';return 'vn';
   }
   // 楽器風の合成: the flow's one part plays as the instrument of the note
-  const se0=seNote;
-  seNote=function(ctx,freq,midi,parts,t0,t1,level,owner,timbre,cfg,q){
+  const se0=dan(seNote,'v148改181',function(ctx,freq,midi,parts,t0,t1,level,owner,timbre,cfg,q){
     if(timbre!=='inst'||!flowNow()||!parts||!parts.has(0))return se0.apply(this,arguments);
     const pt=score.data.parts[0],keep=pt._inst;pt._inst=k181Inst(midi,q);
     try{return se0.apply(this,arguments)}finally{pt._inst=keep}
-  };
+  });
   // 楽器の録音: three channels for the flow's part (Vc, Va, Vn) when 弦 is 独奏; one channel of 弦楽合奏 when 合奏
-  const map0=sfMap;
-  sfMap=function(){
+  const map0=dan(sfMap,'v148改181',function(){
     const d=score.data;if(!isFlowData(d))return map0.apply(this,arguments);
     if(d._k181Map&&d._k181MapK===SF.strings)return d._k181Map;
     let r;
     if(SF.strings==='ens')r={byPart:[{part:0,ch:0,prog:48}],need:16};
     else r={byPart:[{part:0,ch:0,prog:42,q4:{vc:{part:0,ch:0,prog:42},va:{part:0,ch:1,prog:41},vn:{part:0,ch:2,prog:40}}},{part:0,ch:1,prog:41,k181:1},{part:0,ch:2,prog:40,k181:1}],need:16};
     d._k181MapK=SF.strings;return d._k181Map=r;
-  };
+  });
   const note0=sfNote;
   sfNote=function(ev,p,f,t0,t1,q){
     const d=score.data;if(p!==0||!isFlowData(d))return note0.apply(this,arguments);
@@ -16818,7 +16844,7 @@ setTimeout(()=>{try{
   const body=document.getElementById('scoreStageBody');
   if(body)new MutationObserver(sync).observe(body,{attributes:true,attributeFilter:['class']});
   const p0=sfPaint;sfPaint=function(){const r=p0.apply(this,arguments);try{k181Paint()}catch(e){}return r};
-  const r0=renderScoreTimbre;renderScoreTimbre=function(){const r=r0.apply(this,arguments);try{k181Paint()}catch(e){}return r};
+  const r0=dan(renderScoreTimbre,'v148改181',function(){const r=r0.apply(this,arguments);try{k181Paint()}catch(e){}return r});
   addEventListener('pagehide',()=>{if(K181.on){K181.flow=cur();k181Save()}});
   sync();
 }catch(e){console.error('改181',e)}},0);
@@ -16973,12 +16999,11 @@ setTimeout(()=>{try{
   const isFlow=()=>{const d=score.data;return !!(d&&K167.mode==='flow'&&d.parts&&d.parts.length===1&&d.parts[0].name==='和声')};
   // the synthesized choir: scoreTimbre() gives 'v:ch' while scoreTimbreMode is 'voice' (only in the flow)
   // the recorded choir: one channel of Choir Aahs for the flow's part
-  const map0=sfMap;
-  sfMap=function(){
+  const map0=dan(sfMap,'v148改183',function(){
     const d=score.data;
     if(isFlow()&&SF.strings==='choir'){if(d._k183Map)return d._k183Map;return d._k183Map={byPart:[{part:0,ch:0,prog:52}],need:16}}
     return map0.apply(this,arguments);
-  };
+  });
   // 弦・声 changed while the recordings were still being prepared for the old choice: prepare again for the new one
   // (otherwise the preparing that ends later marks the score ready with the old instruments)
   const pr0=sfPrepare;
@@ -17007,7 +17032,7 @@ setTimeout(()=>{try{
     if(!fl&&SF.strings==='choir'){SF.strings='ens';try{localStorage.setItem('harmoscope-sf-strings','ens')}catch(e){}sfPaint()}
   }
   const p0=sfPaint;sfPaint=function(){const r=p0.apply(this,arguments);try{paint()}catch(e){console.error('改183',e)}return r};
-  const r0=renderScoreTimbre;renderScoreTimbre=function(){const r=r0.apply(this,arguments);try{paint()}catch(e){console.error('改183',e)}return r};
+  const r0=dan(renderScoreTimbre,'v148改183',function(){const r=r0.apply(this,arguments);try{paint()}catch(e){console.error('改183',e)}return r});
   const body=document.getElementById('scoreStageBody');if(body)new MutationObserver(()=>{try{paint()}catch(e){}}).observe(body,{attributes:true,attributeFilter:['class']});
   paint();
 }catch(e){console.error('改183',e)}},0);
@@ -17495,8 +17520,7 @@ button.listen.k199-out{opacity:.45;font-size:10.5px;padding-left:2px;padding-rig
   els.a4.addEventListener('change',()=>{try{warnPaint()}catch(e){}});
 
   // ---- the list of timbres: the range under each instrument ----
-  const rtp=renderTimbrePanel;
-  renderTimbrePanel=function(){
+  const rtp=dan(renderTimbrePanel,'v148改199',function(){
     const r=rtp.apply(this,arguments);
     try{
       const byName={};for(const [k,n] of Object.entries(K199.NAME))byName[n]=k;
@@ -17506,18 +17530,17 @@ button.listen.k199-out{opacity:.45;font-size:10.5px;padding-left:2px;padding-rig
       }
     }catch(e){console.error('改199',e)}
     return r;
-  };
+  });
 
   // ---- the score tab, 共通設定 with an instrument: the notes out of its range are not played ----
   const isFlow=d=>!!(d&&K167.mode==='flow'&&d.parts&&d.parts.length===1&&d.parts[0].name==='和声');
   const commonInst=()=>scoreTimbreMode==='common'?instOf(els.commonTimbre.value):null;
-  const sn0=seNote;
-  seNote=function(ctx,freq,midi,parts,t0,t1,level,owner,timbre,cfg,q){
+  const sn0=dan(seNote,'v148改199',function(ctx,freq,midi,parts,t0,t1,level,owner,timbre,cfg,q){
     const k=instOf(timbre);
     if(k&&freq>0&&!inR(k,midiOf(freq)))return [];
     if(timbre==='inst'&&isFlow(score.data)&&parts&&parts.has(0)){K199.force=flowInst(midi,q);try{return sn0.apply(this,arguments)}finally{K199.force=null}}
     return sn0.apply(this,arguments);
-  };
+  });
   const nt0=sfNote;
   sfNote=function(ev,p,f,t0,t1,q){
     const d=score.data;
@@ -17546,8 +17569,7 @@ button.listen.k199-out{opacity:.45;font-size:10.5px;padding-left:2px;padding-rig
     w.hidden=false;w.textContent=n?'⚠ '+K199.NAME[k]+'の音域（'+rangeText(k)+'）の外の音（この曲で'+n.toLocaleString()+'音）は鳴りません':K199.NAME[k]+'の音域（'+rangeText(k)+'）の中の音だけで、この曲は全部鳴ります';
   }
   K199.scorePaint=scorePaint;
-  const rst=renderScoreTimbre;
-  renderScoreTimbre=function(){const r=rst.apply(this,arguments);try{scorePaint()}catch(e){console.error('改199',e)}return r};
+  const rst=dan(renderScoreTimbre,'v148改199',function(){const r=rst.apply(this,arguments);try{scorePaint()}catch(e){console.error('改199',e)}return r});
   const spt=sfPaint;
   sfPaint=function(){const r=spt.apply(this,arguments);try{scorePaint()}catch(e){console.error('改199',e)}return r};
 
@@ -17584,12 +17606,11 @@ button.listen.k199-out{opacity:.45;font-size:10.5px;padding-left:2px;padding-rig
     try{return ivs.apply(this,arguments)}finally{pt._inst=keep}
   };
   // 楽器の録音（独奏）: a fourth channel for the double bass
-  const mp=sfMap;
-  sfMap=function(){
+  const mp=dan(sfMap,'v148改199',function(){
     const r=mp.apply(this,arguments);
     try{if(r&&isFlow(score.data)&&r.byPart&&r.byPart[0]&&r.byPart[0].q4&&!r.byPart[0].q4.cb){r.byPart[0].q4.cb={part:0,ch:3,prog:43};r.byPart.push({part:0,ch:3,prog:43,k181:1})}}catch(e){console.error('改199',e)}
     return r;
-  };
+  });
   setTimeout(()=>{try{warnPaint();scorePaint()}catch(e){}},0);
 }catch(e){console.error('改199',e)}},0);
 (function(){const st=document.createElement('style');st.id='k203css';st.textContent="#dronePanel#dronePanel .card:first-of-type .key-open,#dronePanel#dronePanel .card:first-of-type #droneOctave{background-color:#fff!important;border:1.5px solid #7f9692!important;box-shadow:0 1px 2px rgba(30,60,58,.16)!important}\n#dronePanel#dronePanel .card:first-of-type .field-grid label{color:#2f3d3a!important}\n#dronePanel#dronePanel .card:first-of-type .linked-row{color:#22302d!important}\n#dronePanel#dronePanel .card:first-of-type .degree-row{gap:0;border:1.5px solid var(--accent);border-radius:10px;overflow:hidden;background:#fff}\n#dronePanel#dronePanel .card:first-of-type .degree-btn{border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important}\n#dronePanel#dronePanel .card:first-of-type .degree-btn+.degree-btn{border-left:1.5px solid var(--accent)!important}\n#dronePanel#dronePanel .card:first-of-type .degree-btn:not(.is-current){background:#fff;color:#1d2e2b}\n#dronePanel#dronePanel .card:first-of-type .degree-btn:not(.is-current):where(.hs-hov *):hover{background:hsl(var(--th) calc(35% * var(--tk)) 93%)}\n#dronePanel#dronePanel .card:first-of-type .drone-how{border:0!important;border-left:4px solid var(--accent)!important;border-radius:4px 10px 10px 4px!important;padding-top:13px!important;padding-bottom:14px!important}\n#dronePanel#dronePanel .card:first-of-type .how-chip{background:transparent!important;border:0!important;box-shadow:none!important;padding:7px 4px!important}\n#dronePanel#dronePanel .card:first-of-type .how-chip.is-main{background:hsl(var(--th) calc(30% * var(--tk)) 92%)!important;border-radius:6px!important;padding:7px 10px!important}";document.head.appendChild(st)})();
@@ -17660,15 +17681,14 @@ setTimeout(()=>{try{const ks=dan(k167Strip,'v148改199',function(){const r=ks.ap
   function paint(){
     for(const b of document.querySelectorAll('#timbrePanel .k216-seg button')){const on=set[b.dataset.k]===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')}
   }
-  const rt0=renderTimbrePanel;
-  renderTimbrePanel=function(){
+  const rt0=dan(renderTimbrePanel,'v148改216',function(){
     const r=rt0.apply(this,arguments);
     try{
       const panel=document.getElementById('timbrePanel'),syn=panel.children[1];
       if(syn&&K183.isVx(els.commonTimbre.value)){syn.append(box());paint()}
     }catch(e){console.error('改216',e)}
     return r;
-  };
+  });
   const st=document.createElement('style');st.id='k216css';st.textContent=`
 #timbrePanel .k216-wrap{margin-top:2px}
 #timbrePanel .k216-box{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;gap:5px 10px;padding:7px 8px;border-top:1px solid #e3eaeb}
@@ -18043,12 +18063,11 @@ var K217={};
       const cap=document.createElement('div');cap.className='k216-cap';cap.textContent='羽根が回って音量が揺れます。本物と同じく、鳴っている全部の音が同じ1つの揺れで揺れます。';
       const out=document.createElement('div');out.className='k216-wrap k217-vib';out.append(w,cap);return out;
     }
-    const rt=renderTimbrePanel;
-    renderTimbrePanel=function(){
+    const rt=dan(renderTimbrePanel,'v148改217',function(){
       const r=rt.apply(this,arguments);
       try{const panel=document.getElementById('timbrePanel'),col=panel.lastElementChild;if(col&&els.commonTimbre.value==='r:vib'){col.append(box());paint()}}catch(e){console.error('改217',e)}
       return r;
-    };
+    });
   }catch(e){console.error('改217',e)}},0);
 }
 
@@ -18076,8 +18095,7 @@ var K217={};
   const VBCAP='羽根が回って音量が揺れます。鳴っている全部の音が同じ1つの揺れで揺れます。';
   // 改217の行は setTimeout(…,0) の中で足されるので、こちらもその後ろで包む
   setTimeout(()=>{
-  const rt=renderTimbrePanel;
-  renderTimbrePanel=function(){
+  const rt=dan(renderTimbrePanel,'v148改219',function(){
     const r=rt.apply(this,arguments);
     try{
       const old=panel.querySelector('.k216-wrap');
@@ -18094,7 +18112,7 @@ var K217={};
       }
     }catch(e){console.error('改219',e)}
     return r;
-  };
+  });
   },0);
   const st=document.createElement('style');st.id='k219css';st.textContent=`
 #timbrePanel .k219-set{grid-column:2;margin:0 0 6px;background:color-mix(in srgb,var(--sel,#0f6b63) 7%,#fff);border-radius:8px;padding:7px 10px 6px;position:relative;display:flex;flex-wrap:wrap;gap:5px 18px;align-items:center}
@@ -18516,7 +18534,7 @@ body.k225-open #k225SetPanel{display:block}
    (2) 縦の帯の「共通の設定」一覧（改225）のいちばん下に「この端末で動いている版」。 */
 /* v149.72：版の表記を小数点の形「vNN.MM」にした（2026-12-03 決定、案A）。NN は大きな区切り（v149＝iPadの最後、v150＝スマホの最初）、
    MM はその NN の中だけで数える直しの番号（前の「改N」と同じ数）。v149.71（＝改71）までは古い書き方のまま。 */
-var HARMOSCOPE_VERSION='v151.176';
+var HARMOSCOPE_VERSION='v151.177';
 (function k226Version(){
   try{
     const css=document.createElement('style');css.id='k226-style';
@@ -40448,8 +40466,7 @@ const st=document.createElement('style');st.id='v15195Css';st.textContent=css;
     return q(.5)<63?'m':'f';
   }
   setTimeout(()=>{try{
-    const map0=sfMap;
-    sfMap=function(){
+    const map0=dan(sfMap,'v151.97',function(){
       const r=map0.apply(this,arguments);
       try{
         const rc=SF.rc,d=score.data;
@@ -40460,7 +40477,7 @@ const st=document.createElement('style');st.id='v15195Css';st.textContent=css;
         }
       }catch(e){console.error('v151.97',e)}
       return r;
-    };
+    });
   }catch(e){console.error('v151.97',e)}},0);
 }catch(e){console.error('v151.97',e)}})();
 
@@ -40498,14 +40515,13 @@ const st=document.createElement('style');st.id='v15195Css';st.textContent=css;
   const sStep=a=>{a=Math.max(0,Math.min(1,a));return a*a*(3-2*a)};
   // the second channel of each choir part (counted down from 15, 9 is the drums)
   setTimeout(()=>{try{
-    const map0=sfMap;
-    sfMap=function(){
+    const map0=dan(sfMap,'v151.98',function(){
       const r=map0.apply(this,arguments);
       try{
         if(r&&!r._v5198){let c=15;for(const x of r.byPart){if(!x||!CH.has(x.prog)||x.ch===9)continue;while(c===9||r.byPart.some(y=>y&&y.ch===c))c--;if(c<=0)break;x.ch2=c;c--}r.need=Math.max(r.need||16,16);r._v5198=1}
       }catch(e){console.error('v151.98',e)}
       return r;
-    };
+    });
     const pr0=sfPrepare;
     sfPrepare=async function(){
       const res=await pr0.apply(this,arguments);
@@ -47769,7 +47785,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // 合奏: the violins, violas and cellos play GeneralUser's string ensemble (48): its pitch wavers ±2–4 cents, the solo
   // violin's recorded vibrato ±13–23 cents. The double bass keeps its own sound (it hardly wavers)
   const SF_ENS=new Set([40,41,42]);
-  function sfMap(){
+  // 段の一覧（内側から外側へ。中身は dan(sfMap,'…') で探す）
+  function sfMap(){return danRun(sfMap,sfMapMoto,[
+    'v146',      // ピッツィカート用の口を足す
+    'v148改65',  // 共通の音色が録音のときは、全部のパートをその音にする
+    'v148改181', // 和声の流れの楽器の割り当て
+    'v148改183', // 和声の流れを合唱で鳴らすときの割り当て
+    'v148改199', // 和声の流れにコントラバスを足す
+    'v151.97',   // 合唱の声を新しい録音に替える
+    'v151.98',   // 合唱の声に、つなぎ用の口を1つ足す
+  ],this,arguments)}
+  function sfMapMoto(){
     const d=score.data;if(!d)return null;if(d._sfMap&&d._sfMapK===SF.strings)return d._sfMap;
     const byPart=[];let k=0,need=16;
     d.parts.forEach((part,i)=>{let x=sfPartProg(part);if(SF.strings==='ens'&&SF_ENS.has(x.prog))x={prog:48};if(x.drum!=null){byPart[i]={part:i,ch:9,drum:x.drum};return}const ch=k<9?k:k+1;k++;need=Math.max(need,ch+1);byPart[i]={part:i,ch,prog:x.prog}});
@@ -48152,12 +48178,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       if(!sfOn())return dyn0.apply(this,arguments);
       scorePicker(button,[['score','楽譜どおり',null,null,SUB.score],['pp','全曲 pp（一定）',null,null,SUB.pp],['mf','全曲 mf（一定）',null,null,SUB.mf],['ff','全曲 ff（一定）',null,null,SUB.ff]],scoreDyn,setScoreDyn);
     };
-    const rt0=renderScoreTimbre;
-    renderScoreTimbre=function(){
+    const rt0=dan(renderScoreTimbre,'v140',function(){
       const r=rt0.apply(this,arguments);
       if(sfOn()){const t=scoreEl('scoreDynText');if(t)t.textContent=scoreDyn==='score'?'楽譜どおり':'全曲 '+scoreDyn+'（一定）'}
       sfPaint();return r;
-    };
+    });
   }
   sfInit();
 
@@ -48527,8 +48552,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
             ['pre','拍の前に',null,null,'付いた音符を拍の頭で鳴らし、前打音はその直前に入れます（前の音を少し短くします。前の音が短すぎる所は拍の頭から）']],ORN.grace,v=>ornSet('grace',v));
         });
       }
-      const rst0=renderScoreTimbre;
-      renderScoreTimbre=function(){const r=rst0.apply(this,arguments);ornPaint();return r};
+      const rst0=dan(renderScoreTimbre,'v141',function(){const r=rst0.apply(this,arguments);ornPaint();return r});
       ornPaint();
       // a newly opened score: its composer decides what 「自動」 means (score.xml comes a moment after the data)
       let seen=null;setInterval(()=>{const d=score.data;if(d!==seen&&(!d||typeof score.xml==='string')){seen=d;ornPaint()}},400);
@@ -49009,8 +49033,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       scoreEl('rpSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;const v=b.dataset.v==='on';if(RP.on===v)return;RP.on=v;rpSave();if(!v)rpPopClose();rpApply()});
       scoreEl('rpPick').addEventListener('click',e=>{e.stopPropagation();rpPopOpen()});
     }
-    const rst=renderScoreTimbre;
-    renderScoreTimbre=function(){const r=rst.apply(this,arguments);try{rpPaint()}catch(e){}return r};
+    const rst=dan(renderScoreTimbre,'v143',function(){const r=rst.apply(this,arguments);try{rpPaint()}catch(e){}return r});
     rpPaint();
   }
   // ---- after the music went back by a repeat: a short note to go on instead ----
@@ -50996,11 +51019,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     };
     const s0=mxSig;
     mxSig=function(){vlSync();return s0.apply(this,arguments)+'|'+JSON.stringify([VL.fam,VL.tilt])};
-    const n0=seNote;
-    seNote=function(ctx,freq,midi,parts,t0,t1,level,owner,timbre,cfg,q){
+    const n0=dan(seNote,'v145',function(ctx,freq,midi,parts,t0,t1,level,owner,timbre,cfg,q){
       const was=VL.note;VL.note={midi:Number.isFinite(midi)?midi:69+12*Math.log2(freq/440),q,pass:owner==='play'?vlPassAtCtx(t0):{n:1,of:1}};
       try{return n0.apply(this,arguments)}finally{VL.note=was}
-    };
+    });
     const f0=sfNote;
     sfNote=function(ev,p,f,t0,t1,q){
       const k=ev.length,h=f0.apply(this,arguments);
@@ -51470,10 +51492,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   {
     // ② each voice of the song gets its own small gain after its envelope: base = the level it was made with
-    const n1=seNote;
     const ctxNote=(midi,freq,q,t0)=>({midi:Number.isFinite(midi)?midi:69+12*Math.log2(freq/440),q,pass:vlPassAtCtx(t0)});
     const levelNow=(note,parts,timbre,q)=>{const was=VL.note;VL.note=note;try{return mxLevel(parts||new Set(),timbre,q,false).f||0}finally{VL.note=was}};
-    seNote=function(ctx,freq,midi,parts,t0,t1,level,owner,timbre,cfg,q){
+    const n1=dan(seNote,'v145改3',function(ctx,freq,midi,parts,t0,t1,level,owner,timbre,cfg,q){
       if(owner!=='play')return n1.apply(this,arguments);
       const note=ctxNote(midi,freq,q,t0),f=levelNow(note,parts,timbre,q);
       let out,base=f,start=1;
@@ -51495,7 +51516,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         }catch(e){}
       }
       return out;
-    };
+    });
     // the volumes no longer start the music again with these timbres
     const sigPrev=dan(pbSig,'v145改3',function(){const m=mxSig;mxSig=()=>'';try{return sigPrev.apply(this,arguments)}finally{mxSig=m}});
     function mxApplyLive(){
@@ -51648,8 +51669,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   // ---- B4 pizz. 用のチャンネル：pizz. のある弦のパートだけ ----
   const SF_STRP=new Set([40,41,42,43,44,48,49]);
   {
-    const m0=sfMap;
-    sfMap=function(){
+    const m0=dan(sfMap,'v146',function(){
       const m=m0.apply(this,arguments);if(!m||m.pzOk)return m;
       const d=score.data,sd=sdGet();if(!d||!sd||!sd.sg)return m;
       let next=0;for(const x of m.byPart)if(x&&x.ch!==9)next=Math.max(next,x.ch+1);
@@ -51659,7 +51679,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         x.pz={part:x.part,ch:next,prog:45,isPz:true};m.need=Math.max(m.need,next+1);next++;
       }
       m.pzOk=true;return m;
-    };
+    });
     const p0=sfPrepare;
     sfPrepare=async function(){
       await sfEnsure();
@@ -51744,8 +51764,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       for(const n of grp){if(score.off.has(n.part))continue;const a=artOf(n),k=pbFreq(n).toFixed(6),o=m.get(k)||{db:0,pz:true,any:false};o.db=Math.max(o.db,a?a.db:0);o.pz=o.pz&&!!(a&&a.pz);o.any=true;m.set(k,o)}
       ART.byF=m;try{return g0.apply(this,arguments)}finally{ART.byF=null}
     });
-    const n0=seNote;
-    seNote=function(ctx,freq,midi,parts,t0,t1,level,owner,timbre,cfg,q){
+    const n0=dan(seNote,'v146 アクセント',function(ctx,freq,midi,parts,t0,t1,level,owner,timbre,cfg,q){
       let a=null;
       if(owner==='play'&&ART.byF)a=ART.byF.get(freq.toFixed(6))||null;
       else if((owner==='chord'||owner==='audition')&&ART.chord){
@@ -51765,7 +51784,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         }catch(e){}
       }
       return out;
-    };
+    });
     const st0=dan(scoreStartTones,'v146',function(){ART.chord=chordArt();try{return st0.apply(this,arguments)}finally{ART.chord=null}});
     /* 整理3：ここで包み直していた svAudition は、元の定義（function svAudition）にまとめた */
   }
@@ -51909,12 +51928,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   {
     // the pitch of a synthesized voice is kept with it (for a change of the tuning while it sounds)
-    const n0=seNote;
-    seNote=function(ctx,freq,midi,parts,t0,t1,level,owner,timbre,cfg,q){
+    const n0=dan(seNote,'v146 高さ',function(ctx,freq,midi,parts,t0,t1,level,owner,timbre,cfg,q){
       const out=n0.apply(this,arguments);
       if(owner==='play'&&Array.isArray(out))for(const v of out)if(v)v.hsMidi=Number.isFinite(midi)?midi:Math.round(69+12*Math.log2(freq/440));
       return out;
-    };
+    });
     /* 整理3：ここで包み直していた pbSilence は、元の定義（function pbSilence）にまとめた */
     // the settings that used to start the music again: now soft
     /* 整理3：ここで置き換えていた pbRestart は、元の定義（function pbRestart）の場所へ移した */
@@ -59902,8 +59920,7 @@ select:not([multiple]):not(#k48-none){appearance:none;-webkit-appearance:none;ba
   TIMBRE_SECS.push(['声',['v:a','v:o','v:u','v:ch']]);
 
   // ---- the list: a third column 楽器の録音（響きを楽しむ）, with its one-line warning ----
-  const rt0=renderTimbrePanel;
-  renderTimbrePanel=function(){
+  const rt0=dan(renderTimbrePanel,'v148改65',function(){
     rt0.apply(this,arguments);
     const panel=document.getElementById('timbrePanel'),button=document.getElementById('timbreOpen');
     panel.classList.add('tb3r');
@@ -59919,7 +59936,7 @@ select:not([multiple]):not(#k48-none){appearance:none;-webkit-appearance:none;ba
     col.append(h,note,grid);panel.append(col);
     panel.style.transform='';
     requestAnimationFrame(()=>{if(panel.hidden)return;const r=panel.getBoundingClientRect();let dx=0;if(r.left<8)dx=8-r.left;else if(r.right>innerWidth-8)dx=innerWidth-8-r.right;if(dx)panel.style.transform=`translateX(${Math.round(dx)}px)`});
-  };
+  });
 
   // ---- the header label (案3): a small 「⚠録音」 tag and the instrument's name ----
   const sp0=syncPickLabels;
@@ -60031,14 +60048,13 @@ select:not([multiple]):not(#k48-none){appearance:none;-webkit-appearance:none;ba
   // ---- the score tab, 共通設定 with a recording: every part plays that recording ----
   // (楽器の録音 itself is the same as before: each part its own instrument)
   SF.rc=null;SF.recPicked=SF.mode==='sf'; // recPicked: 楽器の録音 is what the person chose last
-  const map0=sfMap;
-  sfMap=function(){
+  const map0=dan(sfMap,'v148改65',function(){
     if(SF.rc==null)return map0.apply(this,arguments);
     const d=score.data;if(!d)return null;const key='rc'+SF.rc;if(d._sfMap&&d._sfMapK===key)return d._sfMap;
     const byPart=[];let k=0,need=16;
     d.parts.forEach((part,i)=>{const x=sfPartProg(part);if(x.drum!=null){byPart[i]={part:i,ch:9,drum:x.drum};return}const ch=k<9?k:k+1;k++;need=Math.max(need,ch+1);byPart[i]={part:i,ch,prog:SF.rc}});
     d._sfMapK=key;return d._sfMap={byPart,need};
-  };
+  });
   let rcBusy=false;
   function rcApply(){
     if(rcBusy)return;
@@ -60066,8 +60082,7 @@ select:not([multiple]):not(#k48-none){appearance:none;-webkit-appearance:none;ba
   });
   const st64=setScoreTimbre;
   setScoreTimbre=function(){const r=st64.apply(this,arguments);try{rcApply()}catch(e){console.error(e)}return r};
-  const rs64=renderScoreTimbre;
-  renderScoreTimbre=function(){const r=rs64.apply(this,arguments);if(!rcBusy)try{rcApply()}catch(e){console.error(e)}return r};
+  const rs64=dan(renderScoreTimbre,'v148改65',function(){const r=rs64.apply(this,arguments);if(!rcBusy)try{rcApply()}catch(e){console.error(e)}return r});
   const sp64=sfPaint;
   sfPaint=function(){
     const r=sp64.apply(this,arguments);
@@ -60090,15 +60105,14 @@ select:not([multiple]):not(#k48-none){appearance:none;-webkit-appearance:none;ba
   // 楽器風の合成: the piano parts (no measured instrument) play the synthesized piano
   const PIANO_RE=/piano|klavier|pianoforte|ピアノ/i;
   const isPianoPart=p=>{const pt=score.data&&score.data.parts[p];return !!(pt&&!partInst(pt)&&PIANO_RE.test(pt.name||''))};
-  const sn64=seNote;
-  seNote=function(ctx,freq,midi,parts,t0,t1,level,owner,timbre,cfg,q){
+  const sn64=dan(seNote,'v148改65',function(ctx,freq,midi,parts,t0,t1,level,owner,timbre,cfg,q){
     if(timbre!=='inst'||!parts||!parts.size)return sn64.apply(this,arguments);
     const pp=new Set([...parts].filter(isPianoPart));if(!pp.size)return sn64.apply(this,arguments);
     const pc=TIMBRES.find(x=>x.id==='piano'),share=pp.size/parts.size,out=[];
     out.push(...(sn64.call(this,ctx,freq,midi,pp,t0,t1,level*Math.sqrt(share),owner,'piano',pc,q)||[]));
     if(pp.size<parts.size){const rest=new Set([...parts].filter(p=>!pp.has(p)));out.push(...(sn64.call(this,ctx,freq,midi,rest,t0,t1,level*Math.sqrt(1-share),owner,timbre,cfg,q)||[]))}
     return out;
-  };
+  });
   {
     const st=document.createElement('style');st.id='v148k65css';st.textContent=`
 #timbrePanel.tb3.tb3r{width:1140px;max-width:calc(100vw - 16px);grid-template-columns:220px 1fr 1fr}
